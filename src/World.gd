@@ -163,6 +163,8 @@ func action() -> String:
 		if travel_key!='': return travel_key
 		var group:=A.Team.action(self)
 		if group!='': return group
+		var refuge:=A.Hunt.action(self)
+		if refuge!='': return refuge
 		var wild_action:=A.Wild.action(self)
 		if wild_action!='': return wild_action
 		if at(HOME,1.9): return 'enter'
@@ -231,6 +233,9 @@ func interact() -> void:
 		return
 	if a.begins_with('tc_'):
 		A.Team.act(self,a)
+		return
+	if a.begins_with('mh_'):
+		A.Hunt.act(self,a)
 		return
 	if a.begins_with('wx_'):
 		A.Wild.act(self,a)
@@ -399,6 +404,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false) -> void:
 	var live:=not inside and not deep and zone==0
 	A.Team.step(self,dt,live)
 	A.Wild.step(self,dt,live)
+	A.Hunt.step(self,dt,live)
 	if zone!=0 and hp<=0.0: faint_room()
 	if inside and atlas.nursery.born>atlas.nursery.reported:
 		atlas.nursery.reported=atlas.nursery.born
@@ -495,6 +501,7 @@ func advance_absent(dt:float) -> void:
 	atlas_idle(dt)
 	A.Team.step(self,dt,false)
 	A.Wild.step(self,dt,false)
+	A.Hunt.step(self,dt,false)
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
 func atlas_idle(dt:float) -> void:

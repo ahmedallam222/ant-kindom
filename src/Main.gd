@@ -5,6 +5,7 @@ const Land=preload('res://src/Land.gd')
 const Hud=preload('res://src/Hud.gd')
 const Save=preload('res://src/Save.gd')
 const Reeds=preload('res://src/Reeds.gd')
+var hunt_view:=preload('res://src/HuntView.gd').new()
 var wild_view:=preload("res://src/WildView.gd").new()
 var wild_life:=preload("res://src/WildLife.gd").new()
 var frontier:=preload('res://src/Frontier.gd').new()
@@ -38,6 +39,8 @@ func _ready() -> void:
 	wild_view.build(s.game_seed)
 	land.field.add_child(wild_life)
 	wild_life.build(land)
+	land.field.add_child(hunt_view)
+	hunt_view.build(land)
 	land.field.add_child(reeds)
 	reeds.build(land)
 	add_child(depth_view)
@@ -265,6 +268,7 @@ func update_scene(dt:float) -> void:
 			wild_view.visible=s.p.x<33
 			if wild_view.visible: wild_view.sync(s,preview)
 			wild_life.sync(s,preview)
+			hunt_view.sync(s,preview)
 	if s.deep:
 		land.field.visible=false
 		land.sun.visible=false

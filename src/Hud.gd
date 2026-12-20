@@ -65,6 +65,7 @@ func start(state:W) -> void:
 static func words() -> Dictionary:
 	if _words.is_empty():
 		_words.merge(Words.TXT)
+		_words.merge(A.Hunt.TXT)
 		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
@@ -201,6 +202,8 @@ func local(key:String) -> bool:
 func guidance_key() -> String:
 	if s.inside or s.deep or pending_ending(): return ''
 	if s.zone==0:
+		var threat:=A.Hunt.hint(s)
+		if threat!='': return threat
 		var w:Dictionary=s.atlas.wild
 		if s.action()=='tc_scent': return 'wx_in'
 		if s.atlas.team.stage in ['calling','paused','hauling'] and s.at(s.atlas.team.pos,18): return 'tc_info_'+str(s.atlas.team.stage)
@@ -307,6 +310,10 @@ func draw_map(map_center:Vector2) -> void:
 			if not s.atlas.wild.seen.has(i): continue
 			var pos:Vector2=anchor+A.Wild.POINTS[i]*unit
 			draw_arc(pos,6,0,TAU,20,JADE if i in [3,6] else GOLD,2,true)
+		if s.known.has('mh_territory'):
+			draw_arc(anchor+A.Hunt.HOME*unit,A.Hunt.RADIUS*unit,0,TAU,28,Color('ff805c'),1.5,true)
+			for i in range(1,A.Hunt.SAFE.size()): draw_line(anchor+A.Hunt.SAFE[i-1]*unit,anchor+A.Hunt.SAFE[i]*unit,JADE,2,true)
+			for shelter:Vector2 in A.Hunt.HIDES: draw_circle(anchor+shelter*unit,3,JADE)
 		if s.atlas.team.found and s.atlas.team.stage not in ['done','cut']: draw_circle(anchor+Vector2(s.atlas.team.pos)*unit,5,Color('ff625f'))
 		if s.atlas.wild.trust>0: draw_circle(anchor+Vector2(s.atlas.wild.beetle)*unit,4,JADE)
 	if zone!=0:
