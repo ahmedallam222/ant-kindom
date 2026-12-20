@@ -5,6 +5,7 @@ const Land=preload('res://src/Land.gd')
 const Hud=preload('res://src/Hud.gd')
 const Save=preload('res://src/Save.gd')
 const Reeds=preload('res://src/Reeds.gd')
+var frontier:=preload('res://src/Frontier.gd').new()
 var reeds:=Reeds.new()
 var depth_view:=preload('res://src/DeepView.gd').new()
 var ambience:=preload('res://src/Ambient.gd').new()
@@ -35,12 +36,15 @@ func _ready() -> void:
 	reeds.build(land)
 	add_child(depth_view)
 	depth_view.build(land)
+	add_child(frontier)
+	frontier.build(land,depth_view)
 	cam.fov=57
 	cam.near=0.075
 	cam.far=100
 	add_child(cam)
 	cam.current=true
 	var layer:=CanvasLayer.new()
+	layer.layer=1
 	add_child(layer)
 	layer.add_child(ui)
 	ui.start(s)
@@ -49,7 +53,7 @@ func _ready() -> void:
 	add_child(player)
 	add_child(ambience)
 	player.volume_db=-12
-	for k:String in ['pop','web','bell','water','croak','echo_sfx']: sounds[k]=sound(k)
+	for k:String in ['pop','web','bell','chime','water','croak','echo_sfx']: sounds[k]=sound(k)
 	show_title()
 	valid=true
 
@@ -58,10 +62,13 @@ func sound(k:String) -> AudioStreamWAV:
 	wav.mix_rate=22050
 	wav.format=AudioStreamWAV.FORMAT_16_BITS
 	var b:=PackedByteArray()
-	b.resize(20000)
-	for i in 10000:
+	var samples:=33075 if k=='chime' else 10000
+	b.resize(samples*2)
+	for i in samples:
 		var t:=i/22050.0
 		var v:float=sin(TAU*(730*t+80*t*t))*exp(-8*t)+0.5*sin(1095*TAU*t)*exp(-10*t)
+		if k=='chime':
+			v=(sin(TAU*660*t)+.38*sin(TAU*1325*t)+.18*sin(TAU*1813*t))*exp(-3.9*t)
 		if k=='web': v=sin((144+18*sin(t*45))*TAU*t)*exp(-6*t)
 		if k=='water': v=sin(TAU*(510*t+340*t*t))*exp(-12*t)+0.45*sin(TAU*890*t)*exp(-8*t)
 		if k=='croak': v=(sin(TAU*(96*t+sin(31*t)*0.37))+0.45*sin(205*t*TAU))*absf(sin(t*24))*exp(-4*t)
@@ -75,6 +82,7 @@ func sound(k:String) -> AudioStreamWAV:
 	return wav
 
 func show_title() -> void:
+	ui.ending_seen=-1
 	ui.mode='title'
 	ui.zoom=1.0
 	ui.page=0
@@ -119,7 +127,7 @@ func play(n:int) -> void:
 	ui.mode='book' if not W.Offline.report(s).is_empty() else 'play'
 	ui.name_edit.release_focus()
 	ui.reset()
-	yaw=atan2(-s.face.x,-s.face.y) if s.deep else 0.0
+	yaw=atan2(-s.face.x,-s.face.y) if s.deep or s.zone!=0 else 0.0
 	pitch=0.44
 	elapsed=0
 	quality()
@@ -183,11 +191,7 @@ func command(k:String) -> void:
 	elif ui.mode=='book':
 		if k=='older': ui.page+=1
 		if k=='newer': ui.page-=1
-		if k=='pin' and not s.inside:
-			var key:='cave' if s.deep else 'field'
-			if s.pin.has(key): s.pin.erase(key)
-			else: s.pin[key]=s.p
-			s.dirty=true
+		if k=='pin': ui.toggle_pin()
 		if k=='mute': s.muted=not s.muted
 		if k=='hand': s.lefty=not s.lefty
 		if k=='quality':
@@ -202,9 +206,10 @@ func command(k:String) -> void:
 			'use':
 				var was:=s.inside
 				var below:=s.deep
+				var origin_zone:=s.zone
 				s.interact()
-				if was!=s.inside or below!=s.deep:
-					yaw=atan2(-s.face.x,-s.face.y) if s.deep else 0.0
+				if was!=s.inside or below!=s.deep or origin_zone!=s.zone:
+					yaw=atan2(-s.face.x,-s.face.y) if s.deep or s.zone!=0 else 0.0
 					last_focus=Vector3(400,400,400)
 					s.velocity=Vector2.ZERO
 					ui.reset()
@@ -229,10 +234,12 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 		a.setup(kind)
 		actors[id]=a
 	var c:Critter=actors[id]
-	c.visible=(not s.deep or id=='hero') and indoor==s.inside and q.distance_squared_to(s.p)<625
+	c.visible=((s.zone==0 and not s.deep) or id=='hero') and indoor==s.inside and q.distance_squared_to(s.p)<625
 	if not c.visible: return
 	if s.low_fx and id!='hero' and q.distance_to(s.p)>9 and Engine.get_process_frames()%3!=0: return
-	var pos:=Vector3(q.x,0,q.y) if indoor or s.deep else land.xyz(q)
+	var pos:=Vector3(q.x,0,q.y) if indoor or s.deep or s.zone!=0 else land.xyz(q)
+	if id=='hero' and s.zone==5 and s.yard.rides:
+		pos.y=W.A.Yard.can_height(s.yard)+0.12
 	if direction.length_squared()<0.01: direction=Vector2(pos.x-c.position.x,pos.z-c.position.z)
 	if direction.length_squared()>0.000001:
 		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),0.45)
@@ -241,13 +248,15 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 	c.pose(preview,speed,load_item,bite)
 
 func update_scene(dt:float) -> void:
-	land.reflect(s,dt)
-	reeds.sync(s,preview)
+	if s.zone==0:
+		land.reflect(s,dt)
+		if not s.deep and not s.inside: reeds.sync(s,preview)
 	if s.deep:
 		land.field.visible=false
 		land.sun.visible=false
 		land.mote_mat.set_shader_parameter('amount',0.0)
 	depth_view.sync(s,preview,cam)
+	frontier.sync(s,preview,cam,ui)
 	var t:=s.seconds
 	actor('hero','player',s.p,s.inside,s.face,s.velocity.length(),s.cargo in ['crumb','sugar'],maxf(0,s.bite*2.1))
 	var hero:Critter=actors.hero
@@ -263,6 +272,16 @@ func update_scene(dt:float) -> void:
 		var mush:=land.orb(hero,Vector3(0,0.37,-0.62),Vector3(.56,.32,.52),'60ffe0',0.62)
 		mush.name='Fungus'
 	hero.get_node('Fungus').visible=s.cargo=='fungus'
+	if not hero.has_node('Leaf'):
+		var leaf:=land.orb(hero,Vector3(0,.58,-.67),Vector3(.82,.06,1.26),'86b946',.1)
+		leaf.name='Leaf'
+		leaf.rotation.x=.56
+		land.rod(leaf,Vector3(0,.5,-.44),Vector3(0,.5,.52),.019,'cce46a')
+		var brood:=land.orb(hero,Vector3(0,.39,-.63),Vector3(.65,.36,.36),'ffeab8',.32)
+		brood.name='Brood'
+		for i in [-1,1]: land.orb(brood,Vector3(.31*i,.05,0),Vector3(.54,.83,.87),'fff3d9',.16)
+	hero.get_node('Leaf').visible=s.cargo=='leaf'
+	hero.get_node('Brood').visible=s.cargo=='brood'
 	var convoy:Vector2=s.lake.party
 	for j in 3:
 		var side:=Vector2(-0.72*j,(j%2)*0.43-0.2)
@@ -286,11 +305,11 @@ func update_scene(dt:float) -> void:
 	while loose.size()<s.items.size(): loose.append(land.orb(self,Vector3.ZERO,Vector3.ONE,'ffedb0'))
 	for i in loose.size():
 		var mesh:=loose[i]
-		mesh.visible=i<s.items.size() and s.items[i].inside==s.inside and s.items[i].get('deep',false)==s.deep
+		mesh.visible=i<s.items.size() and s.items[i].get('zone',0)==s.zone and s.items[i].inside==s.inside and s.items[i].get('deep',false)==s.deep
 		if mesh.visible:
 			var q:Vector2=s.items[i].at
 			var is_seed:bool=s.items[i].kind=='seed'
-			mesh.position=Vector3(q.x,.21,q.y) if s.deep or s.inside else land.xyz(q,0.21)
+			mesh.position=Vector3(q.x,.21,q.y) if s.deep or s.inside or s.zone!=0 else land.xyz(q,0.21)
 			mesh.scale=Vector3(0.43,0.44,0.8) if is_seed else Vector3.ONE*0.45
 			mesh.material_override=land.mat('60ffe0' if s.items[i].kind=='fungus' else 'ffd277' if s.items[i].kind=='pearl' else ('ffb737' if is_seed else 'fff8db'),0.28)
 	var center:=hero.position+Vector3.UP*0.26
@@ -299,6 +318,10 @@ func update_scene(dt:float) -> void:
 	center=last_focus
 	var height_angle:=maxf(0.68,pitch) if s.inside else (maxf(0.54,pitch) if s.lake.riding else pitch)
 	var dist:=4.15 if s.inside else ((6.6 if s.hunt>0 or s.lake.phase in ['warn','strike'] else 5.2)*ui.zoom)
+	if s.zone!=0:
+		dist=5.2*ui.zoom
+		height_angle=maxf(.35,pitch)
+		if s.zone==5 and s.yard.rides: height_angle=maxf(1.12,pitch)
 	if ui.mode=='title':
 		height_angle=0.295
 		dist=3.22
@@ -311,7 +334,16 @@ func update_scene(dt:float) -> void:
 	if s.inside:
 		desired.x=clampf(desired.x,-6.2,6.2)
 		desired.z=clampf(desired.z,-5.55,5.6)
-	elif not s.deep:
+	elif s.zone!=0 or s.deep:
+		# Keep the sightline on the player's side of solid walls, even with a wide zoom.
+		for i in range(1,17):
+			var probe:=center.lerp(desired,float(i)/16.0)
+			var q:=Vector2(probe.x,probe.z)
+			if obstructed(q):
+				desired=center.lerp(desired,maxf(.05,(i-1.0)/16.0))
+				desired.y=maxf(desired.y,center.y+1.25)
+				break
+	else:
 		for i in range(1,9):
 			var a:=float(i)/8.0
 			var sample:=center.lerp(desired,a)
@@ -321,6 +353,20 @@ func update_scene(dt:float) -> void:
 	var target:=center+Vector3(0,0.02,-0.84).rotated(Vector3.UP,yaw)
 	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17
 	cam.look_at(target)
+
+func obstructed(q:Vector2) -> bool:
+	if s.deep: return not W.D.valid(q,s.den)
+	if absf(q.x)>23.45 or absf(q.y)>16.45: return true
+	match s.zone:
+		2:
+			if W.A.House.FRIDGE.has_point(q): return true
+			for leg:Vector2 in W.A.House.LEGS:
+				if leg.distance_squared_to(q)<.85: return true
+		5:
+			if not s.yard.rides and s.yard.cs!='lift' and q.distance_to(W.A.Yard.can_pos(s.yard))<2.15: return true
+		6:
+			return q.y< -12.0 or (q.x>20 and q.y<7.0)
+	return false
 
 func _physics_process(dt:float) -> void:
 	if suspended or ui.mode!='play': return
@@ -332,7 +378,7 @@ func _physics_process(dt:float) -> void:
 	s.tick(dt,move.rotated(-yaw),ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT))
 	if s.muted: s.audio_event=''
 	if s.audio_event!='':
-		player.stream=sounds[s.audio_event]
+		player.stream=sounds.get(s.audio_event,sounds.pop)
 		player.play()
 		s.audio_event=''
 	elapsed+=dt

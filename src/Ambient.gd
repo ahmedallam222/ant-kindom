@@ -51,6 +51,9 @@ func mix_scene(s:Variant,dt:float,quiet:bool) -> void:
 	var gains:=[1.0 if s.inside else 0.0,0.0 if s.inside else 1.0-amount*0.85,0.0 if s.inside else amount,1.0 if s.rain() and not s.inside else 0.0]
 	gains.append(0.0)
 	if s.deep: gains=[0.0,0.0,0.0,0.0,1.0]
+	if s.zone==2: gains=[0.42,0.0,0.0,0.0,0.12]
+	elif s.zone==5: gains=[0.0,0.26,0.0,0.65 if s.rain() else 0.0,0.0]
+	elif s.zone==6: gains=[0.0,0.0,0.0,0.85 if s.rain() else 0.0,0.21]
 	for i in 5:
 		var db:float=-66.0 if quiet or gains[i]<=0.01 else linear_to_db(float(gains[i]))-22.0-(4.0 if i>=2 else 0.0)
 		beds[i].volume_db=move_toward(beds[i].volume_db,db,dt*62)

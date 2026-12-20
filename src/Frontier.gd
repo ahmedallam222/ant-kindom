@@ -37,7 +37,7 @@ func build(v:Variant,deep:Variant)->void:
 		markers(z,container)
 		ring_bell(container,A.BELL if z==1 else A.VALVE,z)
 	var layer:=CanvasLayer.new()
-	layer.layer=-0
+	layer.layer=0
 	add_child(layer)
 	film=ColorRect.new()
 	layer.add_child(film)
@@ -181,7 +181,8 @@ func sync(s:Variant,t:float,cam:Camera3D,ui:Variant)->void:
 	for k:int in pads: pads[k].visible=s.sense
 	for row:Array in map_points:
 		if row[2]!=A.gate_zone(s): continue
-		row[0].text=ui.text(row[1])
+		var caption:String=ui.text(row[1])
+		if row[0].text!=caption: row[0].text=caption
 		row[0].visible=s.at(row[3],15.0 if s.sense else 8.5)
 	for i in bell_parts.size():
 		bell_parts[i].position.y=.48 if s.atlas.bell=='' else .94

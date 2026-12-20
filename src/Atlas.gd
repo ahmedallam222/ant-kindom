@@ -76,6 +76,7 @@ static func act(s:Variant,k:String)->void:
 			s.den.grace=2.0
 			s.den.last_safe=s.p
 		s.atlas.visited[dest]=true
+		awards(s,s.atlas)
 		s.say('arrive_'+str(dest),'bell')
 		s.dirty=true
 		return
@@ -112,6 +113,9 @@ static func simulate(s:Variant,dt:float,live:bool)->void:
 		if a.bell=='': s.fact('a_sound')
 	for g:Array in GATES[gate_zone(s)]:
 		if s.at(g[1],4.6): a.seen[str(gate_zone(s))+g[0]]=true
+	awards(s,a)
+
+static func awards(s:Variant,a:Dictionary)->void:
 	if a.visited.size()>=3 and not a.awards.has('scout'):
 		a.awards.append('scout')
 		s.fact('a_scout')
@@ -121,7 +125,6 @@ static func simulate(s:Variant,dt:float,live:bool)->void:
 	if a.visited.size()==6 and not a.awards.has('traveller'):
 		a.awards.append('traveller')
 		s.fact('a_all')
-	if s.zone==6 and s.street.ends.size()>int(a.ack): s.dirty=true
 static func objective(s:Variant)->String:
 	if not s.known.has('h_white'): return 'obj_white'
 	if not s.known.has('h_pass'): return 'obj_pass'

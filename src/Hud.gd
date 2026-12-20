@@ -1,14 +1,25 @@
 extends Control
 const W=preload('res://src/World.gd')
+const A=preload('res://src/Atlas.gd')
 const Words=preload('res://content/Words.gd')
+const HouseWords=preload('res://src/HouseWords.gd')
+const YardWords=preload('res://src/YardWords.gd')
+const StreetWords=preload('res://src/StreetWords.gd')
 const F=preload('res://assets/font.ttf')
 const CREAM:=Color('fff5d6')
 const GOLD:=Color('ffcf69')
 const DARK:=Color('0a211eee')
 const INK:=Color('0b2421')
 const JADE:=Color('9cf5ca')
+# Region colours match the 3D gate markers in Frontier.COLORS.
+const ZONE_COLORS:={1:Color('93de81'),2:Color('ffbf64'),3:Color('65ece6'),4:Color('94a2ff'),5:Color('ee8c49'),6:Color('ff8bac')}
+const GATE_DEST:={'to_garden':1,'to_house':2,'to_lake':3,'to_deep':4,'to_yard':5,'to_street':6}
+const ROOM_BOX:=Vector2(23,16)
+const ENDING_MS:=11000
+const ARM_MS:=4000
 signal command(id:String)
 signal orbit(delta:Vector2)
+static var _words:Dictionary={}
 var s:W
 var mode:='title'
 var bearing:=0.0
@@ -23,6 +34,9 @@ var labels:Dictionary={}
 var safe:=Vector2(40,24)
 var zoom:=1.0
 var display_touch:=true
+var ending_seen:=-1
+var ending_ms:=0
+var replay_ms:=-100000
 
 func start(state:W) -> void:
 	s=state
@@ -47,8 +61,18 @@ func start(state:W) -> void:
 		safe.x=maxf(42,maxf(r.position.x,screen.x-r.end.x)*scale_factor+15)
 		safe.y=maxf(24,maxf(r.position.y,screen.y-r.end.y)*scale_factor+8)
 
+# One merged table: core words plus the three regional word files (h_, y_, st_ keys).
+static func words() -> Dictionary:
+	if _words.is_empty():
+		_words.merge(Words.TXT)
+		_words.merge(HouseWords.TXT)
+		_words.merge(YardWords.TXT)
+		_words.merge(StreetWords.TXT)
+	return _words
+
 func text(k:String) -> String:
-	return Words.TXT.get(k,[k,k])[0 if s.lang=='ar' else 1]
+	var pair:Array=words().get(k,[k,k])
+	return pair[0 if s.lang=='ar' else 1]
 
 func panel(c:Color,r:int) -> StyleBoxFlat:
 	var b:=StyleBoxFlat.new()
@@ -59,7 +83,10 @@ func panel(c:Color,r:int) -> StyleBoxFlat:
 func rect(pos:Vector2,wh:Vector2,c:Color,r:int=22) -> void:
 	draw_style_box(panel(c,r),Rect2(pos-wh*0.5,wh))
 
-func label(id:String,t:String,pos:Vector2,w:float,px:int=22,c:Color=CREAM) -> void:
+func fade(c:Color,a:float) -> Color:
+	return Color(c.r,c.g,c.b,c.a*a)
+
+func label(id:String,t:String,pos:Vector2,w:float,px:int=22,c:Color=CREAM,wrap:bool=false,h:float=0.0) -> void:
 	if not labels.has(id):
 		var l:=Label.new()
 		l.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -73,9 +100,10 @@ func label(id:String,t:String,pos:Vector2,w:float,px:int=22,c:Color=CREAM) -> vo
 	ui.visible=true
 	ui.text=t
 	ui.text_direction=Control.TEXT_DIRECTION_AUTO
+	ui.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
 	ui.add_theme_font_size_override('font_size',px)
 	ui.add_theme_color_override('font_color',c)
-	ui.size=Vector2(w,px*2.0)
+	ui.size=Vector2(w,h if h>0.0 else px*2.0)
 	ui.position=pos-ui.size*0.5
 
 func hit(id:String,pt:Vector2,wh:Vector2) -> void:
@@ -87,10 +115,10 @@ func pill(id:String,t:String,pt:Vector2,w:float,active:bool=false) -> void:
 	rect(pt,wh,GOLD if active else Color('26483f'),30)
 	label(id,t,pt,w-14,23,INK if active else CREAM)
 
-func round_key(id:String,t:String,pt:Vector2,rad:float,active:bool=false) -> void:
+func round_key(id:String,t:String,pt:Vector2,rad:float,active:bool=false,tint:Color=GOLD) -> void:
 	hit(id,pt,Vector2.ONE*(rad*2+4))
 	var on:=active or fingers.values().has(id)
-	draw_circle(pt,rad,GOLD if on else Color('092522c9'),true,-1,true)
+	draw_circle(pt,rad,tint if on else Color('092522c9'),true,-1,true)
 	draw_arc(pt,rad-2,0,TAU,56,CREAM if on else Color('ffefbc99'),2,true)
 	label(id,t,pt,2*rad-6,22 if rad>52 else 19,INK if on else CREAM)
 
@@ -98,6 +126,81 @@ func reset() -> void:
 	stick=Vector2.ZERO
 	fingers.clear()
 	origin=Vector2.ZERO
+	replay_ms=-100000
+
+# ---- state helpers -------------------------------------------------------------------
+
+# 0 = open surface (garden and lagoon), 2/5/6 = house, yard, street rooms. Depths and nest count as 0 here.
+func zone_now() -> int:
+	return 0 if s.inside or s.deep else int(s.zone)
+
+func map_layer() -> String:
+	return 'field' if s.inside else A.layer(s)
+
+func area_name() -> String:
+	if s.deep: return 'deep'
+	if s.inside: return 'burrow'
+	if int(s.zone)!=0: return String(A.NAMES[int(s.zone)])
+	return 'waters' if s.p.x>33 else ('rain' if s.rain() else 'garden')
+
+func visited(z:int) -> bool:
+	return s.atlas.visited.has(z) or s.atlas.visited.has(str(z))
+
+func regions_seen() -> int:
+	var n:=0
+	for z in range(1,7): if visited(z): n+=1
+	return n
+
+func ends_n() -> int:
+	return (s.street.get('ends',[]) as Array).size()
+
+func pending_ending() -> bool:
+	var n:=ends_n()
+	if int(s.atlas.ack)>n: s.atlas.ack=n
+	return n>int(s.atlas.ack)
+
+func dismiss_ending() -> void:
+	if pending_ending():
+		s.atlas.ack=ends_n()
+		s.dirty=true
+	ending_seen=-1
+
+# Replay keeps the world and only resets the three street goals. The first tap arms, the second confirms.
+func replay_goals() -> void:
+	var now:=Time.get_ticks_msec()
+	if now-replay_ms>ARM_MS:
+		replay_ms=now
+		get_tree().create_timer(ARM_MS/1000.0+0.1).timeout.connect(queue_redraw)
+		return
+	replay_ms=-100000
+	A.Street.reset_goals(s)
+	s.atlas.ack=0
+	ending_seen=-1
+	s.say('replay_on','pop')
+	s.dirty=true
+
+func toggle_pin() -> void:
+	if s.inside: return
+	var key:=map_layer()
+	if s.pin.has(key): s.pin.erase(key)
+	else: s.pin[key]=s.p
+	s.dirty=true
+
+# Keys handled here, never forwarded to Main. Returns true when consumed.
+func local(key:String) -> bool:
+	match key:
+		'ending_ok': dismiss_ending()
+		'replay': replay_goals()
+		'pin': toggle_pin()
+		_: return false
+	queue_redraw()
+	return true
+
+func guidance_key() -> String:
+	if s.inside or s.deep or pending_ending(): return ''
+	if int(s.zone)==0 and not visited(2): return ''
+	var k:=A.objective(s)
+	return '' if k=='obj_full' else k
 
 func _input(e:InputEvent) -> void:
 	if e is InputEventScreenTouch:
@@ -108,7 +211,7 @@ func _input(e:InputEvent) -> void:
 		for key:String in centers:
 			if centers[key].has_point(e.position):
 				fingers[e.index]=key
-				command.emit(key)
+				if not local(key): command.emit(key)
 				return
 		if mode!='play': return
 		if ((s.lefty and e.position.x>size.x*0.54) or (not s.lefty and e.position.x<size.x*0.46)) and not fingers.values().has('stick'):
@@ -127,10 +230,194 @@ func _input(e:InputEvent) -> void:
 			KEY_Z: command.emit('zoom')
 			KEY_C: command.emit('sneak')
 			KEY_F: command.emit('buddy')
+			KEY_X: local('ending_ok')
 			KEY_ESCAPE,KEY_M: command.emit('book')
 			KEY_ENTER: command.emit('slot0' if mode=='title' else 'back')
 			KEY_F6: command.emit('weather')
 			KEY_F7: command.emit('advance')
+
+# ---- drawing -------------------------------------------------------------------------
+
+func draw_title() -> void:
+	var mid:=size*0.5
+	draw_rect(Rect2(Vector2.ZERO,size),Color('09221c33'))
+	var center:=Vector2(safe.x+244,mid.y)
+	rect(center,Vector2(482,596),Color('092320ec'),46)
+	for i in 2: draw_line(center+Vector2(-143+i*183,-258),center+Vector2(-40+i*183,-258),Color('9abc83'),2,true)
+	for j in 3: draw_circle(center+Vector2(0,-268+10*j),4.8 if j!=1 else 3.4,GOLD)
+	label('title',text('title'),center+Vector2(0,-200),460,54,GOLD)
+	label('sub',text('sub'),center+Vector2(0,-143),430,30,CREAM)
+	for i in 6:
+		draw_circle(center+Vector2(-60+i*24,-103),4.4,ZONE_COLORS[i+1],true,-1,true)
+	for i in 2:
+		var dir:=-1.0 if i==0 else 1.0
+		draw_line(center+Vector2(dir*84,-103),center+Vector2(dir*176,-103),Color('9abc83aa'),2,true)
+	label('tagline',text('tagline'),center+Vector2(0,-70),430,19,JADE)
+	pill('ar','العربية',center+Vector2(-82,-14),150,s.lang=='ar')
+	pill('en','English',center+Vector2(82,-14),150,s.lang=='en')
+	name_edit.position=center+Vector2(-155,42)
+	for i in slot_names.size():
+		var slot:String=slot_names[i]
+		var t:String=text('slot')+' '+str(i+1)+'   ·   '+(text('broken') if slot=='!' else (text('new') if slot=='' else text('resume')+'  '+slot))
+		pill('slot'+str(i),t,center+Vector2(0,150+78*i),392,i==0)
+	label('foot',text('foot'),center+Vector2(0,272),400,15,Color('9cf5ca99'))
+
+# Exploration map for the current layer only: tracks, landmarks, gates, pin and player never cross layers.
+func draw_map(map_center:Vector2) -> void:
+	var zone:=zone_now()
+	var layer:=map_layer()
+	var color:=Color('67c5bd45')
+	var anchor:=map_center
+	var unit:=8.4
+	var cells:Dictionary={}
+	var cell_size:=2.0
+	var name_key:='z_surface'
+	if s.deep:
+		unit=7.25
+		cells=s.den.mask
+		name_key='z_cave'
+	elif zone!=0:
+		cells=s.atlas.tracks.get(zone,s.atlas.tracks.get(str(zone),{}))
+		name_key=String(A.NAMES[zone])
+	else:
+		anchor=map_center-Vector2(70,0)
+		unit=3.36
+		cells=s.surface_trail
+		cell_size=3.0
+	rect(map_center,Vector2(416,354),Color('21453c'))
+	if zone!=0:
+		draw_rect(Rect2(anchor-ROOM_BOX*unit,ROOM_BOX*2.0*unit),Color('2a5549'))
+		draw_rect(Rect2(anchor-ROOM_BOX*unit,ROOM_BOX*2.0*unit),fade(ZONE_COLORS[zone],0.5),false,2.0)
+	for i in range(-3,4):
+		draw_line(map_center+Vector2(-207,i*50),map_center+Vector2(207,i*50),Color('ffffff13'))
+		draw_line(map_center+Vector2(i*50,-176),map_center+Vector2(i*50,176),Color('ffffff13'))
+	for cell:Vector2i in cells:
+		var q:Vector2=(Vector2(cell)+Vector2.ONE*0.5)*cell_size
+		draw_circle(anchor+q*unit,unit*cell_size*0.81,color,true,-1,true)
+	var landmarks:Dictionary={}
+	if s.deep: landmarks=W.D.SPOTS
+	elif zone!=0: landmarks=A.ROOMS[zone].SPOTS
+	else: landmarks={'home':W.HOME,'threads':W.WEB,'stem':W.STEM,'vista':W.RAMP_END,'found':W.CAP,'pond':W.POOL,'biscuit':W.COOKIE,'echo':W.CRYSTAL,'rivals':W.RED,'shore':W.L.DOCK,'island':W.L.CENTER,'north':W.L.ROOT,'sanctuary':W.L.REFUGE,'east':W.L.BANK,'lake_cave':W.D.LAKE}
+	if s.deep:
+		for r:Rect2 in W.D.SOLID:
+			var near:=false
+			for cell:Vector2i in cells:
+				if r.grow(3.0).has_point(Vector2(cell)*2.0):
+					near=true
+					break
+			if near: draw_rect(Rect2(anchor+r.position*unit,r.size*unit),Color('112d30'))
+		if s.known.has('d_gate') and not s.den.opened: draw_line(anchor+Vector2(-13,-58),anchor+Vector2(13,-58),GOLD,5)
+	elif zone==0 and s.known.has('lake'):
+		var loc:=anchor+W.L.CENTER*unit
+		draw_circle(loc,47,Color('26777d'))
+		if s.known.has('island'): draw_circle(loc,15,Color('7b9d66'))
+		if s.known.has('branch') or s.known.has('red_help'): draw_line(loc,loc+Vector2(49,0),GOLD,4)
+		if s.known.has('north'): draw_line(loc,loc-Vector2(0,50),JADE,4)
+	for k:String in landmarks:
+		if (k=='home' and zone==0 and not s.deep) or s.known.has(k):
+			var at:Vector2=anchor+Vector2(landmarks[k])*unit
+			if k in ['home','d_shaft','d_west','d_east','lake_cave','echo']:
+				draw_circle(at,8,JADE)
+				draw_circle(at,4,INK)
+			else: draw_circle(at,5,GOLD)
+	if zone==0 and (s.known.has('a_sound') or s.atlas.bell!=''):
+		var bell_at:Vector2=anchor+(A.VALVE if s.deep else A.BELL)*unit
+		draw_arc(bell_at,7,0,TAU,20,GOLD,2,true)
+		if s.atlas.bell!='': draw_circle(bell_at,3,GOLD)
+	var gz:int=1 if s.inside else A.gate_zone(s)
+	var gi:=0
+	for g:Array in A.GATES.get(gz,[]):
+		if not s.atlas.seen.has(str(gz)+String(g[0])): continue
+		var gp:Vector2=anchor+Vector2(g[1])*unit
+		var gc:Color=ZONE_COLORS[int(g[2])]
+		draw_circle(gp,10,Color('0b2421cc'),true,-1,true)
+		draw_arc(gp,9,0,TAU,24,gc,3,true)
+		draw_circle(gp,3.2,gc)
+		label('gate'+str(gi),text(String(g[0])),gp+Vector2(0,-21),96,15,gc)
+		gi+=1
+	var player:=anchor+(W.HOME if s.inside else s.p)*unit
+	draw_arc(player,11,0,TAU,36,Color.WHITE,3,true)
+	draw_line(player,player+Vector2.UP.rotated(-bearing)*19,Color.WHITE,3,true)
+	if s.pin.has(layer):
+		var pos:Vector2=anchor+Vector2(s.pin[layer])*unit
+		draw_line(pos,pos+Vector2(0,-22),Color('ff928b'),4)
+		draw_circle(pos+Vector2(0,-22),6,Color('ff928b'))
+	label('maptitle',text(name_key),map_center+Vector2(0,-166),380,17,Color('9cf5ca'))
+	if not s.inside: pill('pin',text('unpin' if s.pin.has(layer) else 'pin'),size*0.5+Vector2(-395,-250),164)
+
+func draw_progress(mid:Vector2) -> void:
+	var y:=mid.y-141.0
+	for i in 6:
+		var on:=visited(i+1)
+		var c:Color=ZONE_COLORS[i+1]
+		draw_circle(Vector2(mid.x-30+22*i,y),6,c if on else Color('ffffff22'),true,-1,true)
+		if on: draw_arc(Vector2(mid.x-30+22*i,y),8.5,0,TAU,20,fade(c,0.5),1.5,true)
+	var n:=ends_n()
+	for i in 3:
+		var at:=Vector2(mid.x+125+22*i,y)
+		var pts:=PackedVector2Array([at+Vector2(0,-8),at+Vector2(7,0),at+Vector2(0,8),at+Vector2(-7,0)])
+		draw_colored_polygon(pts,GOLD if i<n else Color('ffffff22'))
+	if n>=3:
+		var armed:=Time.get_ticks_msec()-replay_ms<=ARM_MS
+		var pt:=Vector2(mid.x+345,y)
+		hit('replay',pt,Vector2(280,40))
+		rect(pt,Vector2(280,36),GOLD if armed else Color('26483f'),18)
+		label('replay',text('replay_sure' if armed else 'replay'),pt,268,16 if armed else 19,INK if armed else GOLD)
+	else:
+		label('prog',text('p_regions')+'  '+str(regions_seen())+'/6     '+text('p_roads')+'  '+str(n)+'/3',Vector2(mid.x+345,y),280,17,JADE)
+
+func draw_ending(el:int) -> void:
+	var a:=minf(1.0,el/400.0)*clampf((ENDING_MS-el)/900.0,0.0,1.0)
+	var n:=ends_n()
+	var e:String=String(s.street.ends[n-1])
+	var c:=Vector2(size.x*0.5,size.y*0.5-30)
+	var w:=minf(620.0,size.x-2*safe.x-300.0)
+	rect(c,Vector2(w,184),fade(Color('092320'),0.93*a),34)
+	draw_line(c+Vector2(-w*0.5+34,-91),c+Vector2(w*0.5-34,-91),fade(GOLD,a),3,true)
+	for i in 3:
+		var at:=c+Vector2(-w*0.5+34+22*i,-64)
+		var pts:=PackedVector2Array([at+Vector2(0,-8),at+Vector2(7,0),at+Vector2(0,8),at+Vector2(-7,0)])
+		draw_colored_polygon(pts,fade(GOLD if i<n else Color('ffffff33'),a))
+	label('end_tag',text('end_tag'),c+Vector2(0,-64),180,17,fade(JADE,a))
+	var btn:=c+Vector2(w*0.5-82,-64)
+	hit('ending_ok',btn,Vector2(120,42))
+	rect(btn,Vector2(112,36),fade(GOLD,a),18)
+	label('end_go',text('end_go'),btn,104,18,fade(INK,a))
+	label('end_title',text('end_'+e),c+Vector2(0,-28),w-40,32,fade(GOLD,a))
+	label('end_desc',text('st_'+e),c+Vector2(0,24),w-64,18,fade(CREAM,a),true,58)
+	label('end_next',text('end_all' if n>=3 else 'end_more'),c+Vector2(0,72),w-64,16,fade(JADE,a))
+
+func draw_notice(x:float,w:float) -> void:
+	var t:=text(s.notice)
+	var inner:=w-44.0
+	var px:=20
+	var lines:=1
+	var wide:float=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+	if wide>inner:
+		px=18
+		wide=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+		lines=maxi(2,ceili(wide*1.08/inner))
+		if lines>2:
+			px=16
+			wide=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+			lines=mini(3,maxi(2,ceili(wide*1.08/inner)))
+	var h:=maxf(61.0,lines*px*1.4+30.0)
+	var cy:=safe.y+5.5+h*0.5
+	rect(Vector2(x,cy),Vector2(w,h),Color('09221ed9'),27 if lines==1 else 24)
+	label('notice',t,Vector2(x,cy),inner,px,CREAM,lines>1,h-16.0 if lines>1 else 0.0)
+
+func draw_goal(x:float,w:float) -> void:
+	var key:=guidance_key()
+	if key=='': return
+	var t:=text(key)
+	var wide:float=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
+	var px:=maxi(13,mini(17,floori(17.0*(w-60.0)/maxf(1.0,wide))))
+	var bw:=minf(w,F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+62.0)
+	var cy:=safe.y+27
+	rect(Vector2(x,cy),Vector2(bw,38),Color('09221eaa'),19)
+	var d:=Vector2(x-bw*0.5+19,cy)
+	draw_colored_polygon(PackedVector2Array([d+Vector2(0,-6),d+Vector2(5,0),d+Vector2(0,6),d+Vector2(-5,0)]),GOLD)
+	label('goal',t,Vector2(x+10,cy),bw-44,px,Color('9cf5cae6'))
 
 func _draw() -> void:
 	if not s: return
@@ -141,72 +428,14 @@ func _draw() -> void:
 	var right:=size.x-safe.x
 	var bottom:=size.y-safe.y
 	if mode=='title':
-		draw_rect(Rect2(Vector2.ZERO,size),Color('09221c33'))
-		var center:=Vector2(safe.x+244,mid.y)
-		rect(center,Vector2(482,596),Color('092320ec'),46)
-		for i in 2: draw_line(center+Vector2(-143+i*183,-238),center+Vector2(-40+i*183,-238),Color('9abc83'),2,true)
-		for j in 3: draw_circle(center+Vector2(0,-248+10*j),4.8 if j!=1 else 3.4,GOLD)
-		label('title',text('title'),center+Vector2(0,-172),460,52,GOLD)
-		label('sub',text('sub'),center+Vector2(0,-112),430,21,JADE)
-		pill('ar','العربية',center+Vector2(-82,-41),150,s.lang=='ar')
-		pill('en','English',center+Vector2(82,-41),150,s.lang=='en')
-		name_edit.position=center+Vector2(-155,17)
-		for i in slot_names.size():
-			var slot:String=slot_names[i]
-			var t:String=text('slot')+' '+str(i+1)+'   ·   '+(text('broken') if slot=='!' else (text('new') if slot=='' else text('resume')+'  '+slot))
-			pill('slot'+str(i),t,center+Vector2(0,128+81*i),392,i==0)
+		draw_title()
 		return
 	if mode=='book':
 		draw_rect(Rect2(Vector2.ZERO,size),Color('031414aa'))
 		rect(mid,Vector2(1030,622),DARK,42)
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(63,-255),424,27,GOLD)
 		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-253),180)
-		var map_center:=mid+Vector2(-264,-12)
-		rect(map_center,Vector2(416,354),Color('21453c'))
-		for i in range(-3,4):
-			draw_line(map_center+Vector2(-207,i*50),map_center+Vector2(207,i*50),Color('ffffff13'))
-			draw_line(map_center+Vector2(i*50,-176),map_center+Vector2(i*50,176),Color('ffffff13'))
-		var color:=Color('67c5bd45')
-		var anchor:=map_center if s.deep else map_center-Vector2(70,0)
-		var unit:=7.25 if s.deep else 3.36
-		var cells:Dictionary=s.den.mask if s.deep else s.surface_trail
-		var cell_size:=2.0 if s.deep else 3.0
-		for cell:Vector2i in cells:
-			var q:Vector2=(Vector2(cell)+Vector2.ONE*0.5)*cell_size
-			draw_circle(anchor+q*unit,unit*cell_size*0.81,color,true,-1,true)
-		var landmarks:Dictionary={'home':W.HOME,'threads':W.WEB,'stem':W.STEM,'vista':W.RAMP_END,'found':W.CAP,'pond':W.POOL,'biscuit':W.COOKIE,'echo':W.CRYSTAL,'rivals':W.RED,'shore':W.L.DOCK,'island':W.L.CENTER,'north':W.L.ROOT,'sanctuary':W.L.REFUGE,'east':W.L.BANK,'lake_cave':W.D.LAKE}
-		if s.deep:
-			landmarks=W.D.SPOTS
-			for r:Rect2 in W.D.SOLID:
-				var near:=false
-				for cell:Vector2i in cells:
-					if r.grow(3.0).has_point(Vector2(cell)*2.0):
-						near=true
-						break
-				if near: draw_rect(Rect2(anchor+r.position*unit,r.size*unit),Color('112d30'))
-			if s.known.has('d_gate') and not s.den.opened: draw_line(anchor+Vector2(-13,-58),anchor+Vector2(13,-58),GOLD,5)
-		elif s.known.has('lake'):
-			var loc:=anchor+W.L.CENTER*unit
-			draw_circle(loc,47,Color('26777d'))
-			if s.known.has('island'): draw_circle(loc,15,Color('7b9d66'))
-			if s.known.has('branch') or s.known.has('red_help'): draw_line(loc,loc+Vector2(49,0),GOLD,4)
-			if s.known.has('north'): draw_line(loc,loc-Vector2(0,50),JADE,4)
-		for k:String in landmarks:
-			if k=='home' or s.known.has(k):
-				var at:Vector2=anchor+landmarks[k]*unit
-				if k in ['home','d_shaft','d_west','d_east','lake_cave','echo']:
-					draw_circle(at,8,JADE)
-					draw_circle(at,4,INK)
-				else: draw_circle(at,5,GOLD)
-		var player:=anchor+(W.HOME if s.inside else s.p)*unit
-		draw_arc(player,11,0,TAU,36,Color.WHITE,3,true)
-		draw_line(player,player+Vector2.UP.rotated(-bearing)*19,Color.WHITE,3,true)
-		var layer:='cave' if s.deep else 'field'
-		if s.pin.has(layer):
-			var pos:Vector2=anchor+s.pin[layer]*unit
-			draw_line(pos,pos+Vector2(0,-22),Color('ff928b'),4)
-			draw_circle(pos+Vector2(0,-22),6,Color('ff928b'))
-		if not s.inside: pill('pin',text('unpin' if s.pin.has(layer) else 'pin'),mid+Vector2(-395,-250),164)
+		draw_map(mid+Vector2(-264,-12))
 		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-250),137)
 		label('mapkey',text('mask'),mid+Vector2(-264,187),440,19,JADE)
 		var n:int=s.known.size()
@@ -225,14 +454,16 @@ func _draw() -> void:
 		var info:=text('records')+'  ·  '+str(n)
 		if not s.recap.is_empty(): info=str(snappedf(s.recap.seconds/60.0,.1))+' '+text('recap')+'    /    '+text('stock')+'  +'+str(s.recap.sugar)
 		label('summary',info,mid+Vector2(216,-172),520,22,JADE)
+		draw_progress(mid)
 		pill('menu',text('menu'),mid+Vector2(-385,246),175)
 		pill('switch','English' if s.lang=='ar' else 'العربية',mid+Vector2(-189,246),178)
 		pill('quality',text('light' if s.low_fx else 'detail'),mid+Vector2(19,246),205)
 		pill('back',text('wait'),mid+Vector2(304,246),318,true)
 		return
+	var zone:=zone_now()
 	var status:=safe+Vector2(142,36)
 	rect(status,Vector2(283,74),Color('09221ecc'),28)
-	label('hud',s.ant_name+'   /   '+text('deep' if s.deep else 'burrow' if s.inside else ('waters' if s.p.x>33 else ('rain' if s.rain() else 'garden'))),status+Vector2(0,-12),270,21)
+	label('hud',s.ant_name+'   /   '+text(area_name()),status+Vector2(0,-12),270,21)
 	for i in 2:
 		var start:=status+Vector2(-111+i*117,17)
 		draw_line(start,start+Vector2(105,0),Color('ffffff43'),6,true)
@@ -253,28 +484,28 @@ func _draw() -> void:
 			if reason!='':
 				rect(Vector2(mid.x,bottom-60),Vector2(350,50),DARK)
 				label('thinking',text(reason),Vector2(mid.x,bottom-60),336,20,Color('ff8c78') if reason=='attack' else JADE)
-		var layer:='cave' if s.deep else 'field'
+		var layer:=map_layer()
 		if s.pin.has(layer):
 			var origin_pin:=Vector2(mid.x,safe.y+114)
-			var vec:Vector2=(s.pin[layer]-s.p).rotated(bearing)
+			var vec:Vector2=(Vector2(s.pin[layer])-s.p).rotated(bearing)
 			var forward:=vec.normalized()
 			draw_circle(origin_pin,33,DARK)
 			draw_line(origin_pin-forward*14,origin_pin+forward*15,Color('ff928b'),4,true)
 			for a in [-0.6,0.6]: draw_line(origin_pin+forward*15,origin_pin+forward*15-forward.rotated(a)*13,Color('ff928b'),4,true)
-		var word:=W.Buddy.prompt(s)
-		if word!='': pill('buddy',text(word),Vector2(mid.x,bottom-153),262,true)
-		var wi:=s.nearest_worker()
-		if wi>=0:
-			var wkr:Dictionary=s.workers[wi]
-			var pos:=Vector2(mid.x,bottom-61)
-			rect(pos,Vector2(418,79),Color('09221edb'),26)
-			label('brain',text('worker')+' '+str(wi+1)+'    ·    '+text('ai_'+W.Brains.reason(wkr)),pos-Vector2(0,15),399,21,JADE)
-			label('nature',text('bold' if wkr.get('c',1.0)<1.0 else 'careful'),pos+Vector2(0,16),397,17,CREAM)
-	if s.ttl>0:
-		var w:=minf(645,size.x-2*safe.x-590)
-		var x:=mid.x+48
-		rect(Vector2(x,safe.y+36),Vector2(w,61),Color('09221ed9'),27)
-		label('notice',text(s.notice),Vector2(x,safe.y+36),w-12,20)
+		if zone==0 and not s.deep:
+			var word:=W.Buddy.prompt(s)
+			if word!='': pill('buddy',text(word),Vector2(mid.x,bottom-153),262,true)
+			var wi:=s.nearest_worker()
+			if wi>=0:
+				var wkr:Dictionary=s.workers[wi]
+				var pos:=Vector2(mid.x,bottom-61)
+				rect(pos,Vector2(418,79),Color('09221edb'),26)
+				label('brain',text('worker')+' '+str(wi+1)+'    ·    '+text('ai_'+W.Brains.reason(wkr)),pos-Vector2(0,15),399,21,JADE)
+				label('nature',text('bold' if wkr.get('c',1.0)<1.0 else 'careful'),pos+Vector2(0,16),397,17,CREAM)
+	var nw:=minf(645,size.x-2*safe.x-590)
+	var nx:=mid.x+48
+	if s.ttl>0: draw_notice(nx,nw)
+	else: draw_goal(nx,nw)
 	if s.cargo!='' or s.inside:
 		rect(status+Vector2(-42,69),Vector2(188,42),Color('09221eca'))
 		label('cargo',text(s.cargo) if s.cargo!='' else text('stock')+'   '+str(s.stocks),status+Vector2(-42,69),183,20,GOLD)
@@ -282,8 +513,17 @@ func _draw() -> void:
 	draw_circle(base,85,Color('0a231e66'),true,-1,true)
 	draw_arc(base,84,0,TAU,64,Color('fffbee77'),2,true)
 	draw_circle(base+stick*61,34,Color('ffefbbc4'),true,-1,true)
-	var a:=s.action()
-	round_key('use',text('look') if a=='look' else text(a),Vector2(safe.x+105 if s.lefty else right-105,bottom-112),64,a!='look' or s.sense)
+	var act:=s.action()
+	var tint:Color=ZONE_COLORS[GATE_DEST[act]] if GATE_DEST.has(act) else GOLD
+	round_key('use',text('look') if act=='look' else text(act),Vector2(safe.x+105 if s.lefty else right-105,bottom-112),64,act!='look' or s.sense,tint)
 	round_key('bite',text('bite'),Vector2(safe.x+229 if s.lefty else right-229,bottom-65),47)
 	round_key('run',text('run'),Vector2(safe.x+217 if s.lefty else right-217,bottom-183),49)
-	if a!='look': round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-244),49,s.sense)
+	if act!='look': round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-244),49,s.sense)
+	if pending_ending():
+		var n:=ends_n()
+		if ending_seen!=n:
+			ending_seen=n
+			ending_ms=Time.get_ticks_msec()
+		var el:=Time.get_ticks_msec()-ending_ms
+		if el>=ENDING_MS: dismiss_ending()
+		else: draw_ending(el)

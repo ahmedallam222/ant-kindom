@@ -361,6 +361,11 @@ func _initialize() -> void:
 	# view
 	var t0:=Time.get_ticks_msec()
 	var land:=Land.new()
+	# The view needs only Land's mesh factory. Own the preallocated nodes without building a second landscape.
+	for entry:Dictionary in land.get_property_list():
+		if int(entry.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var node:Variant=land.get(entry.name)
+			if node is Node and node.get_parent()==null: land.add_child(node)
 	var view:=View.new()
 	root.add_child(view)
 	view.build(land)
