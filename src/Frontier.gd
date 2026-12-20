@@ -3,6 +3,11 @@ const A=preload('res://src/Atlas.gd')
 const VIEWS={2:preload('res://src/HouseView.gd'),5:preload('res://src/YardView.gd'),6:preload('res://src/StreetView.gd')}
 const COLORS={1:'93de81',2:'ffbf64',3:'65ece6',4:'94a2ff',5:'ee8c49',6:'ff8bac'}
 var rooms:Dictionary={}
+# A cache owns presentation only. Atlas and World remain alive across eviction.
+var recent:Array[int]=[]
+var builds:=0
+var evictions:=0
+var budget:=-1
 var entrances:Dictionary={}
 var lamps:Array=[]
 var bell_parts:Array=[]
@@ -72,8 +77,31 @@ void fragment(){
 	highlight.light_energy=.54
 	highlight.visible=false
 
+func trim(max_rooms:int)->void:
+	while recent.size()>max_rooms:
+		var z:int=recent[0]
+		if z==current: break
+		recent.pop_front()
+		var room:Node3D=rooms[z]
+		room.visible=false
+		# Drop all references first; a second transition can occur before frame end.
+		for i in range(map_points.size()-1,-1,-1):
+			if map_points[i][2]==z: map_points.remove_at(i)
+		pads.erase(z)
+		entrances.erase(z)
+		skies.erase(z)
+		rooms.erase(z)
+		room.queue_free()
+		evictions+=1
+
+func discard_hidden()->void:
+	trim(0 if current==0 else 1)
+
 func get_room(z:int)->Node3D:
+	recent.erase(z)
+	recent.append(z)
 	if not rooms.has(z):
+		builds+=1
 		var view:Node3D=VIEWS[z].new()
 		add_child(view)
 		view.build(ground)
@@ -167,10 +195,13 @@ func markers(z:int,c:Node3D)->void:
 
 func sync(s:Variant,t:float,cam:Camera3D,ui:Variant)->void:
 	var z:int=s.zone
-	if current!=z:
+	var cap:=(0 if z==0 else 1)+(0 if s.low_fx or s.inside or s.deep or s.atlas.sea.active else 1)
+	if current!=z or budget!=cap:
+		budget=cap
 		if rooms.has(current): rooms[current].visible=false
 		current=z
 		if z!=0: get_room(z).visible=true
+		trim(cap)
 	film.visible=not s.low_fx
 	if film.visible:
 		film.material.set_shader_parameter('tone',Vector3(.96,1.01,1.04) if s.deep else Vector3(1.015,1.0,.99))

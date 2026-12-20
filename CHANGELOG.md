@@ -1,3 +1,9 @@
+# 07G · خطوات على اللحاء وذاكرة المشاهد
+
+تسلّق الساق غرب العش، وراقب حركة الأرجل وانحناء النباتات. جرّب السباحة والعبّارة في المطر، وارجع للضفة بعد الغوص.
+
+Walk the slope, circle the branch and cross the lagoon in rain. Remote room views are released without resetting progress.
+
 # 07F · Storm fruit
 
 Event schedules per new save, local warnings, persistent cup leaves, saved dew use, rain-sensitive bark, GL timing probe and 07E migration checks.

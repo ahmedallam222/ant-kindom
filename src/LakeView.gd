@@ -1,5 +1,6 @@
 extends Node3D
-# LakeView v0.2: lagoon graphics. API: build(); sync(t,boat,frog,aim,phase,stage,bridge,fruit,rain)
+# LakeView v0.3: lagoon graphics. API: build(); sync(t,boat,frog,aim,phase,stage,bridge,fruit,rain); respond(t,hero,speed,e); quiet()
+const WaterWake=preload('res://src/WaterWake.gd')
 const ZONES:Array[Vector3]=[Vector3(39.8,0,6.7),Vector3(69,0,3.4),Vector3(54,-15,3.6),Vector3(42,12,3.4),Vector3(54,0,2.8)] # x,z,radius
 const STATIC_SH:="""shader_type spatial;
 render_mode cull_disabled;
@@ -12,29 +13,6 @@ float grain=fract(sin(dot(floor(loc.xz*48.),vec2(15.1,11.7)))*439.1);
 float patch=.84+.09*sin(loc.x*3.+cos(loc.z*2.))+.08*cos(loc.z*8.+loc.x*5.1);
 if(loc.y<.26){c*=patch+grain*.2;}
 ALBEDO=c;ROUGHNESS=.67;float f=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);EMISSION=c*(.05+gl*.36)+c*f*.13;}"""
-const WATER_SH:="""shader_type spatial;
-render_mode cull_disabled;
-uniform vec2 boat=vec2(54.,5.);uniform vec2 aim=vec2(0.);uniform float aim_a=0.;uniform float rainv=0.;
-varying vec3 wp;
-float rip(vec2 p,float k){float d=length(wp.xz-p);return sin(d*8.-TIME*5.)*exp(-d*k);}
-void vertex(){wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;VERTEX.y+=sin(wp.x*.8+TIME)*.012*cos(wp.z*.7-TIME*.7);wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
-void fragment(){vec2 q=wp.xz-vec2(54.,0.);float r=length(q);if(r>14.)discard;
-float dep=(1.-smoothstep(6.,14.,r))*smoothstep(4.4,8.,r);
-vec3 sh=vec3(.19,.63,.56),dp=vec3(.015,.24,.34);vec3 col=mix(sh,dp,dep);
-float dx=cos(wp.x*1.7+TIME*.8)*.12+cos((wp.x+wp.z)*3.1+TIME*1.3)*.08;float dz=-sin(wp.z*1.3-TIME*.6)*.1+cos((wp.x-wp.z)*2.7-TIME)*.08;
-float rv=rip(boat,.5)*.5+rip(aim,.35)*aim_a;
-vec2 g=wp.xz*1.6;vec2 id=floor(g);vec2 f=fract(g)-.5;float h=fract(sin(dot(id,vec2(12.9,78.2)))*4375.5);float ph=fract(TIME*.9+h);
-float rr=smoothstep(.04,0.,abs(length(f-(vec2(fract(h*7.3),fract(h*3.1))-.5)*.5)-ph*.45))*(1.-ph)*rainv;
-vec3 n=normalize(vec3(dx+rv*.1+rr*.3,1.,dz+rv*.1));NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
-float foam=(smoothstep(13.3,14.,r)+1.-smoothstep(4.6,5.5,r))*(.55+.45*sin(r*9.+atan(q.y,q.x)*7.+TIME));
-float cau=pow(abs(sin(wp.x*2.3+sin(wp.z*1.9+TIME*.7)*2.+TIME*.5)*sin(wp.z*2.1+sin(wp.x*1.7-TIME*.6)*2.)),6.);
-float fr=pow(1.-clamp(dot(n,vec3(0.,1.,0.))*.3+.7*clamp(dot(NORMAL,VIEW),0.,1.),0.,1.),3.);
-float edge=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
-float dap=.5+.5*sin(wp.x*.66+sin(wp.z*.82+TIME*.12))*cos(wp.z*1.3+wp.x*.5);
-col=mix(col*mix(.74,1.03,dap),vec3(.42,.68,.78),edge*.63);
-col*=.67+.33*smoothstep(1.25,1.75,distance(boat,wp.xz));
-ALBEDO=col;ROUGHNESS=.19;SPECULAR=.38;ALPHA=mix(.6,.94,dep)*(1.-smoothstep(13.5,14.,r));
-EMISSION=col*.065+vec3(.7,1.,.95)*(cau*.18*(1.-dep*.5)+foam*.23+rv*.06+rr*.4)+vec3(.55,.85,1.)*fr*.22;}"""
 const SPARK_SH:="""shader_type spatial;
 render_mode unshaded,blend_add,depth_draw_never,cull_disabled;
 uniform float mode=0.;varying vec4 col;
@@ -141,6 +119,10 @@ var ring_mat:StandardMaterial3D
 var pearl:Node3D
 var halo:MeshInstance3D
 var rainm:MeshInstance3D
+var wk:=WaterWake.new()
+var rain_k:=0.0
+var rain_t:=-1.0
+var struck:=false
 
 func R(a:float,b:float) -> float: return rng.randf_range(a,b)
 func CL(a:String,b:String) -> Color: return Color(a).lerp(Color(b),rng.randf())
@@ -390,7 +372,7 @@ func build() -> void:
 	rng.seed=424242
 	mkstatic();mkferry();mkfrog();mkfx()
 	var pl:=PlaneMesh.new();pl.size=Vector2(29,29);pl.subdivide_width=12;pl.subdivide_depth=12
-	wmat=sm(WATER_SH)
+	wmat=sm(WaterWake.SHADER)
 	water=mi(self,pl,wmat,Vector3(54,.065,0))
 	water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -417,8 +399,12 @@ func sync(t:float,boat:Vector2,frog:Vector2,aim:Vector2,phase:String,stage:float
 	for l in lids:
 		l.visible=closed>.05;l.scale=Vector3(1.03,closed*1.03,1.03)
 	throat.scale=Vector3(1.3,1.0,1.4)*th
-	wmat.set_shader_parameter('boat',boat);wmat.set_shader_parameter('aim',aim);wmat.set_shader_parameter('aim_a',amp);wmat.set_shader_parameter('rainv',1.0 if rain else 0.0)
+	wmat.set_shader_parameter('boat',boat);wmat.set_shader_parameter('aim',aim);wmat.set_shader_parameter('aim_a',amp)
 	var warn:=phase=="warn";var strike:=phase=="strike"
+	if strike and stage>.45 and not struck:
+		struck=true
+		wk.splash(aim,t)
+	elif not strike: struck=false
 	ring_m.visible=warn or strike;disc_m.visible=ring_m.visible
 	var rp:=Vector3(aim.x,.27,aim.y)
 	ring_m.position=rp;disc_m.position=rp
@@ -443,3 +429,51 @@ func sync(t:float,boat:Vector2,frog:Vector2,aim:Vector2,phase:String,stage:float
 		var l:=a.distance_to(p)
 		tongue.position=(a+p)*.5;tongue.quaternion=Quaternion(Vector3.UP,a.direction_to(p) if l>.01 else Vector3.FORWARD)
 		tongue.scale=Vector3(1,maxf(l,.01),1);tip.position=p
+
+# Water response. e: riding,boat,rain,light(0..1),sun_dir,sun_col,sky_t,sky_h,low,pearl(Vector3 or null),lamp,carried,night_k set here.
+# Call after sync() every frame the lake is shown. Gaps, teleports and hidden frames clear the ring history by themselves.
+func respond(t:float,hero:Vector2,speed:float,e:Dictionary) -> void:
+	var low:bool=e.get('low',false)
+	var boat:Vector2=e.get('boat',hero)
+	var cut:=wk.update(t,hero,speed,e.get('riding',false),boat,low,e.get('swimming',false))
+	var dt:=t-rain_t
+	var want:=1.0 if e.get('rain',false) else 0.0
+	if rain_t<0.0 or dt<0.0 or dt>.35 or cut: rain_k=want
+	else: rain_k=move_toward(rain_k,want,dt*.45)
+	rain_t=t
+	var light:float=e.get('light',1.0)
+	var night:=1.0-smoothstep(.22,.55,light)
+	var day:=smoothstep(.2,.9,light)*(1.0-.5*rain_k)
+	var sd:Vector3=e.get('sun_dir',Vector3.UP)
+	var sc:Color=e.get('sun_col',Color.BLACK)
+	var st:Color=e.get('sky_t',Color('2f86b2'))
+	var sh:Color=e.get('sky_h',Color('bbdee2'))
+	var k:=.3+.7*day
+	wmat.set_shader_parameter('rainv',rain_k)
+	wmat.set_shader_parameter('sun_dir',sd)
+	wmat.set_shader_parameter('sun_col',Vector3(sc.r,sc.g,sc.b)*day*1.2)
+	wmat.set_shader_parameter('sky_t',Vector3(st.r,st.g,st.b)*k)
+	wmat.set_shader_parameter('sky_h',Vector3(sh.r,sh.g,sh.b)*k)
+	wmat.set_shader_parameter('dayk',day)
+	wmat.set_shader_parameter('night',night)
+	wmat.set_shader_parameter('qual',0.0 if low else 1.0)
+	var lp:=PackedColorArray([Color(0,0,0,0),Color(0,0,0,0),Color(0,0,0,0)])
+	var lc:=PackedColorArray([Color(0,0,0,1),Color(0,0,0,1),Color(0,0,0,1)])
+	var pl:=.12+.88*night
+	if pearl.visible:
+		lp[0]=Color(54,pearl.position.y,0,3.0)
+		lc[0]=Color(1.0*pl,.78*pl,.3*pl,1)
+	if e.get('lamp',false):
+		lp[1]=Color(73,1.04,8,4.0)
+		lc[1]=Color(1.0*pl*1.4,.8*pl*1.4,.35*pl*1.4,1)
+	if e.get('carried',false) and not low:
+		lp[2]=Color(hero.x,.5,hero.y,1.2)
+		lc[2]=Color(1.0*pl*.8,.82*pl*.8,.4*pl*.8,1)
+	wmat.set_shader_parameter('lp',lp)
+	wmat.set_shader_parameter('lc',lc)
+	wk.apply(wmat,t)
+
+func quiet() -> void:
+	wk.reset()
+	rain_t=-1.0
+	struck=false

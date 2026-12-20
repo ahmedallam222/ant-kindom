@@ -21,6 +21,12 @@ class Leg extends RefCounted:
 	var seg_b: MeshInstance3D = null
 	var knee: MeshInstance3D = null
 	var dot: MeshInstance3D = null
+	var group: int = 0
+	var plant: Vector3 = Vector3.ZERO
+	var from: Vector3 = Vector3.ZERO
+	var sw: float = -1.0
+	var foot_l: Vector3 = Vector3.ZERO
+	var tip: Vector3 = Vector3.ZERO
 
 class Feeler extends RefCounted:
 	var p1: Node3D = null
@@ -223,16 +229,26 @@ void fragment() {
 	c *= mix(1.0, 1.1, top);
 	float g = h31(floor(lp * 80.0));
 	c *= 0.97 + 0.06 * g;
+	vec3 q = lp * 150.0;
+	vec3 fr = fract(q) - 0.5;
+	float hh = h31(floor(q) + 7.0);
+	float pit = step(0.8, hh) * (1.0 - smoothstep(0.07, 0.26, length(fr)));
+	float fuzz = pow(1.0 - ndv, 2.2) * smoothstep(0.55, 0.95, hh);
+	float stri = 0.0;
+	if (band == 1) {
+		stri = (0.5 + 0.5 * sin(lp.x * 240.0 + sin(lp.z * 38.0) * 1.4)) * 0.07;
+	}
+	c *= 1.0 - 0.2 * pit - stri;
 	vec3 warm = base_col.rgb * vec3(1.1, 0.72, 0.3) * pow(1.0 - ndv, 2.0) * 0.22;
 	ALBEDO = c;
 	METALLIC = 0.0;
-	ROUGHNESS = clamp(mix(0.15, 0.34, stripe + under * 0.5) + g * 0.04, 0.05, 1.0);
+	ROUGHNESS = clamp(mix(0.15, 0.34, stripe + under * 0.5) + g * 0.04 + pit * 0.3, 0.05, 1.0);
 	SPECULAR = 0.85;
 	CLEARCOAT = 0.7;
 	CLEARCOAT_ROUGHNESS = 0.08;
 	RIM = 0.5;
 	RIM_TINT = 0.6;
-	EMISSION = warm + rim_col.rgb * fres * 0.3 + base_col.rgb * 0.045;
+	EMISSION = warm + rim_col.rgb * fres * 0.3 + base_col.rgb * 0.045 + rim_col.rgb * fuzz * 0.1;
 }
 """
 
@@ -444,6 +460,34 @@ func setup(p_kind: String) -> void:
 	_last_t = -1.0
 
 var paddling:=false
+## Outdoor ground height sampler, Callable(Vector2)->float, set by Main. Empty = flat footing.
+var terrain: Callable = Callable()
+## True while RootView grips the hero to bark; feet then solve in refit() after the transform is set.
+## Optional bark projector set by RootView: Callable(Vector3)->Dictionary {pos, n}, nearest point on the rendered bark.
+var bark_probe: Callable = Callable()
+var _bark_n: Vector3 = Vector3.UP
+var branch: bool = false:
+	set(v):
+		if v != branch:
+			branch = v
+			reset_gait()
+var _footing: bool = false
+var _was_foot: bool = false
+var _foot_ok: bool = false
+var _last_pos: Vector3 = Vector3.ZERO
+var _last_pos_ok: bool = false
+var _dir: Vector3 = Vector3.ZERO
+var _moved: float = 0.0
+var _mspeed: float = 0.0
+var _still: float = 0.0
+var _tilt: Quaternion = Quaternion.IDENTITY
+var _body_lift: float = 0.0
+var _bb0: Basis = Basis.IDENTITY
+var _bob_v: float = 0.0
+var _lunge_v: float = 0.0
+var _lift_v: float = 0.0
+var _ant_probe: float = 0.0
+var _setae_nodes: Array[MeshInstance3D] = []
 # 1/(2r) of the bark under the hero while climbing; bends outer feet down onto the curve.
 var surface_curl:=0.0
 var _water_shadows:Array[MeshInstance3D]=[]
@@ -452,11 +496,22 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 		return
 	var first: bool = _last_t < 0.0
 	var dt: float = 0.0
+	var raw: float = 0.0
 	if not first:
-		dt = clampf(time - _last_t, 0.0, 0.1)
+		raw = time - _last_t
+		dt = clampf(raw, 0.0, 0.1)
 	_last_t = time
+	var foot_mode: bool = _footing and not paddling
+	var fresh: bool = first or raw > 0.35 or raw < 0.0 or foot_mode != _was_foot
+	_was_foot = foot_mode
+	if fresh:
+		reset_gait()
 	var sp: float = maxf(speed, 0.0) / _sc
-	if first:
+	if foot_mode and branch:
+		sp = _mspeed
+	elif foot_mode:
+		_measure(dt)
+	if first or fresh:
 		_spd = sp
 	elif dt > 0.0:
 		_spd = lerpf(_spd, sp, 1.0 - exp(-dt * 12.0))
@@ -472,7 +527,11 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	stride *= kk
 	if paddling: f=.64+minf(_spd*.31,1.75)
 	for shade in _water_shadows: shade.visible=not paddling
-	_phase = fposmod(_phase + f * dt, 1.0)
+	if foot_mode:
+		if not branch:
+			_phase = fposmod(_phase + _moved / _stride, 1.0)
+	else:
+		_phase = fposmod(_phase + f * dt, 1.0)
 	_atime += dt * (1.0 + kk * 0.8)
 	_carry_w = move_toward(_carry_w, 1.0 if carrying else 0.0, dt * 6.0)
 	var cw: float = smoothstep(0.0, 1.0, _carry_w)
@@ -490,18 +549,37 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	var pv := Vector3(0.0, _body_y, -0.1)
 	var yaw: float = sin(_phase * TAU) * 0.04 * kk + sin(tt * 0.7) * 0.015 * (1.0 - kk)
 	var bb: Basis = Basis(Vector3.UP, yaw) * Basis(Vector3(0.0, 0.0, 1.0), roll) * Basis(Vector3(1.0, 0.0, 0.0), pitch)
-	var org: Vector3 = pv - bb * pv + Vector3(0.0, bob, lunge)
-	var body_xf := Transform3D(bb, org)
-	_body.transform = body_xf
-
-	# --- legs
 	var lift: float = _lift * kk
-	for leg in _legs:
-		_update_leg(leg, stride, lift, body_xf)
+	var body_xf: Transform3D
+	_bb0 = bb
+	_bob_v = bob
+	_lunge_v = lunge
+	_lift_v = lift
+	# --- legs: planted in the world on the ground, solved again in refit() on bark
+	if foot_mode:
+		if not branch:
+			var xf: Transform3D = _frame()
+			_foot_step(dt, xf)
+			_fit(dt)
+			body_xf = _body_xf()
+			_body.transform = body_xf
+			_solve_planted(body_xf, xf)
+			_tilt_flat()
+		else:
+			body_xf = _body_xf()
+			_body.transform = body_xf
+	else:
+		var org: Vector3 = pv - bb * pv + Vector3(0.0, bob, lunge)
+		body_xf = Transform3D(bb, org)
+		_body.transform = body_xf
+		for leg in _legs:
+			_update_leg(leg, stride, lift, body_xf)
 
 	# --- head
 	var look: float = sin(tt * 0.8) * 0.12 * (1.0 - kk * 0.7)
 	var hp: float = -0.03 + 0.1 * cw + s2 * 0.02 * kk - chomp * 0.2
+	if foot_mode:
+		hp -= _ant_probe * 0.18
 	_head.rotation = Vector3(hp, look, sin(tt * 0.6) * 0.03)
 
 	# --- mandibles / fangs
@@ -520,8 +598,10 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	_gaster.scale = Vector3(1.0 + br, 1.0 + br, 1.0 - br * 0.6)
 
 	# --- feelers
+	if foot_mode:
+		_probe_ahead(dt)
 	for fe in _feelers:
-		_update_feeler(fe, at)
+		_update_feeler(fe, at, kk)
 
 	# --- cargo
 	if _cargo != null:
@@ -540,6 +620,288 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 		for i in _glints.size():
 			var gsz: float = _glint_size[i] * (0.8 + 0.3 * sin(tt * 3.0 + float(i) * 1.7))
 			_glints[i].scale = Vector3.ONE * gsz
+
+
+# ---------------------------------------------------------------- footing on the ground and on bark
+## Planted feet are fixed in world space while the body moves over them, so a stance foot never skates.
+## A foot steps when the body carries it beyond reach of its rest spot, landing ahead along the real motion.
+## Ground: heights come from `terrain` under every foot, and the body pitches and rolls with the fitted slope.
+## Bark: RootView sets `branch`, the hero transform and `surface_curl`, then calls refit(dt).
+
+func reset_gait() -> void:
+	_foot_ok = false
+	_last_pos_ok = false
+	_dir = Vector3.ZERO
+	_moved = 0.0
+	_mspeed = 0.0
+	_still = 0.0
+	_tilt = Quaternion.IDENTITY
+	_body_lift = 0.0
+	_ant_probe = 0.0
+	for leg in _legs:
+		leg.sw = -1.0
+
+func _frame() -> Transform3D:
+	return global_transform if is_inside_tree() else transform
+
+func _ground_y(w: Vector3, xf: Transform3D) -> float:
+	if terrain.is_valid():
+		return float(terrain.call(Vector2(w.x, w.z)))
+	return xf.origin.y
+
+func _snap(w: Vector3, xf: Transform3D) -> Vector3:
+	if branch:
+		if bark_probe.is_valid():
+			var hit: Dictionary = bark_probe.call(w)
+			return hit.pos as Vector3
+		var l: Vector3 = xf.affine_inverse() * w
+		l.y = -surface_curl * l.x * l.x
+		return xf * l
+	w.y = _ground_y(w, xf)
+	return w
+
+func _measure(dt: float) -> void:
+	var o: Vector3 = _frame().origin
+	if not _last_pos_ok or o.distance_to(_last_pos) > 1.6:
+		_foot_ok = false
+		_last_pos = o
+		_last_pos_ok = true
+		_moved = 0.0
+		return
+	var d: Vector3 = o - _last_pos
+	_moved = d.length()
+	_last_pos = o
+	var dte: float = dt if dt > 0.0005 else 0.0167
+	var k: float = 1.0 - exp(-dte * 14.0)
+	_mspeed = lerpf(_mspeed, _moved / dte / _sc, k)
+	if _moved > 0.0015:
+		_dir = d / _moved if _dir.length() < 0.5 else _dir.lerp(d / _moved, 0.5).normalized()
+		_still = 0.0
+	else:
+		_still += dte
+		if _still > 0.15:
+			_mspeed = lerpf(_mspeed, 0.0, k)
+
+func _foot_step(dt: float, xf: Transform3D) -> void:
+	var inv: Transform3D = xf.affine_inverse()
+	var thr: float = _stride * 0.5
+	var lead: Vector3 = Vector3.ZERO
+	if _dir.length() > 0.5:
+		var dl: Vector3 = inv.basis * _dir
+		dl.y = 0.0
+		if dl.length() > 0.01:
+			lead = dl.normalized() * thr * 0.9 * smoothstep(0.06, 0.6, _spd)
+	var swing: Array[int] = [0, 0]
+	for leg in _legs:
+		if leg.sw >= 0.0:
+			swing[leg.group] += 1
+	var kk: float = clampf(_spd / 0.25, 0.0, 1.0)
+	var dur: float = clampf(0.12 / (1.0 + _spd * 1.2), 0.04, 0.11)
+	var adv: float = minf((dt / dur if dt > 0.0 else 0.0) + _moved / (thr * 2.5), 0.5)
+	var up: Vector3 = xf.basis.y.normalized()
+	for leg in _legs:
+		var rest_l: Vector3 = leg.rest
+		if not _foot_ok:
+			leg.plant = _snap(xf * rest_l, xf)
+			leg.sw = -1.0
+			leg.foot_l = inv * leg.plant
+			continue
+		var tgt: Vector3 = _snap(xf * (rest_l + lead), xf)
+		if leg.sw < 0.0:
+			leg.plant = _snap(leg.plant, xf)
+			var pl: Vector3 = inv * leg.plant
+			var err: float = Vector2(pl.x - rest_l.x, pl.z - rest_l.z).length()
+			var stretch: bool = pl.distance_to(_body.transform * leg.hip) > (leg.a + leg.b) * 0.86
+			var due: bool = err > thr or (_still > 0.3 and err > 0.045)
+			var down: int = _legs.size() - swing[0] - swing[1]
+			if (due and swing[1 - leg.group] == 0) or ((stretch or err > thr * 1.7) and down > 3):
+				leg.sw = 0.0
+				leg.from = leg.plant
+				swing[leg.group] += 1
+		if leg.sw >= 0.0:
+			leg.sw = minf(leg.sw + adv, 1.0)
+			var u: float = leg.sw
+			var e: float = u * u * (3.0 - 2.0 * u)
+			var base: Vector3 = _snap(leg.from.lerp(tgt, e), xf)
+			var w: Vector3 = base + up * sin(u * PI) * _lift * (0.45 + 0.55 * kk)
+			leg.foot_l = inv * w
+			if u >= 1.0:
+				leg.plant = tgt
+				leg.sw = -1.0
+		else:
+			leg.foot_l = inv * leg.plant
+	_foot_ok = true
+
+func _fit(dt: float) -> void:
+	var qt: Quaternion = Quaternion.IDENTITY
+	var lt: float = 0.0
+	if not branch and not _legs.is_empty():
+		var n: float = float(_legs.size())
+		var xm: float = 0.0
+		var zm: float = 0.0
+		var ym: float = 0.0
+		for leg in _legs:
+			xm += leg.foot_l.x
+			zm += leg.foot_l.z
+			ym += leg.foot_l.y
+		xm /= n
+		zm /= n
+		ym /= n
+		var sxx: float = 0.0
+		var szz: float = 0.0
+		var sxy: float = 0.0
+		var szy: float = 0.0
+		for leg in _legs:
+			sxx += (leg.foot_l.x - xm) * (leg.foot_l.x - xm)
+			szz += (leg.foot_l.z - zm) * (leg.foot_l.z - zm)
+			sxy += (leg.foot_l.x - xm) * (leg.foot_l.y - ym)
+			szy += (leg.foot_l.z - zm) * (leg.foot_l.y - ym)
+		var gx: float = sxy / maxf(sxx, 0.0001)
+		var gz: float = szy / maxf(szz, 0.0001)
+		var nrm: Vector3 = Vector3(-gx, 1.0, -gz).normalized()
+		qt = Quaternion(Vector3.UP, nrm)
+		if qt.get_angle() > 0.62:
+			qt = Quaternion.IDENTITY.slerp(qt, 0.62 / qt.get_angle())
+		lt = clampf(ym * 0.85, -0.05, 0.1)
+	var k: float = 1.0 - exp(-maxf(dt, 0.0167) * 12.0)
+	_tilt = _tilt.slerp(qt, k)
+	_body_lift = lerpf(_body_lift, lt, k)
+
+func _body_xf() -> Transform3D:
+	var pv := Vector3(0.0, _body_y, -0.1)
+	var bb: Basis = Basis(_tilt) * _bb0
+	return Transform3D(bb, pv - bb * pv + Vector3(0.0, _bob_v + _body_lift, _lunge_v))
+
+func _solve_planted(body_xf: Transform3D, xf: Transform3D) -> void:
+	var inv: Transform3D = xf.affine_inverse()
+	var q: Basis = Basis(_tilt)
+	for leg in _legs:
+		var foot_c: Vector3 = _solve_leg(leg, leg.foot_l, body_xf)
+		if leg.dot == null:
+			continue
+		var g: Vector3 = leg.foot_l if branch and bark_probe.is_valid() else inv * _snap(xf * leg.foot_l, xf)
+		var nl: Vector3 = q * Vector3.UP
+		if branch:
+			if bark_probe.is_valid():
+				var hit: Dictionary = bark_probe.call(xf * leg.foot_l)
+				g = inv * (hit.pos as Vector3)
+				nl = (inv.basis * (hit.n as Vector3)).normalized()
+			else:
+				nl = Vector3(2.0 * surface_curl * g.x, 1.0, 0.0).normalized()
+		var h: float = maxf(leg.foot_l.y - g.y, 0.0)
+		var ds: float = leg.wb * (3.4 - clampf(h * 10.0, 0.0, 1.0) * 1.6)
+		leg.dot.basis = Basis(Quaternion(Vector3.UP, nl)) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3(ds, ds, 1.0))
+		leg.dot.position = g + nl * 0.011
+		if foot_c.is_zero_approx():
+			leg.dot.visible = false
+
+func _tilt_flat() -> void:
+	var q: Basis = Basis(_tilt) * Basis(Vector3.RIGHT, -PI * 0.5)
+	if _shadow != null and _shadow.has_meta("s"):
+		_shadow.basis = q * Basis.from_scale(_shadow.get_meta("s") as Vector3)
+	for sh in _water_shadows:
+		if sh.has_meta("s"):
+			sh.basis = q * Basis.from_scale(sh.get_meta("s") as Vector3)
+
+## Called by RootView right after it sets the hero transform on bark.
+func refit(dt: float) -> void:
+	if _body == null or not _footing or not branch or paddling:
+		return
+	_measure(dt)
+	_phase = fposmod(_phase + _moved / _stride, 1.0)
+	var xf: Transform3D = _frame()
+	_foot_step(dt, xf)
+	_fit(dt)
+	var body_xf: Transform3D = _body_xf()
+	_body.transform = body_xf
+	_solve_planted(body_xf, xf)
+
+func _probe_ahead(dt: float) -> void:
+	var target: float = 0.0
+	if not branch and terrain.is_valid():
+		var xf: Transform3D = _frame()
+		var f: Vector3 = -xf.basis.z
+		f.y = 0.0
+		if f.length() > 0.01:
+			f = f.normalized()
+			var h0: float = _ground_y(xf.origin, xf)
+			var h1: float = _ground_y(xf.origin + f * 0.55, xf)
+			var pitch_now: float = (Basis(_tilt) * Vector3(0.0, 0.0, -1.0)).y
+			target = clampf((h1 - h0) / 0.55 - pitch_now, -0.6, 0.6)
+	_ant_probe = lerpf(_ant_probe, target, 1.0 - exp(-maxf(dt, 0.0167) * 6.0))
+
+## Per-leg contact data for tests and debugging: tip and ground in world space, vertical gap, reach error.
+func foot_report() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var xf: Transform3D = _frame()
+	for leg in _legs:
+		var tw: Vector3 = xf * leg.tip
+		var gw: Vector3 = _snap(tw, xf)
+		var gap: float = tw.y - gw.y
+		if branch:
+			gap = (tw - gw).dot(xf.basis.y)
+		out.append({"tip": tw, "plant": leg.plant, "planted": leg.sw < 0.0, "gap": gap, "reach": leg.foot_l.distance_to(leg.tip), "group": leg.group})
+	return out
+
+func tilt_basis() -> Basis:
+	return Basis(_tilt)
+
+# ---------------------------------------------------------------- setae (sparse bristles, two nodes)
+
+static func _setae_mesh(key: String, segs: Array, count: int, base_col: Color, tip_col: Color) -> ArrayMesh:
+	if _meshes.has(key):
+		return _meshes[key] as ArrayMesh
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in count:
+		var sg: Array = segs[rng.randi() % segs.size()]
+		var c: Vector3 = sg[0]
+		var sz: Vector3 = sg[1]
+		var d := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
+		d.y = maxf(d.y, -0.2)
+		d = d.normalized()
+		var base: Vector3 = c + Vector3(d.x * sz.x, d.y * sz.y, d.z * sz.z) * 0.5
+		var nrm: Vector3 = Vector3(d.x / sz.x, d.y / sz.y, d.z / sz.z).normalized()
+		var back := Vector3(0.0, 0.0, 1.0)
+		var dir: Vector3 = (nrm * 0.5 + back * 0.85).normalized()
+		var len: float = rng.randf_range(0.02, 0.04)
+		var side: Vector3 = nrm.cross(back)
+		if side.length() < 0.05:
+			side = Vector3.RIGHT
+		side = side.normalized() * 0.0034
+		st.set_normal(nrm)
+		st.set_color(base_col)
+		st.add_vertex(base - side)
+		st.set_normal(nrm)
+		st.set_color(base_col)
+		st.add_vertex(base + side)
+		st.set_normal(nrm)
+		st.set_color(tip_col)
+		st.add_vertex(base + dir * len)
+	var m: ArrayMesh = st.commit()
+	_meshes[key] = m
+	return m
+
+func _add_setae(kn: String, c: Dictionary, ts: float, gs: float, zs: Array[float], ls: Array[float], ws: Array[float], ys: Array[float]) -> void:
+	var hi: Color = c["hi"]
+	var lg: Color = c["leg"]
+	var mat: StandardMaterial3D = _mat("setae/" + kn, Color(1, 1, 1), 0.55, 0.0, 0.0)
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var gsegs: Array = []
+	for i in zs.size():
+		gsegs.append([Vector3(0.0, ys[i], zs[i]), Vector3(ws[i] * gs, ws[i] * 0.95 * gs, ls[i])])
+	var g_mesh: ArrayMesh = _setae_mesh("setae_g_" + kn, gsegs, 110, lg.darkened(0.25), hi.lerp(Color(1, 0.9, 0.6), 0.4))
+	var tsegs: Array = [[Vector3(0.0, 0.3, -0.235), Vector3(0.17 * ts, 0.16 * ts, 0.16)], [Vector3(0.0, 0.315, -0.115), Vector3(0.15 * ts, 0.15 * ts, 0.17)]]
+	var t_mesh: ArrayMesh = _setae_mesh("setae_t_" + kn, tsegs, 46, lg.darkened(0.25), hi.lerp(Color(1, 0.9, 0.6), 0.4))
+	var gi: MeshInstance3D = _mi(_gaster, g_mesh, mat, Vector3.ZERO, Vector3.ONE)
+	gi.name = "Setae"
+	var ti: MeshInstance3D = _mi(_body, t_mesh, mat, Vector3.ZERO, Vector3.ONE)
+	ti.name = "ThoraxSetae"
+	_setae_nodes.append(gi)
+	_setae_nodes.append(ti)
 
 # ---------------------------------------------------------------- animation internals
 
@@ -568,6 +930,13 @@ func _update_leg(leg: Leg, stride: float, lift: float, body_xf: Transform3D) -> 
 	if leg.dot!=null: leg.dot.visible=not paddling
 	var foot: Vector3 = leg.rest + Vector3(dx, dy, dz)
 	foot.y -= surface_curl * foot.x * foot.x
+	var foot_c: Vector3 = _solve_leg(leg, foot, body_xf)
+	if leg.dot != null:
+		var ds: float = leg.wb * (3.4 - clampf(foot_c.y * 10.0, 0.0, 1.0) * 1.6)
+		leg.dot.position = Vector3(foot_c.x, 0.011 - surface_curl * foot_c.x * foot_c.x, foot_c.z)
+		leg.dot.scale = Vector3(ds, ds, 1.0)
+
+func _solve_leg(leg: Leg, foot: Vector3, body_xf: Transform3D) -> Vector3:
 	var hip: Vector3 = body_xf * leg.hip
 	var d: Vector3 = foot - hip
 	var dist: float = d.length()
@@ -591,19 +960,22 @@ func _update_leg(leg: Leg, stride: float, lift: float, body_xf: Transform3D) -> 
 	_place(leg.seg_b, knee, foot_c, leg.wb)
 	if leg.knee != null:
 		leg.knee.position = knee
-	if leg.dot != null:
-		var ds: float = leg.wb * (3.4 - clampf(foot_c.y * 10.0, 0.0, 1.0) * 1.6)
-		leg.dot.position = Vector3(foot_c.x, 0.011 - surface_curl * foot_c.x * foot_c.x, foot_c.z)
-		leg.dot.scale = Vector3(ds, ds, 1.0)
+	leg.tip = foot_c
+	return foot_c
 
-func _update_feeler(f: Feeler, t: float) -> void:
+func _update_feeler(f: Feeler, t: float, kk: float = 0.0) -> void:
 	var ph: float = f.phase
-	var a: float = f.amp
+	var a: float = f.amp * (1.0 + 0.45 * kk)
+	var lean: float = _ant_probe * 0.8 - 0.1 * kk
+	var wrap: float = clampf(surface_curl, 0.0, 2.5)
+	if not _footing:
+		lean = 0.0
+		wrap = 0.0
 	var zax := Vector3(0.0, 0.0, 1.0)
 	var xax := Vector3(1.0, 0.0, 0.0)
-	f.p1.basis = Basis(zax, -f.side * (f.out + sin(t * 1.7 + ph * 1.3) * 0.12 * a)) * Basis(xax, f.bends.x + sin(t * 2.6 + ph) * 0.08 * a)
-	f.p2.basis = Basis(zax, -f.side * sin(t * 2.3 + ph) * 0.15 * a) * Basis(xax, f.bends.y + sin(t * 3.7 + ph * 1.7) * 0.17 * a)
-	f.p3.basis = Basis(xax, f.bends.z + sin(t * 5.0 + ph * 2.1) * 0.2 * a)
+	f.p1.basis = Basis(zax, -f.side * (f.out + 0.14 * wrap + sin(t * 1.7 + ph * 1.3) * 0.12 * a)) * Basis(xax, f.bends.x + lean + sin(t * 2.6 + ph) * 0.08 * a)
+	f.p2.basis = Basis(zax, -f.side * sin(t * 2.3 + ph) * 0.15 * a) * Basis(xax, f.bends.y + lean * 0.6 + 0.22 * wrap + sin(t * 3.7 + ph * 1.7) * 0.17 * a)
+	f.p3.basis = Basis(xax, f.bends.z + lean * 0.4 + 0.15 * wrap + sin(t * 5.0 + ph * 2.1) * 0.2 * a)
 
 func _place(m: MeshInstance3D, a: Vector3, b: Vector3, w: float) -> void:
 	var v: Vector3 = b - a
@@ -628,6 +1000,9 @@ func _clear() -> void:
 	_glint_size.clear()
 	_eyes.clear()
 	_eye_base.clear()
+	_footing = false
+	_setae_nodes.clear()
+	_water_shadows.clear()
 	_rig = null
 	_body = null
 	_head = null
@@ -668,13 +1043,16 @@ func _build_shadow() -> void:
 		_shadow.scale = Vector3(2.0, 2.2, 1.0)
 	else:
 		_shadow.scale = Vector3(0.7 * _sc, 1.3 * _sc, 1.0)
+	_shadow.set_meta("s", _shadow.scale)
 	add_child(_shadow)
 	var core: MeshInstance3D = _mi(self, _quad(), _mat_shadow(), Vector3(0.0, 0.013, 0.02 * _sc), _shadow.scale * 0.5)
 	core.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	core.set_meta("s", core.scale)
 	_water_shadows.append(core)
 	if _hero:
 		var core2: MeshInstance3D = _mi(self, _quad(), _mat_shadow(), Vector3(0.0, 0.014, 0.0), Vector3(0.2 * _sc, 0.62 * _sc, 1.0))
 		core2.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+		core2.set_meta("s", core2.scale)
 		_water_shadows.append(core2)
 
 func _add_leg(hip: Vector3, foot: Vector3, side: float, phase: float, a: float, b: float, wa: float, wb: float, radial: int, mat: Material, knee_mat: Material, knee_size: float, pole_out: float) -> void:
@@ -683,6 +1061,7 @@ func _add_leg(hip: Vector3, foot: Vector3, side: float, phase: float, a: float, 
 	leg.rest = foot
 	leg.side = side
 	leg.phase = phase
+	leg.group = 0 if phase < 0.25 else 1
 	leg.a = a
 	leg.b = b
 	leg.wa = wa
@@ -740,6 +1119,7 @@ func _make_feeler(parent: Node3D, sx: float, pos: Vector3, mat: Material, tip_ma
 func _build_ant(c: Dictionary) -> void:
 	var kn: String = kind
 	_hero = kn == "player" or kn == "nova"
+	_footing = _hero
 	var rough: float = c["rough"]
 	var emit: float = c["emit"]
 	var rim: float = c["rim"]
@@ -859,6 +1239,7 @@ func _build_ant(c: Dictionary) -> void:
 	_ant_extras(c, m_mand, m_hi)
 	if _hero:
 		_enable_shadows(_rig)
+		_add_setae(kn, c, ts, gs, zs, ls, ws, ys)
 
 func _enable_shadows(n: Node) -> void:
 	for ch in n.get_children():

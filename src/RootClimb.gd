@@ -85,13 +85,15 @@ static func frame(t:float)->Dictionary:
 
 # Bark ridges: the renderer and the feet use the same radius, so contact is exact.
 static func radius(t:float,side:float)->float:
-	var r:float=frame(t).r
+	return ridge(frame(t).r,t,side)
+
+static func ridge(r:float,t:float,side:float)->float:
 	return r*(1.0+.045*sin(7.0*side+.9*t)+.025*sin(3.0*side-2.1*t))
 
 static func surface(t:float,side:float)->Dictionary:
 	var f:=frame(t)
 	var dir:Vector3=f.n*cos(side)+f.b*sin(side)
-	return {'pos':f.c+dir*radius(t,side),'n':dir,'tan':f.tan}
+	return {'pos':f.c+dir*ridge(f.r,t,side),'n':dir,'tan':f.tan}
 
 # Transform at the feet: origin on the bark, +Y the surface normal, -Z the walking direction.
 static func pose(s:Variant)->Transform3D:

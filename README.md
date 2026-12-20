@@ -2,7 +2,12 @@
 
 [خطة التطوير وآخر نقطة استكمال | Roadmap](ROADMAP.md) · [نتائج البناء](BUILD_STATUS.md)
 
-**فرع التطوير · 07F · Godot 4.4.1**
+**فرع التطوير · 07G · Godot 4.4.1**
+
+تسلّق الساق غرب العش، وراقب حركة الأرجل وانحناء النباتات. جرّب السباحة والعبّارة في المطر، وارجع للضفة بعد الغوص.
+
+Walk the slope, circle the branch and cross the lagoon in rain. Remote room views are released without resetting progress.
+
 
 خلال المطر غرب الحديقة، راقب ثمرة حمراء تهتز فوقك. خذ اللب لنوفا أو احمل بذرة وازرعها في القشرة. ارجع بعد المطر التالي لتشرب من الورقة لو اتصبت. نسخة Android التجريبية مستقلة وتبدأ بحفظ جديد.
 
@@ -41,6 +46,6 @@ Head west from the nest with Sense enabled. Follow the gold trail and decide whe
 
 Open `project.godot` in Godot 4.4.1 stable (GL Compatibility). Choose Arabic or English and a free save slot. Drag left to move and right to turn. Tap the context action to interact; left-handed controls, sound, language and low FX are in the journal. Keyboard: WASD, Shift, E, Q, Space, Z, M, C (stealth underground), F (scout), X (dismiss milestone).
 
-The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.living.preview07f`; it does not import other app IDs. A physical device test is outstanding.
+The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.living.preview07g`; it does not import other app IDs. A physical device test is outstanding.
 
-[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-07F.txt) · [Licenses](LICENSES.md)
+[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-07G.txt) · [Licenses](LICENSES.md)

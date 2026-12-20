@@ -13,6 +13,28 @@ var lamp:OmniLight3D
 var dots:Array[MeshInstance3D]=[]
 var cave_gate:Node3D
 var load_ms:=0
+var cold_for:=0.0
+
+# The dry-side arch belongs to DeepView. All other child nodes are disposable.
+func discard_hidden()->void:
+	if visible or reef==null: return
+	for child:Node in get_children():
+		remove_child(child)
+		child.queue_free()
+	for list:Array in [beacons,spawn,trail,dots]: list.clear()
+	reef=null
+	trap=null
+	crop=null
+	rudder=null
+	lamp=null
+	cold_for=0.0
+
+func budget(s:Variant,dt:float)->void:
+	if visible or reef==null or s.atlas.sea.swim or (s.deep and s.at(S.MOUTH,8.0)) or (s.zone==0 and not s.deep and not s.inside and s.p.x>32.0):
+		cold_for=0.0
+		return
+	cold_for+=minf(.25,dt)
+	if cold_for>=(3.0 if s.low_fx else 12.0): discard_hidden()
 
 func node(n:Node,p:Vector3)->Node3D:
 	var child:=Node3D.new()

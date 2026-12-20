@@ -17,8 +17,10 @@ var aura:MeshInstance3D
 var fx:Node3D
 var evening:=false
 var simpler:=false
+var land:Variant
 
 func build(v:Variant) -> void:
+	land=v
 	for n in [lake,lamp,logs,routes,nest_light,crown,chips]: add_child(n)
 	lake.build()
 	var o:=Vector3(73,0,8)
@@ -87,6 +89,8 @@ func sync(s:W,t:float) -> void:
 	lake.visible=s.p.x>0.0
 	if lake.visible:
 		lake.sync(t,l.boat,l.frog,l.aim,l.phase,clampf(l.age/L.DUR.get(l.phase,1.0),0,1),l.bridge,l.fruit,s.rain())
+		lake.respond(t,s.p,s.velocity.length(),water_env(s))
+	else: lake.quiet()
 	logs.visible=not l.bridge
 	lamp.visible=l.offered
 	nest_light.visible=l.offered
@@ -106,3 +110,18 @@ func sync(s:W,t:float) -> void:
 			var q:Vector2=w.at
 			ring.position=Vector3(q.x,W.height(q)+0.08,q.y)
 			ring.scale=Vector3.ONE*(0.8+0.18*sin(5*t+i))
+
+# Read-only environment for the water shader. Same day curve as Land.reflect; sky and sun are read from Land when present.
+func water_env(s:W) -> Dictionary:
+	var e:={'swimming':s.atlas.sea.swim,'riding':s.lake.riding,'boat':s.lake.boat,'rain':s.rain(),'low':s.low_fx,'lamp':s.lake.offered,'carried':s.cargo=='pearl'}
+	e.light=clampf(0.62+0.55*cos(s.seconds*TAU/1440.0),0.12,1.0)
+	if land!=null:
+		var sun:DirectionalLight3D=land.sun
+		if sun!=null and sun.is_inside_tree():
+			e.sun_dir=sun.global_transform.basis.z
+			e.sun_col=sun.light_color
+		var sk:ProceduralSkyMaterial=land._skym
+		if sk!=null:
+			e.sky_t=sk.sky_top_color
+			e.sky_h=sk.sky_horizon_color
+	return e

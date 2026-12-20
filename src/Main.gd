@@ -28,6 +28,7 @@ var yaw:=0.0
 var pitch:=0.44
 var elapsed:=0.0
 var preview:=0.0
+var ground_fn:=Callable(W,'height')
 var suspended:=false
 var sounds:Dictionary={}
 var player:=AudioStreamPlayer.new()
@@ -182,6 +183,9 @@ func persist(live:bool=true) -> void:
 
 func _notification(what:int) -> void:
 	if not valid: return
+	if what==NOTIFICATION_OS_MEMORY_WARNING:
+		frontier.discard_hidden()
+		if not s.atlas.sea.active: ocean.discard_hidden()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		if not suspended: persist()
 		get_tree().quit()
@@ -192,6 +196,7 @@ func _notification(what:int) -> void:
 		if not suspended:
 			ui.reset()
 			persist()
+			frontier.discard_hidden()
 			suspended=true
 	if what==NOTIFICATION_APPLICATION_FOCUS_IN or what==NOTIFICATION_APPLICATION_RESUMED:
 		if suspended:
@@ -283,11 +288,14 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 	if id=='hero' and s.lake.riding: pos.y=0.23+sin(preview*1.6)*0.012
 	c.position=pos
 	c.paddling=id=='hero' and (s.atlas.sea.active or s.atlas.sea.swim)
+	c.terrain=ground_fn if not indoor and not s.deep and s.zone==0 and not (id=='hero' and s.lake.riding) else Callable()
 	c.pose(preview,speed,load_item,bite)
 
 func update_scene(dt:float) -> void:
 	var diving:bool=s.atlas.sea.active
 	ocean.visible=diving
+	ocean.budget(s,dt)
+	if (diving or s.zone!=0 or s.deep or s.inside) and reeds.lake.wk.last_t>=0: reeds.lake.quiet()
 	if s.zone==0 and not diving:
 		land.reflect(s,dt)
 		if not s.deep and not s.inside:

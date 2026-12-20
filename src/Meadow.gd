@@ -48,6 +48,9 @@ uniform float wind_strength = 1.0;
 uniform float wind_speed = 1.0;
 uniform vec2 wind_dir = vec2(0.8, 0.6);
 uniform float emission_boost = 0.07;
+uniform vec3 touch_at = vec3(1000.0);
+uniform vec3 trail_at = vec3(1000.0);
+uniform float moisture = 0.0;
 varying float gust;
 vec3 s2l(vec3 c) {
 	return mix(c / 12.92, pow((c + vec3(0.055)) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
@@ -61,6 +64,12 @@ void vertex() {
 	vec2 d = wind_dir * (0.3 + 0.7 * (0.5 + 0.5 * g) + gfront * 0.55);
 	vec2 fl = vec2(sin(t * 2.3 + UV.y + wp.z * 0.9), cos(t * 2.0 + UV.y * 1.3 + wp.x * 0.8)) * 0.18;
 	vec2 off = (d + fl) * wind_strength * UV.x;
+	// Local bending follows the body and relaxes behind it. Anchor the base.
+	vec3 sep = wp - touch_at;
+	vec3 lag = wp - trail_at;
+	float anchored = smoothstep(0.002,0.055,UV.x) * (1.0-smoothstep(0.6,1.8,abs(sep.y)));
+	vec2 contact = sep.xz*(1.0-smoothstep(0.0,1.0,dot(sep.xz,sep.xz))) + lag.xz*.42*(1.0-smoothstep(0.0,1.4,dot(lag.xz,lag.xz)));
+	off += contact*anchored*.76;
 	VERTEX.x += off.x;
 	VERTEX.z += off.y;
 	vec2 tip = vec2(sin(t * 5.3 + UV.y * 7.0 + wp.x * 1.9), cos(t * 4.6 + UV.y * 5.0 + wp.z * 1.7)) * 0.045 * UV.x * (0.4 + gfront);
@@ -84,7 +93,8 @@ void fragment() {
 	a *= mix(1.0, mix(0.62, 1.0, smoothstep(0.0, 0.3, UV2.y)), leafy * 0.8);
 	vec3 bl = col * vec3(0.5, 0.72, 0.2);
 	ALBEDO = a * (1.0 - 0.6 * dew);
-	ROUGHNESS = mix(0.62, 0.05, gl);
+	ALBEDO *= 1.0-.12*moisture;
+	ROUGHNESS = mix(0.62-.21*moisture, 0.05, gl);
 	SPECULAR = mix(0.35, 1.0, gl);
 	BACKLIGHT = bl * 0.55 * (1.0 - dew);
 	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.5);
@@ -100,6 +110,8 @@ uniform sampler2D cover_tex : filter_linear, repeat_disable;
 uniform vec4 mask_rect = vec4(-50.0, -45.0, 100.0, 90.0);
 uniform vec4 cover_rect = vec4(-55.0, -49.0, 110.0, 98.0);
 uniform vec2 seed_off = vec2(0.0);
+uniform float wetness = 0.0;
+uniform bool cheap = false;
 varying vec3 wpos;
 mat2 rot(float a) {
 	float c = cos(a);
@@ -176,15 +188,21 @@ void fragment() {
 	col = mix(col, vec3(0.5, 0.34, 0.14) * (0.8 + 0.4 * n5.b), fleck * 0.3);
 	col *= 1.0 - (1.0 - smoothstep(0.0, 0.35, abs(path - 0.45))) * 0.06 * step(0.02, path);
 	float e = 0.045;
+	vec2 g=(n4.gb-.5)*.21;
+	if(!cheap && dot(VERTEX,VERTEX)<324.0){
 	float h0 = hfield(q);
 	float hx = hfield(q + vec2(e, 0.0));
 	float hz = hfield(q + vec2(0.0, e));
-	vec2 g = vec2(hx - h0, hz - h0) / e * 0.12 * mix(1.0, 0.55, path);
+	g = mix(vec2(hx-h0,hz-h0)/e*.12*mix(1.0,.55,path),g,smoothstep(11.,18.,length(VERTEX)));
+	}
+	float damp=wetness*(.48+.52*smoothstep(.14,.79,n2.g+path*.18));
+	col *= 1.0-damp*.27;
+	g *= 1.0-.35*damp;
 	vec3 nw = normalize(vec3(-g.x, 1.0, -g.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ALBEDO = pow(clamp(col, 0.0, 1.0), vec3(1.61));
-	ROUGHNESS = mix(0.96, 0.8, spk) - opn * 0.08;
-	SPECULAR = 0.25;
+	ROUGHNESS = mix(0.96, 0.8, spk) - opn * 0.08 - damp*.44;
+	SPECULAR = .25+.32*damp;
 }
 """
 
@@ -257,6 +275,28 @@ func clear_meadow() -> void:
 	_chunks.clear()
 	_clearings.clear()
 	triangle_count = 0
+
+var wetness:=0.0
+var touch_last:=Vector3.ONE*1000.0
+var preset:=-1
+func contact(at:Vector3,rain:bool,low:bool,dt:float)->void:
+	if touch_last.distance_squared_to(at)>6.25: touch_last=at
+	touch_last=touch_last.lerp(at,1.0-exp(-dt*6.0))
+	_fol_mat.set_shader_parameter('touch_at',at)
+	_fol_mat.set_shader_parameter('trail_at',touch_last)
+	var wet:=move_toward(wetness,1.0 if rain else 0.0,dt*(.38 if rain else .064))
+	if wet!=wetness or preset<0:
+		wetness=wet
+		_gnd_mat.set_shader_parameter('wetness',wet)
+		_fol_mat.set_shader_parameter('moisture',wet)
+		set_wind(.72+.68*wet,1.0)
+	if preset!=int(low):
+		preset=int(low)
+		_gnd_mat.set_shader_parameter('cheap',low)
+		for node in _nodes:
+			if node is MeshInstance3D and node.name.begins_with('MeadowChunk'):
+				node.visibility_range_end=34.0 if low else 56.0
+				node.visibility_range_end_margin=3.0
 
 func set_wind(strength: float, speed: float = 1.0) -> void:
 	wind_strength = strength

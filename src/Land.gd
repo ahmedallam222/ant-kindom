@@ -500,7 +500,10 @@ void fragment(){
 	add_child(mi)
 
 func reflect(s:W,dt:float) -> void:
-	ramp_mat.set_shader_parameter('wet',1.0 if s.rain() else 0.0)
+	if not s.inside and not s.deep:
+		var contact_at:Vector3=W.A.Climb.pose(s).origin if W.A.Climb.on(s) else xyz(s.p)
+		meadow.contact(contact_at,s.rain(),s.low_fx,dt)
+		ramp_mat.set_shader_parameter('wet',meadow.wetness)
 	tick+=dt
 	field.visible=not s.inside
 	nest.visible=s.inside

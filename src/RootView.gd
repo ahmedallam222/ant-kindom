@@ -13,6 +13,40 @@ var triangles:=0
 var was_on:=false
 var cam_pos:=Vector3.ZERO
 var land:Variant
+var probe_t:=0.0
+var probe_fn:=Callable()
+
+# Nearest point on the rendered bark to a world position, searched around the hero's own t.
+# Feet use it to stay planted on the real surface while the body moves and turns.
+# Two-level probe uses a common 1/30 unit lattice. Share one frame per
+# sample across every foot, including the associated contact shadows.
+var cached_t:float=-1.0
+var frames:Dictionary={}
+func probe(w:Vector3)->Dictionary:
+	if cached_t!=probe_t:
+		cached_t=probe_t
+		frames.clear()
+	var total:=C.length()
+	var best_t:=probe_t
+	var best:=1e9
+	var span:=1.2
+	for pass_i in 2:
+		var step:=span/6.0
+		var from:=best_t-span*.5
+		for i in 7:
+			var t:=clampf(from+step*i,0.0,total)
+			var key:=roundi((t-probe_t)*30.0)
+			if not frames.has(key): frames[key]=C.frame(t)
+			var d:float=frames[key].c.distance_squared_to(w)
+			if d<best:
+				best=d
+				best_t=t
+		span=step*2.0
+	var f:Dictionary=frames[roundi((best_t-probe_t)*30.0)]
+	var rel:Vector3=w-f.c
+	var side:=atan2(rel.dot(f.b),rel.dot(f.n))
+	var dir:Vector3=f.n*cos(side)+f.b*sin(side)
+	return {'pos':f.c+dir*C.ridge(f.r,best_t,side),'n':dir,'tan':f.tan}
 
 func bark_material()->StandardMaterial3D:
 	var m:=StandardMaterial3D.new()
@@ -230,6 +264,8 @@ func sync(s:Variant,t:float,dt:float,cam:Camera3D,hero:Variant,main:Variant)->vo
 			hero.rotation=Vector3(0,atan2(-s.face.x,-s.face.y),0)
 			main.last_focus=Vector3.ONE*400
 		was_on=false
+		hero.branch=false
+		hero.bark_probe=Callable()
 		hero.surface_curl=0.0
 		# Short visual drop after a safe let go.
 		var since:float=s.seconds-float(c.drop_at)
@@ -238,8 +274,13 @@ func sync(s:Variant,t:float,dt:float,cam:Camera3D,hero:Variant,main:Variant)->vo
 			hero.position.y=lerpf(float(c.drop_h),hero.position.y,e*e)
 		return
 	var x:=C.pose(s)
+	hero.branch=true
 	hero.global_transform=Transform3D(x.basis,x.origin)
 	hero.surface_curl=.5/maxf(.25,C.frame(c.t).r)
+	if not probe_fn.is_valid(): probe_fn=Callable(self,'probe')
+	hero.bark_probe=probe_fn
+	probe_t=float(c.t)
+	hero.refit(dt)
 	if hero._shadow!=null: hero._shadow.visible=false
 	main.yaw=float(c.yaw)
 	var up:Vector3=x.basis.y
