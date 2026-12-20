@@ -1,3 +1,7 @@
+# 0.5.0 • Western Wilds preview • 2026-12-20
+
+Expand the continuous garden westward into four habitats. Add a two-worker berry convoy, weather-dependent guide, pollen orchard, dew spring, twin seals and a reusable root passage. Update bilingual trail guidance, map, save validation and low-FX culling. Separate Android ID. See BUILD_STATUS.md for measured scope and limitations.
+
 # 0.4.0 • White Lands preview • 2026-12-20
 
 Connect House, Yard and Street through Atlas and Frontier. Migrate saves, isolate room hazards, retain regional clocks and add milestones with replay. Lake outlet or cave irrigation changes garden flood depth and worker response. Tended eggs can produce up to four new autonomous workers. Add bilingual maps, cargo meshes, region light and camera handling, and Android license notices. See BUILD_STATUS.md for evidence and open gates.

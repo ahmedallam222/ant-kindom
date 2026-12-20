@@ -1,11 +1,15 @@
 # Ant Kingdom: A Living World | مملكة النمل: عالم حي
 
-**White Lands 0.4.0 · Android ARM64 preview**
+**Western Wilds 0.5.0 · Android ARM64 preview**
 
 لعبة استكشاف ثلاثية الأبعاد تعمل دون إنترنت. ابدأ من الجحر: يمين نقطة البداية ملكة تستطيع تخصيص حصتين من المخزن لبيضة. المخرج المضيء يقود للحديقة. اتجه جنوب غرب الجحر لتجد باب البيت، أو شرقًا إلى البحيرة. استشعر الآثار قرب البوابات وافتح الدفتر لتثبيت علامة في المنطقة الحالية.
 
+من باب الجحر فعّل الاستشعار واتبع الأثر الذهبي غربًا. اقضم التوتة وحدك أو ارجع وأرسل عاملتين. في البراري ستجد خنفساء عالقة وبستانًا تتغير حالته مع المطر.
+
+Head west from the nest with Sense enabled. Follow the gold trail and decide whether to bite the berry or bring two workers. Find the trapped beetle or attune both seals to open a permanent shortcut.
+
 Open `project.godot` in Godot 4.4.1 stable (GL Compatibility). Choose Arabic or English and a free save slot. Drag left to move and right to turn. Tap the context action to interact; left-handed controls, sound, language and low FX are in the journal. Keyboard: WASD, Shift, E, Q, Space, Z, M, C (stealth underground), F (scout), X (dismiss milestone).
 
-The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.whitelands.preview`; it does not import other app IDs. A physical device test is outstanding.
+The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.wilds.preview`; it does not import other app IDs. A physical device test is outstanding.
 
-[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-0.4.txt) · [Licenses](LICENSES.md)
+[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-0.5.txt) · [Licenses](LICENSES.md)
