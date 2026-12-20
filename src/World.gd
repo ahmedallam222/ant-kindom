@@ -134,6 +134,7 @@ func at(q:Vector2, radius:float=REACH) -> bool:
 	return p.distance_squared_to(q)<radius*radius
 
 func item_index() -> int:
+	if atlas.sea.active or atlas.sea.swim: return -1
 	var best:float=REACH
 	var result := -1
 	for i in items.size():
@@ -144,6 +145,8 @@ func item_index() -> int:
 	return result
 
 func action() -> String:
+	var marine:=A.Sea.act_key(self)
+	if marine!='': return marine
 	if deep:
 		var passage:=A.special(self)
 		return passage if passage!='' else D.action(self)
@@ -231,6 +234,9 @@ func interact() -> void:
 	if inside and a.begins_with('n_'):
 		A.Nursery.act(self,a)
 		return
+	if a.begins_with('sea_'):
+		A.Sea.act(self,a)
+		return
 	if a.begins_with('tc_'):
 		A.Team.act(self,a)
 		return
@@ -315,6 +321,7 @@ func interact() -> void:
 			say('smell' if sense else 'normal')
 
 func chomp() -> void:
+	if atlas.sea.active or atlas.sea.swim: return
 	if lake.riding: return
 	if cargo!='':
 		say('full','pop')
@@ -387,11 +394,18 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 		if q.distance_to(POOL)<2.9 and depth()>0.2 and not at(POOL,2.9): q=POOL+POOL.direction_to(q)*2.91
 	p=q
 
-func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false) -> void:
+func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:float=0.0) -> void:
 	seconds+=dt
 	ttl-=dt
 	bite=maxf(0,bite-dt)
 	injury=maxf(0,injury-dt)
+	if atlas.sea.active or atlas.sea.swim:
+		A.Sea.move(self,dt,input,sprint,dive_axis)
+		advance_absent(dt,false)
+		A.Sea.step(self,dt,true)
+		if atlas.sea.swim: surface_trail[Vector2i(floori(p.x/3.0),floori(p.y/3.0))]=true
+		return
+	A.Sea.step(self,dt,false)
 	walk(dt,input,sprint)
 	var nest_layer:=inside
 	inside=inside or deep or zone!=0
@@ -476,7 +490,7 @@ func colony(dt:float) -> void:
 	A.Nursery.step(self,dt)
 
 func nearest_worker() -> int:
-	if inside or deep or zone!=0 or not sense: return -1
+	if inside or deep or zone!=0 or atlas.sea.active or not sense: return -1
 	var limit:=5.75
 	var best:=-1
 	for i in workers.size():
@@ -490,7 +504,8 @@ func nearest_worker() -> int:
 static func away_units(t:int) -> int:
 	return mini(t,28800)*72+clampi(t-28800,0,230400)*12+maxi(0,t-259200)
 
-func advance_absent(dt:float) -> void:
+func advance_absent(dt:float, grow_reef:bool=true) -> void:
+	if grow_reef: A.Sea.step(self,dt,false)
 	var prev:=inside
 	inside=true
 	wildlife(dt)

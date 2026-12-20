@@ -50,6 +50,7 @@ static func shelter(s:Variant) -> void:
 		s.p=s.room_safe()
 		s.injury=2.0
 		return
+	if s.atlas.sea.active or s.atlas.sea.swim or s.p.x< -35.5: return
 	s.p=L.COVER if s.p.x>33 else HOME
 
 static func resume(s:Variant, now:int) -> void:

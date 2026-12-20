@@ -5,7 +5,7 @@ static func init() -> Dictionary:
 	return {'order':'guide','trust':0,'aid':false,'memory':[],'track':[],'caution':0.0,'at_risk':false,'voice':'','lost':0.0,'warned':false,'number':0}
 
 static func in_reach(s:Variant) -> bool:
-	return not s.inside and not s.deep and s.zone==0 and not s.lake.riding and s.nova not in ['crossing','caught'] and s.at(s.scout,3.8) and absf(s.height(s.p)-s.height(s.scout))<1.15
+	return not s.atlas.sea.active and not s.atlas.sea.swim and not s.inside and not s.deep and s.zone==0 and not s.lake.riding and s.nova not in ['crossing','caught'] and s.at(s.scout,3.8) and absf(s.height(s.p)-s.height(s.scout))<1.15
 
 static func prompt(s:Variant) -> String:
 	if not in_reach(s): return ''

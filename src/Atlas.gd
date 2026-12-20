@@ -1,4 +1,5 @@
 extends RefCounted
+const Sea=preload('res://src/Sea.gd')
 const Hunt=preload('res://src/WildHunter.gd')
 const Team=preload('res://src/TeamCarry.gd')
 const Wild=preload('res://src/Wilds.gd')
@@ -25,13 +26,15 @@ const GATES:={
  5:[['to_garden',SOUTH,1,Vector2(20,15.45),Vector2.DOWN],['to_house',LEFT,2,Vector2(18.65,0),Vector2.LEFT],['to_street',RIGHT,6,Vector2(-18.45,0),Vector2.RIGHT]],
  6:[['to_lake',SOUTH,3,Vector2(69,-14.5),Vector2.UP],['to_yard',LEFT,5,Vector2(18.65,0),Vector2.LEFT]]}
 static func make()->Dictionary:
-	return {'hunter':Hunt.make(),'team':Team.make(),'wild':Wild.make(),'nursery':Nursery.make(),'visited':{},'tracks':{2:{},5:{},6:{}},'seen':{},'bell':'','tier':0,'awards':[],'ack':0,'milestones':{},'active':0.0,'last':{},'log':[],'hint':false,'ribbon':'','flags':{},'pulse':0.0,'quality':1}
+	return {'sea':Sea.make(),'hunter':Hunt.make(),'team':Team.make(),'wild':Wild.make(),'nursery':Nursery.make(),'visited':{},'tracks':{2:{},5:{},6:{}},'seen':{},'bell':'','tier':0,'awards':[],'ack':0,'milestones':{},'active':0.0,'last':{},'log':[],'hint':false,'ribbon':'','flags':{},'pulse':0.0,'quality':1}
 static func area(s:Variant)->int:
+	if s.atlas.sea.active: return 3
 	if s.inside: return 0
 	if s.deep: return 4
 	if s.zone!=0: return s.zone
 	return 3 if s.p.x>33.0 else 1
 static func layer(s:Variant)->String:
+	if s.atlas.sea.active: return 'sea'
 	return 'z'+str(s.zone) if s.zone!=0 else ('cave' if s.deep else 'field')
 static func gate_zone(s:Variant)->int:
 	return 0 if s.inside else (4 if s.deep else (1 if s.zone==0 else s.zone))
