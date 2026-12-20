@@ -1,7 +1,7 @@
 config_version=5
 [application]
-config/name="Ant Kingdom: Western Wilds"
-config/version="0.5.0"
+config/name="Ant Kingdom: The Sunken Sea"
+config/version="0.6.0"
 config/icon="res://assets/lotus.svg"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")

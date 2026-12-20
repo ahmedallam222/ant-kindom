@@ -88,7 +88,7 @@ func safety()->void:
 	check(a.alarm and S.target(s) in S.AIR,'air warning redirects sonar')
 	a.air=.01
 	s.tick(.05)
-	check(a.rescue and s.action()=='sea_up','out of air starts rescue')
+	check(a.rescue and s.action()=='sea_leave','out of air starts rescue')
 	var hp:=s.hp
 	for i in 150:
 		if a.swim: break
@@ -183,10 +183,53 @@ func saves()->void:
 		if row.size()!=2 or row[0].is_empty() or row[1].is_empty(): translated=false
 	check(translated,'both languages populated')
 
+func reef_life()->void:
+	dive('fungus')
+	var a:Dictionary=s.atlas.sea
+	s.p=S.POINTS[4]
+	a.depth=S.level(4)
+	s.interact()
+	S.step(s,20,false)
+	a.alarm=true
+	a.air=9.0
+	var initial:Vector3=a.scout
+	S.step(s,1,true)
+	check(not a.gift and a.air==9.0,'fed fish cannot sense across basin')
+	s.p=S.POINTS[2]+Vector2(4,0)
+	a.depth=S.level(2)
+	S.step(s,1,false)
+	check(not a.gift and a.air==9.0,'no offline bubble grant')
+	S.step(s,.1,true)
+	check(not a.gift and a.scout.distance_to(initial)>.1 and a.scout.distance_to(initial)<.7,'fry swims to diver instead of teleporting')
+	for i in 12: S.step(s,.1,true)
+	check(a.gift and a.air==33.0 and not a.alarm and s.known.has('sea_aid'),'bubble delivered by nearby fed fry')
+	a.air=9.0
+	a.alarm=true
+	for i in 20: S.step(s,.1,true)
+	check(a.air==9.0,'one gift per dive')
+	a.seen[2]=true
+	a.aim=2
+	check(S.target(s) in S.AIR,'air emergency overrides selected destination')
+	a.air=60.0
+	check(S.target(s)==2,'manual aim returns when safe')
+	s.p=S.POINTS[2]
+	S.step(s,.1,true)
+	check(a.aim==-1,'arrival clears manual aim')
+	var rock:Vector4=S.formations()[0]
+	s.p=Vector2(rock.x,rock.y)
+	a.depth=1.9
+	for i in 90: s.tick(.05,Vector2.ZERO,false,1)
+	check(a.depth<=S.depth_limit(s.p)+.001 and a.depth<S.floor_depth(s.p)-2,'solid needle stops descent above sand')
+	for i in 140:
+		if not a.active: break
+		s.tick(.05,Vector2.ZERO,false,-1)
+	check(a.swim,'free ascent after meeting a spire')
+
 func _initialize()->void:
 	route()
 	safety()
 	garden()
+	reef_life()
 	saves()
 	print('SEA FAILURES ',errors)
 	quit(1 if errors else 0)

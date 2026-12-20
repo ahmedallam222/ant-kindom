@@ -66,6 +66,7 @@ static func words() -> Dictionary:
 	if _words.is_empty():
 		_words.merge(Words.TXT)
 		_words.merge(A.Hunt.TXT)
+		_words.merge(preload('res://content/SeaWords.gd').TXT)
 		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
@@ -140,6 +141,7 @@ func map_layer() -> String:
 	return 'field' if s.inside else A.layer(s)
 
 func area_name() -> String:
+	if s.atlas.sea.active: return 'sea_trench' if s.p.x>62.0 else 'sea_reef'
 	if s.deep: return 'deep'
 	if s.inside: return 'burrow'
 	if int(s.zone)!=0: return String(A.NAMES[int(s.zone)])
@@ -202,6 +204,10 @@ func local(key:String) -> bool:
 func guidance_key() -> String:
 	if s.inside or s.deep or pending_ending(): return ''
 	if s.zone==0:
+		if s.atlas.sea.active and s.atlas.sea.aim>=0 and not s.atlas.sea.alarm: return A.Sea.KEYS[s.atlas.sea.aim]
+		if s.atlas.sea.active: return 'sea_low' if s.atlas.sea.alarm else 'sea_guide'
+		if s.atlas.sea.swim: return 'sea_float'
+		if A.Sea.can_swim(s): return 'sea_coast'
 		var threat:=A.Hunt.hint(s)
 		if threat!='': return threat
 		var w:Dictionary=s.atlas.wild
@@ -224,6 +230,23 @@ func _input(e:InputEvent) -> void:
 			if fingers.get(e.index)=='stick': stick=Vector2.ZERO
 			fingers.erase(e.index)
 			return
+		if mode=='book' and s.atlas.sea.active:
+			var base:=size*.5-Vector2(415.2,12)
+			var a:Dictionary=s.atlas.sea
+			var best:=26.0
+			var picked:=-1
+			for i in A.Sea.POINTS.size():
+				if not a.seen.has(i) and not (i==5 and a.shell): continue
+				var dist:float=e.position.distance_to(base+A.Sea.POINTS[i]*2.8)
+				if dist<best:
+					picked=i
+					best=dist
+			if picked>=0:
+				a.aim=picked if a.aim!=picked else -1
+				s.sense=a.aim>=0
+				s.dirty=true
+				queue_redraw()
+				return
 		for key:String in centers:
 			if centers[key].has_point(e.position):
 				fingers[e.index]=key
@@ -240,6 +263,7 @@ func _input(e:InputEvent) -> void:
 			'orbit': orbit.emit(e.relative)
 	elif e is InputEventKey and e.pressed and not e.echo and not name_edit.has_focus():
 		match e.physical_keycode:
+			KEY_V: command.emit('swim')
 			KEY_E: command.emit('use')
 			KEY_SPACE: command.emit('bite')
 			KEY_Q: command.emit('sense')
@@ -279,7 +303,31 @@ func draw_title() -> void:
 	label('foot',text('foot'),center+Vector2(0,272),400,15,Color('9cf5ca99'))
 
 # Exploration map for the current layer only: tracks, landmarks, gates, pin and player never cross layers.
+func sea_map(mid:Vector2)->void:
+	var a:Dictionary=s.atlas.sea
+	var origin:=mid-Vector2(151.2,0)
+	rect(mid,Vector2(416,354),Color('102e48'))
+	for j in 9:
+		var start:=origin+Vector2(j*33.6,-151.2)
+		draw_rect(Rect2(start,Vector2(33.6,302.4)),Color('146170').lerp(Color('272952'),j/8.0))
+	for cell:Vector2i in a.trail: draw_circle(origin+(Vector2(cell)+Vector2.ONE*.5)*8.4,5,Color('a2ebf268'))
+	for i in A.Sea.POINTS.size():
+		if not a.seen.has(i) and not (i==5 and a.shell): continue
+		var at:Vector2=origin+A.Sea.POINTS[i]*2.8
+		if a.aim==i: draw_arc(at,12,0,TAU,24,Color('ff9659'),2.5,true)
+		draw_circle(at,5,JADE if i in A.Sea.AIR else Color('deafff') if i==5 else GOLD)
+		label('sea_site'+str(i),str(roundi(A.Sea.level(i))),at-Vector2(0,15),42,14)
+	var me:=origin+s.p*2.8
+	draw_arc(me,8,0,TAU,24,Color.WHITE,2,true)
+	draw_line(me,me+Vector2.UP.rotated(-bearing)*16,Color.WHITE,2,true)
+	if s.pin.has('sea'): draw_circle(origin+Vector2(s.pin.sea)*2.8,5,Color('ff8469'))
+	label('maptitle',text('sea_chart'),mid-Vector2(0,165),380,17,JADE)
+	pill('pin',text('unpin' if s.pin.has('sea') else 'pin'),size*.5+Vector2(-395,-250),164)
+
 func draw_map(map_center:Vector2) -> void:
+	if s.atlas.sea.active:
+		sea_map(map_center)
+		return
 	var zone:=zone_now()
 	var layer:=map_layer()
 	var color:=Color('67c5bd45')
@@ -337,6 +385,7 @@ func draw_map(map_center:Vector2) -> void:
 					near=true
 					break
 			if near: draw_rect(Rect2(anchor+r.position*unit,r.size*unit),Color('112d30'))
+		if s.atlas.sea.link or s.at(A.Sea.MOUTH,6): draw_circle(anchor+A.Sea.MOUTH*unit,7,Color('5be6ff'))
 		if s.known.has('d_gate') and not s.den.opened: draw_line(anchor+Vector2(-13,-58),anchor+Vector2(13,-58),GOLD,5)
 	elif zone==0 and s.known.has('lake'):
 		var loc:=anchor+W.L.CENTER*unit
@@ -468,7 +517,7 @@ func _draw() -> void:
 		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-253),180)
 		draw_map(mid+Vector2(-264,-12))
 		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-250),137)
-		label('mapkey',text('mask'),mid+Vector2(-264,187),440,19,JADE)
+		label('mapkey',text('sea_mapkey' if s.atlas.sea.active else 'mask'),mid+Vector2(-264,187),440,19,JADE)
 		var n:int=s.known.size()
 		page=clampi(page,0,maxi(0,ceili(n/5.0)-1))
 		var notes:Array=s.known.slice(maxi(0,n-5*(page+1)),n-5*page)
@@ -523,7 +572,7 @@ func _draw() -> void:
 			draw_circle(origin_pin,33,DARK)
 			draw_line(origin_pin-forward*14,origin_pin+forward*15,Color('ff928b'),4,true)
 			for a in [-0.6,0.6]: draw_line(origin_pin+forward*15,origin_pin+forward*15-forward.rotated(a)*13,Color('ff928b'),4,true)
-		if zone==0 and not s.deep:
+		if zone==0 and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim:
 			var word:=W.Buddy.prompt(s)
 			if word!='': pill('buddy',text(word),Vector2(mid.x,bottom-153),262,true)
 			var wi:=s.nearest_worker()
@@ -554,10 +603,34 @@ func _draw() -> void:
 	draw_circle(base+stick*61,34,Color('ffefbbc4'),true,-1,true)
 	var act:=s.action()
 	var tint:Color=ZONE_COLORS[GATE_DEST[act]] if GATE_DEST.has(act) else GOLD
-	round_key('use',text('look') if act=='look' else text(act),Vector2(safe.x+105 if s.lefty else right-105,bottom-112),64,act!='look' or s.sense,tint)
-	round_key('bite',text('bite'),Vector2(safe.x+229 if s.lefty else right-229,bottom-65),47)
+	round_key('use',text(act),Vector2(safe.x+105 if s.lefty else right-105,bottom-112),64,act not in ['look','sea_sonar'] or s.sense,tint)
+	var col:=safe.x+229 if s.lefty else right-229
+	if s.atlas.sea.active:
+		var a:Dictionary=s.atlas.sea
+		var meter:=status+Vector2(17,119 if s.cargo!='' else 72)
+		var air_color:=Color('ff8c71') if a.alarm else Color('70e6ff')
+		rect(meter,Vector2(315,62),Color('071d32df'),19)
+		var caption:=text('sea_air')+' '+str(ceili(a.air*100.0/A.Sea.MAX_AIR))+'%   ·   '+text('sea_depth')+' '+str(snappedf(a.depth,.1))
+		label('depth',caption,meter-Vector2(0,7),302,19,air_color)
+		draw_line(meter+Vector2(-133,15),meter+Vector2(133,15),Color('315267'),5)
+		draw_line(meter+Vector2(-133,15),meter+Vector2(-133+266*a.air/A.Sea.MAX_AIR,15),air_color,5)
+		if s.sense or a.alarm:
+			var i:=A.Sea.target(s)
+			var delta:Vector2=(A.Sea.POINTS[i]-s.p).rotated(bearing)
+			var p:=Vector2(mid.x,bottom-54)
+			rect(p,Vector2(304,56),Color('081c32e6'))
+			var head:=p-Vector2(114,0)
+			var d:=delta.normalized()
+			if d.length()>.01:
+				draw_line(head-12*d,head+12*d,JADE,3,true)
+				for side:int in [-1,1]: draw_line(head+12*d,head+12*d-10*d.rotated(side*.6),JADE,3,true)
+			label('aim',text('sea_aim')+' '+str(roundi(delta.length()))+'   ·   '+text('sea_depth')+' '+str(snappedf(A.Sea.level(i),.1)),p+Vector2(21,0),234,18,JADE)
+		round_key('sink',text('sea_down'),Vector2(col,bottom-65),47, false,JADE)
+		round_key('rise',text('sea_up'),Vector2(col,bottom-297),47, false,JADE)
+	elif A.Sea.can_swim(s): round_key('swim',text('sea_swim'),Vector2(col,bottom-65),47,true,JADE)
+	elif not s.atlas.sea.swim: round_key('bite',text('bite'),Vector2(col,bottom-65),47)
 	round_key('run',text('run'),Vector2(safe.x+217 if s.lefty else right-217,bottom-183),49)
-	if act!='look': round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-244),49,s.sense)
+	if act not in ['look','sea_sonar','sea_dive']: round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-244),49,s.sense)
 	if pending_ending():
 		var n:=ends_n()
 		if ending_seen!=n:

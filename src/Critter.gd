@@ -443,6 +443,8 @@ func setup(p_kind: String) -> void:
 	pose(0.0, 0.0, false, 0.0)
 	_last_t = -1.0
 
+var paddling:=false
+var _water_shadows:Array[MeshInstance3D]=[]
 func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	if _body == null:
 		return
@@ -466,6 +468,8 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 		f = _fmax
 		stride = minf(_spd * _duty / _fmax, stride * 1.7)
 	stride *= kk
+	if paddling: f=.64+minf(_spd*.31,1.75)
+	for shade in _water_shadows: shade.visible=not paddling
 	_phase = fposmod(_phase + f * dt, 1.0)
 	_atime += dt * (1.0 + kk * 0.8)
 	_carry_w = move_toward(_carry_w, 1.0 if carrying else 0.0, dt * 6.0)
@@ -553,6 +557,13 @@ func _update_leg(leg: Leg, stride: float, lift: float, body_xf: Transform3D) -> 
 	else:
 		var u2: float = (p - sw) / _duty
 		dz = lerpf(-stride * 0.5, stride * 0.5, u2)
+	if paddling:
+		# Paired oar strokes propagate from front to back, with a tucked recovery arc.
+		var a:float=TAU*_phase-leg.rest.z*4.2
+		dx=leg.side*(.055+.092*cos(a))
+		dy=.107-.082*cos(a)
+		dz=.165*sin(a)+.044
+	if leg.dot!=null: leg.dot.visible=not paddling
 	var foot: Vector3 = leg.rest + Vector3(dx, dy, dz)
 	var hip: Vector3 = body_xf * leg.hip
 	var d: Vector3 = foot - hip
@@ -657,9 +668,11 @@ func _build_shadow() -> void:
 	add_child(_shadow)
 	var core: MeshInstance3D = _mi(self, _quad(), _mat_shadow(), Vector3(0.0, 0.013, 0.02 * _sc), _shadow.scale * 0.5)
 	core.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	_water_shadows.append(core)
 	if _hero:
 		var core2: MeshInstance3D = _mi(self, _quad(), _mat_shadow(), Vector3(0.0, 0.014, 0.0), Vector3(0.2 * _sc, 0.62 * _sc, 1.0))
 		core2.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+		_water_shadows.append(core2)
 
 func _add_leg(hip: Vector3, foot: Vector3, side: float, phase: float, a: float, b: float, wa: float, wb: float, radial: int, mat: Material, knee_mat: Material, knee_size: float, pole_out: float) -> void:
 	var leg := Leg.new()

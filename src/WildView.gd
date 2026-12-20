@@ -560,6 +560,7 @@ func _path_texture()->ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 func _tall_ok(x:float,z:float,rad:float)->bool:
+	if Vector2(x,z).distance_to(Vector2(-91,12))<7.0+rad: return false
 	if _path_d(x,z)<1.9+rad*0.6:
 		return false
 	if x>-56.5 and x<-35.0 and absf(z-13.0)<2.0+rad*0.6:

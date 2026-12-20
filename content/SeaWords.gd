@@ -1,5 +1,6 @@
 extends RefCounted
 const TXT:={
+'sea_aid':['أحضرت لك سمكة أطعمتها فقاعة هواء.','A fry you fed brought you a fresh bubble.'],
 'sea_swim':['اسبح','Swim'],'sea_dive':['اغطس','Dive'],'sea_up':['اصعد','Up'],'sea_down':['انزل','Down'],'sea_leave':['السطح','Surface'],'sea_cave':['الكهف','Cave'],'sea_tunnel':['البحر','Sea'],'sea_sonar':['سونار','Sonar'],'sea_inhale':['تنفّس','Breathe'],'sea_pick':['احصد','Harvest'],'sea_plant':['ازرع','Plant'],'sea_inspect':['افحص','Inspect'],'sea_feed':['أطعم','Feed'],'sea_cut':['اقطع','Cut'],'sea_valve':['اعكس','Reverse'],'sea_listen':['أنصت','Listen'],
 'sea_float':['اسبح للجزيرة أو الشاطئ، أو اغطس إلى الشعاب.','Swim to the island or shore, or dive to the reef.'],
 'sea_first':['اضغط مطوّلًا لتغيير العمق. السونار يرشدك إلى أول عمود هواء.','Hold Up or Down to change depth. Sonar leads to the first air vent.'],
@@ -29,4 +30,4 @@ const TXT:={
 'sea_ring':['عجلة نحاسية تتحكم في اتجاه التيار.','A brass wheel controls the current.'],
 'sea_shell':['صدفة عملاقة تغني قرب القاع.','A giant clam sings near the seabed.'],
 'sea_dark':['انقطع ضوء السطح. اتبع الوهج إلى ممر الجذور.','Sunlight fades. Follow the glow to the root passage.'],
-'sea_chart':['خريطة البحر الغارق','Sunken Sea chart'],'sea_reef':['الشعاب','Reef'],'sea_trench':['الخندق','Trench'],'sea_air':['هواء','Air'],'sea_depth':['عمق','Depth'],'sea_aim':['الهدف','Target'],'sea_coast':['اختَر السباحة أو اعبر على الورقة.','Swim freely or take the leaf ferry.'],'sea_guide':['سونار للاستكشاف. اضغط مطوّلًا على «اصعد» للعودة من أي مكان.','Sonar traces a route. Hold Up to surface anywhere.'],'sea_mapkey':['ذهبي: آثار  ·  فيروزي: هواء  ·  بنفسجي: كهف','Gold: sites   ·   Teal: air   ·   Violet: cave']}
+'sea_chart':['خريطة البحر الغارق','Sunken Sea chart'],'sea_reef':['الشعاب','Reef'],'sea_trench':['الخندق','Trench'],'sea_air':['هواء','Air'],'sea_depth':['عمق','Depth'],'sea_aim':['الهدف','Target'],'sea_coast':['اختَر السباحة أو اعبر على الورقة.','Swim freely or take the leaf ferry.'],'sea_guide':['سونار للاستكشاف. اضغط مطوّلًا على «اصعد» للعودة من أي مكان.','Sonar traces a route. Hold Up to surface anywhere.'],'sea_mapkey':['المس وجهتك لتوجيه السونار  ·  الفيروزي للهواء','Tap a site to steer sonar  ·  Teal: air']}

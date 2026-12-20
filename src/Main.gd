@@ -5,6 +5,8 @@ const Land=preload('res://src/Land.gd')
 const Hud=preload('res://src/Hud.gd')
 const Save=preload('res://src/Save.gd')
 const Reeds=preload('res://src/Reeds.gd')
+const Sea=preload('res://src/Sea.gd')
+var ocean:=preload('res://src/BluePass.gd').new()
 var hunt_view:=preload('res://src/HuntView.gd').new()
 var wild_view:=preload("res://src/WildView.gd").new()
 var wild_life:=preload("res://src/WildLife.gd").new()
@@ -45,6 +47,8 @@ func _ready() -> void:
 	reeds.build(land)
 	add_child(depth_view)
 	depth_view.build(land)
+	add_child(ocean)
+	ocean.build(land,depth_view)
 	add_child(frontier)
 	frontier.build(land,depth_view)
 	cam.fov=57
@@ -140,7 +144,7 @@ func play(n:int) -> void:
 	ui.mode='book' if not W.Offline.report(s).is_empty() else 'play'
 	ui.name_edit.release_focus()
 	ui.reset()
-	yaw=atan2(-s.face.x,-s.face.y) if s.deep or s.zone!=0 else 0.0
+	yaw=atan2(-s.face.x,-s.face.y) if s.deep or s.zone!=0 or s.atlas.sea.active or s.atlas.sea.swim else 0.0
 	pitch=0.44
 	elapsed=0
 	quality()
@@ -190,7 +194,7 @@ func _notification(what:int) -> void:
 func look(d:Vector2) -> void:
 	if ui.mode=='play':
 		yaw-=d.x*0.006
-		pitch=clampf(pitch+d.y*0.004,0.15,1.13)
+		pitch=clampf(pitch+d.y*0.004,-.15 if s.atlas.sea.active else .15,1.13)
 
 func command(k:String) -> void:
 	if ui.mode=='title':
@@ -219,12 +223,19 @@ func command(k:String) -> void:
 			'use':
 				var was:=s.inside
 				var below:=s.deep
+				var was_diving:bool=s.atlas.sea.active
 				var origin_zone:=s.zone
 				s.interact()
-				if was!=s.inside or below!=s.deep or origin_zone!=s.zone:
-					yaw=atan2(-s.face.x,-s.face.y) if s.deep or s.zone!=0 else 0.0
+				if was!=s.inside or below!=s.deep or origin_zone!=s.zone or was_diving!=s.atlas.sea.active:
+					if was_diving!=s.atlas.sea.active: pitch=.44
+					yaw=atan2(-s.face.x,-s.face.y) if s.deep or s.zone!=0 or s.atlas.sea.active or s.atlas.sea.swim else 0.0
 					last_focus=Vector3(400,400,400)
 					s.velocity=Vector2.ZERO
+					ui.reset()
+			'swim':
+				if Sea.can_swim(s):
+					Sea.start(s)
+					yaw=atan2(-s.face.x,-s.face.y)
 					ui.reset()
 			'sneak':
 				if s.deep:
@@ -240,6 +251,7 @@ func command(k:String) -> void:
 				if OS.is_debug_build(): s.seconds+=360.0
 	ui.queue_redraw()
 
+var vertical_swim:=0.0
 func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:float,load_item:bool=false,bite:float=0.0) -> void:
 	if not actors.has(id):
 		var a:=Critter.new()
@@ -258,10 +270,13 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),0.45)
 	if id=='hero' and s.lake.riding: pos.y=0.23+sin(preview*1.6)*0.012
 	c.position=pos
+	c.paddling=id=='hero' and (s.atlas.sea.active or s.atlas.sea.swim)
 	c.pose(preview,speed,load_item,bite)
 
 func update_scene(dt:float) -> void:
-	if s.zone==0:
+	var diving:bool=s.atlas.sea.active
+	ocean.visible=diving
+	if s.zone==0 and not diving:
 		land.reflect(s,dt)
 		if not s.deep and not s.inside:
 			reeds.sync(s,preview)
@@ -269,12 +284,14 @@ func update_scene(dt:float) -> void:
 			if wild_view.visible: wild_view.sync(s,preview)
 			wild_life.sync(s,preview)
 			hunt_view.sync(s,preview)
-	if s.deep:
+	if s.deep or diving:
+		land.nest.visible=false
 		land.field.visible=false
 		land.sun.visible=false
 		land.mote_mat.set_shader_parameter('amount',0.0)
 	depth_view.sync(s,preview,cam)
 	frontier.sync(s,preview,cam,ui)
+	if diving: frontier.film.visible=false
 	var t:=s.seconds
 	actor('hero','player',s.p,s.inside,s.face,s.velocity.length(),s.cargo in ['crumb','sugar'],maxf(0,s.bite*2.1))
 	var hero:Critter=actors.hero
@@ -300,6 +317,22 @@ func update_scene(dt:float) -> void:
 		for i in [-1,1]: land.orb(brood,Vector3(.31*i,.05,0),Vector3(.54,.83,.87),'fff3d9',.16)
 	hero.get_node('Leaf').visible=s.cargo=='leaf'
 	hero.get_node('Brood').visible=s.cargo=='brood'
+	if hero._shadow!=null: hero._shadow.visible=not diving and not s.atlas.sea.swim
+	hero.rotation.x=(.065*sin(preview*3.1)-vertical_swim*.48) if diving else 0.0
+	if diving:
+		for key:String in actors:
+			if key!='hero': actors[key].visible=false
+		for mesh in loose: mesh.visible=false
+		hero.position=Sea.where(s)
+		var look_dir:=Vector3(0,0,-1).rotated(Vector3.UP,yaw)
+		var angle:=clampf(pitch-.29,-.44,.84)
+		var delta:=Vector3(0,sin(angle),cos(angle)).rotated(Vector3.UP,yaw)*4.6*ui.zoom
+		cam.position=hero.position+delta
+		cam.position.y=clampf(cam.position.y,-Sea.depth_limit(Vector2(cam.position.x,cam.position.z))+.1,-.32)
+		cam.look_at(hero.position+Vector3.UP*.38+look_dir*.52)
+		ocean.sync(s,preview,cam)
+		return
+	if s.atlas.sea.swim: hero.position.y=.108+.036*sin(3.1*preview)
 	var convoy:Vector2=s.lake.party
 	for j in 3:
 		var side:=Vector2(-0.72*j,(j%2)*0.43-0.2)
@@ -394,7 +427,16 @@ func _physics_process(dt:float) -> void:
 	yaw+=dt*1.9*(float(Input.is_key_pressed(KEY_LEFT))-float(Input.is_key_pressed(KEY_RIGHT)))
 	ui.bearing=yaw
 	var channel_chime:=s.audio_event=='chime'
-	s.tick(dt,move.rotated(-yaw),ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT))
+	var axis:=float(ui.fingers.values().has('sink') or Input.is_key_pressed(KEY_R))-float(ui.fingers.values().has('rise') or Input.is_key_pressed(KEY_T))
+	var diving:bool=s.atlas.sea.active
+	var old_depth:float=s.atlas.sea.depth
+	s.tick(dt,move.rotated(-yaw),ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT),axis)
+	vertical_swim=lerpf(vertical_swim,clampf((s.atlas.sea.depth-old_depth)/maxf(.0001,dt*4.25),-1,1),1.0-exp(-dt*9)) if diving else 0.0
+	if diving and not s.atlas.sea.active:
+		yaw=atan2(-s.face.x,-s.face.y)
+		pitch=.44
+		ui.reset()
+		last_focus=Vector3.ONE*400
 	if channel_chime: s.audio_event='chime'
 	if s.muted: s.audio_event=''
 	if s.audio_event!='':
