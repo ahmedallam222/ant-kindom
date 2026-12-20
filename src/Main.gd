@@ -11,6 +11,7 @@ var hunt_view:=preload('res://src/HuntView.gd').new()
 var wild_view:=preload("res://src/WildView.gd").new()
 var wild_life:=preload("res://src/WildLife.gd").new()
 var frontier:=preload('res://src/Frontier.gd').new()
+var root_view:=preload('res://src/RootView.gd').new()
 var reeds:=Reeds.new()
 var depth_view:=preload('res://src/DeepView.gd').new()
 var ambience:=preload('res://src/Ambient.gd').new()
@@ -45,6 +46,8 @@ func _ready() -> void:
 	hunt_view.build(land)
 	land.field.add_child(reeds)
 	reeds.build(land)
+	land.field.add_child(root_view)
+	root_view.build(land)
 	add_child(depth_view)
 	depth_view.build(land)
 	add_child(ocean)
@@ -242,7 +245,8 @@ func command(k:String) -> void:
 					s.den.sneak=not s.den.sneak
 					s.say('hush' if s.den.sneak else 'normal')
 			'bite': s.chomp()
-			'buddy': W.Buddy.request(s)
+			'buddy':
+				if not W.A.Climb.on(s): W.Buddy.request(s)
 			'sense': s.sense=not s.sense
 			'zoom': ui.zoom=1.47 if ui.zoom<1.1 else (0.75 if ui.zoom>1.25 else 1.0)
 			'weather':
@@ -413,6 +417,7 @@ func update_scene(dt:float) -> void:
 	var target:=center+Vector3(0,0.02,-0.84).rotated(Vector3.UP,yaw)
 	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17
 	cam.look_at(target)
+	root_view.sync(s,preview,dt,cam,hero,self)
 
 func obstructed(q:Vector2) -> bool:
 	if s.deep: return not W.D.valid(q,s.den)
@@ -439,7 +444,9 @@ func _physics_process(dt:float) -> void:
 	var axis:=float(ui.fingers.values().has('sink') or Input.is_key_pressed(KEY_R))-float(ui.fingers.values().has('rise') or Input.is_key_pressed(KEY_T))
 	var diving:bool=s.atlas.sea.active
 	var old_depth:float=s.atlas.sea.depth
-	s.tick(dt,move.rotated(-yaw),ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT),axis)
+	# Grip input must not depend on rendering cadence or a second finger dragging.
+	var travel:=W.A.Climb.stick(s,move) if W.A.Climb.on(s) else move.rotated(-yaw)
+	s.tick(dt,travel,ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT),axis)
 	vertical_swim=lerpf(vertical_swim,clampf((s.atlas.sea.depth-old_depth)/maxf(.0001,dt*4.25),-1,1),1.0-exp(-dt*9)) if diving else 0.0
 	if diving and not s.atlas.sea.active:
 		yaw=atan2(-s.face.x,-s.face.y)

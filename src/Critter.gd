@@ -444,6 +444,8 @@ func setup(p_kind: String) -> void:
 	_last_t = -1.0
 
 var paddling:=false
+# 1/(2r) of the bark under the hero while climbing; bends outer feet down onto the curve.
+var surface_curl:=0.0
 var _water_shadows:Array[MeshInstance3D]=[]
 func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	if _body == null:
@@ -565,6 +567,7 @@ func _update_leg(leg: Leg, stride: float, lift: float, body_xf: Transform3D) -> 
 		dz=.165*sin(a)+.044
 	if leg.dot!=null: leg.dot.visible=not paddling
 	var foot: Vector3 = leg.rest + Vector3(dx, dy, dz)
+	foot.y -= surface_curl * foot.x * foot.x
 	var hip: Vector3 = body_xf * leg.hip
 	var d: Vector3 = foot - hip
 	var dist: float = d.length()
@@ -590,7 +593,7 @@ func _update_leg(leg: Leg, stride: float, lift: float, body_xf: Transform3D) -> 
 		leg.knee.position = knee
 	if leg.dot != null:
 		var ds: float = leg.wb * (3.4 - clampf(foot_c.y * 10.0, 0.0, 1.0) * 1.6)
-		leg.dot.position = Vector3(foot_c.x, 0.011, foot_c.z)
+		leg.dot.position = Vector3(foot_c.x, 0.011 - surface_curl * foot_c.x * foot_c.x, foot_c.z)
 		leg.dot.scale = Vector3(ds, ds, 1.0)
 
 func _update_feeler(f: Feeler, t: float) -> void:

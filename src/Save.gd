@@ -64,6 +64,7 @@ func read_one(path:String) -> Dictionary:
 	if not Model.A.Sea.valid(data.data): return {}
 	if not Model.A.Pact.valid(data.data): return {}
 	if not Model.Buddy.Care.valid(data.data): return {}
+	if not Model.A.Climb.valid(data.data): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

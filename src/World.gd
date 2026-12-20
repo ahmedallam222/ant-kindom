@@ -145,6 +145,8 @@ func item_index() -> int:
 	return result
 
 func action() -> String:
+	var grip:=A.Climb.action(self)
+	if grip!='': return grip
 	var marine:=A.Sea.act_key(self)
 	if marine!='': return marine
 	if deep:
@@ -235,6 +237,9 @@ func interact() -> void:
 	var a := action()
 	dirty=true
 	audio_event='pop'
+	if a.begins_with('rc_'):
+		A.Climb.act(self,a)
+		return
 	if inside and a.begins_with('n_'):
 		A.Nursery.act(self,a)
 		return
@@ -332,7 +337,7 @@ func interact() -> void:
 
 func chomp() -> void:
 	if atlas.sea.active or atlas.sea.swim: return
-	if lake.riding: return
+	if lake.riding or A.Climb.on(self): return
 	if cargo!='':
 		say('full','pop')
 		return
@@ -415,6 +420,11 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 		A.Sea.step(self,dt,true)
 		if atlas.sea.swim: surface_trail[Vector2i(floori(p.x/3.0),floori(p.y/3.0))]=true
 		return
+	if A.Climb.on(self):
+		# On the bark the rest of the world runs exactly as if the player were away.
+		A.Climb.move(self,dt,input)
+		advance_absent(dt)
+		return
 	A.Sea.step(self,dt,false)
 	walk(dt,input,sprint)
 	var nest_layer:=inside
@@ -443,6 +453,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	if at(Vector2(11,16),4.5): fact('water_hint')
 	if at(WEB,8) and nova=='caught' and not known.has('threads'): fact('threads')
 	if at(STEM,2.8): fact('stem')
+	A.Climb.step(self)
 	if at(RAMP_END,3.0): fact('vista')
 	if at(CAP,4.5): fact('found')
 	if at(PLUG,2.3) and not known.has('mark'): fact('seep')
@@ -506,7 +517,7 @@ func colony(dt:float) -> void:
 	A.Nursery.step(self,dt)
 
 func nearest_worker() -> int:
-	if inside or deep or zone!=0 or atlas.sea.active or not sense: return -1
+	if inside or deep or zone!=0 or atlas.sea.active or A.Climb.on(self) or not sense: return -1
 	var limit:=5.75
 	var best:=-1
 	for i in workers.size():
@@ -573,6 +584,7 @@ func faint_room() -> void:
 
 func resume_at(now:int) -> void:
 	Offline.resume(self,now)
+	A.Climb.settle(self)
 	var report:=Offline.report(self)
 	if not report.is_empty():
 		recap=report
@@ -627,3 +639,4 @@ func repair() -> void:
 	if zone!=5:
 		yard.rides=false
 		yard.grip=false
+	A.Climb.repair(self)

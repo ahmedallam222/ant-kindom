@@ -68,6 +68,7 @@ static func words() -> Dictionary:
 		_words.merge(A.Hunt.TXT)
 		_words.merge(A.Pact.TXT)
 		_words.merge(preload('res://src/NovaCare.gd').TXT)
+		_words.merge(A.Climb.TXT)
 		_words.merge(preload('res://content/SeaWords.gd').TXT)
 		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(HouseWords.TXT)
@@ -210,8 +211,11 @@ func guidance_key() -> String:
 		if s.atlas.sea.active: return 'sea_low' if s.atlas.sea.alarm else 'sea_guide'
 		if s.atlas.sea.swim: return 'sea_float'
 		if A.Sea.can_swim(s): return 'sea_coast'
+		if A.Climb.on(s): return A.Climb.hint(s)
 		var care_hint:=W.Buddy.Care.hint(s)
 		if care_hint!='': return care_hint
+		var grip_hint:=A.Climb.hint(s)
+		if grip_hint!='': return grip_hint
 		var pact_hint:=A.Pact.hint(s)
 		if pact_hint!='': return pact_hint
 		var threat:=A.Hunt.hint(s)
@@ -414,6 +418,11 @@ func draw_map(map_center:Vector2) -> void:
 		var scout_at:=anchor+A.Pact.pos(s.atlas.pact)*unit
 		draw_circle(scout_at,6,Color('ff873a'))
 		draw_arc(scout_at,7,0,TAU,16,CREAM,1.5,true)
+	if zone==0 and not s.deep and not s.inside:
+		if s.known.has('rc_base'): draw_circle(anchor+A.Climb.START*unit,5,GOLD)
+		if s.known.has('rc_route'):
+			draw_line(anchor+A.Climb.START*unit,anchor+A.Climb.FINISH*unit,GOLD,2,true)
+			draw_circle(anchor+A.Climb.FINISH*unit,5,GOLD)
 	if zone==0 and not s.deep and s.nova=='injured' and s.known.has('alone') and not s.bond.aid:
 		var nova_at:=anchor+s.scout*unit
 		draw_circle(nova_at,6,Color('3fe0c8'))
@@ -591,7 +600,7 @@ func _draw() -> void:
 			draw_circle(origin_pin,33,DARK)
 			draw_line(origin_pin-forward*14,origin_pin+forward*15,Color('ff928b'),4,true)
 			for a in [-0.6,0.6]: draw_line(origin_pin+forward*15,origin_pin+forward*15-forward.rotated(a)*13,Color('ff928b'),4,true)
-		if zone==0 and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim:
+		if zone==0 and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
 			var word:=W.Buddy.prompt(s)
 			if word!='': pill('buddy',text(word),Vector2(mid.x,bottom-153),262,true)
 			var wi:=s.nearest_worker()
