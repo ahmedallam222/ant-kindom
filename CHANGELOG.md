@@ -1,3 +1,7 @@
+# The Sunken Sea 0.6.0 • 2026-12-20
+
+Swim from the banks or island, dive into the reef and take a two-way passage to the root cave. Add depth-aware interactions, movable sonar objective, air management, a branching fry rescue, coral harvests, reversible current, procedural underwater rendering and a local orchid mantis encounter. Preserve schema 3 with defaults for older worlds. Separate Android preview.
+
 # 0.5.0 • Western Wilds preview • 2026-12-20
 
 Expand the continuous garden westward into four habitats. Add a two-worker berry convoy, weather-dependent guide, pollen orchard, dew spring, twin seals and a reusable root passage. Update bilingual trail guidance, map, save validation and low-FX culling. Separate Android ID. See BUILD_STATUS.md for measured scope and limitations.
