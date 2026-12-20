@@ -1,3 +1,7 @@
+# 0.4.0 • White Lands preview • 2026-12-20
+
+Connect House, Yard and Street through Atlas and Frontier. Migrate saves, isolate room hazards, retain regional clocks and add milestones with replay. Lake outlet or cave irrigation changes garden flood depth and worker response. Tended eggs can produce up to four new autonomous workers. Add bilingual maps, cargo meshes, region light and camera handling, and Android license notices. See BUILD_STATUS.md for evidence and open gates.
+
 # 0.3.0 • 2026-12-20 • Underroot
 
 Three underground connections, amber wall and evidence chain, blind hearing-based hunter, nurse with alternate path and credit, mushroom ventilation and physical supply runner, walked-area maps with pins and pages, left-handed input, fixed-grid away simulation, schema 2 save with legacy reader. Android ARM64 preview, separate app ID, no release keystore. Local tests and open device gates are in BUILD_STATUS.md.

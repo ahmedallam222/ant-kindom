@@ -1,7 +1,11 @@
 # Ant Kingdom: A Living World | مملكة النمل: عالم حي
 
-**White Lands 0.4: نقطة توقف أثناء التطوير.** [تعليمات الاستكمال للإيجنت التالي](AGENTS.md) تشمل مسودات الدمج، مسارات اللعب والاختبارات المتبقية.
+**White Lands 0.4.0 · Android ARM64 preview**
 
-An original, offline 3D Android exploration game. Control one ant, discover alternate routes, and watch workers and predators respond to local events. Arabic and English UI.
+لعبة استكشاف ثلاثية الأبعاد تعمل دون إنترنت. ابدأ من الجحر: يمين نقطة البداية ملكة تستطيع تخصيص حصتين من المخزن لبيضة. المخرج المضيء يقود للحديقة. اتجه جنوب غرب الجحر لتجد باب البيت، أو شرقًا إلى البحيرة. استشعر الآثار قرب البوابات وافتح الدفتر لتثبيت علامة في المنطقة الحالية.
 
-Open `project.godot` in Godot 4.4.1 stable. Use the matching Android templates for ARM64 debug builds. The root is a work in progress. The three new regions and endings still need integration. `handoff/` holds unmerged candidate changes and tests excluded from engine import. `BUILD_STATUS.md` and `CHANGELOG.md` describe earlier work through 0.3. See [asset and engine notices](LICENSES.md).
+Open `project.godot` in Godot 4.4.1 stable (GL Compatibility). Choose Arabic or English and a free save slot. Drag left to move and right to turn. Tap the context action to interact; left-handed controls, sound, language and low FX are in the journal. Keyboard: WASD, Shift, E, Q, Space, Z, M, C (stealth underground), F (scout), X (dismiss milestone).
+
+The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.whitelands.preview`; it does not import other app IDs. A physical device test is outstanding.
+
+[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-0.4.txt) · [Licenses](LICENSES.md)
