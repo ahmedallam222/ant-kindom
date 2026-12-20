@@ -66,6 +66,7 @@ func read_one(path:String) -> Dictionary:
 	if not Model.A.Pact.valid(data.data): return {}
 	if not Model.Buddy.Care.valid(data.data): return {}
 	if not Model.A.Climb.valid(data.data): return {}
+	if not data.data.game_seed is int or not Model.A.Storm.valid(data.data.atlas.storm): return {}
 	if not Model.Tunnel.valid(data.data): return {}
 	return data
 func load_best() -> Dictionary:

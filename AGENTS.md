@@ -1,3 +1,29 @@
+# استكمال 07F · ثمرة العاصفة | 20 ديسمبر 2026
+
+المرجع فرع `dev/living-world-07`، لا تدمج في main تلقائيًا. اقرأ ROADMAP.md وBUILD_STATUS.md أولًا. راجع آخر commit وأي فروق متزامنة. حافظ على handoff/ والبيانات القديمة والاختبارات. لا مفاتيح أو ملفات حفظ أو نشر متجر.
+
+07G: ابدأ باختبار tests/room_lifetime.gd. سجّل عدد عقد Frontier.rooms بعد رحلة البيت والساحة والرصيف والعودة. حرّر أبعد غرفة عرض دون حذف بيانات Atlas، ثم اختبر استعادتها أثناء الحمل وكرّر frame_probe قبل وبعد.
+
+- `StormFall.phase` يحسب الحدث من ساعة العالم وبذرة الحفظ دون كتابة. `StormFall.step` يسجّل ما شهده اللاعب على السطح فقط. لا تستدعِه أثناء الغياب. `StormView` للعرض فقط. لا تعِد توليد بذرة عند استعادة فتحة موجودة. المواد في `Bark.gdshader` و`Land.bark_texture`.
+- شغّل بالتسلسل على Godot 4.4.1 وبيانات اختبار معزولة. `legacy` يحتاج حفظًا سابقًا، وللعرض شاشة GL Compatibility.
+
+```sh
+export XDG_DATA_HOME="$(mktemp -d)"
+godot --headless --path . --import || exit 1
+for t in run_all test_brains lagoon companion depths scene house_test yard_test street_test atlas_world campaign journey frontier_scene nursery team_carry wilds wild_hunter sea sea_scene red_pact nova_return nova_scene root_climb tunnel_supports tunnel_scene economy storm_fall; do
+  godot --headless --path . --script res://tests/$t.gd || exit 1
+done
+godot --headless --path . --script res://tests/legacy.gd -- "$LEGACY_FIXTURE"
+export SHOTS="$(mktemp -d)"
+for t in hud_check storm_frames root_frames nova_frames tunnel_frames garden_frames frame_probe; do
+  godot --resolution 960x540 --audio-driver Dummy --path . --script res://tests/$t.gd || exit 1
+done
+```
+
+افحص السجلات حتى لو كان رمز الخروج صفرًا. [النتائج](docs/Test-results-07F.txt). اختبارات الهاتف الفعلية واللمس والإغلاق القسري والحرارة والأداء ما زالت مطلوبة.
+
+## أرشيف النقطة السابقة
+
 # نقطة الاستكمال | 07E · حديقة المطر
 
 اعتمد آخر commit على `dev/living-world-07` بعد مراجعة فروقه مع `main`، أساس العمل `f7714e0`. طلب المالك فرعًا مستقلًا، لا تدمج تلقائيًا. اقرأ ROADMAP.md وBUILD_STATUS.md. أبقِ handoff/ أرشيفًا. لا ترفع بيانات المستخدم أو مفاتيح التوقيع ولا تنشر على المتاجر.

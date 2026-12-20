@@ -10,6 +10,7 @@ var ocean:=preload('res://src/BluePass.gd').new()
 var hunt_view:=preload('res://src/HuntView.gd').new()
 var wild_view:=preload("res://src/WildView.gd").new()
 var wild_life:=preload("res://src/WildLife.gd").new()
+var fruit_view:=preload('res://src/StormView.gd').new()
 var eco_view:=preload("res://src/EcoView.gd").new()
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
@@ -45,6 +46,8 @@ func _ready() -> void:
 	wild_life.build(land)
 	land.field.add_child(eco_view)
 	eco_view.build(land)
+	land.field.add_child(fruit_view)
+	fruit_view.build(land)
 	land.field.add_child(hunt_view)
 	hunt_view.build(land)
 	land.field.add_child(reeds)
@@ -137,6 +140,8 @@ func play(n:int) -> void:
 	var language:=s.lang
 	s=W.new()
 	if obj.is_empty():
+		# New slots vary event schedules only; keep the existing navigation mesh.
+		s.game_seed=randi_range(1,2147483646)
 		s.ant_name=ui.name_edit.text.strip_edges().left(14)
 		if s.ant_name=='': s.ant_name='ندى' if language=='ar' else 'Dew'
 		s.say('open')
@@ -291,6 +296,7 @@ func update_scene(dt:float) -> void:
 			if wild_view.visible: wild_view.sync(s,preview)
 			wild_life.sync(s,preview)
 			eco_view.sync(s,preview)
+			fruit_view.sync(s,preview)
 			hunt_view.sync(s,preview)
 	if s.deep or diving:
 		land.nest.visible=false
@@ -397,6 +403,9 @@ func update_scene(dt:float) -> void:
 	if s.deep and ui.mode!='title':
 		dist=(6.9 if s.den.phase in ['warn','chase'] else 5.45)*ui.zoom
 		height_angle=maxf(0.24,pitch)
+	var attention:=W.A.Storm.attention(s)
+	height_angle=lerpf(height_angle,.16,attention)
+	dist+=attention*1.2
 	var offset:=Vector3(0,sin(height_angle),cos(height_angle)).rotated(Vector3.UP,yaw)
 	var desired:=center+offset*dist
 	if s.inside:
@@ -419,7 +428,7 @@ func update_scene(dt:float) -> void:
 			if sample.y<obstacle+0.24: desired.y+=(obstacle+0.24-sample.y)/a
 		if not W.A.Climb.on(s): desired=root_view.ground_camera(center,desired)
 	cam.position=desired
-	var target:=center+Vector3(0,0.02,-0.84).rotated(Vector3.UP,yaw)
+	var target:=center+Vector3(0,0.02+attention*1.48,-0.84).rotated(Vector3.UP,yaw)
 	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17
 	cam.look_at(target)
 	root_view.sync(s,preview,dt,cam,hero,self)

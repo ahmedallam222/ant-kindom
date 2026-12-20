@@ -1,3 +1,7 @@
+# 07F · Storm fruit
+
+Event schedules per new save, local warnings, persistent cup leaves, saved dew use, rain-sensitive bark, GL timing probe and 07E migration checks.
+
 # 07E · حديقة المطر
 
 بعد قضم توتة الغرب أو توصيلها، ابحث شرق البركة عند (15، 4)، أو انتظر عودة الكشافة قرب العش. للنبتة 3 ثمار و4 دورات نمو أخرى بالمطر. خصصنا أدوار الاستطلاع والجمع والرعاية بحد أقصى 3 عاملات، مع ذاكرة محلية للخطر وطريق بديل. التخصيص للبناء والحضانة وتنوع مواقع الموارد ما زال مفتوحًا.

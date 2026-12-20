@@ -171,6 +171,8 @@ func action() -> String:
 		if travel_key!='': return travel_key
 		var group:=A.Team.action(self)
 		if group!='': return group
+		var fruit:=A.Storm.action(self)
+		if fruit!='': return fruit
 		var garden:=A.Eco.action(self)
 		if garden!='': return garden
 		var refuge:=A.Hunt.action(self)
@@ -262,6 +264,9 @@ func interact() -> void:
 		return
 	if a.begins_with('tc_'):
 		A.Team.act(self,a)
+		return
+	if a.begins_with('sf_'):
+		A.Storm.act(self,a)
 		return
 	if a.begins_with('ec_'):
 		A.Eco.act(self,a)
@@ -461,6 +466,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	if inside or deep or zone!=0: return
 	surface_trail[Vector2i(floori(p.x/3.0),floori(p.y/3.0))]=true
 	Tunnel.surface(self)
+	A.Storm.step(self)
 	if at(D.LAKE,4): fact('lake_cave')
 	if at(CRYSTAL,4) and den.vent=='open': fact('garden_spores')
 	if at(Vector2(11,16),4.5): fact('water_hint')

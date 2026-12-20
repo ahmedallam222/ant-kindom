@@ -2,7 +2,12 @@
 
 [خطة التطوير وآخر نقطة استكمال | Roadmap](ROADMAP.md) · [نتائج البناء](BUILD_STATUS.md)
 
-**فرع التطوير · 07E · Godot 4.4.1**
+**فرع التطوير · 07F · Godot 4.4.1**
+
+خلال المطر غرب الحديقة، راقب ثمرة حمراء تهتز فوقك. خذ اللب لنوفا أو احمل بذرة وازرعها في القشرة. ارجع بعد المطر التالي لتشرب من الورقة لو اتصبت. نسخة Android التجريبية مستقلة وتبدأ بحفظ جديد.
+
+Watch the shaking red fruit west of the garden during rain. Take its pulp to Nova, or carry a seed to plant a healing cup. Come back after the next rain. The debug preview has independent save slots.
+
 
 لو اتأخرت على الشبكة، اتبع الحرير المقطوع لحد نوفا. أطعمها أو امشِ معها للممرضة عند باب الجحر.
 
@@ -36,6 +41,6 @@ Head west from the nest with Sense enabled. Follow the gold trail and decide whe
 
 Open `project.godot` in Godot 4.4.1 stable (GL Compatibility). Choose Arabic or English and a free save slot. Drag left to move and right to turn. Tap the context action to interact; left-handed controls, sound, language and low FX are in the journal. Keyboard: WASD, Shift, E, Q, Space, Z, M, C (stealth underground), F (scout), X (dismiss milestone).
 
-The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.living.preview07e`; it does not import other app IDs. A physical device test is outstanding.
+The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.living.preview07f`; it does not import other app IDs. A physical device test is outstanding.
 
-[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-07E.txt) · [Licenses](LICENSES.md)
+[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-07F.txt) · [Licenses](LICENSES.md)

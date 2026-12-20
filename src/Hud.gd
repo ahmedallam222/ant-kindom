@@ -69,6 +69,7 @@ static func words() -> Dictionary:
 		_words.merge(A.Pact.TXT)
 		_words.merge(preload('res://src/NovaCare.gd').TXT)
 		_words.merge(A.Climb.TXT)
+		_words.merge(A.Storm.TXT)
 		_words.merge(preload('res://content/SeaWords.gd').TXT)
 		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(preload('res://content/EcoWords.gd').TXT)
@@ -214,6 +215,8 @@ func guidance_key() -> String:
 		if s.atlas.sea.swim: return 'sea_float'
 		if A.Sea.can_swim(s): return 'sea_coast'
 		if A.Climb.on(s): return A.Climb.hint(s)
+		var fruit_hint:=A.Storm.hint(s)
+		if fruit_hint!='': return fruit_hint
 		var care_hint:=W.Buddy.Care.hint(s)
 		if care_hint!='': return care_hint
 		var grip_hint:=A.Climb.hint(s)
@@ -423,6 +426,9 @@ func draw_map(map_center:Vector2) -> void:
 	if zone==0 and not s.inside and s.known.has('tn_shortcut') and s.den.tunnel.stage!='none':
 		draw_arc(anchor+(W.Tunnel.END if s.deep else W.Tunnel.SURF)*unit,7,0,TAU,16,JADE,2,true)
 	if zone==0 and not s.deep and not s.inside:
+		for spot in A.Storm.SITES.size():
+			if (int(s.atlas.storm.seen)&(1<<spot))!=0:
+				draw_circle(anchor+A.Storm.SITES[spot]*unit,5,JADE if s.atlas.storm.roots.has(spot) else Color('ef6d4d'))
 		if s.atlas.eco.stage=='open': draw_circle(anchor+A.Eco.SITE*unit,6,Color('ac91ff'))
 		if s.known.has('rc_base'): draw_circle(anchor+A.Climb.START*unit,5,GOLD)
 		if s.known.has('rc_route'):

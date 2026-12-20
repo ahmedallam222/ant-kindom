@@ -129,6 +129,7 @@ func build(seed_number:int) -> void:
 	field.add_child(meadow)
 	var locations:Array[Vector2]=[W.HOME,W.WEB,W.COOKIE,W.CAP,W.CRYSTAL,W.RED,W.POOL,W.STEM,W.RAMP_END,Vector2(-9,0),Vector2(-9,-5),Vector2(-9,5),Vector2(1,12),Vector2(-5,15),Vector2(8,16),Vector2(13,15),Vector2(18,12),Vector2(23,9),Vector2(28,7),Vector2(33,5),Vector2(36,-4),Vector2(33,-6),Vector2(36,0),Vector2(39,-5),Vector2(-5,23),Vector2(20,13),Vector2(69,-12),Vector2(-35,13),Vector2(-30,13),Vector2(-25,13),Vector2(-20,14),Vector2(-15,15),Vector2(-10,16)]
 	locations.append_array([W.A.Eco.SITE,W.A.Climb.START,W.A.Climb.FINISH,W.Tunnel.SURF])
+	locations.append_array(W.A.Storm.SITES)
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
 	for part in [web,paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
@@ -227,6 +228,34 @@ func make_nest() -> void:
 			var a:=TAU*i/17.0
 			orb(field,xyz(q)+Vector3(cos(a)*1.5,0.05,sin(a)*1.5),Vector3(0.9,rng.randf_range(0.4,1.15),0.9),'864624' if q==W.RED else '60462f')
 
+var ramp_mat:=ShaderMaterial.new()
+func bark_texture()->ImageTexture:
+	# Tileable fibres with a bent grain. Generated once, shared by the three faces.
+	const N:=128
+	var img:=Image.create(N,N,false,Image.FORMAT_RGBA8)
+	var heights:=PackedFloat32Array()
+	heights.resize(N*N)
+	var random:=RandomNumberGenerator.new()
+	random.seed=22701
+	for y in N:
+		var v:=TAU*y/N
+		for x in N:
+			var u:=TAU*x/N
+			var bend:=u+.055*sin(v*2.0+u*4.0)+.11*sin(v+u*2.0)
+			var rings:=.5+.5*cos(12.0*bend+.7*sin(4.0*u+v))
+			var flakes:=.09*sin(31.0*bend+3.0*v)+.055*sin(43.0*u+v*7.0)
+			heights[y*N+x]=clampf(.36+.35*rings+flakes-.25*pow(1.0-rings,7.0)+random.randf_range(-.09,.09),.0,1.0)
+	for y in N:
+		for x in N:
+			var u:=TAU*x/N
+			var v:=TAU*y/N
+			var dx:=heights[y*N+(x+1)%N]-heights[y*N+(x+N-1)%N]
+			var dy:=heights[((y+1)%N)*N+x]-heights[((y+N-1)%N)*N+x]
+			var moss:=.43+.24*sin(3.0*u+2.0*v)+.17*sin(u-4.0*v)+.13*sin(7.0*u+5.0*v)
+			img.set_pixel(x,y,Color(heights[y*N+x],.5-dx*.56,.5-dy*.35,moss))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
 func make_bridge() -> void:
 	var surf:=SurfaceTool.new()
 	surf.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -235,14 +264,14 @@ func make_bridge() -> void:
 		for z in range(-19,10):
 			var a:=Vector2(x,z)
 			var b:=Vector2(right,z)
-			for q:Vector2 in [a,a+Vector2.DOWN,b,b,a+Vector2.DOWN,b+Vector2.DOWN]:
-				surf.set_color(Color('775135') if x== -10.3 else Color('584126'))
-				surf.add_vertex(xyz(q,0.012))
-	var material:=StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo=true
-	material.cull_mode=BaseMaterial3D.CULL_DISABLED
-	surf.set_material(material)
+			for q:Vector2 in [a,b,a+Vector2.DOWN,b,b+Vector2.DOWN,a+Vector2.DOWN]:
+				surf.set_uv(Vector2((q.x+11.7)*.5,q.y*.19))
+				surf.add_vertex(xyz(q,.012))
+	ramp_mat.shader=preload('res://src/Bark.gdshader')
+	ramp_mat.set_shader_parameter('grain_map',bark_texture())
+	surf.set_material(ramp_mat)
 	surf.generate_normals()
+	surf.generate_tangents()
 	var m:=MeshInstance3D.new()
 	m.mesh=surf.commit()
 	field.add_child(m)
@@ -471,6 +500,7 @@ void fragment(){
 	add_child(mi)
 
 func reflect(s:W,dt:float) -> void:
+	ramp_mat.set_shader_parameter('wet',1.0 if s.rain() else 0.0)
 	tick+=dt
 	field.visible=not s.inside
 	nest.visible=s.inside
