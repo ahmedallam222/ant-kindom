@@ -26,6 +26,8 @@ var gate_light:=OmniLight3D.new()
 var garden_gate:=Node3D.new()
 var mushroom:MeshInstance3D
 var west_ring:MeshInstance3D
+var branch:=preload('res://src/TunnelView.gd').new()
+var land:Variant
 
 func pt(q:Vector2,h:float=0.08) -> Vector3: return Vector3(q.x,h,q.y)
 func make_ring(v:Variant,parent:Node,point:Vector2,tint:String,r:float) -> MeshInstance3D:
@@ -51,6 +53,9 @@ func entrance(v:Variant,parent:Node,point:Vector2,tint:String) -> void:
 func build(v:Variant) -> void:
 	for obj in [cave,beast,nurse,supplier,lamp,glow,road,track,gate_light]: add_child(obj)
 	cave.build()
+	add_child(branch)
+	branch.build(v,cave)
+	land=v
 	beast.build()
 	nurse.setup('nurse')
 	supplier.setup('worker')
@@ -123,6 +128,7 @@ func sync(s:Variant,t:float,cam:Camera3D) -> void:
 	garden_gate.visible=d.vent=='open'
 	ring_surface.visible=d.vent=='sealed'
 	cam.environment=under_env if s.deep else null
+	branch.sync(s,t,land)
 	if not s.deep: return
 	cave.sync(d,s.p,t,s.sense,s.low_fx)
 	lamp.position=pt(s.p,1.65)+Vector3(0,0,0.45)
@@ -136,7 +142,7 @@ func sync(s:Variant,t:float,cam:Camera3D) -> void:
 	glow.position=beast.position+Vector3.UP*1.4
 	glow.light_energy=1.8 if phase in ['warn','strike'] else 0.4
 	glow.visible=not s.low_fx
-	supplier.visible=d.fixed and d.delivered>0
+	supplier.visible=(d.fixed or d.tunnel.haul) and d.delivered>0 and d.runner.x<=branch.T.END.x+0.01
 	if supplier.visible:
 		var here:=pt(d.runner,0)
 		var diff:=here-supplier.position

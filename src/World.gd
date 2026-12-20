@@ -1,5 +1,6 @@
 extends RefCounted
 const D=preload('res://src/Depths.gd')
+const Tunnel=preload('res://src/Tunnel.gd')
 const Offline=preload('res://src/Away.gd')
 var deep:=false
 var den:Dictionary=D.make()
@@ -149,6 +150,8 @@ func action() -> String:
 	if grip!='': return grip
 	var marine:=A.Sea.act_key(self)
 	if marine!='': return marine
+	var branch:=Tunnel.action(self)
+	if branch!='': return branch
 	if deep:
 		var passage:=A.special(self)
 		return passage if passage!='' else D.action(self)
@@ -242,6 +245,9 @@ func interact() -> void:
 		return
 	if inside and a.begins_with('n_'):
 		A.Nursery.act(self,a)
+		return
+	if a.begins_with('tn_'):
+		Tunnel.act(self,a)
 		return
 	if a.begins_with('sea_'):
 		A.Sea.act(self,a)
@@ -343,7 +349,7 @@ func chomp() -> void:
 		return
 	if bite>0: return
 	if deep:
-		if action()=='excavate': interact()
+		if action() in ['excavate','tn_dig','tn_drain']: interact()
 		else:
 			bite=0.46
 			D.noise(self,p,12.0,'bite')
@@ -448,6 +454,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	if inside and den.loads>0: fact('runner_home')
 	if inside or deep or zone!=0: return
 	surface_trail[Vector2i(floori(p.x/3.0),floori(p.y/3.0))]=true
+	Tunnel.surface(self)
 	if at(D.LAKE,4): fact('lake_cave')
 	if at(CRYSTAL,4) and den.vent=='open': fact('garden_spores')
 	if at(Vector2(11,16),4.5): fact('water_hint')
@@ -640,3 +647,4 @@ func repair() -> void:
 		yard.rides=false
 		yard.grip=false
 	A.Climb.repair(self)
+	if den is Dictionary: Tunnel.settle(self)

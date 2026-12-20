@@ -74,6 +74,7 @@ static func words() -> Dictionary:
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
+		_words.merge(preload('res://src/Tunnel.gd').TXT)
 	return _words
 
 func text(k:String) -> String:
@@ -418,6 +419,8 @@ func draw_map(map_center:Vector2) -> void:
 		var scout_at:=anchor+A.Pact.pos(s.atlas.pact)*unit
 		draw_circle(scout_at,6,Color('ff873a'))
 		draw_arc(scout_at,7,0,TAU,16,CREAM,1.5,true)
+	if zone==0 and not s.inside and s.known.has('tn_shortcut') and s.den.tunnel.stage!='none':
+		draw_arc(anchor+(W.Tunnel.END if s.deep else W.Tunnel.SURF)*unit,7,0,TAU,16,JADE,2,true)
 	if zone==0 and not s.deep and not s.inside:
 		if s.known.has('rc_base'): draw_circle(anchor+A.Climb.START*unit,5,GOLD)
 		if s.known.has('rc_route'):

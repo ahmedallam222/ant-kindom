@@ -539,6 +539,7 @@ func build() -> void:
 			var x:=-30.0+i
 			var z:=-20.0+j
 			var dout:=maxf(maxf(absf(x)-26.0,absf(z)-16.0),0.0)
+			if x>25.0 and z>10.5 and z<14.5: dout=0.0 # 07D branch floor
 			g.v(Vector3(x,dout*.25*nse(x,z),z),Vector3.UP,gcol(x,z),U(1,0))
 	for j in nzz:
 		for i in nx:
@@ -549,7 +550,9 @@ func build() -> void:
 	wall(g,Vector2(-31,-17.3),Vector2(31,-17.3),5.8,1.0,.3,cb,ct)
 	wall(g,Vector2(-31,17.3),Vector2(31,17.3),5.8,1.0,2.9,cb,ct)
 	wall(g,Vector2(-27.3,-17),Vector2(-27.3,17),5.8,1.0,4.1,cb,ct)
-	wall(g,Vector2(27.3,-17),Vector2(27.3,17),5.8,1.0,7.7,cb,Color(.45,.36,.34))
+	# 07D: gap at z 11..14 for the dug branch; TunnelView fills it with soil until dug.
+	wall(g,Vector2(27.3,-17),Vector2(27.3,11.0),5.8,1.0,7.7,cb,Color(.45,.36,.34))
+	wall(g,Vector2(27.3,14.0),Vector2(27.3,17),5.8,1.0,7.9,cb,Color(.45,.36,.34))
 	ridge(g,-11,-8,-7,7,3.2)
 	ridge(g,8,11,-7,7,3.2)
 	for s in [-1.0,1.0]:

@@ -2,7 +2,7 @@
 
 [خطة التطوير وآخر نقطة استكمال | Roadmap](ROADMAP.md) · [نتائج البناء](BUILD_STATUS.md)
 
-**فرع التطوير · 07C · Godot 4.4.1**
+**فرع التطوير · 07D · Godot 4.4.1**
 
 لو اتأخرت على الشبكة، اتبع الحرير المقطوع لحد نوفا. أطعمها أو امشِ معها للممرضة عند باب الجحر.
 
@@ -11,6 +11,10 @@ If the web is torn, look for Nova toward the sugar cap. Feed her or walk her to 
 ابحث عن الحلقة الذهبية غرب مخرج العش. تسلّق بالعصا لأعلى ولفّ حول الغصن بالحركة الجانبية.
 
 Follow the amber dots west of the nest. Push up to climb. Move sideways to circle the branch. Tap Let go to land with your cargo.
+
+شرق مزرعة الفطر، احفر 3 مرات. احمل بذرتين بالتتابع للدعامات، واحفر مصرفًا قرب الجدار لتأمين طريق العش في المطر.
+
+Dig three times at the east wall of the fungus farm. Brace it with two seeds, then dig the drain nearby for a dry route to the nest.
 
 لو وصلت بعد نفاد البسكويت، رافق الكشافة على أثر الفتات أو قدّم طعامًا للحمر. افتح الخريطة لو سبقتها.
 

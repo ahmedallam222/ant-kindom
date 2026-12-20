@@ -1,4 +1,5 @@
 extends RefCounted
+const Tunnel=preload('res://src/Tunnel.gd')
 # The cavern is a separate physical layer. Only the three mouths connect it to the surface.
 const NEST:=Vector2(-4.55,-2.65)
 const LAKE:=Vector2(45,-16.8)
@@ -20,9 +21,10 @@ const DOOR:=Rect2(-1.66,-8.5,3.32,1.0)
 const GUIDE:=[Vector2(-18,11),Vector2(-14,10),Vector2(-9,10),Vector2(0,10),Vector2(9,10),Vector2(17,9),Vector2(21,4),Vector2(22,0)]
 const SPOTS:={'d_shaft':SHAFT,'d_west':WEST,'d_east':EAST,'d_root':KNOT,'d_gate':GATE,'d_farm':FARM,'d_archive':ARCHIVE,'d_shell':SHELL,'d_vent':VENT,'d_resin':SEAL}
 static func make() -> Dictionary:
-	return {'opened':false,'digs':0,'fixed':false,'vent':'none','harvest':0.72,'farm_clock':0.0,'nursery':false,'nurse':SHELL,'nurse_i':1,'nurse_goal':'search','nurse_wait':0.0,'detour':[],'avoided':0,'last_seen':Vector2.ZERO,'guide':false,'nurse_help':false,'nurse_spoke':false,'hunter':Vector2(3,2),'aim':Vector2(4,5),'heading':Vector2.UP,'phase':'patrol','age':0.0,'patrol':0,'cool':0.0,'wave':0.0,'origin':Vector2.ZERO,'power':0.0,'kind':'','lock':0.0,'mistakes':0,'light_time':0.0,'moved':0.0,'last_safe':SHAFT,'mask':{},'sneak':false,'rings':false,'ring_owner':'','hints':false,'seen':false,'seed_at':Vector2.ZERO,'seed_timer':0.0,'delivered':0,'runner':SHAFT,'leg':1,'trip':'idle','parcel':false,'loads':0,'rest':0.0,'notified':false,'evidence':[],'grace':0.0,'history':[],'clock':0.0}
+	return {'opened':false,'digs':0,'fixed':false,'vent':'none','harvest':0.72,'farm_clock':0.0,'nursery':false,'nurse':SHELL,'nurse_i':1,'nurse_goal':'search','nurse_wait':0.0,'detour':[],'avoided':0,'last_seen':Vector2.ZERO,'guide':false,'nurse_help':false,'nurse_spoke':false,'hunter':Vector2(3,2),'aim':Vector2(4,5),'heading':Vector2.UP,'phase':'patrol','age':0.0,'patrol':0,'cool':0.0,'wave':0.0,'origin':Vector2.ZERO,'power':0.0,'kind':'','lock':0.0,'mistakes':0,'light_time':0.0,'moved':0.0,'last_safe':SHAFT,'mask':{},'sneak':false,'rings':false,'ring_owner':'','hints':false,'seen':false,'seed_at':Vector2.ZERO,'seed_timer':0.0,'delivered':0,'runner':SHAFT,'leg':1,'trip':'idle','parcel':false,'loads':0,'rest':0.0,'notified':false,'evidence':[],'grace':0.0,'history':[],'clock':0.0,'tunnel':Tunnel.make()}
 
 static func valid(q:Vector2,d:Dictionary) -> bool:
+	if Tunnel.inside(q): return Tunnel.open(d)
 	if absf(q.x)>25.55 or absf(q.y)>15.55: return false
 	for block:Rect2 in SOLID:
 		if block.has_point(q): return false
@@ -281,13 +283,16 @@ static func nurse(s:Variant,dt:float,live:bool) -> void:
 # A supplier is assigned only after proof arrives at home. Return empty if the player takes the last crop.
 static func supply(s:Variant,dt:float,live:bool) -> void:
 	var d:Dictionary=s.den
-	if not d.fixed or d.delivered<1: return
+	if d.delivered<1 or not (d.fixed or d.trip!='idle' or Tunnel.worker_ok(d)): return
 	if d.trip=='idle':
 		d.rest=maxf(d.rest-dt,0.0)
 		if d.rest>0 or s.stocks>=30: return
+		Tunnel.begin(d,GUIDE)
+		if not d.fixed and not d.tunnel.haul: return
 		d.trip='out'
 		d.leg=1
-	var target:Vector2=GUIDE[d.leg]
+	if d.tunnel.haul and d.tunnel.wet: return
+	var target:Vector2=Tunnel.path(d,GUIDE)[d.leg]
 	d.runner=d.runner.move_toward(target,dt*(1.83 if d.parcel else 2.43))
 	if live and s.at(d.runner,4.25) and segment(s.p,d.runner,d): s.fact('runner_seen')
 	if d.runner!=target: return
@@ -322,6 +327,7 @@ static func step(s:Variant,dt:float,live:bool) -> void:
 		growth+=0.006
 		if live and s.at(FARM,3.2): s.fact('a_watered')
 	d.harvest=clampf(d.harvest-dt*growth,0,1)
+	Tunnel.step(s,dt,live)
 	predator(s,dt,live)
 	nurse(s,dt,live)
 	supply(s,dt,live)
