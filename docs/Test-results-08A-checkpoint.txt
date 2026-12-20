@@ -1,0 +1,110 @@
+08A checkpoint | 90 PASS | 3 headless scripts, not a release.
+=== provisions ===
+Fontconfig error: Cannot load default config file: No such file: (null)
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+PASS | walk from nest floor to the exit
+PASS | reach the first actual convoy before departure
+PASS | follow to spring and back: one real delivery
+PASS | a caravan drop is not a second free ration
+PASS | walk from convoy to tunnel mouth
+PASS | reach reserve in nest with empty jaws
+PASS | one honeydew moved to pantry, one stays for convoy
+PASS | commit supply transaction
+PASS | reload cannot duplicate the transfer
+PASS | reach queen on foot
+PASS | the caravan ration pays for an egg
+PASS | the new worker joins after the entire nursery cycle
+PASS | gift reaches the other colony and opens talks
+PASS | no repeated gift on the same visit
+PASS | red convoy accepts relief on a later trip when short
+PASS | relief earns alliance and physically feeds the red colony
+PASS | raiding is a deliberate two-step decision
+PASS | leaving cancels confirmation
+PASS | one stolen unit turns allies to rivals
+PASS | save breach before restitution
+PASS | restitution costs the stolen cargo after reload
+PASS | journal cannot learn distant feud
+PASS | local observation updates stone memory
+PASS | reject damaged supplied
+PASS | reject damaged gift_trip
+PASS | reject damaged observed
+PASS | reject damaged arm
+Supply failures: 0
+=== truce_journey ===
+Fontconfig error: Cannot load default config file: No such file: (null)
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+PASS | leave the nursery
+PASS | skirt the pool to reach the biscuit
+PASS | share the biscuit, then carry a real piece
+PASS | catch up to the moving envoy with the first gift
+PASS | return for another piece
+PASS | second pickup spends exactly one piece before the red biscuit carriers continue
+PASS | a shortage develops under the truce without editing the ledgers
+before: 7 taken=6 standing=1 cargo=crumb
+after: 8 taken=6 standing=2 cargo=
+PASS | two biscuit pieces earn a genuine alliance
+ALLIANCE seconds=313.050000000037 trips=5 dry=1 stock=8
+PASS | walk to the hidden north bank
+PASS | a renewed drop opens the breach choice
+PASS | pause immediately after first tap
+PASS | a save never carries over raid confirmation
+PASS | raid times out harmlessly
+PASS | breach takes exactly one drop
+PASS | walk from the north lip to the stone
+PASS | restitution restores peace, not loyalty
+PASS | carried food still takes priority over withdrawing dew
+PASS | stale double action cannot spend the reserve
+PASS | refuse credit for future relief
+PASS | refuse more transfers than actual deliveries
+Diplomatic journey failures: 0
+=== council ===
+Fontconfig error: Cannot load default config file: No such file: (null)
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+PASS | fresh world has valid council defaults
+PASS | quest hook reached within seconds of leaving the nest
+PASS | signpost marked on the map only after visiting
+PASS | escort the resting caravan right outside the nest
+PASS | both colonies ran caravans while away
+PASS | spring stock stays finite and valid
+PASS | absence grants no facts, cargo, standing or map marks
+PASS | demand outruns the spring: some trips come back dry
+PASS | save between absence slices
+PASS | split absence and reload match a single absence
+PASS | unescorted caravan driven off, scar left, standing untouched
+PASS | distant clash is not reported as a fact
+PASS | escort starts the caravan
+PASS | caravan waits when the escort strays
+PASS | escorted caravan holds the mouth, reds lose standing toward you
+PASS | witnessed clash recorded
+PASS | no bargaining empty-jawed without the red pact
+PASS | offer food to the red caravan
+PASS | gift buys a turn-taking pact
+PASS | no clashes under the pact across a long absence
+PASS | red-nest pact (RedPact) opens talks without a gift
+PASS | ridge not selectable before clearing
+PASS | two pushes clear the twig at an energy cost
+PASS | signpost offers the ridge
+PASS | route applies to the next departure, not mid-trip
+PASS | ridge is the longer road
+PASS | ridge caravan reaches the north lip without a clash, even in a feud
+PASS | feud seen, nothing to offer yet
+PASS | food mends the feud at the council stone
+PASS | conflict repaired
+PASS | beaten rival with an empty larder withdraws
+PASS | withdrawal witnessed on the spot
+PASS | defeated colony returns after a while, no endless war
+PASS | return is not reported remotely
+PASS | return discovered when the ant meets the caravan
+PASS | 07G save without council loads with defaults
+PASS | impossible spring stock rejected
+PASS | ridge route without cleared twig rejected
+PASS | save mid-escort
+PASS | reload keeps caravan position, escort and ledgers
+PASS | escort lapses when the player leaves; the caravan goes on alone
+Garden triangles (foliage): 89394
+PASS | view shows scars and escort ring without changing state
+PASS | all council cues resolve in Arabic and English
+Council checks: 43 failures: 0

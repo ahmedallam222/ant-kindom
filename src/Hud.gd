@@ -73,6 +73,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/SeaWords.gd').TXT)
 		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(preload('res://content/EcoWords.gd').TXT)
+		_words.merge(preload('res://content/CouncilWords.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -208,6 +209,7 @@ func local(key:String) -> bool:
 	return true
 
 func guidance_key() -> String:
+	if s.inside and s.action()=='cv_supply': return 'cv_pantry'
 	if s.inside or s.deep or pending_ending(): return ''
 	if s.zone==0:
 		if s.atlas.sea.active and s.atlas.sea.aim>=0 and not s.atlas.sea.alarm: return A.Sea.KEYS[s.atlas.sea.aim]
@@ -225,6 +227,8 @@ func guidance_key() -> String:
 		if pact_hint!='': return pact_hint
 		var threat:=A.Hunt.hint(s)
 		if threat!='': return threat
+		var council_hint:=A.Council.hint(s)
+		if council_hint!='': return council_hint
 		var w:Dictionary=s.atlas.wild
 		if s.action()=='tc_scent': return 'wx_in'
 		if s.atlas.team.stage in ['calling','paused','hauling'] and s.at(s.atlas.team.pos,18): return 'tc_info_'+str(s.atlas.team.stage)
@@ -430,6 +434,7 @@ func draw_map(map_center:Vector2) -> void:
 			if (int(s.atlas.storm.seen)&(1<<spot))!=0:
 				draw_circle(anchor+A.Storm.SITES[spot]*unit,5,JADE if s.atlas.storm.roots.has(spot) else Color('ef6d4d'))
 		if s.atlas.eco.stage=='open': draw_circle(anchor+A.Eco.SITE*unit,6,Color('ac91ff'))
+		draw_council(anchor,unit)
 		if s.known.has('rc_base'): draw_circle(anchor+A.Climb.START*unit,5,GOLD)
 		if s.known.has('rc_route'):
 			draw_line(anchor+A.Climb.START*unit,anchor+A.Climb.FINISH*unit,GOLD,2,true)
@@ -678,3 +683,23 @@ func _draw() -> void:
 		var el:=Time.get_ticks_msec()-ending_ms
 		if el>=ENDING_MS: dismiss_ending()
 		else: draw_ending(el)
+
+# 08 council markers: only places the ant has stood near; caravans only when seen this session in range.
+func draw_council(anchor:Vector2,unit:float) -> void:
+	var c:Dictionary=s.atlas.council
+	var seen:int=int(c.seen)
+	if seen&2!=0:
+		draw_circle(anchor+A.Council.SPRING*unit,6,Color('f0b53c'))
+		draw_arc(anchor+A.Council.SPRING*unit,8,0,TAU,16,Color('ffe9a8'),1.5,true)
+	if seen&4!=0: draw_circle(anchor+A.Council.STONE*unit,5,{'feud':Color('e04b3a'),'split':Color('f6d27a'),'mended':JADE}.get(c.observed,CREAM))
+	if seen&8!=0:
+		var path:Array[Vector2]=A.Council.RIDGE
+		for i in range(1,path.size()):
+			draw_line(anchor+path[i-1]*unit,anchor+path[i]*unit,JADE if c.ridge>=2 else Color('7d8a6e'),2.0 if c.route=='ridge' else 1.0,true)
+	if seen&1!=0 and seen&2!=0:
+		var open:Array[Vector2]=A.Council.OPEN
+		for i in range(1,open.size()):
+			draw_line(anchor+open[i-1]*unit,anchor+open[i]*unit,GOLD,2.0 if c.route=='open' else 1.0,true)
+	if not A.Council.here(s): return
+	if s.at(A.Council.pos(c,'black'),12.0): draw_circle(anchor+A.Council.pos(c,'black')*unit,4,Color('2b2622'))
+	if c.red.leg!='off' and s.at(A.Council.pos(c,'red'),12.0): draw_circle(anchor+A.Council.pos(c,'red')*unit,4,Color('d55342'))

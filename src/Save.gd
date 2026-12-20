@@ -68,6 +68,7 @@ func read_one(path:String) -> Dictionary:
 	if not Model.A.Climb.valid(data.data): return {}
 	if not data.data.game_seed is int or not Model.A.Storm.valid(data.data.atlas.storm): return {}
 	if not Model.Tunnel.valid(data.data): return {}
+	if not Model.A.Council.valid(data.data.atlas.council): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

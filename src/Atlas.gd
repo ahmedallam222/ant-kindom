@@ -7,6 +7,7 @@ const Wild=preload('res://src/Wilds.gd')
 const Nursery=preload('res://src/Nursery.gd')
 const Storm=preload('res://src/StormFall.gd')
 const Eco=preload('res://src/Eco.gd')
+const Council=preload('res://src/Council.gd')
 const House=preload('res://src/House.gd')
 const Yard=preload('res://src/Yard.gd')
 const Street=preload('res://src/Street.gd')
@@ -30,7 +31,7 @@ const GATES:={
  5:[['to_garden',SOUTH,1,Vector2(20,15.45),Vector2.DOWN],['to_house',LEFT,2,Vector2(18.65,0),Vector2.LEFT],['to_street',RIGHT,6,Vector2(-18.45,0),Vector2.RIGHT]],
  6:[['to_lake',SOUTH,3,Vector2(69,-14.5),Vector2.UP],['to_yard',LEFT,5,Vector2(18.65,0),Vector2.LEFT]]}
 static func make()->Dictionary:
-	return {'pact':Pact.make(),'sea':Sea.make(),'hunter':Hunt.make(),'team':Team.make(),'wild':Wild.make(),'nursery':Nursery.make(),'climb':Climb.make(),'storm':Storm.make(),'eco':Eco.make(),'visited':{},'tracks':{2:{},5:{},6:{}},'seen':{},'bell':'','tier':0,'awards':[],'ack':0,'milestones':{},'active':0.0,'last':{},'log':[],'hint':false,'ribbon':'','flags':{},'pulse':0.0,'quality':1}
+	return {'pact':Pact.make(),'sea':Sea.make(),'hunter':Hunt.make(),'team':Team.make(),'wild':Wild.make(),'nursery':Nursery.make(),'climb':Climb.make(),'storm':Storm.make(),'eco':Eco.make(),'council':Council.make(),'visited':{},'tracks':{2:{},5:{},6:{}},'seen':{},'bell':'','tier':0,'awards':[],'ack':0,'milestones':{},'active':0.0,'last':{},'log':[],'hint':false,'ribbon':'','flags':{},'pulse':0.0,'quality':1}
 static func area(s:Variant)->int:
 	if s.atlas.sea.active: return 3
 	if s.inside: return 0

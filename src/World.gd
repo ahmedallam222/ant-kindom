@@ -162,6 +162,7 @@ func action() -> String:
 		if at(D.NEST,1.64): return 'down_nest'
 		if at(EXIT,1.9): return 'exit'
 		if at(STORE,2) and cargo!='' and cargo not in ['seed','pearl']: return 'deliver'
+		if A.Council.action(self)=='cv_supply': return 'cv_supply'
 	else:
 		if at(CRYSTAL,2.3) and known.has('cave'): return 'down_west'
 		if at(D.LAKE,1.95): return 'down_east'
@@ -187,6 +188,8 @@ func action() -> String:
 		if care_key!='': return care_key
 		var pact_key:=A.Pact.action(self)
 		if pact_key!='': return pact_key
+		var council_key:=A.Council.action(self)
+		if council_key!='': return council_key
 		if at(COOKIE,2.4) and taken<6 and cargo=='': return 'split' if not share else 'take_cookie'
 		if at(PLUG,1.23) and not known.has('mark') and cargo=='': return 'unplug'
 		if at(CAP,1.35) and not known.has('mark'): return 'align'
@@ -264,6 +267,9 @@ func interact() -> void:
 		return
 	if a.begins_with('tc_'):
 		A.Team.act(self,a)
+		return
+	if a.begins_with('cv_'):
+		A.Council.act(self,a)
 		return
 	if a.begins_with('sf_'):
 		A.Storm.act(self,a)
@@ -455,6 +461,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	A.Team.step(self,dt,live)
 	A.Wild.step(self,dt,live)
 	A.Eco.step(self,dt,live)
+	A.Council.step(self,dt,live)
 	A.Hunt.step(self,dt,live)
 	if zone!=0 and hp<=0.0: faint_room()
 	if inside and atlas.nursery.born>atlas.nursery.reported:
@@ -563,6 +570,7 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	A.Team.step(self,dt,false)
 	A.Wild.step(self,dt,false)
 	A.Eco.step(self,dt,false)
+	A.Council.step(self,dt,false)
 	A.Hunt.step(self,dt,false)
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
@@ -639,6 +647,7 @@ func restore(d:Dictionary) -> void:
 	velocity=Vector2.ZERO
 	sense=false
 	repair()
+	atlas.council.arm=0.0 # A restored game must never inherit consent to raid.
 	dirty=false
 
 # Idempotent on a consistent state: only fixes what an older or damaged save can get wrong.
