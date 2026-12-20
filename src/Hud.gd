@@ -509,6 +509,14 @@ func _draw() -> void:
 	if s.cargo!='' or s.inside:
 		rect(status+Vector2(-42,69),Vector2(188,42),Color('09221eca'))
 		label('cargo',text(s.cargo) if s.cargo!='' else text('stock')+'   '+str(s.stocks),status+Vector2(-42,69),183,20,GOLD)
+	if s.inside:
+		var n:Dictionary=s.atlas.nursery
+		var caption:=text('n_workers')+' '+str(s.workers.size())
+		if n.stage!='idle':
+			caption+='  ·  '+text('n_'+str(n.stage))+' '+str(ceili(n.left/(2.0 if n.fed else 1.0)))+text('n_seconds')
+		elif n.born<W.A.Nursery.CAPACITY: caption+='  ·  '+text('n_queen')
+		rect(status+Vector2(19,119),Vector2(316,40),Color('09221eca'))
+		label('clutch',caption,status+Vector2(19,119),310,17,JADE)
 	var base:=origin if fingers.values().has('stick') else Vector2(right-129 if s.lefty else safe.x+129,bottom-119)
 	draw_circle(base,85,Color('0a231e66'),true,-1,true)
 	draw_arc(base,84,0,TAU,64,Color('fffbee77'),2,true)

@@ -18,6 +18,7 @@ func read_one(path:String) -> Dictionary:
 	var data:Variant=bytes_to_var(raw.slice(32))
 	if not data is Dictionary or data.get('schema') not in [1,2,3] or not data.get('data') is Dictionary: return {}
 	if not data.get('revision') is int: return {}
+	if not data.data.get('items') is Array or not data.data.get('workers') is Array: return {}
 	if data.schema==1:
 		var defaults:=Model.new().snapshot()
 		for k in ['lefty','deep','den','away','recap','surface_trail','pin']:
@@ -38,6 +39,11 @@ func read_one(path:String) -> Dictionary:
 		if not data.data.has(k): return {}
 	if not data.data.den is Dictionary or not data.data.lake is Dictionary: return {}
 	if not data.data.den.has_all(['hunter','nurse','phase','opened','mask','vent','age']): return {}
+	if not data.data.lake.get('riding') is bool: return {}
+	for item in data.data.items:
+		if not item is Dictionary or not item.get('at') is Vector2 or not item.at.is_finite() or not item.get('kind') is String or not item.get('inside') is bool: return {}
+	for w in data.data.workers:
+		if not w is Dictionary or not w.get('at') is Vector2 or not w.at.is_finite() or not w.has_all(['load','goal','delay','side','via']): return {}
 	if data.data.deep and (data.data.inside or data.data.lake.riding): return {}
 	var zone:Variant=data.data.zone
 	if not (zone is int) or (zone!=0 and not Model.A.ROOMS.has(zone)): return {}
@@ -50,7 +56,8 @@ func read_one(path:String) -> Dictionary:
 	Model.fill_missing(data.data.house,Model.A.House.make())
 	Model.fill_missing(data.data.yard,Model.A.Yard.make())
 	Model.fill_missing(data.data.street,Model.A.Street.make())
-	if not data.data.p is Vector2 or not data.data.p.is_finite() or data.data.workers.size()!=10: return {}
+	if not data.data.p is Vector2 or not data.data.p.is_finite(): return {}
+	if not data.data.atlas.nursery is Dictionary or not Model.A.Nursery.valid(data.data.atlas.nursery,data.data.workers): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

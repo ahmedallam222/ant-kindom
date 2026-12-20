@@ -532,5 +532,15 @@ const TXT={
 "replay":["أعد الأهداف","Replay goals"],
 "replay_sure":["اضغط مجددًا: تُعاد الأهداف ويبقى العالم","Tap again: goals reset, world stays"],
 "replay_on":["بدأت جولة جديدة من أهداف الشارع. العالم كما تركته.","New round of street goals. The world is as you left it."],
+"n_lay":["حضّن (٢)","Lay (2)"],"n_give":["أطعم","Feed"],"n_visit":["تفقّد","Check"],"n_need":["الملكة","Queen"],
+"n_started":["وضعت الملكة بيضة. حجزت الممرضة حصتين من المخزن.","The queen laid an egg. A nurse reserved two rations."],
+"n_short":["تحتاج الملكة حصتين. احمل الطعام إلى المخزن.","The queen needs two rations. Bring food to the stores."],
+"n_fed":["أكلت اليرقة الفطر. ستنمو الآن بضعف السرعة.","The larva ate the fungus. It now grows twice as fast."],
+"n_info_egg":["البيضة دافئة. أحضر فطر الأعماق بعد الفقس لتسريع النمو.","The egg is warm. Bring cave fungus after hatching to speed growth."],
+"n_info_larva":["اليرقة تتغذى من حصتها. الفطر يسرّع نموها.","The larva has food. A mushroom speeds up its growth."],
+"n_info_cocoon":["تتحرك الشرنقة. العاملة ستخرج إلى الحديقة قريبًا.","The cocoon stirs. A new worker will soon leave for the garden."],
+"n_full":["اكتملت حضنة الملكة. العاملات الأربع يستكشفن الحديقة.","Clutch complete. Four new workers are exploring the garden."],
+"n_joined":["خرجت عاملة جديدة. ستتعلم الطرق من رفيقاتها.","A new worker emerged. She will learn routes from her sisters."],
+"n_queen":["الملكة · حصتان","Queen · 2 food"],"n_workers":["العاملات","Workers"],"n_egg":["بيضة","Egg"],"n_larva":["يرقة","Larva"],"n_cocoon":["شرنقة","Cocoon"],"n_seconds":["ث","s"],
 "leaf":["ورقة","Leaf"],"brood":["حضنة","Brood"]
 }

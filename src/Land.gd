@@ -3,6 +3,10 @@ const W=preload('res://src/World.gd')
 const Meadow=preload('res://src/Meadow.gd')
 var field:=Node3D.new()
 var nest:=Node3D.new()
+var clutch:=Node3D.new()
+var larva:=Node3D.new()
+var egg:MeshInstance3D
+var cocoon:MeshInstance3D
 var web:=Node3D.new()
 var basin:MeshInstance3D
 var brood:Node3D
@@ -152,6 +156,16 @@ func make_nest() -> void:
 		block.rotation.y=-a
 		for j in 4:
 			orb(nest,pos*0.8+Vector3(0,rng.randf_range(0,2.2),0),Vector3(0.35,0.78,0.34)*rng.randf_range(0.32,1.16),'ffa950' if j==1 else '9b6144',0.73 if j==1 else 0.0)
+	nest.add_child(clutch)
+	clutch.position=Vector3(3.35,.28,.57)
+	egg=orb(clutch,Vector3.ZERO,Vector3(.43,.57,.42),'fff3cb',.52)
+	clutch.add_child(larva)
+	for j in 5:
+		orb(larva,Vector3(.18*(j-2),.07*sin(j*.9),0),Vector3(.34,.38,.33),'ffe4ac' if j<4 else 'bd773c',.21)
+	cocoon=orb(clutch,Vector3.ZERO,Vector3(.95,.46,.48),'d59659',.28)
+	for j in 7:
+		var a:=TAU*j/7
+		orb(clutch,Vector3(.64*cos(a),-.15,.44*sin(a)),Vector3(.19,.17,.19),'8fffe4',.52)
 	arch(nest,Vector3(0,0,-5.9),'935936')
 	orb(nest,Vector3(0,0,-6.45),Vector3(3.1,4.3,0.84),'fff9cd',1.1)
 	for i in 14:
@@ -434,7 +448,13 @@ func reflect(s:W,dt:float) -> void:
 		_skym.ground_horizon_color=Color('c98a5a').lerp(Color('e9c987'),warm)
 	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else Color('ffd98a'))
 	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (0.2 if s.rain() else 0.9))
-	if s.inside: return
+	if s.inside:
+		var n:Dictionary=s.atlas.nursery
+		egg.visible=n.stage=='egg'
+		larva.visible=n.stage=='larva'
+		cocoon.visible=n.stage=='cocoon'
+		if larva.visible: larva.rotation.y=.18*sin(tick*4.0)
+		return
 	web.visible=s.nova in ['caught','crossing']
 	web.position.y=sin(tick*28)*0.082 if s.hunt>0 or (s.nova=='caught' and fmod(tick,2.6)<0.42) else 0.0
 	seedling.visible=s.lure_time>0

@@ -26,7 +26,8 @@ func go()->void:
 	game.set_physics_process(false)
 	game.set_process(false)
 	game.preview=1.3
-	if OS.get_environment('SKIP_TITLE').is_empty(): await capture('title')
+	var selected:=OS.get_environment('SHOT_ONLY').split(',',false)
+	if selected.is_empty() or selected.has('title'): await capture('title')
 	var s:=W.new()
 	game.s=s
 	game.ui.s=s
@@ -35,20 +36,25 @@ func go()->void:
 	s.lang='ar'
 	s.seconds=32.0
 	s.inside=false
-	for row:Array in [['garden',1,Vector2(0,12),0.0,.32],['house',2,Vector2(0,11.6),0.0,.36],['yard',5,Vector2(-11,13),.79,.41],['street',6,Vector2(-2,5),-.35,.38],['lagoon',3,Vector2(38,1),-1.55,.34],['cave',4,Vector2(-17,9),.15,.29],['bell',3,Vector2(42,-10),-.3,.42]]:
+	for row:Array in [['nursery',0,Vector2(2.65,2.85),-.62,.68],['garden',1,Vector2(0,12),0.0,.32],['house',2,Vector2(0,11.6),0.0,.36],['yard',5,Vector2(-11,13),.79,.41],['street',6,Vector2(-2,5),-.35,.38],['lagoon',3,Vector2(38,1),-1.55,.34],['cave',4,Vector2(-17,9),.15,.29],['bell',3,Vector2(42,-10),-.3,.42]]:
 		var area:int=row[1]
-		if not OS.get_environment('SKIP_TITLE').is_empty() and area in [1,2]: continue
+		if not selected.is_empty() and not selected.has(row[0]): continue
+		s.inside=area==0
 		s.zone=area if area in W.A.ROOMS else 0
 		s.deep=area==4
 		s.p=row[2]
 		game.yaw=row[3]
 		game.pitch=row[4]
 		s.face=Vector2.UP.rotated(-game.yaw)
-		s.atlas.visited[area]=true
+		if area==0:
+			s.interact()
+			W.A.Nursery.step(s,32.0)
+		else: s.atlas.visited[area]=true
 		s.ttl=0
 		s.cargo='leaf' if area==6 else ''
 		await capture(row[0])
 	game.ambience.halt()
 	game.player.stop()
-	await create_timer(.4).timeout
+	game.free()
+	await process_frame
 	quit(1 if failed else 0)

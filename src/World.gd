@@ -147,6 +147,8 @@ func action() -> String:
 		return passage if passage!='' else D.action(self)
 	if zone!=0: return A.special(self)
 	if inside:
+		var care:=A.Nursery.action(self)
+		if care!='': return care
 		if at(D.NEST,1.64): return 'down_nest'
 		if at(EXIT,1.9): return 'exit'
 		if at(STORE,2) and cargo!='' and cargo not in ['seed','pearl']: return 'deliver'
@@ -218,6 +220,9 @@ func interact() -> void:
 	var a := action()
 	dirty=true
 	audio_event='pop'
+	if inside and a.begins_with('n_'):
+		A.Nursery.act(self,a)
+		return
 	if a=='st_discard':
 		A.Street.act(self,a)
 		return
@@ -377,6 +382,11 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false) -> void:
 	D.step(self,dt,deep)
 	A.simulate(self,dt,true)
 	if zone!=0 and hp<=0.0: faint_room()
+	if inside and atlas.nursery.born>atlas.nursery.reported:
+		atlas.nursery.reported=atlas.nursery.born
+		fact('n_joined')
+		say('n_joined')
+		dirty=true
 	if inside and den.loads>0: fact('runner_home')
 	if inside or deep or zone!=0: return
 	surface_trail[Vector2i(floori(p.x/3.0),floori(p.y/3.0))]=true
@@ -439,6 +449,7 @@ func colony(dt:float) -> void:
 			leg=true
 		elif leg and caravan==RED: leg=false
 	Brains.step(self,dt)
+	A.Nursery.step(self,dt)
 
 func nearest_worker() -> int:
 	if inside or deep or zone!=0 or not sense: return -1

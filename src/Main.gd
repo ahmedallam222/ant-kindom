@@ -92,6 +92,8 @@ func show_title() -> void:
 		var f:=Save.new(n)
 		var obj:=f.load_best()
 		ui.slot_names.append('!' if f.broken else obj.get('ant_name',''))
+	for key:String in actors:
+		if key.begins_with("w"): actors[key].visible=false
 	var language:=s.lang
 	s=W.new()
 	s.lang=language
@@ -111,6 +113,8 @@ func play(n:int) -> void:
 	var obj:=f.load_best()
 	if f.broken: return
 	save=f
+	for key:String in actors:
+		if key.begins_with("w"): actors[key].visible=false
 	var language:=s.lang
 	s=W.new()
 	if obj.is_empty():
