@@ -116,7 +116,12 @@ func rain() -> bool:
 	return overcast==1 if overcast>=0 else fmod(seconds,120.0)>80.0
 
 func depth() -> float:
-	return 0.38 if rain() and not drained else 0.03
+	if drained or not rain(): return 0.03
+	# Both outlets prevent a flood. The underground sluice keeps more water for the farm.
+	match atlas.bell:
+		'a_bell': return 0.08
+		'a_valve': return 0.18
+	return 0.38
 
 static func height(q:Vector2) -> float:
 	if q.x>36: return L.level(q)
@@ -384,7 +389,9 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false) -> void:
 	if at(CAP,4.5): fact('found')
 	if at(PLUG,2.3) and not known.has('mark'): fact('seep')
 	if at(COOKIE,5.0): fact('biscuit')
-	if at(POOL,5.8): fact('pond')
+	if at(POOL,5.8):
+		fact('pond')
+		if rain() and not drained and atlas.bell!='': fact('a_shallows')
 	if at(CRYSTAL,6): fact('echo')
 	if at(RED,3): fact('rivals')
 	if at(scout,2.4) and nova=='injured' and not bond.aid: fact('alone')
@@ -422,7 +429,7 @@ func wildlife(dt:float) -> void:
 			dirty=true
 
 func colony(dt:float) -> void:
-	if rain() and not drained and water_saved=='':
+	if depth()>0.2 and water_saved=='':
 		alarm+=dt
 		if alarm>=12: water_saved='nurse'
 	if taken<6 or leg:

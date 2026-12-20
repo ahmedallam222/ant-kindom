@@ -443,7 +443,7 @@ func reflect(s:W,dt:float) -> void:
 	paths.position.y=0.08+0.08*sin(4*tick)
 	traces.visible=s.nova=='injured'
 	basin.position.y=s.depth()
-	channel.visible=s.drained
+	channel.visible=s.drained or (s.rain() and s.atlas.bell!='')
 	brood.position=xyz(W.POOL,0.38) if s.water_saved=='' else xyz(W.DRAIN+Vector2(-1,-1),0.14)
 	disk.visible=s.taken<6
 	disk.scale.x=maxf(0.2,4.48-0.64*s.taken)

@@ -85,6 +85,7 @@ static func act(s:Variant,k:String)->void:
 		s.atlas.bell=k
 		s.atlas.pulse=3.0
 		s.fact('a_channel')
+		s.fact('a_irrigate' if k=='a_valve' else 'a_spill')
 		s.audio_event='chime'
 		return
 	match k:

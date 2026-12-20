@@ -318,6 +318,9 @@ static func step(s:Variant,dt:float,live:bool) -> void:
 	if d.vent=='open': growth=0.008 if s.rain() else 0.014
 	elif d.vent=='sealed': growth=0.019 if s.rain() else 0.004
 	elif s.drained: growth=0.003
+	if s.atlas.bell=='a_valve' and s.rain() and not s.drained:
+		growth+=0.006
+		if live and s.at(FARM,3.2): s.fact('a_watered')
 	d.harvest=clampf(d.harvest-dt*growth,0,1)
 	predator(s,dt,live)
 	nurse(s,dt,live)

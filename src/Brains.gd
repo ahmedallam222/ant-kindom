@@ -112,7 +112,7 @@ static func tick_worker(s:Variant, w:Dictionary, dt:float, now:float) -> void:
 		w.k=maxi(0,int(w.k)-1)
 	var sp:Vector2=s.spider
 	if pos.distance_squared_to(sp)<9.0*c*c: alarm(w,'web',sp,now)
-	if bool(s.rain()) and not bool(s.drained) and pos.distance_to(POOL)<2.9+0.9*c: alarm(w,'flood',POOL,now)
+	if pos.distance_to(POOL)<2.9+0.9*c and s.depth()>0.2: alarm(w,'flood',POOL,now)
 	var haul:bool=w.mission=='haul'
 	var tgt:Vector2=HOME
 	if haul: tgt=route(bool(w.via))[int(w.k)]
