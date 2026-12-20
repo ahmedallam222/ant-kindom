@@ -71,6 +71,7 @@ static func words() -> Dictionary:
 		_words.merge(A.Climb.TXT)
 		_words.merge(preload('res://content/SeaWords.gd').TXT)
 		_words.merge(preload('res://content/WildWords.gd').TXT)
+		_words.merge(preload('res://content/EcoWords.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -422,6 +423,7 @@ func draw_map(map_center:Vector2) -> void:
 	if zone==0 and not s.inside and s.known.has('tn_shortcut') and s.den.tunnel.stage!='none':
 		draw_arc(anchor+(W.Tunnel.END if s.deep else W.Tunnel.SURF)*unit,7,0,TAU,16,JADE,2,true)
 	if zone==0 and not s.deep and not s.inside:
+		if s.atlas.eco.stage=='open': draw_circle(anchor+A.Eco.SITE*unit,6,Color('ac91ff'))
 		if s.known.has('rc_base'): draw_circle(anchor+A.Climb.START*unit,5,GOLD)
 		if s.known.has('rc_route'):
 			draw_line(anchor+A.Climb.START*unit,anchor+A.Climb.FINISH*unit,GOLD,2,true)

@@ -152,7 +152,11 @@ func _initialize()->void:
 	check(all_free and s.cargo=='' and s.items.size()==8,'release made no inventory or world item')
 	for i in 4: s.interact()
 	run(s,30.0)
-	check(s.stocks==base+T.REWARD and s.workers[m[0]].mission in ['','scout','haul'],'no double reward and Brains owns the workers again')
+	# The rain crew may now recruit a former carrier. It must have exactly one owner.
+	check(s.stocks==base+T.REWARD and team(s).paid==T.REWARD,'no second berry payout before the first garden delivery')
+	for id:int in m:
+		var role:String=s.workers[id].mission
+		check(id not in team(s).members and (role in ['','scout','haul'] or (role=='eco' and W.A.Eco.owns(s,id))),'former carrier released or exclusively booked for garden '+str(id))
 	check(s.action()!='tc_call' and not T.bite(s),'a delivered berry offers nothing further')
 
 	# pause when the player leaves, layer change, absence, resume
@@ -204,7 +208,12 @@ func _initialize()->void:
 	for i in 3000:
 		s.tick(DT,s.p.direction_to(team(s).pos+Vector2(2,0)) if s.p.distance_to(team(s).pos)>3.0 else Vector2.ZERO)
 		back.tick(DT,back.p.direction_to(team(back).pos+Vector2(2,0)) if back.p.distance_to(team(back).pos)>3.0 else Vector2.ZERO)
-	check(team(s).stage=='done' and team(back).stage=='done' and s.stocks==pay_a+T.REWARD and back.stocks==pay_a+T.REWARD,'both original and restored pay once')
+	for world:W in [s,back]:
+		check(team(world).stage=='done' and team(world).paid==T.REWARD,'one berry payout per timeline')
+		var garden:Dictionary=world.atlas.eco
+		check(garden.cycles==0 and garden.stock==0 and garden.taken==3 and garden['yield']==3,'dry garden contributes exactly three harvested pods')
+		check(world.stocks==pay_a+T.REWARD+3,'exact balance: one berry plus three pods')
+	check(s.snapshot()==back.snapshot(),'original and restored timelines match after garden recruitment')
 	check(store.commit(back) and store.load_best().atlas.team.stage=='done','delivered state saves')
 	var after:=W.new()
 	after.restore(store.load_best())

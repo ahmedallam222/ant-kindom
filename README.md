@@ -2,7 +2,7 @@
 
 [خطة التطوير وآخر نقطة استكمال | Roadmap](ROADMAP.md) · [نتائج البناء](BUILD_STATUS.md)
 
-**فرع التطوير · 07D · Godot 4.4.1**
+**فرع التطوير · 07E · Godot 4.4.1**
 
 لو اتأخرت على الشبكة، اتبع الحرير المقطوع لحد نوفا. أطعمها أو امشِ معها للممرضة عند باب الجحر.
 
@@ -15,6 +15,10 @@ Follow the amber dots west of the nest. Push up to climb. Move sideways to circl
 شرق مزرعة الفطر، احفر 3 مرات. احمل بذرتين بالتتابع للدعامات، واحفر مصرفًا قرب الجدار لتأمين طريق العش في المطر.
 
 Dig three times at the east wall of the fungus farm. Brace it with two seeds, then dig the drain nearby for a dry route to the nest.
+
+بعد مهمة توتة الغرب، دور على حديقة المطر شرق البركة أو استقبل خبرها من الكشافة عند باب الجحر.
+
+After biting or hauling the western berry, visit the rain garden east of the pond or meet a returning scout at the nest.
 
 لو وصلت بعد نفاد البسكويت، رافق الكشافة على أثر الفتات أو قدّم طعامًا للحمر. افتح الخريطة لو سبقتها.
 
@@ -32,6 +36,6 @@ Head west from the nest with Sense enabled. Follow the gold trail and decide whe
 
 Open `project.godot` in Godot 4.4.1 stable (GL Compatibility). Choose Arabic or English and a free save slot. Drag left to move and right to turn. Tap the context action to interact; left-handed controls, sound, language and low FX are in the journal. Keyboard: WASD, Shift, E, Q, Space, Z, M, C (stealth underground), F (scout), X (dismiss milestone).
 
-The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.sunken.preview`; it does not import other app IDs. A physical device test is outstanding.
+The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.living.preview07e`; it does not import other app IDs. A physical device test is outstanding.
 
-[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-0.6.txt) · [Licenses](LICENSES.md)
+[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-07E.txt) · [Licenses](LICENSES.md)

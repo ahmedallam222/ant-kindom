@@ -265,6 +265,11 @@ func scene()->void:
 		s.tick(.04)
 		game.update_scene(.04)
 	check(not C.on(s) and absf(hero.rotation.x)<.001 and absf(hero.rotation.z)<.001 and hero.surface_curl==0.0,'pose resets after letting go')
+	s.p=C.FINISH
+	game.yaw=0.0
+	game.last_focus=Vector3.ONE*400
+	game.update_scene(.05)
+	check(cam.position.z< -5.05 and cam.position.y>1.5,'landing camera clears the hanging root')
 	game.ambience.halt()
 	game.player.stop()
 	game.free()

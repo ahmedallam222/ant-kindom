@@ -60,6 +60,7 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.atlas.nursery is Dictionary or not Model.A.Nursery.valid(data.data.atlas.nursery,data.data.workers): return {}
 	if not data.data.atlas.team is Dictionary or not Model.A.Team.valid(data.data.atlas.team,data.data.workers): return {}
 	if not data.data.atlas.wild is Dictionary or not Model.A.Wild.valid(data.data.atlas.wild): return {}
+	if not data.data.atlas.eco is Dictionary or not Model.A.Eco.valid(data.data.atlas.eco,data.data.workers,data.data.atlas.team): return {}
 	if not Model.A.Hunt.valid(data.data.atlas.hunter): return {}
 	if not Model.A.Sea.valid(data.data): return {}
 	if not Model.A.Pact.valid(data.data): return {}

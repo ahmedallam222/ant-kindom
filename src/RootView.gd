@@ -254,3 +254,24 @@ func sync(s:Variant,t:float,dt:float,cam:Camera3D,hero:Variant,main:Variant)->vo
 	var look:=(focus-cam_pos).normalized()
 	cam.look_at(focus,Vector3.UP if absf(look.y)<.96 else h)
 	was_on=true
+
+# Pull in on the near side of a stem. Keep the ground player's azimuth intact.
+static func ground_camera(focus:Vector3,desired:Vector3)->Vector3:
+	if focus.x< -24.0 or focus.x>6.0 or absf(focus.z)>24.0: return desired
+	var origin:=Vector2(focus.x,focus.z)
+	var ray:=Vector2(desired.x,desired.z)-origin
+	var distance:=ray.length()
+	if distance<.01: return desired
+	var dir:=ray/distance
+	var limit:=distance
+	for trunk:Vector3 in [Vector3(-12.3,1.55,12.42),Vector3(-5.8,1.07,-4.0)]:
+		var center:=Vector2(trunk.x,trunk.z)-origin
+		var along:=dir.dot(center)
+		if along<=0.0 or along>distance+trunk.y: continue
+		var gap:=trunk.y*trunk.y-center.length_squared()+along*along
+		if gap<=0.0: continue
+		limit=minf(limit,maxf(.42,along-sqrt(gap)-.18))
+	if limit>=distance: return desired
+	var result:=focus.lerp(desired,limit/distance)
+	result.y=maxf(result.y,focus.y+1.58)
+	return result

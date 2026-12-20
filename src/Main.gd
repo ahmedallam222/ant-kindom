@@ -10,6 +10,7 @@ var ocean:=preload('res://src/BluePass.gd').new()
 var hunt_view:=preload('res://src/HuntView.gd').new()
 var wild_view:=preload("res://src/WildView.gd").new()
 var wild_life:=preload("res://src/WildLife.gd").new()
+var eco_view:=preload("res://src/EcoView.gd").new()
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
 var reeds:=Reeds.new()
@@ -42,6 +43,8 @@ func _ready() -> void:
 	wild_view.build(s.game_seed)
 	land.field.add_child(wild_life)
 	wild_life.build(land)
+	land.field.add_child(eco_view)
+	eco_view.build(land)
 	land.field.add_child(hunt_view)
 	hunt_view.build(land)
 	land.field.add_child(reeds)
@@ -287,6 +290,7 @@ func update_scene(dt:float) -> void:
 			wild_view.visible=s.p.x<33
 			if wild_view.visible: wild_view.sync(s,preview)
 			wild_life.sync(s,preview)
+			eco_view.sync(s,preview)
 			hunt_view.sync(s,preview)
 	if s.deep or diving:
 		land.nest.visible=false
@@ -413,6 +417,7 @@ func update_scene(dt:float) -> void:
 			var sample:=center.lerp(desired,a)
 			var obstacle:=W.height(Vector2(sample.x,sample.z))
 			if sample.y<obstacle+0.24: desired.y+=(obstacle+0.24-sample.y)/a
+		if not W.A.Climb.on(s): desired=root_view.ground_camera(center,desired)
 	cam.position=desired
 	var target:=center+Vector3(0,0.02,-0.84).rotated(Vector3.UP,yaw)
 	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17

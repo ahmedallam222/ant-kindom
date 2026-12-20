@@ -149,11 +149,11 @@ static func tick_worker(s:Variant, w:Dictionary, dt:float, now:float) -> void:
 static func chat(s:Variant) -> void:
 	var ws:Array=s.workers
 	for i in ws.size():
-		if i in s.atlas.team.members: continue
+		if owned(s,i): continue
 		var a:Dictionary=ws[i]
 		if float(a.delay)>0.0 or float(a.talk)>0.0: continue
 		for j in range(i+1,ws.size()):
-			if j in s.atlas.team.members: continue
+			if owned(s,j): continue
 			var b:Dictionary=ws[j]
 			if float(b.delay)>0.0 or float(b.talk)>0.0: continue
 			if (a.at as Vector2).distance_squared_to(b.at)>=1.44: continue
@@ -167,6 +167,13 @@ static func chat(s:Variant) -> void:
 			b.talk=2.0
 			break
 
+# Workers owned by another module (team carry, 07E garden crew) are never driven by the sugar brain.
+static func owned(s:Variant, i:int) -> bool:
+	if i in s.atlas.team.members: return true
+	for c:Dictionary in s.atlas.get('eco',{}).get('crew',[]):
+		if int(c.id)==i: return true
+	return false
+
 static func step(s:Variant, dt:float) -> void:
 	var now:float=s.seconds
 	var it:Dictionary=s.intel
@@ -179,7 +186,7 @@ static func step(s:Variant, dt:float) -> void:
 	for i in ws.size():
 		var w:Dictionary=ws[i]
 		ensure(w,i)
-		if i in s.atlas.team.members: continue
+		if owned(s,i): continue
 		if float(w.delay)>0.0:
 			w.delay-=dt
 			w.intent='wait'
@@ -191,7 +198,7 @@ static func step(s:Variant, dt:float) -> void:
 
 static func reason(w:Dictionary) -> String:
 	if float(w.get('delay',0.0))>0.0: return 'wait'
-	if w.get('mission','')=='team': return w.intent
+	if w.get('mission','') in ['team','eco']: return w.intent
 	if w.get('ret',false): return 'danger'
 	if w.get('corr',false): return 'correction'
 	if w.get('det',false): return 'high_path'
