@@ -86,7 +86,7 @@ func build(seed_number:int) -> void:
 	add_child(field)
 	add_child(nest)
 	field.add_child(meadow)
-	var locations:Array[Vector2]=[W.HOME,W.WEB,W.COOKIE,W.CAP,W.CRYSTAL,W.RED,W.POOL,W.STEM,W.RAMP_END,Vector2(-9,0),Vector2(-9,-5),Vector2(-9,5),Vector2(1,12),Vector2(-5,15),Vector2(8,16),Vector2(13,15),Vector2(18,12),Vector2(23,9),Vector2(28,7),Vector2(33,5),Vector2(36,-4),Vector2(33,-6),Vector2(36,0),Vector2(39,-5),Vector2(-5,23),Vector2(20,13),Vector2(69,-12)]
+	var locations:Array[Vector2]=[W.HOME,W.WEB,W.COOKIE,W.CAP,W.CRYSTAL,W.RED,W.POOL,W.STEM,W.RAMP_END,Vector2(-9,0),Vector2(-9,-5),Vector2(-9,5),Vector2(1,12),Vector2(-5,15),Vector2(8,16),Vector2(13,15),Vector2(18,12),Vector2(23,9),Vector2(28,7),Vector2(33,5),Vector2(36,-4),Vector2(33,-6),Vector2(36,0),Vector2(39,-5),Vector2(-5,23),Vector2(20,13),Vector2(69,-12),Vector2(-35,13),Vector2(-30,13),Vector2(-25,13),Vector2(-20,14),Vector2(-15,15),Vector2(-10,16)]
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
 	for part in [web,paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)

@@ -484,7 +484,7 @@ const TXT={
 ,
 
  'unplug':['افتح الشق','Unplug'],'seep':['قطرات تسرّبت من شقّ الطين.','Drops seep through a crack in the mud.'],'mud':['انحسرت القطرة وانكشف نقش الطريق المزدوج.','The drop drains and reveals a double trail.'],
- 'title':['مملكة النمل','ANT KINGDOM'],'sub':['الأرض البيضاء','WHITE LANDS'],
+ 'title':['مملكة النمل','ANT KINGDOM'],'sub':['براري الغرب','WESTERN WILDS'],
  'new':['ابدأ الرحلة','Start exploring'],'resume':['متابعة','Continue'],'slot':['العالم','World'],'broken':['تعذّر فتح الحفظ','Save damaged'],'saved':['استعدنا نسخة حفظ سابقة','Recovered an earlier save'],'failed':['تعذّر الحفظ','Could not save'],
  'exit':['اخرج','Exit'],'enter':['ادخل','Enter'],'deliver':['سلّم','Store'],'lure':['شتّت','Distract'],'cut':['اقرض','Cut silk'],'drain':['احفر','Dig'],'split':['اقسم','Share'],'take_cookie':['احمل','Carry'],'align':['حاذِ الضوء','Align'],'take':['خذ سكّرًا','Sugar'],'listen':['أنصت','Listen'],'drop':['ضَع','Drop'],'pick_seed':['بذرة','Seed'],'pick_crumb':['احمل','Carry'],'pick_sugar':['سكّر','Sugar'],'look':['استشعر','Sense'],
  'run':['اندفع','Dash'],'bite':['عضّ','Bite'],'book':['دفتر','Journal'],'quiet':['مرّ الوقت بهدوء.','A quiet spell.'],'gained':['وصلت حمولة إلى المخزن أثناء غيابك.','A worker delivered sugar while you were away.'],'clock':['تغيّرت الساعة. حُفظ تقدّمك.','Clock changed. Progress kept.'],

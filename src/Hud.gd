@@ -65,6 +65,7 @@ func start(state:W) -> void:
 static func words() -> Dictionary:
 	if _words.is_empty():
 		_words.merge(Words.TXT)
+		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -141,6 +142,7 @@ func area_name() -> String:
 	if s.deep: return 'deep'
 	if s.inside: return 'burrow'
 	if int(s.zone)!=0: return String(A.NAMES[int(s.zone)])
+	if s.p.x<A.Wild.EDGE: return A.Wild.region(s.p)
 	return 'waters' if s.p.x>33 else ('rain' if s.rain() else 'garden')
 
 func visited(z:int) -> bool:
@@ -198,7 +200,18 @@ func local(key:String) -> bool:
 
 func guidance_key() -> String:
 	if s.inside or s.deep or pending_ending(): return ''
-	if int(s.zone)==0 and not visited(2): return ''
+	if s.zone==0:
+		var w:Dictionary=s.atlas.wild
+		if s.action()=='tc_scent': return 'wx_in'
+		if s.atlas.team.stage in ['calling','paused','hauling'] and s.at(s.atlas.team.pos,18): return 'tc_info_'+str(s.atlas.team.stage)
+		if s.p.x<A.Wild.EDGE:
+			if w.ping>0: return 'wx_path'
+			if w.trust>0 and w.route<4 and not w.open:
+				return 'wx_wait' if w.trust==1 and s.rain() and w.route>0 else 'wx_buddy'
+			if w.seen.size()<8: return 'wx_seek'
+			return ''
+		if not s.atlas.team.found and s.at(W.HOME,10): return 'wx_start'
+		if not visited(2): return ''
 	var k:=A.objective(s)
 	return '' if k=='obj_full' else k
 
@@ -280,11 +293,22 @@ func draw_map(map_center:Vector2) -> void:
 		cells=s.atlas.tracks.get(zone,s.atlas.tracks.get(str(zone),{}))
 		name_key=String(A.NAMES[zone])
 	else:
-		anchor=map_center-Vector2(70,0)
-		unit=3.36
+		unit=1.61
+		anchor=map_center+Vector2(62,0)
+		name_key='wx_map'
 		cells=s.surface_trail
 		cell_size=3.0
 	rect(map_center,Vector2(416,354),Color('21453c'))
+	if not s.deep and zone==0:
+		for row:Array in [[Rect2(-155,-65,36,130),'513e65'],[Rect2(-119,-65,83.5,50),'225968'],[Rect2(-119,18,83.5,47),'675134'],[Rect2(-119,-15,83.5,33),'315b48'],[Rect2(-35.5,-29.5,112.5,59),'40684c']]:
+			var box:Rect2=row[0]
+			draw_rect(Rect2(anchor+box.position*unit,box.size*unit),Color(row[1]))
+		for i in range(1,A.Wild.POINTS.size()):
+			if not s.atlas.wild.seen.has(i): continue
+			var pos:Vector2=anchor+A.Wild.POINTS[i]*unit
+			draw_arc(pos,6,0,TAU,20,JADE if i in [3,6] else GOLD,2,true)
+		if s.atlas.team.found and s.atlas.team.stage not in ['done','cut']: draw_circle(anchor+Vector2(s.atlas.team.pos)*unit,5,Color('ff625f'))
+		if s.atlas.wild.trust>0: draw_circle(anchor+Vector2(s.atlas.wild.beetle)*unit,4,JADE)
 	if zone!=0:
 		draw_rect(Rect2(anchor-ROOM_BOX*unit,ROOM_BOX*2.0*unit),Color('2a5549'))
 		draw_rect(Rect2(anchor-ROOM_BOX*unit,ROOM_BOX*2.0*unit),fade(ZONE_COLORS[zone],0.5),false,2.0)
@@ -309,10 +333,10 @@ func draw_map(map_center:Vector2) -> void:
 		if s.known.has('d_gate') and not s.den.opened: draw_line(anchor+Vector2(-13,-58),anchor+Vector2(13,-58),GOLD,5)
 	elif zone==0 and s.known.has('lake'):
 		var loc:=anchor+W.L.CENTER*unit
-		draw_circle(loc,47,Color('26777d'))
-		if s.known.has('island'): draw_circle(loc,15,Color('7b9d66'))
-		if s.known.has('branch') or s.known.has('red_help'): draw_line(loc,loc+Vector2(49,0),GOLD,4)
-		if s.known.has('north'): draw_line(loc,loc-Vector2(0,50),JADE,4)
+		draw_circle(loc,14*unit,Color('26777d'))
+		if s.known.has('island'): draw_circle(loc,4.44*unit,Color('7b9d66'))
+		if s.known.has('branch') or s.known.has('red_help'): draw_line(loc,loc+Vector2(14.3*unit,0),GOLD,4)
+		if s.known.has('north'): draw_line(loc,loc-Vector2(0,15*unit),JADE,4)
 	for k:String in landmarks:
 		if (k=='home' and zone==0 and not s.deep) or s.known.has(k):
 			var at:Vector2=anchor+Vector2(landmarks[k])*unit

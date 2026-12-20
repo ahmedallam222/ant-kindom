@@ -806,6 +806,7 @@ func _scatter_perimeter() -> void:
 	for i in int(36.0 * density_scale):
 		var p2: Vector2 = _rect_point(AREA_X + 2.0, AREA_Z + 2.0, _rng.randf() * 4.0 * (AREA_X + AREA_Z + 4.0))
 		var q: Vector2 = p2 + Vector2(_rng.randf_range(-2, 2), _rng.randf_range(-2, 2))
+		if q.x< -30.0 and absf(q.y)<30.5: continue
 		if q.x>34 and absf(q.y)<29: continue
 		if _portal_near(q.x, q.y, PORTAL_R + 2.0): continue
 		var mb: MB = _mb_at(q.x, q.y)
@@ -815,6 +816,7 @@ func _scatter_perimeter() -> void:
 			_seedhead(mb, Vector3(q.x, 0, q.y), _rng.randf_range(9.0, 14.0), 2.2)
 
 func _wall_tuft(x: float, z: float) -> void:
+	if x< -30.0 and absf(z)<30.5: return
 	if x>29 and absf(z)<22: return
 	if x>34 and absf(z)<29.5: return
 	if _portal_near(x, z, PORTAL_R + 1.5): return

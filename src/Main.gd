@@ -5,6 +5,8 @@ const Land=preload('res://src/Land.gd')
 const Hud=preload('res://src/Hud.gd')
 const Save=preload('res://src/Save.gd')
 const Reeds=preload('res://src/Reeds.gd')
+var wild_view:=preload("res://src/WildView.gd").new()
+var wild_life:=preload("res://src/WildLife.gd").new()
 var frontier:=preload('res://src/Frontier.gd').new()
 var reeds:=Reeds.new()
 var depth_view:=preload('res://src/DeepView.gd').new()
@@ -32,6 +34,10 @@ func _ready() -> void:
 	get_tree().quit_on_go_back=false
 	add_child(land)
 	land.build(s.game_seed)
+	land.field.add_child(wild_view)
+	wild_view.build(s.game_seed)
+	land.field.add_child(wild_life)
+	wild_life.build(land)
 	land.field.add_child(reeds)
 	reeds.build(land)
 	add_child(depth_view)
@@ -254,7 +260,11 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 func update_scene(dt:float) -> void:
 	if s.zone==0:
 		land.reflect(s,dt)
-		if not s.deep and not s.inside: reeds.sync(s,preview)
+		if not s.deep and not s.inside:
+			reeds.sync(s,preview)
+			wild_view.visible=s.p.x<33
+			if wild_view.visible: wild_view.sync(s,preview)
+			wild_life.sync(s,preview)
 	if s.deep:
 		land.field.visible=false
 		land.sun.visible=false
