@@ -375,7 +375,9 @@ func _physics_process(dt:float) -> void:
 	if ui.stick.length()>0.03: move=ui.stick
 	yaw+=dt*1.9*(float(Input.is_key_pressed(KEY_LEFT))-float(Input.is_key_pressed(KEY_RIGHT)))
 	ui.bearing=yaw
+	var channel_chime:=s.audio_event=='chime'
 	s.tick(dt,move.rotated(-yaw),ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT))
+	if channel_chime: s.audio_event='chime'
 	if s.muted: s.audio_event=''
 	if s.audio_event!='':
 		player.stream=sounds.get(s.audio_event,sounds.pop)

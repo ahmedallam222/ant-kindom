@@ -16,5 +16,5 @@ func _initialize()->void:
 	var w:=World.new()
 	w.restore(snapshot.data)
 	var success:bool=(w.ant_name=='Dew' and w.p==Vector2(-1,-10) and w.cargo=='sugar' and w.remaining==11 and w.known.has('mark') and not w.deep and not w.den.opened and w.items.size()==8)
-	print(('PASS' if success else 'FAIL')+' | Existing 0.2 save retains ant, cargo, position, known facts, inventory and adds four cave seeds')
+	print(('PASS' if success else 'FAIL')+' | Legacy save retains ant, cargo, position, known facts, inventory and four cave seeds')
 	quit(0 if success else 1)
