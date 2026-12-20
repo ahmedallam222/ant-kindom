@@ -1,0 +1,349 @@
+extends Node3D
+const W=preload('res://src/World.gd')
+const Critter=preload('res://src/Critter.gd')
+const Land=preload('res://src/Land.gd')
+const Hud=preload('res://src/Hud.gd')
+const Save=preload('res://src/Save.gd')
+const Reeds=preload('res://src/Reeds.gd')
+var reeds:=Reeds.new()
+var depth_view:=preload('res://src/DeepView.gd').new()
+var ambience:=preload('res://src/Ambient.gd').new()
+var s:=W.new()
+var save:Save
+var land:=Land.new()
+var cam:=Camera3D.new()
+var ui:=Hud.new()
+var actors:Dictionary={}
+var loose:Array[MeshInstance3D]=[]
+var yaw:=0.0
+var pitch:=0.44
+var elapsed:=0.0
+var preview:=0.0
+var suspended:=false
+var sounds:Dictionary={}
+var player:=AudioStreamPlayer.new()
+var valid:=false
+var hud_timer:=0.0
+var last_focus:=Vector3.ZERO
+
+func _ready() -> void:
+	get_tree().auto_accept_quit=false
+	get_tree().quit_on_go_back=false
+	add_child(land)
+	land.build(s.game_seed)
+	land.field.add_child(reeds)
+	reeds.build(land)
+	add_child(depth_view)
+	depth_view.build(land)
+	cam.fov=57
+	cam.near=0.075
+	cam.far=100
+	add_child(cam)
+	cam.current=true
+	var layer:=CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(ui)
+	ui.start(s)
+	ui.command.connect(command)
+	ui.orbit.connect(look)
+	add_child(player)
+	add_child(ambience)
+	player.volume_db=-12
+	for k:String in ['pop','web','bell','water','croak','echo_sfx']: sounds[k]=sound(k)
+	show_title()
+	valid=true
+
+func sound(k:String) -> AudioStreamWAV:
+	var wav:=AudioStreamWAV.new()
+	wav.mix_rate=22050
+	wav.format=AudioStreamWAV.FORMAT_16_BITS
+	var b:=PackedByteArray()
+	b.resize(20000)
+	for i in 10000:
+		var t:=i/22050.0
+		var v:float=sin(TAU*(730*t+80*t*t))*exp(-8*t)+0.5*sin(1095*TAU*t)*exp(-10*t)
+		if k=='web': v=sin((144+18*sin(t*45))*TAU*t)*exp(-6*t)
+		if k=='water': v=sin(TAU*(510*t+340*t*t))*exp(-12*t)+0.45*sin(TAU*890*t)*exp(-8*t)
+		if k=='croak': v=(sin(TAU*(96*t+sin(31*t)*0.37))+0.45*sin(205*t*TAU))*absf(sin(t*24))*exp(-4*t)
+		if k=='echo_sfx':
+			v=sin(273*TAU*t)*exp(-19*t)
+			for delay in [0.11,0.23,0.34]:
+				if t>delay: v+=0.49*sin(557*TAU*(t-delay))*exp(-26*(t-delay))
+		if k=='pop': v=sin(TAU*(365*t-270*t*t))*exp(-31*t)
+		b.encode_s16(i*2,int(v*19500))
+	wav.data=b
+	return wav
+
+func show_title() -> void:
+	ui.mode='title'
+	ui.zoom=1.0
+	ui.page=0
+	ui.reset()
+	ui.slot_names=[]
+	for n in [1,2]:
+		var f:=Save.new(n)
+		var obj:=f.load_best()
+		ui.slot_names.append('!' if f.broken else obj.get('ant_name',''))
+	var language:=s.lang
+	s=W.new()
+	s.lang=language
+	s.inside=false
+	s.deep=true
+	s.p=Vector2(-18.15,1.35)
+	yaw=1.38
+	s.face=Vector2(0.85,-0.58)
+	s.nova='caught'
+	s.scout=W.WEB
+	ui.s=s
+	ui.queue_redraw()
+	save=null
+
+func play(n:int) -> void:
+	var f:=Save.new(n)
+	var obj:=f.load_best()
+	if f.broken: return
+	save=f
+	var language:=s.lang
+	s=W.new()
+	if obj.is_empty():
+		s.ant_name=ui.name_edit.text.strip_edges().left(14)
+		if s.ant_name=='': s.ant_name='ندى' if language=='ar' else 'Dew'
+		s.say('open')
+		s.ttl=6.0
+	else:
+		s.restore(obj)
+		s.resume_at(int(Time.get_unix_time_from_system()))
+		if save.recovered: s.say('saved')
+	s.lang=language
+	ui.s=s
+	ui.mode='book' if not W.Offline.report(s).is_empty() else 'play'
+	ui.name_edit.release_focus()
+	ui.reset()
+	yaw=atan2(-s.face.x,-s.face.y) if s.deep else 0.0
+	pitch=0.44
+	elapsed=0
+	quality()
+	persist(false)
+	ui.queue_redraw()
+
+func quality() -> void:
+	land.sun.shadow_enabled=not s.low_fx
+	get_viewport().msaa_3d=Viewport.MSAA_DISABLED if s.low_fx else Viewport.MSAA_2X
+	get_viewport().scaling_3d_scale=0.73 if s.low_fx else 1.0
+	Engine.max_fps=30 if s.low_fx else 60
+
+func persist(live:bool=true) -> void:
+	if save==null: return
+	var now:=int(Time.get_unix_time_from_system())
+	if live and not suspended and now>=s.accounted and s.away.is_empty():
+		s.clock_base=now
+		s.accounted=now
+	elif s.clock_base==0:
+		s.clock_base=now
+		s.accounted=now
+	if not save.commit(s): s.say('failed')
+	elapsed=0
+
+func _notification(what:int) -> void:
+	if not valid: return
+	if what==NOTIFICATION_WM_CLOSE_REQUEST:
+		if not suspended: persist()
+		get_tree().quit()
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
+		if ui.mode=='title': get_tree().quit()
+		else: command('book')
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
+		if not suspended:
+			ui.reset()
+			persist()
+			suspended=true
+	if what==NOTIFICATION_APPLICATION_FOCUS_IN or what==NOTIFICATION_APPLICATION_RESUMED:
+		if suspended:
+			if save!=null:
+				s.resume_at(int(Time.get_unix_time_from_system()))
+				persist(false)
+				ui.mode='book'
+				ui.queue_redraw()
+			suspended=false
+
+func look(d:Vector2) -> void:
+	if ui.mode=='play':
+		yaw-=d.x*0.006
+		pitch=clampf(pitch+d.y*0.004,0.15,1.13)
+
+func command(k:String) -> void:
+	if ui.mode=='title':
+		if k in ['ar','en']: s.lang=k
+		if k in ['slot0','slot1']: play(1 if k=='slot0' else 2)
+	elif k in ['back','book']:
+		ui.page=0
+		ui.mode='book' if ui.mode=='play' else 'play'
+		ui.reset()
+		persist()
+	elif ui.mode=='book':
+		if k=='older': ui.page+=1
+		if k=='newer': ui.page-=1
+		if k=='pin' and not s.inside:
+			var key:='cave' if s.deep else 'field'
+			if s.pin.has(key): s.pin.erase(key)
+			else: s.pin[key]=s.p
+			s.dirty=true
+		if k=='mute': s.muted=not s.muted
+		if k=='hand': s.lefty=not s.lefty
+		if k=='quality':
+			s.low_fx=not s.low_fx
+			quality()
+		if k=='switch': s.lang='ar' if s.lang=='en' else 'en'
+		if k=='menu':
+			persist()
+			show_title()
+	else:
+		match k:
+			'use':
+				var was:=s.inside
+				var below:=s.deep
+				s.interact()
+				if was!=s.inside or below!=s.deep:
+					yaw=atan2(-s.face.x,-s.face.y) if s.deep else 0.0
+					last_focus=Vector3(400,400,400)
+					s.velocity=Vector2.ZERO
+					ui.reset()
+			'sneak':
+				if s.deep:
+					s.den.sneak=not s.den.sneak
+					s.say('hush' if s.den.sneak else 'normal')
+			'bite': s.chomp()
+			'buddy': W.Buddy.request(s)
+			'sense': s.sense=not s.sense
+			'zoom': ui.zoom=1.47 if ui.zoom<1.1 else (0.75 if ui.zoom>1.25 else 1.0)
+			'weather':
+				if OS.is_debug_build(): s.overcast=1 if not s.rain() else 0
+			'advance':
+				if OS.is_debug_build(): s.seconds+=360.0
+	ui.queue_redraw()
+
+func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:float,load_item:bool=false,bite:float=0.0) -> void:
+	if not actors.has(id):
+		var a:=Critter.new()
+		add_child(a)
+		a.setup(kind)
+		actors[id]=a
+	var c:Critter=actors[id]
+	c.visible=(not s.deep or id=='hero') and indoor==s.inside and q.distance_squared_to(s.p)<625
+	if not c.visible: return
+	if s.low_fx and id!='hero' and q.distance_to(s.p)>9 and Engine.get_process_frames()%3!=0: return
+	var pos:=Vector3(q.x,0,q.y) if indoor or s.deep else land.xyz(q)
+	if direction.length_squared()<0.01: direction=Vector2(pos.x-c.position.x,pos.z-c.position.z)
+	if direction.length_squared()>0.000001:
+		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),0.45)
+	if id=='hero' and s.lake.riding: pos.y=0.23+sin(preview*1.6)*0.012
+	c.position=pos
+	c.pose(preview,speed,load_item,bite)
+
+func update_scene(dt:float) -> void:
+	land.reflect(s,dt)
+	reeds.sync(s,preview)
+	if s.deep:
+		land.field.visible=false
+		land.sun.visible=false
+		land.mote_mat.set_shader_parameter('amount',0.0)
+	depth_view.sync(s,preview,cam)
+	var t:=s.seconds
+	actor('hero','player',s.p,s.inside,s.face,s.velocity.length(),s.cargo in ['crumb','sugar'],maxf(0,s.bite*2.1))
+	var hero:Critter=actors.hero
+	if not hero.has_node('Seed'):
+		var seed_mesh:=land.orb(hero,Vector3(0,0.32,-0.66),Vector3(0.36,0.31,0.54),'f8b346',0.13)
+		seed_mesh.name='Seed'
+	hero.get_node('Seed').visible=s.cargo=='seed'
+	if not hero.has_node('Pearl'):
+		var pearl:=land.orb(hero,Vector3(0,0.34,-0.61),Vector3.ONE*0.45,'ffd277',0.75)
+		pearl.name='Pearl'
+	hero.get_node('Pearl').visible=s.cargo=='pearl'
+	if not hero.has_node('Fungus'):
+		var mush:=land.orb(hero,Vector3(0,0.37,-0.62),Vector3(.56,.32,.52),'60ffe0',0.62)
+		mush.name='Fungus'
+	hero.get_node('Fungus').visible=s.cargo=='fungus'
+	var convoy:Vector2=s.lake.party
+	for j in 3:
+		var side:=Vector2(-0.72*j,(j%2)*0.43-0.2)
+		if s.lake.arrived: side=Vector2(cos(j*2.08),sin(j*2.08))*1.7
+		actor('reed'+str(j),'nurse' if j==0 else 'red',convoy+side,false,Vector2.ZERO,1.1 if s.lake.bridge and not s.lake.arrived else 0.0,j==0 and not s.lake.arrived)
+	if s.lake.built_by=='red' or (s.share and not s.lake.bridge):
+		actor('helper','guard',s.lake.help_pos,false,Vector2.ZERO,0.8)
+	elif actors.has('helper'): actors.helper.visible=false
+	actor('nova','nova',s.scout,false,Vector2.ZERO,0.0 if s.nova=='caught' or s.bond.order=='wait' else 1.0)
+	actor('spider','spider',s.spider,false,s.vibration-s.spider,4 if s.hunt>0 else 0,false,1 if s.hunt>0 else 0)
+	if s.skip_spider: actors.spider.visible=false
+	actor('queen','queen',Vector2(4,1.65),true,Vector2(-1,-0.2),0)
+	for i in 2:
+		var phase:=t*0.8+PI*i
+		actor('n'+str(i),'nurse',Vector2(2.65+sin(phase),1.8*cos(phase)),true,Vector2(cos(phase),-sin(phase)),1.15,i==0)
+		actor('g'+str(i),'guard',Vector2((1.7 if i==0 else -1.7),-3.5+sin(phase)),true,Vector2(0,cos(phase)),0.7)
+		actor('red'+str(i),'red',s.caravan+Vector2(i*0.73,i*0.6),false,Vector2.ZERO,1.2,s.leg)
+	for i in s.workers.size():
+		var w:Dictionary=s.workers[i]
+		actor('w'+str(i),'worker',w.at,false,Vector2.ZERO,0 if w.delay>0 else 1.9,w.load)
+	while loose.size()<s.items.size(): loose.append(land.orb(self,Vector3.ZERO,Vector3.ONE,'ffedb0'))
+	for i in loose.size():
+		var mesh:=loose[i]
+		mesh.visible=i<s.items.size() and s.items[i].inside==s.inside and s.items[i].get('deep',false)==s.deep
+		if mesh.visible:
+			var q:Vector2=s.items[i].at
+			var is_seed:bool=s.items[i].kind=='seed'
+			mesh.position=Vector3(q.x,.21,q.y) if s.deep or s.inside else land.xyz(q,0.21)
+			mesh.scale=Vector3(0.43,0.44,0.8) if is_seed else Vector3.ONE*0.45
+			mesh.material_override=land.mat('60ffe0' if s.items[i].kind=='fungus' else 'ffd277' if s.items[i].kind=='pearl' else ('ffb737' if is_seed else 'fff8db'),0.28)
+	var center:=hero.position+Vector3.UP*0.26
+	if center.distance_to(last_focus)>3: last_focus=center
+	last_focus=last_focus.lerp(center,1.0-exp(-20.0*dt))
+	center=last_focus
+	var height_angle:=maxf(0.68,pitch) if s.inside else (maxf(0.54,pitch) if s.lake.riding else pitch)
+	var dist:=4.15 if s.inside else ((6.6 if s.hunt>0 or s.lake.phase in ['warn','strike'] else 5.2)*ui.zoom)
+	if ui.mode=='title':
+		height_angle=0.295
+		dist=3.22
+		center-=Vector3.RIGHT.rotated(Vector3.UP,yaw)*1.10
+	if s.deep and ui.mode!='title':
+		dist=(6.9 if s.den.phase in ['warn','chase'] else 5.45)*ui.zoom
+		height_angle=maxf(0.24,pitch)
+	var offset:=Vector3(0,sin(height_angle),cos(height_angle)).rotated(Vector3.UP,yaw)
+	var desired:=center+offset*dist
+	if s.inside:
+		desired.x=clampf(desired.x,-6.2,6.2)
+		desired.z=clampf(desired.z,-5.55,5.6)
+	elif not s.deep:
+		for i in range(1,9):
+			var a:=float(i)/8.0
+			var sample:=center.lerp(desired,a)
+			var obstacle:=W.height(Vector2(sample.x,sample.z))
+			if sample.y<obstacle+0.24: desired.y+=(obstacle+0.24-sample.y)/a
+	cam.position=desired
+	var target:=center+Vector3(0,0.02,-0.84).rotated(Vector3.UP,yaw)
+	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17
+	cam.look_at(target)
+
+func _physics_process(dt:float) -> void:
+	if suspended or ui.mode!='play': return
+	if not s.away.is_empty(): s.begin_play(int(Time.get_unix_time_from_system()))
+	var move:=Vector2(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
+	if ui.stick.length()>0.03: move=ui.stick
+	yaw+=dt*1.9*(float(Input.is_key_pressed(KEY_LEFT))-float(Input.is_key_pressed(KEY_RIGHT)))
+	ui.bearing=yaw
+	s.tick(dt,move.rotated(-yaw),ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT))
+	if s.muted: s.audio_event=''
+	if s.audio_event!='':
+		player.stream=sounds[s.audio_event]
+		player.play()
+		s.audio_event=''
+	elapsed+=dt
+	if elapsed>12 or s.dirty: persist()
+
+func _process(dt:float) -> void:
+	ambience.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)
+	if suspended or ui.mode=='book': return
+	preview+=dt
+	update_scene(dt)
+	hud_timer+=dt
+	if hud_timer>0.04:
+		ui.queue_redraw()
+		hud_timer=0

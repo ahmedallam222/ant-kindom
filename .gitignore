@@ -1,0 +1,12 @@
+.godot/
+.import/
+android/build/
+export_credentials.cfg
+*.apk
+*.aab
+*.keystore
+*.jks
+*.pem
+*.key
+.env*
+docs/ORIGINAL.md

@@ -1,0 +1,461 @@
+extends Node3D
+const W=preload('res://src/World.gd')
+const Meadow=preload('res://src/Meadow.gd')
+var field:=Node3D.new()
+var nest:=Node3D.new()
+var web:=Node3D.new()
+var basin:MeshInstance3D
+var brood:Node3D
+var disk:MeshInstance3D
+var rune:=Node3D.new()
+var seedling:MeshInstance3D
+var dew:=Node3D.new()
+var plug:=Node3D.new()
+var water_line:=Node3D.new()
+var rng:=RandomNumberGenerator.new()
+var mats:Dictionary={}
+var paths:=Node3D.new()
+var traces:=Node3D.new()
+var crumbs:=Node3D.new()
+var channel:=Node3D.new()
+var crystals:=Node3D.new()
+var droplets:=Node3D.new()
+var sky:Environment
+var sun:=DirectionalLight3D.new()
+var meadow:=Meadow.new()
+var tick:=0.0
+var _skym:ProceduralSkyMaterial
+var mote_mat:ShaderMaterial
+var _orb_mesh:SphereMesh
+var _rod_mesh:CylinderMesh
+var _cyl_mesh:CylinderMesh
+
+func mat(hex:String, glow:float=0.0) -> StandardMaterial3D:
+	var id:=hex+str(glow)
+	if not mats.has(id):
+		var m:=StandardMaterial3D.new()
+		m.albedo_color=Color(hex)
+		m.roughness=0.76
+		if glow>0:
+			m.emission_enabled=true
+			m.emission=Color(hex)
+			m.emission_energy_multiplier=glow
+			m.roughness=0.22
+		if hex.length()==8: m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		mats[id]=m
+	return mats[id]
+
+func piece(parent:Node, shape:Mesh, loc:Vector3, size:Vector3, color:String, glow:float=0) -> MeshInstance3D:
+	var v:=MeshInstance3D.new()
+	v.mesh=shape
+	v.material_override=mat(color,glow)
+	parent.add_child(v)
+	v.position=loc
+	v.scale=size
+	if glow>0: v.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return v
+
+func orb(parent:Node,loc:Vector3,size:Vector3,color:String,glow:float=0) -> MeshInstance3D:
+	if _orb_mesh==null:
+		_orb_mesh=SphereMesh.new()
+		_orb_mesh.radial_segments=14
+		_orb_mesh.rings=7
+	return piece(parent,_orb_mesh,loc,size,color,glow)
+
+func cyl(parent:Node,loc:Vector3,r:float,h:float,color:String,glow:float=0) -> MeshInstance3D:
+	if _cyl_mesh==null:
+		_cyl_mesh=CylinderMesh.new()
+		_cyl_mesh.radial_segments=32
+		_cyl_mesh.rings=1
+	return piece(parent,_cyl_mesh,loc,Vector3(r*2,h/2,r*2),color,glow)
+
+func rod(parent:Node,a:Vector3,b:Vector3,r:float,color:String,glow:float=0) -> MeshInstance3D:
+	var v:=piece(parent,rodmesh(),(a+b)*0.5,Vector3.ONE,color,glow)
+	v.quaternion=Quaternion(Vector3.UP,a.direction_to(b))
+	v.scale=Vector3(2*r,a.distance_to(b)/2,2*r)
+	return v
+
+func xyz(q:Vector2,h:float=0) -> Vector3: return Vector3(q.x,W.height(q)+h,q.y)
+
+func build(seed_number:int) -> void:
+	rng.seed=seed_number
+	add_child(field)
+	add_child(nest)
+	field.add_child(meadow)
+	var locations:Array[Vector2]=[W.HOME,W.WEB,W.COOKIE,W.CAP,W.CRYSTAL,W.RED,W.POOL,W.STEM,W.RAMP_END,Vector2(-9,0),Vector2(-9,-5),Vector2(-9,5),Vector2(1,12),Vector2(-5,15),Vector2(8,16),Vector2(13,15),Vector2(18,12),Vector2(23,9),Vector2(28,7),Vector2(33,5),Vector2(36,-4),Vector2(33,-6),Vector2(36,0),Vector2(39,-5),Vector2(-5,23),Vector2(20,13),Vector2(69,-12)]
+	meadow.build(seed_number,locations)
+	print('Garden triangles (foliage): ',meadow.triangle_count)
+	for part in [web,paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
+	sky=Environment.new()
+	var world:=WorldEnvironment.new()
+	world.environment=sky
+	add_child(world)
+	sky.background_mode=Environment.BG_SKY
+	sky.sky=Sky.new()
+	var sky_mat:=ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color=Color('2f86b2')
+	sky_mat.sky_horizon_color=Color('bbdee2')
+	sky_mat.ground_horizon_color=Color('e9c987')
+	sky.sky.sky_material=sky_mat
+	_skym=sky_mat
+	sky_mat.sun_angle_max=28.0
+	sky_mat.sun_curve=0.12
+	sky_mat.sky_curve=0.2
+	sky.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	sky.ambient_light_color=Color('fff1d7')
+	sky.fog_enabled=true
+	sky.fog_light_color=Color('ffe1a6')
+	sky.fog_sun_scatter=0.14
+	sky.fog_aerial_perspective=0.18
+	sky.tonemap_mode=Environment.TONE_MAPPER_LINEAR
+	sky.tonemap_exposure=0.91
+	sky.adjustment_enabled=true
+	sky.adjustment_contrast=1.02
+	sky.adjustment_saturation=1.15
+	sky.glow_enabled=false
+	sky.glow_intensity=0.5
+	sky.glow_hdr_threshold=1.0
+	sky.glow_blend_mode=Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	add_child(sun)
+	sun.rotation_degrees=Vector3(-39,-41,0)
+	sun.light_color=Color('ffdca8')
+	sun.shadow_enabled=true
+	sun.shadow_blur=2.2
+	sun.shadow_opacity=0.86
+	sun.light_specular=1.25
+	sun.shadow_normal_bias=1.5
+	sun.directional_shadow_max_distance=27.0
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
+	make_nest()
+	nest_detail()
+	make_bridge()
+	make_motes()
+	make_web()
+	make_cap()
+	make_trails()
+	make_sites()
+
+func arch(parent:Node,pos:Vector3,stone:String) -> void:
+	for i in 13:
+		var a:=PI*i/12.0
+		var rock:=orb(parent,pos+Vector3(1.9*cos(a),2.4*sin(a),0),Vector3(1.5,1.3,1.5)*rng.randf_range(0.86,1.23),stone)
+		rock.rotation.z=a
+	for i in [-1,1]:
+		for k in 3: orb(parent,pos+Vector3(i*(1.75+0.24*k),0.55+0.23*k,0.66),Vector3(0.26,0.46,0.24),'e4fe90',1.1)
+
+func make_nest() -> void:
+	cyl(nest,Vector3(0,-0.2,0),12,0.4,'7d4735')
+	for i in 52:
+		var a:=TAU*i/52.0
+		var pos:=Vector3(8.5*cos(a),0,8.2*sin(a))
+		var block:=orb(nest,pos,Vector3(3.4,rng.randf_range(6,10),3.5),['60362b','744735','4f2d26','86553a'][i%4])
+		block.rotation.y=-a
+		for j in 4:
+			orb(nest,pos*0.8+Vector3(0,rng.randf_range(0,2.2),0),Vector3(0.35,0.78,0.34)*rng.randf_range(0.32,1.16),'ffa950' if j==1 else '9b6144',0.73 if j==1 else 0.0)
+	arch(nest,Vector3(0,0,-5.9),'935936')
+	orb(nest,Vector3(0,0,-6.45),Vector3(3.1,4.3,0.84),'fff9cd',1.1)
+	for i in 14:
+		orb(nest,Vector3(3+rng.randf_range(-1,1),0.14,rng.randf_range(-1.5,0.8)),Vector3(0.33,0.31,0.57),'ffdbac',0.2)
+		piece(nest,BoxMesh.new(),Vector3(-3.8+0.3*(i%4),0.15,0.62+0.32*floorf(i/4.0)),Vector3.ONE*0.29,'ffeecc',0.31).rotation.y=i*0.6
+	for x in [-3,3,0]:
+		var light:=OmniLight3D.new()
+		nest.add_child(light)
+		light.position=Vector3(x,1.8,-5 if x==0 else 0)
+		light.light_color=Color('ffca73') if x else Color('fffcca')
+		light.light_energy=2.7
+		light.omni_range=6
+	for q in [W.HOME,W.RED]:
+		cyl(field,xyz(q,0.02),1.35,0.07,'351b16')
+		for i in 17:
+			if i in [12,13,14]: continue
+			var a:=TAU*i/17.0
+			orb(field,xyz(q)+Vector3(cos(a)*1.5,0.05,sin(a)*1.5),Vector3(0.9,rng.randf_range(0.4,1.15),0.9),'864624' if q==W.RED else '60462f')
+
+func make_bridge() -> void:
+	var surf:=SurfaceTool.new()
+	surf.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for x in [-11.7,-10.3,-7.7]:
+		var right:float=-10.3 if x< -11 else (-7.7 if x< -9 else -6.3)
+		for z in range(-19,10):
+			var a:=Vector2(x,z)
+			var b:=Vector2(right,z)
+			for q:Vector2 in [a,a+Vector2.DOWN,b,b,a+Vector2.DOWN,b+Vector2.DOWN]:
+				surf.set_color(Color('775135') if x== -10.3 else Color('584126'))
+				surf.add_vertex(xyz(q,0.012))
+	var material:=StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo=true
+	material.cull_mode=BaseMaterial3D.CULL_DISABLED
+	surf.set_material(material)
+	surf.generate_normals()
+	var m:=MeshInstance3D.new()
+	m.mesh=surf.commit()
+	field.add_child(m)
+	for i in 8:
+		var x:float=-10.24+0.35*i
+		for pair in [[10,1],[1,-10],[-10,-19]]:
+			rod(field,xyz(Vector2(x,pair[0]),0),xyz(Vector2(x,pair[1]),0),0.04,'6c482e' if i%3 else '8d9b33')
+	for i in 28:
+		var q:=Vector2(rng.randf_range(-10,-8),rng.randf_range(-18,9))
+		orb(field,xyz(q),Vector3(0.3,0.13,0.88),'a4b946')
+
+func strand(a:float, radius:float) -> Vector3:
+	return Vector3(1+cos(a)*radius*3.55,0.34+radius*maxf(0,-sin(a))*3.4,sin(a)*radius*2.4)
+
+func make_web() -> void:
+	for i in [-1,1]:
+		rod(field,Vector3(1+i*3.3,0,-1),Vector3(1+i*2.9,4.7,-2),0.22,'583b2b')
+	for i in 12:
+		var a:=TAU*i/12.0
+		rod(web,strand(a,0),strand(a,1),0.019,'d6eee7',0.18)
+		for j in range(1,6):
+			var r:=float(j)/5.0
+			rod(web,strand(a,r),strand(a+TAU/12.0,r),0.011,'b6d2cc',0.24)
+			if j==4: orb(web,strand(a,r),Vector3.ONE*0.093,'c8fcfb',0.6)
+	rod(web,xyz(W.ANCHOR),strand(0,0),0.054,'ffdc9e',0.75)
+	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
+
+func make_cap() -> void:
+	var cap:=xyz(W.CAP,-0.47)
+	cyl(field,cap,3,0.89,'115db4',0.1)
+	cyl(field,cap+Vector3.UP*0.444,2.8,0.04,'1364ac',0.05)
+	for i in 48:
+		var a:=i*TAU/48.0
+		var rib:=piece(field,BoxMesh.new(),cap+Vector3(2.99*cos(a),0,2.99*sin(a)),Vector3(0.12,0.88,0.19),'2986cc')
+		rib.rotation.y=-a
+	for i in 6:
+		var a:=Vector2(cos(i*TAU/6),sin(i*TAU/6))
+		rod(field,xyz(W.CAP+a*4.4),xyz(W.CAP+a*2.88),0.095,'768638')
+	for i in 4:
+		orb(plug,xyz(W.PLUG+Vector2(0,-0.56+0.35*i),0.17),Vector3(0.45,0.44,0.39),'ce803f' if i%2 else '93d7ba',0.12)
+	for i in 9:
+		orb(water_line,xyz(W.PLUG-Vector2(i*0.23,0.12*sin(i)),0.05),Vector3(0.52,0.11,0.42),'59dadb',0.24)
+	var dew_pos:=xyz(W.CAP,0.65)+Vector3(0,0,-1.28)
+	orb(dew,dew_pos,Vector3(2.94,2.53,2.9),'5fe8f4a0',0.42)
+	orb(dew,dew_pos+Vector3(-0.56,0.72,0.92),Vector3(0.48,0.27,0.4),'efffff',1.0)
+	orb(dew,dew_pos+Vector3(-0.13,0.96,0.74),Vector3.ONE*0.18,'ffffff',1.0)
+	for i in 2:
+		var root:=xyz(W.CAP,0.03)+Vector3(i*0.44-0.22,0,1.4)
+		rod(rune,root,root+Vector3(0,0,-0.63),0.05,'fff595',1.1)
+		rod(rune,root+Vector3(0,0,-0.63),root+Vector3(0.46,0,-1.12),0.05,'fff595',1.1)
+	for i in 12:
+		piece(crystals,BoxMesh.new(),xyz(W.CAP,0.18)+Vector3(1.45+0.3*(i%3),0,-0.55+floorf(i/3.0)*0.39),Vector3.ONE*0.32,'ede4d3',0.09).rotation.y=0.54*i
+
+func make_sites() -> void:
+	basin=cyl(field,xyz(W.POOL),3.36,0.03,'53b8b3b8',0.22)
+	for i in 5:
+		piece(field,BoxMesh.new(),xyz(W.POOL,0.025)+Vector3(0,0,(i-2)*0.89),Vector3(4.1,0.06,0.43),'67402c').rotation.y=0.16
+	brood=Node3D.new()
+	field.add_child(brood)
+	for i in 5: orb(brood,Vector3(cos(i)*0.32,0.16,sin(i)*0.27),Vector3(0.29,0.29,0.46),'fff7bd',0.4)
+	for i in 6: orb(field,xyz(W.DRAIN,0.13)+Vector3(0,0,i*0.32-1),Vector3(0.6,0.52,0.54),'c98c42')
+	rod(channel,xyz(W.DRAIN,0.08),Vector3(2,0.08,12),0.15,'57b8aa',0.31)
+	disk=cyl(field,xyz(W.COOKIE,0.21),2.24,0.42,'e1a358')
+	for i in 22:
+		orb(crumbs,xyz(W.COOKIE,0.42)+Vector3(cos(i*2.4),0,sin(i*2.4))*sqrt(i+1.0)*0.43,Vector3(0.46,0.24,0.38),'60321d')
+	arch(field,xyz(W.CRYSTAL),'453448')
+	for i in 14:
+		var q:=W.CRYSTAL+Vector2(cos(i)*2.7,sin(i)*2.1)
+		var h:=rng.randf_range(0.37,1.92)
+		rod(field,xyz(q),xyz(q,h),0.12,'4c9c88',0.25)
+		orb(field,xyz(q,h),Vector3(0.96,0.43,0.94),'50edde',0.68)
+	for i in 90:
+		rod(droplets,Vector3.ZERO,Vector3(-0.06,0.45,0),0.009,'b4e9ff',0.3).position=Vector3(rng.randf_range(-8,8),rng.randf_range(0,8),rng.randf_range(-8,8))
+
+func make_trails() -> void:
+	for pair in [[W.HOME,W.WEB,'bdf674'],[W.HOME,W.STEM,'77e9ff'],[W.HOME,W.DRAIN,'8ce7ff'],[W.CAP,W.HOME,'ffdb60']]:
+		var route:=Node3D.new()
+		paths.add_child(route)
+		for i in 27:
+			var q:Vector2=pair[0].lerp(pair[1],float(i)/27.0)+Vector2(sin(i*0.72)*0.3,0)
+			orb(route,xyz(q,0.12),Vector3(0.109,0.109,0.24),pair[2],0.9)
+	for i in 28:
+		var q:=W.WEB.lerp(W.CAP,float(i)/28.0)
+		orb(traces,xyz(q,0.038),Vector3(0.25,0.07,0.51),'463023')
+
+func rodmesh() -> CylinderMesh:
+	if _rod_mesh==null:
+		_rod_mesh=CylinderMesh.new()
+		_rod_mesh.radial_segments=6
+		_rod_mesh.rings=1
+	return _rod_mesh
+
+func tf(p:Vector3,s:Vector3,rot:Vector3=Vector3.ZERO) -> Transform3D:
+	return Transform3D(Basis.from_euler(rot)*Basis.from_scale(s),p)
+
+func seg(a:Vector3,b:Vector3,w:float) -> Transform3D:
+	return Transform3D(Basis(Quaternion(Vector3.UP,a.direction_to(b)))*Basis.from_scale(Vector3(w,a.distance_to(b)*1.12,w)),(a+b)*0.5)
+
+func batch(parent:Node,mesh:Mesh,xf:Array[Transform3D],cols:Array[Color],ec:Color=Color.BLACK,en:float=0.0) -> void:
+	var id:='b'+ec.to_html()+str(en)
+	if not mats.has(id):
+		var m:=StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo=true
+		m.roughness=0.9
+		if en>0:
+			m.emission_enabled=true
+			m.emission=ec
+			m.emission_energy_multiplier=en
+			m.roughness=0.4
+		mats[id]=m
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.use_colors=true
+	mm.mesh=mesh
+	mm.instance_count=xf.size()
+	for i in xf.size():
+		mm.set_instance_transform(i,xf[i])
+		mm.set_instance_color(i,cols[i])
+	var mi:=MultiMeshInstance3D.new()
+	mi.multimesh=mm
+	mi.material_override=mats[id]
+	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+
+func nest_detail() -> void:
+	var low:=SphereMesh.new()
+	low.radial_segments=8
+	low.rings=4
+	var xf:Array[Transform3D]=[]
+	var cl:Array[Color]=[]
+	for i in 300:
+		var a:=rng.randf()*TAU
+		var r:=sqrt(rng.randf())*6.4
+		var z:=rng.randf_range(0.04,0.2)
+		xf.append(tf(Vector3(cos(a)*r,0.0,sin(a)*r),Vector3(z*1.6,z*0.5,z*1.2),Vector3(0,rng.randf()*TAU,0)))
+		cl.append(Color('a36a40').lerp(Color('3e2219'),rng.randf()).lerp(Color('d9b98a'),0.25 if i%7==0 else 0.0))
+	for i in 160:
+		var a:=rng.randf()*TAU
+		var z:=rng.randf_range(0.12,0.4)
+		xf.append(tf(Vector3(cos(a)*rng.randf_range(6.5,6.85),rng.randf_range(0.0,4.6),sin(a)*rng.randf_range(6.5,6.85)),Vector3(z,z*0.8,z),Vector3(rng.randf()*3,rng.randf()*3,0)))
+		cl.append(Color('6f5642').lerp(Color('b59a78'),rng.randf()))
+	batch(nest,low,xf,cl)
+	var rx:Array[Transform3D]=[]
+	var rc:Array[Color]=[]
+	for i in 30:
+		var a:=TAU*(i+rng.randf()*0.7)/30.0
+		if absf(wrapf(a-1.5*PI,-PI,PI))<0.3: continue
+		var r:=rng.randf_range(6.5,6.8)
+		var p:=Vector3(cos(a)*r,rng.randf_range(3.6,5.2),sin(a)*r*0.97)
+		var w:=rng.randf_range(0.08,0.2)
+		var col:=Color(['6e4a2e','8a6038','4d3322'][i%3])
+		var ph:=rng.randf()*6.0
+		for k in 8:
+			var q:=p+Vector3(sin(ph+k*0.9)*0.22,-rng.randf_range(0.45,0.75),cos(ph+k*0.7)*0.22)
+			rx.append(seg(p,q,w))
+			rc.append(col.lerp(Color('c9a070'),0.12*k/8.0))
+			if rng.randf()<0.4:
+				rx.append(seg(p,p+Vector3(rng.randf_range(-0.4,0.4),-0.35,rng.randf_range(-0.4,0.4)),w*0.35))
+				rc.append(Color('c9a070'))
+			p=q
+			w*=0.88
+			if p.y<0.05: break
+	batch(nest,rodmesh(),rx,rc)
+	var cx:Array[Transform3D]=[]
+	var cc:Array[Color]=[]
+	var sx:Array[Transform3D]=[]
+	var sc:Array[Color]=[]
+	for i in 16:
+		var a:=TAU*i/16.0+rng.randf()*0.2
+		if absf(wrapf(a-1.5*PI,-PI,PI))<0.35: continue
+		var base:=Vector3(cos(a),0,sin(a))*rng.randf_range(5.3,6.3)
+		for j in 4:
+			var o:=base+Vector3(rng.randf_range(-0.35,0.35),0,rng.randf_range(-0.35,0.35))
+			var z:=rng.randf_range(0.12,0.3)
+			var h:=z*rng.randf_range(1.0,2.0)
+			sx.append(tf(o+Vector3(0,h*0.5,0),Vector3(z*0.3,h,z*0.3)))
+			sc.append(Color('d9ddc8'))
+			cx.append(tf(o+Vector3(0,h,0),Vector3(z,z*0.55,z)))
+			cc.append(Color('5dffd0').lerp(Color('c8ff7a'),rng.randf()*0.5) if i%4 else Color('7fd0ff'))
+	batch(nest,rodmesh(),sx,sc)
+	batch(nest,_orb_mesh,cx,cc,Color('6dffd8'),1.5)
+
+func make_motes() -> void:
+	var sh:=Shader.new()
+	sh.code="""shader_type spatial;
+render_mode unshaded,blend_add,depth_draw_never,cull_disabled,fog_disabled;
+uniform vec4 tint:source_color=vec4(1.0,0.86,0.5,1.0);
+uniform float amount=1.0;
+varying float fade;
+void vertex(){
+ vec3 b=MODEL_MATRIX[3].xyz;
+ float ph=INSTANCE_CUSTOM.r*40.0;
+ b+=vec3(sin(TIME*0.31+ph)*0.8,TIME*0.06,cos(TIME*0.27+ph*1.3)*0.8);
+ vec3 cam=INV_VIEW_MATRIX[3].xyz;
+ vec3 box=vec3(22.0,7.0,22.0);
+ vec3 rel=mod(b-cam+box*0.5,box)-box*0.5;
+ fade=(0.55+0.45*sin(TIME*(0.8+INSTANCE_CUSTOM.g)+ph))*(1.0-smoothstep(0.55,1.0,length(rel/(box*0.5))))*amount;
+ MODELVIEW_MATRIX=VIEW_MATRIX*mat4(INV_VIEW_MATRIX[0],INV_VIEW_MATRIX[1],INV_VIEW_MATRIX[2],vec4(cam+rel,1.0));
+ VERTEX*=0.03+INSTANCE_CUSTOM.g*0.05;
+}
+void fragment(){
+ ALBEDO=tint.rgb;
+ ALPHA=fade*smoothstep(1.0,0.0,length(UV-vec2(0.5))*2.0)*0.8;
+}
+"""
+	mote_mat=ShaderMaterial.new()
+	mote_mat.shader=sh
+	var q:=QuadMesh.new()
+	q.size=Vector2.ONE
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.use_custom_data=true
+	mm.mesh=q
+	mm.instance_count=80
+	for i in 80:
+		mm.set_instance_transform(i,Transform3D(Basis(),Vector3(rng.randf_range(-11,11),rng.randf_range(0,7),rng.randf_range(-11,11))))
+		mm.set_instance_custom_data(i,Color(rng.randf(),rng.randf(),0,0))
+	var mi:=MultiMeshInstance3D.new()
+	mi.multimesh=mm
+	mi.material_override=mote_mat
+	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb=AABB(Vector3(-200,-200,-200),Vector3(400,400,400))
+	add_child(mi)
+
+func reflect(s:W,dt:float) -> void:
+	tick+=dt
+	field.visible=not s.inside
+	nest.visible=s.inside
+	sun.visible=not s.inside
+	var light:=clampf(0.62+0.55*cos(s.seconds*TAU/1440.0),0.12,1.0)
+	sun.light_energy=light*(0.47 if s.rain() else 0.79)
+	sky.ambient_light_energy=0.49 if s.inside else (0.34+light*0.12)
+	sky.fog_density=0.022 if s.inside else (0.019 if s.rain() else 0.0085)
+	sky.fog_light_color=Color('692c22') if s.inside else Color('243053').lerp(Color('c5e7dd') if s.rain() else Color('a9cfcd'),light)
+	sky.background_energy_multiplier=light*0.65
+	sky.adjustment_saturation=1.1 if s.inside else (0.96 if s.rain() else 1.16)
+	sky.ambient_light_color=Color('ffd0a0') if s.inside else Color('fff1d7').lerp(Color('b9c9ff'),clampf(1.0-light,0.0,1.0)*0.6)
+	var warm:=smoothstep(0.1,1.0,light)
+	sun.light_color=Color('ff9a55').lerp(Color('ffcf96'),smoothstep(0.1,0.55,light)).lerp(Color('fff0d4'),smoothstep(0.55,1.0,light))
+	sun.rotation_degrees.x=-lerpf(13.0,46.0,warm)
+	if _skym!=null:
+		var gr:=0.55 if s.rain() else 0.0
+		_skym.sky_top_color=Color('1d2f5c').lerp(Color('2f86b2'),smoothstep(0.15,0.85,light)).lerp(Color('73858f'),gr)
+		_skym.sky_horizon_color=Color('f2a56b').lerp(Color('bbdee2'),smoothstep(0.2,0.95,light)).lerp(Color('b4c0c2'),gr)
+		_skym.ground_horizon_color=Color('c98a5a').lerp(Color('e9c987'),warm)
+	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else Color('ffd98a'))
+	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (0.2 if s.rain() else 0.9))
+	if s.inside: return
+	web.visible=s.nova in ['caught','crossing']
+	web.position.y=sin(tick*28)*0.082 if s.hunt>0 or (s.nova=='caught' and fmod(tick,2.6)<0.42) else 0.0
+	seedling.visible=s.lure_time>0
+	paths.visible=s.sense and not s.block_scent
+	paths.get_child(3).visible=s.known.has('found')
+	paths.position.y=0.08+0.08*sin(4*tick)
+	traces.visible=s.nova=='injured'
+	basin.position.y=s.depth()
+	channel.visible=s.drained
+	brood.position=xyz(W.POOL,0.38) if s.water_saved=='' else xyz(W.DRAIN+Vector2(-1,-1),0.14)
+	disk.visible=s.taken<6
+	disk.scale.x=maxf(0.2,4.48-0.64*s.taken)
+	crumbs.scale.x=disk.scale.x/4.48
+	crumbs.position.x=W.COOKIE.x*(1-crumbs.scale.x)
+	crumbs.visible=disk.visible
+	dew.visible=not s.known.has('mud')
+	plug.visible=not s.known.has('mark')
+	water_line.visible=s.known.has('mud')
+	rune.visible=s.known.has('mark') or s.sense
+	for i in 12: crystals.get_child(i).visible=i<s.remaining
+	droplets.visible=s.rain()
+	if s.rain():
+		droplets.position=xyz(s.p)
+		for r:Node3D in droplets.get_children(): r.position.y=fposmod(r.position.y-12*dt,8.0)

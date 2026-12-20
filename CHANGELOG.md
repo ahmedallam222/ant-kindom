@@ -1,0 +1,11 @@
+# 0.3.0 • 2026-12-20 • Underroot
+
+Three underground connections, amber wall and evidence chain, blind hearing-based hunter, nurse with alternate path and credit, mushroom ventilation and physical supply runner, walked-area maps with pins and pages, left-handed input, fixed-grid away simulation, schema 2 save with legacy reader. Android ARM64 preview, separate app ID, no release keystore. Local tests and open device gates are in BUILD_STATUS.md.
+
+# 0.2.0 • 2026-12-20 • Reedwater
+
+Second isolated preview. East bank, lotus island and beacon; persistent raft, red relief convoy, frog hazard and memory, branching return route; scout commands, local contact reports, route hazard memory, camera distance, ambient sound, graphics switch and custom icon. See README.md and BUILD_STATUS.md. Separate Android package and separate profile from 0.1.
+
+# 0.1.0 • 2026-12-20
+
+First 3D garden prototype. One controllable ant, touch and keyboard controls, two local saves, garden and nest, cut or distract rescue, climbable root, lid, sugar trips, rudimentary rain, drain, biscuit and repeating red caravan. Built as an ARM64 Android debug APK. The source tests exercise 41 logic assertions and 7 simulated scene assertions. Device playtesting and all later regions remain open. See BUILD_STATUS.md.
