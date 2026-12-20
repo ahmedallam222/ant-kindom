@@ -1,3 +1,7 @@
+# 07B · نوفا بعد العاصفة
+
+بعد 90 ثانية محاكاة قد تفلت نوفا مصابة. افحص الحرير الممزق عند الشبكة، ثم أطعمها أو اضغط «رافق» بفك فارغ. توجه معها إلى الممرضة عند (2.4، 15.6). تنتظر إذا ابتعدت وتبطئ في المطر. الثقة مرة واحدة، وهوية المنقذ محفوظة. صححنا فشل الحفظ إذا توقف التطبيق فور إطعامها أثناء المرافقة. مسارها خط مباشر، وتتبّع آثارها قبل اللقاء محدود.
+
 # 07A • Red pact • 2026-12-20 • source milestone
 
 Keep early sharing, add late escort and food diplomacy, persist scout progress, allow a truce after failed trade and correct the depleted-site notice. Android package stays at 0.6 until the next preview.

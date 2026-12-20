@@ -22,6 +22,7 @@ var paths:=Node3D.new()
 var traces:=Node3D.new()
 var crumbs:=Node3D.new()
 var pact_marks:Node3D
+var care_view:=preload('res://src/NovaTrail.gd').new()
 var pact_scent:Node3D
 var pact_band:Node3D
 
@@ -303,6 +304,7 @@ func make_sites() -> void:
 	for i in 6: orb(field,xyz(W.DRAIN,0.13)+Vector3(0,0,i*0.32-1),Vector3(0.6,0.52,0.54),'c98c42')
 	rod(channel,xyz(W.DRAIN,0.08),Vector3(2,0.08,12),0.15,'57b8aa',0.31)
 	build_pact()
+	care_view.build(self)
 	disk=cyl(field,xyz(W.COOKIE,0.21),2.24,0.42,'e1a358')
 	for i in 22:
 		orb(crumbs,xyz(W.COOKIE,0.42)+Vector3(cos(i*2.4),0,sin(i*2.4))*sqrt(i+1.0)*0.43,Vector3(0.46,0.24,0.38),'60321d')
@@ -506,6 +508,7 @@ func reflect(s:W,dt:float) -> void:
 	channel.visible=s.drained or (s.rain() and s.atlas.bell!='')
 	brood.position=xyz(W.POOL,0.38) if s.water_saved=='' else xyz(W.DRAIN+Vector2(-1,-1),0.14)
 	sync_pact(s)
+	care_view.sync(s,tick)
 	disk.visible=s.taken<6
 	disk.scale.x=maxf(0.2,4.48-0.64*s.taken)
 	crumbs.scale.x=disk.scale.x/4.48

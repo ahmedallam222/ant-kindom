@@ -2,7 +2,11 @@
 
 [خطة التطوير وآخر نقطة استكمال | Roadmap](ROADMAP.md) · [نتائج البناء](BUILD_STATUS.md)
 
-**الكود الحالي: 07A · آخر معاينة Android: The Sunken Sea 0.6.0**
+**فرع التطوير · 07B · Godot 4.4.1**
+
+لو اتأخرت على الشبكة، اتبع الحرير المقطوع لحد نوفا. أطعمها أو امشِ معها للممرضة عند باب الجحر.
+
+If the web is torn, look for Nova toward the sugar cap. Feed her or walk her to the nurse at the nest door.
 
 لو وصلت بعد نفاد البسكويت، رافق الكشافة على أثر الفتات أو قدّم طعامًا للحمر. افتح الخريطة لو سبقتها.
 

@@ -174,6 +174,8 @@ func action() -> String:
 		if cargo=='seed' and at(WEB,5.5) and nova in ['crossing','caught']: return 'lure'
 		if at(ANCHOR) and nova in ['caught','crossing'] and cargo=='': return 'cut'
 		if at(DRAIN) and not drained and cargo=='': return 'drain'
+		var care_key:=Buddy.Care.action(self)
+		if care_key!='': return care_key
 		var pact_key:=A.Pact.action(self)
 		if pact_key!='': return pact_key
 		if at(COOKIE,2.4) and taken<6 and cargo=='': return 'split' if not share else 'take_cookie'
@@ -238,6 +240,9 @@ func interact() -> void:
 		return
 	if a.begins_with('sea_'):
 		A.Sea.act(self,a)
+		return
+	if a.begins_with('nv_'):
+		Buddy.Care.act(self,a)
 		return
 	if a.begins_with('rp_'):
 		A.Pact.act(self,a)
@@ -450,6 +455,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	if at(CRYSTAL,6): fact('echo')
 	if at(RED,3): fact('rivals')
 	A.Pact.step(self,dt)
+	Buddy.Care.step(self,dt)
 	if at(scout,2.4) and nova=='injured' and not bond.aid: fact('alone')
 
 func wildlife(dt:float) -> void:

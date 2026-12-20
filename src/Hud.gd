@@ -67,6 +67,7 @@ static func words() -> Dictionary:
 		_words.merge(Words.TXT)
 		_words.merge(A.Hunt.TXT)
 		_words.merge(A.Pact.TXT)
+		_words.merge(preload('res://src/NovaCare.gd').TXT)
 		_words.merge(preload('res://content/SeaWords.gd').TXT)
 		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(HouseWords.TXT)
@@ -209,6 +210,8 @@ func guidance_key() -> String:
 		if s.atlas.sea.active: return 'sea_low' if s.atlas.sea.alarm else 'sea_guide'
 		if s.atlas.sea.swim: return 'sea_float'
 		if A.Sea.can_swim(s): return 'sea_coast'
+		var care_hint:=W.Buddy.Care.hint(s)
+		if care_hint!='': return care_hint
 		var pact_hint:=A.Pact.hint(s)
 		if pact_hint!='': return pact_hint
 		var threat:=A.Hunt.hint(s)
@@ -411,6 +414,11 @@ func draw_map(map_center:Vector2) -> void:
 		var scout_at:=anchor+A.Pact.pos(s.atlas.pact)*unit
 		draw_circle(scout_at,6,Color('ff873a'))
 		draw_arc(scout_at,7,0,TAU,16,CREAM,1.5,true)
+	if zone==0 and not s.deep and s.nova=='injured' and s.known.has('alone') and not s.bond.aid:
+		var nova_at:=anchor+s.scout*unit
+		draw_circle(nova_at,6,Color('3fe0c8'))
+		draw_arc(nova_at,7,0,TAU,16,CREAM,1.5,true)
+		if W.Buddy.Care.escorting(s): draw_line(nova_at,anchor+W.Buddy.Care.NURSE*unit,Color('3fe0c899'),2.0,true)
 	if zone==0 and (s.known.has('a_sound') or s.atlas.bell!=''):
 		var bell_at:Vector2=anchor+(A.VALVE if s.deep else A.BELL)*unit
 		draw_arc(bell_at,7,0,TAU,20,GOLD,2,true)

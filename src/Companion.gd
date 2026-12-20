@@ -1,5 +1,6 @@
 extends RefCounted
 const Pond=preload('res://src/Lagoon.gd')
+const Care=preload('res://src/NovaCare.gd')
 # A scout follows only a short, witnessed line of footprints. It can never teleport across the lake.
 static func init() -> Dictionary:
 	return {'order':'guide','trust':0,'aid':false,'memory':[],'track':[],'caution':0.0,'at_risk':false,'voice':'','lost':0.0,'warned':false,'number':0}
@@ -26,6 +27,8 @@ static func request(s:Variant) -> void:
 	match k:
 		'nurse_nova':
 			s.cargo=''
+			# Focus loss may trigger a save before the next simulation tick.
+			if Care.escorting(s): b.care=Care.make()
 			b.aid=true
 			b.trust+=1
 			b.order='wait'
