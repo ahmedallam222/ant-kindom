@@ -31,6 +31,7 @@ static func step(s:Variant, dt:float, native:bool) -> void:
 	s.colony(dt)
 	L.step(s,dt,true)
 	if s.has_method('underground_idle'): s.underground_idle(dt)
+	if s.has_method('atlas_idle'): s.atlas_idle(dt)
 
 static func shelter(s:Variant) -> void:
 	var l:Dictionary=s.lake
@@ -43,6 +44,12 @@ static func shelter(s:Variant) -> void:
 	s.injury=0.0
 	s.hunt=0.0
 	if bool(s.inside) or bool(s.get('deep')): return
+	var zone:Variant=s.get('zone')
+	if zone!=null and int(zone)!=0 and s.has_method('room_safe'):
+		# Rooms have their own coordinates: wake at the room's safe spot with a short grace, cargo untouched.
+		s.p=s.room_safe()
+		s.injury=2.0
+		return
 	s.p=L.COVER if s.p.x>33 else HOME
 
 static func resume(s:Variant, now:int) -> void:

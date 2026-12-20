@@ -9,6 +9,7 @@ var surface_trail:Dictionary={}
 var pin:Dictionary={}
 
 const Buddy=preload('res://src/Companion.gd')
+const A=preload('res://src/Atlas.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var muted:=false
@@ -17,6 +18,12 @@ const Brains=preload('res://src/Brains.gd')
 const L=preload('res://src/Lagoon.gd')
 var intel:Dictionary={}
 var lake:Dictionary=L.make()
+# Atlas (schema 3): zone 0 = garden/nest/cave layers, 2 house, 5 yard, 6 street. Room state is plain Variants.
+var zone:int=0
+var atlas:Dictionary=A.make()
+var house:Dictionary=A.House.make()
+var yard:Dictionary=A.Yard.make()
+var street:Dictionary=A.Street.make()
 # Logical space is the XZ plane. Surface height is shared by movement and the renderer.
 const HOME := Vector2(0,18)
 const EXIT := Vector2(0,-5)
@@ -36,7 +43,8 @@ const RAMP_END := Vector2(-9,-10)
 const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast']
+const SCHEMA:=3
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -87,9 +95,9 @@ var skip_spider := false
 var block_scent := false
 
 func _init() -> void:
-	items = [{'kind':'seed','at':Vector2(-1,5),'inside':false},{'kind':'seed','at':Vector2(3,4),'inside':false},{'kind':'crumb','at':Vector2(1,0),'inside':true},{'kind':'crumb','at':Vector2(-2.4,14),'inside':false}]
+	items = [{'kind':'seed','at':Vector2(-1,5),'inside':false,'zone':0},{'kind':'seed','at':Vector2(3,4),'inside':false,'zone':0},{'kind':'crumb','at':Vector2(1,0),'inside':true,'zone':0},{'kind':'crumb','at':Vector2(-2.4,14),'inside':false,'zone':0}]
 	for pos in [Vector2(-5.8,7.9),Vector2(5.8,7.9),Vector2(-4,-6.1),Vector2(4,-6.1)]:
-		items.append({'kind':'seed','at':pos,'inside':false,'deep':true})
+		items.append({'kind':'seed','at':pos,'inside':false,'deep':true,'zone':0})
 	for i in 10:
 		workers.append({'at':HOME+Vector2(-1.0-i*0.65,0.2*sin(i)),'load':false,'goal':0,'delay':i*1.7,'informed':false,'side':i%2,'via':false})
 
@@ -123,13 +131,16 @@ func item_index() -> int:
 	var result := -1
 	for i in items.size():
 		var d:float=p.distance_to(items[i].at)
-		if items[i].get('deep',false)==deep and items[i].inside==inside and d<best and (not deep or D.segment(p,items[i].at,den)):
+		if items[i].get('deep',false)==deep and items[i].inside==inside and int(items[i].get('zone',0))==zone and d<best and (not deep or D.segment(p,items[i].at,den)):
 			best=d
 			result=i
 	return result
 
 func action() -> String:
-	if deep: return D.action(self)
+	if deep:
+		var passage:=A.special(self)
+		return passage if passage!='' else D.action(self)
+	if zone!=0: return A.special(self)
 	if inside:
 		if at(D.NEST,1.64): return 'down_nest'
 		if at(EXIT,1.9): return 'exit'
@@ -139,6 +150,8 @@ func action() -> String:
 		if at(D.LAKE,1.95): return 'down_east'
 		var special:=L.action(self)
 		if special!='': return special
+		var travel_key:=A.special(self)
+		if travel_key!='': return travel_key
 		if at(HOME,1.9): return 'enter'
 		if cargo=='seed' and at(WEB,5.5) and nova in ['crossing','caught']: return 'lure'
 		if at(ANCHOR) and nova in ['caught','crossing'] and cargo=='': return 'cut'
@@ -155,8 +168,35 @@ func action() -> String:
 
 func drop() -> void:
 	if cargo!='':
-		items.append({'at':p,'inside':inside,'kind':cargo,'deep':deep})
+		items.append({'at':drop_spot(),'inside':inside,'kind':cargo,'deep':deep,'zone':zone})
 		cargo=''
+
+# Where a dropped (or fainted-with) item lands: never inside an obstacle, never on a gate (gates beat pickups).
+func drop_spot() -> Vector2:
+	var q:=p
+	if inside or lake.riding: return q
+	if zone==5 and yard.rides: q=A.Yard.can_pos(yard)+Vector2(0,2.9)
+	if zone!=0: q=room_free(q)
+	var gates:Array=A.GATES.get(A.gate_zone(self),[])
+	var near:Vector2=Vector2.INF
+	for g:Array in gates:
+		if q.distance_to(g[1])<2.4: near=g[1]
+	if near==Vector2.INF: return q
+	var dir:Vector2=near.direction_to(q) if q.distance_to(near)>0.01 else near.direction_to(Vector2.ZERO)
+	for ring:float in [2.7,3.4]:
+		for i in 8:
+			var cand:Vector2=near+dir.rotated(i*PI/4.0)*ring
+			var clear:=true
+			for g:Array in gates:
+				if cand.distance_to(g[1])<2.4: clear=false
+			if not clear: continue
+			if deep:
+				if D.valid(cand,den): return cand
+			elif zone!=0:
+				if room_free(cand).distance_to(cand)<0.001: return cand
+			elif cand.x>-35.5 and cand.x<77.0 and cand.y>-29.5 and cand.y<29.5 and (cand.x<38.0 or L.land(cand,lake.bridge)):
+				return cand
+	return q
 
 func free_scout(who:String) -> void:
 	if not nova in ['caught','crossing']: return
@@ -173,6 +213,12 @@ func interact() -> void:
 	var a := action()
 	dirty=true
 	audio_event='pop'
+	if a=='st_discard':
+		A.Street.act(self,a)
+		return
+	if zone!=0 or a.begins_with('to_') or a=='a_valve' or a=='a_bell':
+		A.act(self,a)
+		return
 	if deep:
 		D.act(self,a)
 		return
@@ -256,7 +302,7 @@ func chomp() -> void:
 		return
 	bite=0.46
 	audio_event='pop'
-	if inside: return
+	if inside or zone!=0: return
 	if action()=='cut':
 		interact()
 	elif at(spider,1.6) and face.dot(p.direction_to(spider))>0.15:
@@ -286,9 +332,14 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	var speed:float=10.0 if roll>0 else (RUN if run else WALK)
 	if cargo!='': speed*=0.78
 	if deep and den.sneak and not sprint: speed=1.38
-	if not inside and not deep and at(POOL,3.4) and depth()>0.2: speed*=0.4
+	if zone==0 and not inside and not deep and at(POOL,3.4) and depth()>0.2: speed*=0.4
 	velocity=velocity.move_toward(input.limit_length()*speed,dt*52.0)
 	var q:=p+velocity*dt
+	if zone!=0:
+		var before:=p
+		p=A.travel(self,q)
+		velocity=(p-before)/maxf(dt,0.0001)
+		return
 	if deep:
 		var previous:=p
 		p=D.slide(p,q,den)
@@ -313,14 +364,16 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false) -> void:
 	injury=maxf(0,injury-dt)
 	walk(dt,input,sprint)
 	var nest_layer:=inside
-	inside=inside or deep
+	inside=inside or deep or zone!=0
 	wildlife(dt)
 	colony(dt)
 	L.step(self,dt)
 	inside=nest_layer
 	D.step(self,dt,deep)
+	A.simulate(self,dt,true)
+	if zone!=0 and hp<=0.0: faint_room()
 	if inside and den.loads>0: fact('runner_home')
-	if inside or deep: return
+	if inside or deep or zone!=0: return
 	surface_trail[Vector2i(floori(p.x/3.0),floori(p.y/3.0))]=true
 	if at(D.LAKE,4): fact('lake_cave')
 	if at(CRYSTAL,4) and den.vent=='open': fact('garden_spores')
@@ -381,7 +434,7 @@ func colony(dt:float) -> void:
 	Brains.step(self,dt)
 
 func nearest_worker() -> int:
-	if inside or deep or not sense: return -1
+	if inside or deep or zone!=0 or not sense: return -1
 	var limit:=5.75
 	var best:=-1
 	for i in workers.size():
@@ -403,6 +456,44 @@ func advance_absent(dt:float) -> void:
 	L.step(self,dt,true)
 	inside=prev
 	D.step(self,dt,false)
+	atlas_idle(dt)
+
+# Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
+func atlas_idle(dt:float) -> void:
+	A.simulate(self,dt,false)
+	settle_room()
+
+# Nearest legal point in the current room; the Yard's own resolve ignores the can the ant may be riding.
+func room_free(q:Vector2) -> Vector2:
+	if zone==5: return A.Yard.resolve(yard,q)
+	return A.travel(self,q)
+
+func room_safe() -> Vector2:
+	match zone:
+		2: return A.House.SAFE
+		5: return A.Yard.SAFE
+		6: return A.Street.SAFE
+	return HOME
+
+# Keep the ant out of walls and out from under a landing can after the room moved without her.
+func settle_room() -> void:
+	if zone==0: return
+	velocity=Vector2.ZERO
+	if zone==5 and yard.cs=='lift':
+		var nodes:Array=A.Yard.NODES
+		if p.distance_to(nodes[(int(yard.cn)+1)%nodes.size()])<2.8: p=A.Yard.SAFE
+	p=A.travel(self,p)
+
+func faint_room() -> void:
+	drop()
+	yard.rides=false
+	yard.grip=false
+	p=room_safe()
+	hp=100.0
+	injury=1.0
+	velocity=Vector2.ZERO
+	say({2:'h_lost',5:'y_faint',6:'st_safe'}.get(zone,'h_lost'),'bell')
+	dirty=true
 
 func resume_at(now:int) -> void:
 	Offline.resume(self,now)
@@ -410,6 +501,7 @@ func resume_at(now:int) -> void:
 	if not report.is_empty():
 		recap=report
 		if deep: den.grace=3.5
+		elif zone!=0: injury=maxf(injury,3.5)
 
 func begin_play(now:int) -> void:
 	if away.is_empty(): return
@@ -422,9 +514,40 @@ func snapshot() -> Dictionary:
 	for k in SAVE_FIELDS: d[k]=get(k)
 	return d.duplicate(true)
 
+static func fill_missing(dst:Dictionary, src:Dictionary) -> void:
+	for k in src:
+		if not dst.has(k):
+			dst[k]=src[k].duplicate(true) if (src[k] is Dictionary or src[k] is Array) else src[k]
+		elif dst[k] is Dictionary and src[k] is Dictionary: fill_missing(dst[k],src[k])
+
 func restore(d:Dictionary) -> void:
 	var cloned:=d.duplicate(true)
-	for k in SAVE_FIELDS: set(k,cloned[k])
+	var base:Variant=null
+	for k in SAVE_FIELDS:
+		if cloned.has(k): set(k,cloned[k])
+		else:
+			if base==null: base=get_script().new()
+			set(k,base.get(k))
 	velocity=Vector2.ZERO
 	sense=false
+	repair()
 	dirty=false
+
+# Idempotent on a consistent state: only fixes what an older or damaged save can get wrong.
+func repair() -> void:
+	if not A.ROOMS.has(zone): zone=0
+	for key in ['atlas','house','yard','street']:
+		if not get(key) is Dictionary: set(key,{})
+	fill_missing(atlas,A.make())
+	fill_missing(house,A.House.make())
+	fill_missing(yard,A.Yard.make())
+	fill_missing(street,A.Street.make())
+	if zone!=0:
+		deep=false
+		inside=false
+		lake.riding=false
+		if not p.is_finite(): p=room_safe()
+		p=p.clamp(Vector2(-23,-16),Vector2(23,16))
+	if zone!=5:
+		yard.rides=false
+		yard.grip=false

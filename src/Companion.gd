@@ -5,7 +5,7 @@ static func init() -> Dictionary:
 	return {'order':'guide','trust':0,'aid':false,'memory':[],'track':[],'caution':0.0,'at_risk':false,'voice':'','lost':0.0,'warned':false,'number':0}
 
 static func in_reach(s:Variant) -> bool:
-	return not s.inside and not s.deep and not s.lake.riding and s.nova not in ['crossing','caught'] and s.at(s.scout,3.8) and absf(s.height(s.p)-s.height(s.scout))<1.15
+	return not s.inside and not s.deep and s.zone==0 and not s.lake.riding and s.nova not in ['crossing','caught'] and s.at(s.scout,3.8) and absf(s.height(s.p)-s.height(s.scout))<1.15
 
 static func prompt(s:Variant) -> String:
 	if not in_reach(s): return ''
@@ -49,12 +49,12 @@ static func tick(s:Variant,dt:float) -> void:
 	var b:Dictionary=s.bond
 	if b.order=='guide':
 		var goal:=Vector2(-1.7,-15.8)
-		var waiting:bool=s.rescuer=='player' and not s.inside and s.scout.distance_to(s.p)>6.5 and s.seconds-s.escaped_at<24
+		var waiting:bool=s.rescuer=='player' and not s.inside and s.zone==0 and s.scout.distance_to(s.p)>6.5 and s.seconds-s.escaped_at<24
 		if not waiting: s.scout=s.scout.move_toward(goal,dt*(1.0 if s.nova=='injured' else 2.1))
 		if s.scout==goal: b.order='wait'
 		return
 	if b.order!='follow': return
-	if s.inside or s.lake.riding or s.scout.distance_to(s.p)>8.0:
+	if s.inside or s.zone!=0 or s.lake.riding or s.scout.distance_to(s.p)>8.0:
 		b.lost+=dt
 		if b.lost>2.5:
 			b.order='wait'
