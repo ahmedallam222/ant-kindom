@@ -341,6 +341,11 @@ func update_scene(dt:float) -> void:
 	if s.lake.built_by=='red' or (s.share and not s.lake.bridge):
 		actor('helper','guard',s.lake.help_pos,false,Vector2.ZERO,0.8)
 	elif actors.has('helper'): actors.helper.visible=false
+	if W.A.Pact.pending(s):
+		var pact:Dictionary=s.atlas.pact
+		var moving:bool=pact.stage=='guiding' and s.velocity.length()>.05
+		actor('red_scout','red',W.A.Pact.pos(pact),false,W.COOKIE.direction_to(W.RED),2.2 if moving else 0.0)
+	elif actors.has('red_scout'): actors.red_scout.visible=false
 	actor('nova','nova',s.scout,false,Vector2.ZERO,0.0 if s.nova=='caught' or s.bond.order=='wait' else 1.0)
 	actor('spider','spider',s.spider,false,s.vibration-s.spider,4 if s.hunt>0 else 0,false,1 if s.hunt>0 else 0)
 	if s.skip_spider: actors.spider.visible=false

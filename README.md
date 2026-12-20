@@ -2,7 +2,11 @@
 
 [خطة التطوير وآخر نقطة استكمال | Roadmap](ROADMAP.md) · [نتائج البناء](BUILD_STATUS.md)
 
-**The Sunken Sea 0.6.0 · Android ARM64 preview**
+**الكود الحالي: 07A · آخر معاينة Android: The Sunken Sea 0.6.0**
+
+لو وصلت بعد نفاد البسكويت، رافق الكشافة على أثر الفتات أو قدّم طعامًا للحمر. افتح الخريطة لو سبقتها.
+
+Arrived after the last biscuit? Escort the scout along the crumbs or offer food at the red nest. Check the map if you outrun her. The 0.6 APK predates this feature.
 
 لعبة استكشاف ثلاثية الأبعاد تعمل دون إنترنت. ابدأ من الجحر: يمين نقطة البداية ملكة تستطيع تخصيص حصتين من المخزن لبيضة. المخرج المضيء يقود للحديقة. اتجه جنوب غرب الجحر لتجد باب البيت، أو شرقًا إلى البحيرة. استشعر الآثار قرب البوابات وافتح الدفتر لتثبيت علامة في المنطقة الحالية.
 

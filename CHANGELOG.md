@@ -1,3 +1,7 @@
+# 07A • Red pact • 2026-12-20 • source milestone
+
+Keep early sharing, add late escort and food diplomacy, persist scout progress, allow a truce after failed trade and correct the depleted-site notice. Android package stays at 0.6 until the next preview.
+
 # The Sunken Sea 0.6.0 • 2026-12-20
 
 Swim from the banks or island, dive into the reef and take a two-way passage to the root cave. Add depth-aware interactions, movable sonar objective, air management, a branching fry rescue, coral harvests, reversible current, procedural underwater rendering and a local orchid mantis encounter. Preserve schema 3 with defaults for older worlds. Separate Android preview.

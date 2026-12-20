@@ -62,6 +62,7 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.atlas.wild is Dictionary or not Model.A.Wild.valid(data.data.atlas.wild): return {}
 	if not Model.A.Hunt.valid(data.data.atlas.hunter): return {}
 	if not Model.A.Sea.valid(data.data): return {}
+	if not Model.A.Pact.valid(data.data): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

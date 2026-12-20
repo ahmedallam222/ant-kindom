@@ -21,6 +21,45 @@ var mats:Dictionary={}
 var paths:=Node3D.new()
 var traces:=Node3D.new()
 var crumbs:=Node3D.new()
+var pact_marks:Node3D
+var pact_scent:Node3D
+var pact_band:Node3D
+
+func build_pact()->void:
+	pact_marks=Node3D.new()
+	pact_scent=Node3D.new()
+	pact_band=Node3D.new()
+	for part in [pact_marks,pact_scent,pact_band]: field.add_child(part)
+	var scatter:=RandomNumberGenerator.new()
+	scatter.seed=7401
+	var tan:=W.COOKIE.direction_to(W.RED)
+	var normal:=tan.orthogonal()
+	# Solid food flecks at the former biscuit; paired marks narrow toward the red gate.
+	for j in 32:
+		var t:=float(j)/32.0
+		var center:=W.COOKIE.lerp(W.RED,t)
+		var breadth:=1.05 if j<4 else .24
+		var q:=center+normal*scatter.randf_range(-breadth,breadth)
+		var r:=scatter.randf_range(.056,.17)*(1.8 if j<4 else 1.0)
+		var chip:=orb(pact_marks,xyz(q,r*.24),Vector3(r*1.5,r*.76,r),['bf8546','e8bc77','955023'][j%3])
+		chip.rotation.y=scatter.randf_range(0,TAU)
+		if j%2==0:
+			var spot:=orb(pact_scent,xyz(center,.13),Vector3(.12,.07,.34),'ffc568',.82)
+			spot.rotation.y=atan2(tan.x,tan.y)
+	for side in [-1,1]:
+		var leaf:=orb(pact_band,Vector3(0,.64,.1*side),Vector3(.12,.06,.29),'ffbc5c',.22)
+		leaf.rotation.x=side*.58
+
+func sync_pact(s:W)->void:
+	pact_marks.visible=W.A.Pact.pending(s) and s.at(W.COOKIE,34)
+	pact_band.visible=pact_marks.visible and s.atlas.pact.stage!='none'
+	pact_scent.visible=pact_marks.visible and s.sense and s.known.has('rp_tracks')
+	if pact_band.visible: pact_band.position=xyz(W.A.Pact.pos(s.atlas.pact),.06+.035*sin(tick*3))
+	if pact_scent.visible:
+		for j in pact_scent.get_child_count():
+			var mark:Node3D=pact_scent.get_child(j)
+			mark.position.y=.12+.075*sin(tick*4-j)
+			mark.visible=not s.low_fx or j%2==0
 var channel:=Node3D.new()
 var crystals:=Node3D.new()
 var droplets:=Node3D.new()
@@ -263,6 +302,7 @@ func make_sites() -> void:
 	for i in 5: orb(brood,Vector3(cos(i)*0.32,0.16,sin(i)*0.27),Vector3(0.29,0.29,0.46),'fff7bd',0.4)
 	for i in 6: orb(field,xyz(W.DRAIN,0.13)+Vector3(0,0,i*0.32-1),Vector3(0.6,0.52,0.54),'c98c42')
 	rod(channel,xyz(W.DRAIN,0.08),Vector3(2,0.08,12),0.15,'57b8aa',0.31)
+	build_pact()
 	disk=cyl(field,xyz(W.COOKIE,0.21),2.24,0.42,'e1a358')
 	for i in 22:
 		orb(crumbs,xyz(W.COOKIE,0.42)+Vector3(cos(i*2.4),0,sin(i*2.4))*sqrt(i+1.0)*0.43,Vector3(0.46,0.24,0.38),'60321d')
@@ -465,6 +505,7 @@ func reflect(s:W,dt:float) -> void:
 	basin.position.y=s.depth()
 	channel.visible=s.drained or (s.rain() and s.atlas.bell!='')
 	brood.position=xyz(W.POOL,0.38) if s.water_saved=='' else xyz(W.DRAIN+Vector2(-1,-1),0.14)
+	sync_pact(s)
 	disk.visible=s.taken<6
 	disk.scale.x=maxf(0.2,4.48-0.64*s.taken)
 	crumbs.scale.x=disk.scale.x/4.48

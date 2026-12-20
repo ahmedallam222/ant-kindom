@@ -66,6 +66,7 @@ static func words() -> Dictionary:
 	if _words.is_empty():
 		_words.merge(Words.TXT)
 		_words.merge(A.Hunt.TXT)
+		_words.merge(A.Pact.TXT)
 		_words.merge(preload('res://content/SeaWords.gd').TXT)
 		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(HouseWords.TXT)
@@ -208,6 +209,8 @@ func guidance_key() -> String:
 		if s.atlas.sea.active: return 'sea_low' if s.atlas.sea.alarm else 'sea_guide'
 		if s.atlas.sea.swim: return 'sea_float'
 		if A.Sea.can_swim(s): return 'sea_coast'
+		var pact_hint:=A.Pact.hint(s)
+		if pact_hint!='': return pact_hint
 		var threat:=A.Hunt.hint(s)
 		if threat!='': return threat
 		var w:Dictionary=s.atlas.wild
@@ -221,6 +224,7 @@ func guidance_key() -> String:
 			return ''
 		if not s.atlas.team.found and s.at(W.HOME,10): return 'wx_start'
 		if not visited(2): return ''
+	if s.zone==2 and s.atlas.pact.truce and s.house.a7=='secret': return 'rp_repair'
 	var k:=A.objective(s)
 	return '' if k=='obj_full' else k
 
@@ -393,6 +397,9 @@ func draw_map(map_center:Vector2) -> void:
 		if s.known.has('island'): draw_circle(loc,4.44*unit,Color('7b9d66'))
 		if s.known.has('branch') or s.known.has('red_help'): draw_line(loc,loc+Vector2(14.3*unit,0),GOLD,4)
 		if s.known.has('north'): draw_line(loc,loc-Vector2(0,15*unit),JADE,4)
+	if A.Pact.pending(s) and s.known.has('rp_tracks'):
+		draw_line(anchor+W.COOKIE*unit,anchor+W.RED*unit,Color('ffb668'),2.0,true)
+		draw_circle(anchor+W.RED*unit,5,Color('d55342'))
 	for k:String in landmarks:
 		if (k=='home' and zone==0 and not s.deep) or s.known.has(k):
 			var at:Vector2=anchor+Vector2(landmarks[k])*unit
@@ -400,6 +407,10 @@ func draw_map(map_center:Vector2) -> void:
 				draw_circle(at,8,JADE)
 				draw_circle(at,4,INK)
 			else: draw_circle(at,5,GOLD)
+	if A.Pact.pending(s) and s.atlas.pact.stage in ['guiding','waiting','home']:
+		var scout_at:=anchor+A.Pact.pos(s.atlas.pact)*unit
+		draw_circle(scout_at,6,Color('ff873a'))
+		draw_arc(scout_at,7,0,TAU,16,CREAM,1.5,true)
 	if zone==0 and (s.known.has('a_sound') or s.atlas.bell!=''):
 		var bell_at:Vector2=anchor+(A.VALVE if s.deep else A.BELL)*unit
 		draw_arc(bell_at,7,0,TAU,20,GOLD,2,true)

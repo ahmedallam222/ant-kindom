@@ -174,6 +174,8 @@ func action() -> String:
 		if cargo=='seed' and at(WEB,5.5) and nova in ['crossing','caught']: return 'lure'
 		if at(ANCHOR) and nova in ['caught','crossing'] and cargo=='': return 'cut'
 		if at(DRAIN) and not drained and cargo=='': return 'drain'
+		var pact_key:=A.Pact.action(self)
+		if pact_key!='': return pact_key
 		if at(COOKIE,2.4) and taken<6 and cargo=='': return 'split' if not share else 'take_cookie'
 		if at(PLUG,1.23) and not known.has('mark') and cargo=='': return 'unplug'
 		if at(CAP,1.35) and not known.has('mark'): return 'align'
@@ -236,6 +238,9 @@ func interact() -> void:
 		return
 	if a.begins_with('sea_'):
 		A.Sea.act(self,a)
+		return
+	if a.begins_with('rp_'):
+		A.Pact.act(self,a)
 		return
 	if a.begins_with('tc_'):
 		A.Team.act(self,a)
@@ -436,12 +441,15 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	if at(RAMP_END,3.0): fact('vista')
 	if at(CAP,4.5): fact('found')
 	if at(PLUG,2.3) and not known.has('mark'): fact('seep')
-	if at(COOKIE,5.0): fact('biscuit')
+	if at(COOKIE,5.0):
+		if taken<6: fact('biscuit')
+		elif share and atlas.pact.stage!='signed': fact('rp_empty')
 	if at(POOL,5.8):
 		fact('pond')
 		if rain() and not drained and atlas.bell!='': fact('a_shallows')
 	if at(CRYSTAL,6): fact('echo')
 	if at(RED,3): fact('rivals')
+	A.Pact.step(self,dt)
 	if at(scout,2.4) and nova=='injured' and not bond.aid: fact('alone')
 
 func wildlife(dt:float) -> void:
@@ -480,7 +488,9 @@ func colony(dt:float) -> void:
 	if depth()>0.2 and water_saved=='':
 		alarm+=dt
 		if alarm>=12: water_saved='nurse'
-	if taken<6 or leg:
+	if taken>=6 and not leg and caravan!=RED:
+		caravan=caravan.move_toward(RED,dt*1.12)
+	elif taken<6 or leg:
 		caravan=caravan.move_toward(RED if leg else COOKIE,dt*(1.45 if share else 1.12))
 		if caravan==COOKIE and not leg:
 			taken+=1
