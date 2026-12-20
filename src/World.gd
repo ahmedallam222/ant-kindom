@@ -124,6 +124,8 @@ func depth() -> float:
 	return 0.38
 
 static func height(q:Vector2) -> float:
+	if q.x< -35.5: return A.Wild.height(q)
+	if q.x< -34.5: return .03*(-34.5-q.x)
 	if q.x>36: return L.level(q)
 	var bridge:float=3.8*clampf((10.0-q.y)/9.0,0,1)*clampf((q.y+19.0)/9.0,0,1)*clampf((2.7-absf(q.x+9.0))/1.4,0,1)
 	return maxf(bridge,0.92*clampf((4.4-q.distance_to(CAP))/1.5,0,1))
@@ -159,6 +161,10 @@ func action() -> String:
 		if special!='': return special
 		var travel_key:=A.special(self)
 		if travel_key!='': return travel_key
+		var group:=A.Team.action(self)
+		if group!='': return group
+		var wild_action:=A.Wild.action(self)
+		if wild_action!='': return wild_action
 		if at(HOME,1.9): return 'enter'
 		if cargo=='seed' and at(WEB,5.5) and nova in ['crossing','caught']: return 'lure'
 		if at(ANCHOR) and nova in ['caught','crossing'] and cargo=='': return 'cut'
@@ -222,6 +228,12 @@ func interact() -> void:
 	audio_event='pop'
 	if inside and a.begins_with('n_'):
 		A.Nursery.act(self,a)
+		return
+	if a.begins_with('tc_'):
+		A.Team.act(self,a)
+		return
+	if a.begins_with('wx_'):
+		A.Wild.act(self,a)
 		return
 	if a=='st_discard':
 		A.Street.act(self,a)
@@ -313,6 +325,7 @@ func chomp() -> void:
 	bite=0.46
 	audio_event='pop'
 	if inside or zone!=0: return
+	if A.Team.bite(self) or A.Wild.bite(self): return
 	if action()=='cut':
 		interact()
 	elif at(spider,1.6) and face.dot(p.direction_to(spider))>0.15:
@@ -356,7 +369,9 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 		velocity=(p-previous)/maxf(dt,0.0001)
 		return
 	var bounds:=Vector2(6.2,5.9) if inside else Vector2(35.5,29.5)
-	q=q.clamp(-bounds,bounds if inside else Vector2(77,29.5))
+	if not inside and (q.x< -35.5 or p.x< -35.5):
+		q=A.Wild.bounds(p,q)
+	else: q=q.clamp(-bounds,bounds if inside else Vector2(77,29.5))
 	if not inside:
 		if q.x>=38.0 and not L.land(q,lake.bridge):
 			if L.land(Vector2(p.x,q.y),lake.bridge): q.x=p.x
@@ -381,6 +396,9 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false) -> void:
 	inside=nest_layer
 	D.step(self,dt,deep)
 	A.simulate(self,dt,true)
+	var live:=not inside and not deep and zone==0
+	A.Team.step(self,dt,live)
+	A.Wild.step(self,dt,live)
 	if zone!=0 and hp<=0.0: faint_room()
 	if inside and atlas.nursery.born>atlas.nursery.reported:
 		atlas.nursery.reported=atlas.nursery.born
@@ -475,6 +493,8 @@ func advance_absent(dt:float) -> void:
 	inside=prev
 	D.step(self,dt,false)
 	atlas_idle(dt)
+	A.Team.step(self,dt,false)
+	A.Wild.step(self,dt,false)
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
 func atlas_idle(dt:float) -> void:

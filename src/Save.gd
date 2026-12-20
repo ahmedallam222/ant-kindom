@@ -58,6 +58,8 @@ func read_one(path:String) -> Dictionary:
 	Model.fill_missing(data.data.street,Model.A.Street.make())
 	if not data.data.p is Vector2 or not data.data.p.is_finite(): return {}
 	if not data.data.atlas.nursery is Dictionary or not Model.A.Nursery.valid(data.data.atlas.nursery,data.data.workers): return {}
+	if not data.data.atlas.team is Dictionary or not Model.A.Team.valid(data.data.atlas.team,data.data.workers): return {}
+	if not data.data.atlas.wild is Dictionary or not Model.A.Wild.valid(data.data.atlas.wild): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

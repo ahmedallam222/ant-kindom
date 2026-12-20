@@ -149,9 +149,11 @@ static func tick_worker(s:Variant, w:Dictionary, dt:float, now:float) -> void:
 static func chat(s:Variant) -> void:
 	var ws:Array=s.workers
 	for i in ws.size():
+		if i in s.atlas.team.members: continue
 		var a:Dictionary=ws[i]
 		if float(a.delay)>0.0 or float(a.talk)>0.0: continue
 		for j in range(i+1,ws.size()):
+			if j in s.atlas.team.members: continue
 			var b:Dictionary=ws[j]
 			if float(b.delay)>0.0 or float(b.talk)>0.0: continue
 			if (a.at as Vector2).distance_squared_to(b.at)>=1.44: continue
@@ -177,6 +179,7 @@ static func step(s:Variant, dt:float) -> void:
 	for i in ws.size():
 		var w:Dictionary=ws[i]
 		ensure(w,i)
+		if i in s.atlas.team.members: continue
 		if float(w.delay)>0.0:
 			w.delay-=dt
 			w.intent='wait'
@@ -188,6 +191,7 @@ static func step(s:Variant, dt:float) -> void:
 
 static func reason(w:Dictionary) -> String:
 	if float(w.get('delay',0.0))>0.0: return 'wait'
+	if w.get('mission','')=='team': return w.intent
 	if w.get('ret',false): return 'danger'
 	if w.get('corr',false): return 'correction'
 	if w.get('det',false): return 'high_path'
