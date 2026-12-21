@@ -131,6 +131,8 @@ func build(seed_number:int) -> void:
 	locations.append_array([W.A.Eco.SITE,W.A.Climb.START,W.A.Climb.FINISH,W.Tunnel.SURF])
 	locations.append_array(W.A.Storm.SITES)
 	locations.append_array([W.A.Council.SPRING,W.A.Council.STONE,W.A.Council.GAP,W.A.Council.BLACK_HOME,W.A.Council.NORTH])
+	# Reserve the wet crossing and the fork for the carriers, including the camera approach.
+	locations.append_array([W.A.Council.POST,Vector2(6,10),Vector2(6,5),Vector2(7,-1),Vector2(9,-8),Vector2(9,-13),Vector2(19,-11),Vector2(16,-13)])
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
 	for part in [web,paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)

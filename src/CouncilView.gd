@@ -71,7 +71,7 @@ func build(p_land:Variant)->void:
 	land.orb(stone,Vector3(-.45,.82,.55),Vector3(.5,.12,.3),'1f1a17')
 	land.orb(stone,Vector3(.45,.82,.55),Vector3(.5,.12,.3),'b8372a')
 	land.rod(stone,Vector3(.9,.2,0),Vector3(.9,2.6,0),.05,'6a5232')
-	banner=land.orb(stone,Vector3(.9,2.25,.42),Vector3(.08,.62,.82),'efe7cf')
+	banner=land.orb(stone,Vector3(1.25,2.25,0),Vector3(.82,.62,.08),'efe7cf')
 	for k:String in ['none','split','mended','feud']:
 		var m:StandardMaterial3D=(banner.material_override as StandardMaterial3D).duplicate()
 		m.albedo_color=Color({'none':'efe7cf','split':'f2c862','mended':'86e0b0','feud':'d23b2d'}[k])
@@ -125,7 +125,12 @@ func build(p_land:Variant)->void:
 			c.setup('worker' if side=='black' else 'red')
 			ants[side].append(c)
 		beads[side]=land.orb(ants[side][0],Vector3(0,.42,-.7),Vector3(.42,.36,.42),'f2a531',.45)
-	ring=land.orb(self,Vector3.ZERO,Vector3(2.2,.02,2.2),'9cf5ca',.6)
+	var torus:=TorusMesh.new()
+	torus.inner_radius=.94
+	torus.outer_radius=1.0
+	torus.rings=32
+	torus.ring_segments=6
+	ring=land.piece(self,torus,Vector3.ZERO,Vector3.ONE,'81ca9b',.25)
 	ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func dots(path:Array[Vector2],color:String)->Array[MeshInstance3D]:
@@ -133,7 +138,7 @@ func dots(path:Array[Vector2],color:String)->Array[MeshInstance3D]:
 	var total:=C.length(path)
 	var u:=.8
 	while u<total-.4:
-		var d:MeshInstance3D=land.orb(self,land.xyz(C.point(path,u),.012),Vector3(.24,.012,.24),color,.15)
+		var d:MeshInstance3D=land.orb(self,land.xyz(C.point(path,u),.012),Vector3(.19,.032,.13),color,.04)
 		d.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		out.append(d)
 		u+=1.6
@@ -151,10 +156,11 @@ func sync(s:Variant,t:float)->void:
 		aphids[i].rotation.y=.4*sin(t*.7+i)
 	for i in scars.size(): scars[i].visible=i<int(c.scars) and s.at(C.SOUTH,reach)
 	banner.material_override=banner_mats.get(c.terms,banner_mats.none)
-	banner.rotation.x=.12*sin(t*1.3)
-	sign_label.visible=s.at(C.STONE,18.0)
+	banner.rotation.y=.26*sin(t*1.3)
+	sign_label.visible=s.at(C.STONE,3.8)
 	if sign_label.visible: sign_label.text=C.ledger_line(c,s.lang=='ar')
-	for d in ridge_dots: d.visible=int(c.ridge)>=2
+	for d in ridge_dots: d.visible=int(c.ridge)>=2 and (s.sense or c.route=='ridge')
+	for d in open_dots: d.visible=s.sense or c.route=='open'
 	twig.rotation.y=[0.0,.45,1.25][int(c.ridge)]
 	twig.position=land.xyz(C.GAP+[Vector2.ZERO,Vector2(.6,.2),Vector2(2.4,.9)][int(c.ridge)])
 	for k:String in arrows:
@@ -195,5 +201,5 @@ func sync(s:Variant,t:float)->void:
 		if side=='black' and v.escort and not off:
 			ring.visible=true
 			ring.position=land.xyz(C.pos(c,'black'),.03)
-			var w:=2.2+.15*sin(t*4.0)
-			ring.scale=Vector3(w,.02,w)
+			var w:=1.1+.07*sin(t*4.0)
+			ring.scale=Vector3(w,.45,w)

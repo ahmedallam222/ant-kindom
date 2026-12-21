@@ -3,6 +3,7 @@ extends 'res://tests/captures.gd'
 const C=preload('res://src/Council.gd')
 func shot(s:W,label:String,at:Vector2,yaw:float,pitch:float)->void:
 	s.p=at
+	if label not in ['council_raid','council_breach']: s.ttl=0.0
 	game.yaw=yaw
 	game.ui.bearing=yaw
 	game.pitch=pitch

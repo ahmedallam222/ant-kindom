@@ -7,7 +7,7 @@ extends RefCounted
 const SPRING:=Vector2(14,-20)
 const SOUTH:=Vector2(14.6,-18.4)
 const NORTH:=Vector2(12.8,-22.3)
-const STONE:=Vector2(11.5,-14.5)
+const STONE:=Vector2(10,-14.5)
 const POST:=Vector2(8.2,14.2)
 const GAP:=Vector2(5.8,-14.6)
 const BLACK_HOME:=Vector2(5.6,16.4)

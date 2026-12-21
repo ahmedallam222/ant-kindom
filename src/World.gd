@@ -476,7 +476,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	A.Storm.step(self)
 	if at(D.LAKE,4): fact('lake_cave')
 	if at(CRYSTAL,4) and den.vent=='open': fact('garden_spores')
-	if at(Vector2(11,16),4.5): fact('water_hint')
+	if at(Vector2(11,16),4.5) and not at(A.Council.POST,3.0): fact('water_hint')
 	if at(WEB,8) and nova=='caught' and not known.has('threads'): fact('threads')
 	if at(STEM,2.8): fact('stem')
 	A.Climb.step(self)

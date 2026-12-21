@@ -217,6 +217,15 @@ func run()->void:
 	var before:Dictionary=esc.atlas.council.duplicate(true)
 	scene.update_scene(.05)
 	check(esc.atlas.council==before and scene.council_view.scars[0].visible and scene.council_view.ring.visible,'view shows scars and escort ring without changing state')
+	esc.p=C.GAP
+	scene.council_view.sync(esc,0.0)
+	check(not scene.council_view.sign_label.visible,'ledger does not float across the ridge')
+	esc.p=C.STONE
+	scene.council_view.sync(esc,0.0)
+	check(scene.council_view.sign_label.visible,'ledger readable at council')
+	var clearance:=100.0
+	for i in range(401): clearance=minf(clearance,C.point(C.OPEN,C.length(C.OPEN)*i/400.0).distance_to(C.STONE))
+	check(clearance>1.45,'black caravan goes around the council stone')
 	var translated:=true
 	for key:String in preload('res://content/CouncilWords.gd').TXT:
 		for lang:String in ['ar','en']:
