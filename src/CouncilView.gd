@@ -4,6 +4,7 @@ extends Node3D
 const C=preload('res://src/Council.gd')
 const Critter=preload('res://src/Critter.gd')
 const FONT=preload('res://assets/font.ttf')
+var envoy:=preload('res://src/EnvoyView.gd').new()
 var land:Variant
 var drops:Array[MeshInstance3D]=[]
 var scars:Array[Node3D]=[]
@@ -24,6 +25,8 @@ var red_flags:Array[MeshInstance3D]=[]
 
 func build(p_land:Variant)->void:
 	land=p_land
+	add_child(envoy)
+	envoy.build(land)
 	spring_root=Node3D.new()
 	add_child(spring_root)
 	spring_root.position=land.xyz(C.SPRING)
@@ -145,6 +148,7 @@ func dots(path:Array[Vector2],color:String)->Array[MeshInstance3D]:
 	return out
 
 func sync(s:Variant,t:float)->void:
+	envoy.sync(s,t)
 	var c:Dictionary=s.atlas.council
 	var reach:=24.0 if s.low_fx else 40.0
 	spring_root.visible=s.at(C.SPRING,reach)
@@ -172,7 +176,7 @@ func sync(s:Variant,t:float)->void:
 		var pile:Array=piles[side]
 		var store:int=int(c.ledger[side].store)
 		for i in pile.size(): (pile[i] as MeshInstance3D).visible=i<store
-	var guarding:bool=c.terms=='feud' and c.red.leg in ['guard','draw','wait']
+	var guarding:bool=c.red.route=='open' and c.terms=='feud' and c.red.leg in ['guard','draw','wait']
 	for f in red_flags: f.visible=guarding and s.at(C.SOUTH,reach)
 	ring.visible=false
 	for side:String in C.SIDES:
@@ -188,6 +192,7 @@ func sync(s:Variant,t:float)->void:
 			if v.leg in ['draw','wait','guard']:
 				var ang:=i*2.1+(0.6 if side=='red' else 2.6)
 				q=C.SOUTH.lerp(C.SPRING,.35)+Vector2(cos(ang),sin(ang))*(1.25 if v.leg=='guard' else .9) if not (side=='black' and v.route=='ridge') else C.NORTH+Vector2(cos(ang),sin(ang))*.8
+				if v.route=='leaf': q=C.Envoy.FOLD+Vector2(cos(ang),sin(ang)*.55)*.95
 			elif v.leg=='rest':
 				q=path[0]+Vector2(cos(i*2.1),sin(i*2.1))*(.6*i)
 			a.visible=not off and s.at(q,reach)
@@ -195,9 +200,12 @@ func sync(s:Variant,t:float)->void:
 			a.position=land.xyz(q)
 			var face:Vector2=C.heading(path,u)*dir
 			if v.leg in ['draw','wait','guard']: face=q.direction_to(C.SPRING if v.leg!='guard' else C.SOUTH+Vector2(-3,2))
+			if v.route=='leaf' and v.leg=='draw': face=q.direction_to(C.Envoy.FOLD+Vector2(0,-1.25))
 			if face.length_squared()>.0001: a.rotation.y=lerp_angle(a.rotation.y,atan2(-face.x,-face.y),.35)
 			a.pose(t+i*.37,1.4 if moving else (.5 if v.leg=='draw' else 0.0),false,.6 if v.leg=='guard' else 0.0)
-		(beads[side] as MeshInstance3D).visible=int(v.load)>0 or v.leg=='draw'
+		var bead:MeshInstance3D=beads[side]
+		bead.visible=int(v.load)>0
+		if bead.visible: bead.material_override=land.mat('52dcd8',.09) if v.route=='leaf' else land.mat('f2a531',.45)
 		if side=='black' and v.escort and not off:
 			ring.visible=true
 			ring.position=land.xyz(C.pos(c,'black'),.03)

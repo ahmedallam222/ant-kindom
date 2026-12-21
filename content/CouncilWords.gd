@@ -1,6 +1,21 @@
 extends RefCounted
 # 08 · Resource diplomacy at the honeydew spring. Keys are cv_*; [Arabic, English].
 const TXT:={
+'ev_fold':['ورقة مطوية شمال البسكويت. تنتظر رسولة الحمر هنا بين رحلاتها.','A folded leaf north of the biscuit. The red envoy stops here between trips.'],
+'ev_rumor':['شمال البسكويت، اتبع الخيط الأبيض عند الورقة المطوية.','Look for white silk at the folded leaf north of the biscuit.'],
+'ev_tracks':['آثار حديثة نحو العش الأحمر. ستعود الرسولة.','Fresh prints lead back to the red nest. She will return.'],
+'ev_guide':['رافق الرسولة','Escort envoy'], 'ev_fund':['موّل الخزان','Fund cistern'], 'ev_accept':['أكّد التمويل','Confirm gift'],
+'ev_ratify':['اختم الهدنة','Seal truce'],
+'ev_arrival':['ضع حمولتك جانبًا واختم الهدنة عند الحجر قبل رحيل الرسولة.','Seal the truce empty-jawed at the stone before she leaves.'],
+'ev_options':['رافقها للهدنة، أو أحضر فتاتًا أو سكرًا أو فطرًا لخزان المطر.','Escort her for peace, or bring a crumb, sugar or fungus for a rain cup.'],
+'ev_follow':['ابقَ قرب الخيط الأبيض حتى حجر المجلس.','Follow the white silk to the council stone. Stay close.'],
+'ev_wait':['الرسولة تنتظرك على الطريق. اقترب قبل أن تعود.','The envoy is waiting on the trail. Catch up before she turns back.'],
+'ev_cost':['ستدفع طعامك وتفقد فرصة مرافقتها. اضغط ثانية أو ابتعد.','Spend your food instead of escorting her. Tap again or step away.'],
+'ev_built':['ثبّت الحمر الورقة. عُد بعد المطر لترى طريقهم الجديد.','The reds braced the leaf. Come back after rain to see their new route.'],
+'ev_water':['امتلأت الورقة. راقب القافلة الحمراء القادمة.','The cup is full. Watch for the next red caravan.'],
+'ev_drained':['أخذ الحمر قطرة من هنا بدل النبع. سيملأ المطر الخزان مجددًا.','The reds drew here instead of the spring. Rain will refill the cup.'],
+'ev_signed':['ختمت الرسولة الهدنة. ستتناوب القافلتان عند النبع.','The envoy sealed the truce. Both caravans will take turns.'],
+'ev_seal':['خيط أبيض وأحمر يحددان مكان لقائكما الأول.','White and red silk mark the place you first met.'],
 'cv_supply':['انقل حصة','Restock'], 'cv_supplied':['نقلت حصة من الندى إلى مخزن العش.','One dew ration moved to the pantry.'],
 'cv_pantry':['عند مخزن العش، انقل الندى بفك فارغ. تبقى حصة للقافلة.','Visit the nest store empty-jawed. Leave one ration for the caravan.'],
 'cv_relief':['أغث الحمر','Send aid'], 'cv_thirst':['الحمر بحاجة لطعام. أعطهم فتاتًا أو سكرًا أو فطرًا.','The reds need food. Offer a crumb, sugar or fungus.'],

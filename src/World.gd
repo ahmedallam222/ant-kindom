@@ -268,7 +268,7 @@ func interact() -> void:
 	if a.begins_with('tc_'):
 		A.Team.act(self,a)
 		return
-	if a.begins_with('cv_'):
+	if a.begins_with('cv_') or a.begins_with('ev_'):
 		A.Council.act(self,a)
 		return
 	if a.begins_with('sf_'):
@@ -647,6 +647,7 @@ func restore(d:Dictionary) -> void:
 	velocity=Vector2.ZERO
 	sense=false
 	repair()
+	atlas.council.envoy.arm=0.0
 	atlas.council.arm=0.0 # A restored game must never inherit consent to raid.
 	dirty=false
 

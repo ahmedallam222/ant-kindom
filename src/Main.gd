@@ -184,6 +184,13 @@ func persist(live:bool=true) -> void:
 	if not save.commit(s): s.say('failed')
 	elapsed=0
 
+func cancel_pending()->void:
+	if s==null: return
+	if s.atlas.council.arm>0.0 or s.atlas.council.envoy.arm>0.0:
+		s.atlas.council.arm=0.0
+		s.atlas.council.envoy.arm=0.0
+		if s.notice in ['cv_warning','ev_cost']: s.ttl=0.0
+
 func _notification(what:int) -> void:
 	if not valid: return
 	if what==NOTIFICATION_OS_MEMORY_WARNING:
@@ -197,6 +204,7 @@ func _notification(what:int) -> void:
 		else: command('book')
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
 		if not suspended:
+			cancel_pending()
 			ui.reset()
 			persist()
 			frontier.discard_hidden()
@@ -220,6 +228,7 @@ func command(k:String) -> void:
 		if k in ['ar','en']: s.lang=k
 		if k in ['slot0','slot1']: play(1 if k=='slot0' else 2)
 	elif k in ['back','book']:
+		cancel_pending()
 		ui.page=0
 		ui.mode='book' if ui.mode=='play' else 'play'
 		ui.reset()
