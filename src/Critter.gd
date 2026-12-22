@@ -199,6 +199,7 @@ uniform vec4 dark_col : source_color = vec4(0.35, 0.13, 0.02, 1.0);
 uniform vec4 rim_col : source_color = vec4(1.0, 0.8, 0.4, 1.0);
 uniform int band = 0;
 uniform float stripe_k = 0.8;
+uniform float wet = 0.0;
 varying vec3 lp;
 varying vec3 ln;
 void vertex() {
@@ -239,18 +240,31 @@ void fragment() {
 		stri = (0.5 + 0.5 * sin(lp.x * 240.0 + sin(lp.z * 38.0) * 1.4)) * 0.07;
 	}
 	c *= 1.0 - 0.2 * pit - stri;
+	vec3 dq = lp * 55.0;
+	float bead = wet * step(0.82, h31(floor(dq) + 3.0)) * top * (1.0 - smoothstep(0.12, 0.3, length(fract(dq) - 0.5)));
+	c *= mix(1.0, 0.8, wet);
+	c = mix(c, c * 0.6 + vec3(0.05), bead * 0.5);
 	vec3 warm = base_col.rgb * vec3(1.1, 0.72, 0.3) * pow(1.0 - ndv, 2.0) * 0.22;
 	ALBEDO = c;
 	METALLIC = 0.0;
-	ROUGHNESS = clamp(mix(0.15, 0.34, stripe + under * 0.5) + g * 0.04 + pit * 0.3, 0.05, 1.0);
+	ROUGHNESS = mix(clamp(mix(0.15, 0.34, stripe + under * 0.5) + g * 0.04 + pit * 0.3, 0.05, 1.0), 0.04, max(wet * 0.6, bead));
 	SPECULAR = 0.85;
 	CLEARCOAT = 0.7;
-	CLEARCOAT_ROUGHNESS = 0.08;
+	CLEARCOAT_ROUGHNESS = mix(0.08, 0.02, wet);
 	RIM = 0.5;
 	RIM_TINT = 0.6;
-	EMISSION = warm + rim_col.rgb * fres * 0.3 + base_col.rgb * 0.045 + rim_col.rgb * fuzz * 0.1;
+	EMISSION = warm + rim_col.rgb * fres * 0.3 + base_col.rgb * 0.045 + rim_col.rgb * fuzz * 0.1 + vec3(0.9, 0.95, 1.0) * bead * pow(ndv, 8.0) * 0.15;
 }
 """
+
+static var _wet := 0.0
+static func set_wet(v: float) -> void:
+	if is_equal_approx(v, _wet):
+		return
+	_wet = v
+	for k: String in _mats:
+		if k.begins_with("cp/"):
+			(_mats[k] as ShaderMaterial).set_shader_parameter("wet", v)
 
 static func _mat_carapace(key: String, base: Color, dark: Color, rim_c: Color, band: int, stripe_k: float) -> ShaderMaterial:
 	var k: String = "cp/" + key
@@ -268,6 +282,7 @@ static func _mat_carapace(key: String, base: Color, dark: Color, rim_c: Color, b
 	m.set_shader_parameter("rim_col", rim_c)
 	m.set_shader_parameter("band", band)
 	m.set_shader_parameter("stripe_k", stripe_k)
+	m.set_shader_parameter("wet", _wet)
 	_mats[k] = m
 	return m
 
