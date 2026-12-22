@@ -13,6 +13,8 @@ var wild_life:=preload("res://src/WildLife.gd").new()
 var fruit_view:=preload('res://src/StormView.gd').new()
 var eco_view:=preload("res://src/EcoView.gd").new()
 var council_view:=preload("res://src/CouncilView.gd").new()
+var director_view:=preload('res://src/DirectorView.gd').new()
+var chunk_streamer:=preload('res://src/ChunkStreamer.gd').new()
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
 var reeds:=Reeds.new()
@@ -51,6 +53,10 @@ func _ready() -> void:
 	eco_view.build(land)
 	land.field.add_child(council_view)
 	council_view.build(land)
+	land.field.add_child(director_view)
+	director_view.build(land)
+	land.field.add_child(chunk_streamer)
+	chunk_streamer.build(land)
 	land.field.add_child(fruit_view)
 	fruit_view.build(land)
 	land.field.add_child(hunt_view)
@@ -215,6 +221,7 @@ func _notification(what:int) -> void:
 	if not valid: return
 	if what==NOTIFICATION_OS_MEMORY_WARNING:
 		frontier.discard_hidden()
+		chunk_streamer.discard_hidden()
 		if not s.atlas.sea.active: ocean.discard_hidden()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		if not suspended: persist()
@@ -228,6 +235,7 @@ func _notification(what:int) -> void:
 			ui.reset()
 			persist()
 			frontier.discard_hidden()
+			chunk_streamer.discard_hidden()
 			suspended=true
 	if what==NOTIFICATION_APPLICATION_FOCUS_IN or what==NOTIFICATION_APPLICATION_RESUMED:
 		if suspended:
@@ -349,6 +357,8 @@ func update_scene(dt:float) -> void:
 			wild_life.sync(s,preview)
 			eco_view.sync(s,preview)
 			council_view.sync(s,preview)
+			director_view.sync(s,preview)
+			chunk_streamer.sync(s,preview)
 			fruit_view.sync(s,preview)
 			hunt_view.sync(s,preview)
 	if s.deep or diving:

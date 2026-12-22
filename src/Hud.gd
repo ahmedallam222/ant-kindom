@@ -74,6 +74,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/WildWords.gd').TXT)
 		_words.merge(preload('res://content/EcoWords.gd').TXT)
 		_words.merge(preload('res://content/CouncilWords.gd').TXT)
+		_words.merge(preload('res://content/S3Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -157,6 +158,8 @@ func area_name() -> String:
 	if s.inside: return 'burrow'
 	if int(s.zone)!=0: return String(A.NAMES[int(s.zone)])
 	if s.p.x<A.Wild.EDGE: return A.Wild.region(s.p)
+	var bio:String=W.Biomes.biome_at(s.p)
+	if bio in ['river','desert','forest']: return 'bio_'+bio
 	return 'waters' if s.p.x>33 else ('rain' if s.rain() else 'garden')
 
 func visited(z:int) -> bool:
@@ -603,6 +606,15 @@ func _draw() -> void:
 		var start:=status+Vector2(-111+i*117,17)
 		draw_line(start,start+Vector2(105,0),Color('ffffff43'),6,true)
 		draw_line(start,start+Vector2(1.05*(s.energy if i else s.hp),0),JADE if i else GOLD,6,true)
+	if zone==0 and not s.inside and not s.deep:
+		var ni:Dictionary=W.Night.info(s.seconds,int(s.get('challenge')) if s.get('challenge')!=null else 1)
+		var pk:String='phase_'+String(ni.get('phase','day'))
+		label('phase',text(pk),status+Vector2(0,48),140,14,Color('9cf5cacc'))
+		var dv:Variant=s.get('director')
+		if dv is Dictionary and String(dv.get('phase','idle')) in ['telegraph','active']:
+			var evk:String='ev_'+String(dv.get('event',''))
+			var st_k:String='ev_warn' if String(dv.get('phase'))=='telegraph' else 'ev_active'
+			label('dir_ev',text(st_k)+': '+text(evk),Vector2(mid.x,safe.y+96),340,16,Color('ff8c78') if st_k=='ev_active' else GOLD)
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	if not s.inside:
 		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)

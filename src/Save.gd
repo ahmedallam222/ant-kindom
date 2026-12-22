@@ -39,6 +39,9 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.has('challenge'): data.data['challenge']=1
 	if not data.data.has('combat'): data.data['combat']=Model.Fight.make()
 	if not data.data.has('director'): data.data['director']=Model.Director.make()
+	if not data.data.has('river'): data.data['river']=Model.RiverMod.make()
+	if not data.data.has('desert'): data.data['desert']=Model.DesertMod.make()
+	if not data.data.has('forest'): data.data['forest']=Model.ForestMod.make()
 	for k in Model.SAVE_FIELDS:
 		if not data.data.has(k): return {}
 	if not data.data.den is Dictionary or not data.data.lake is Dictionary: return {}
@@ -73,6 +76,11 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.game_seed is int or not Model.A.Storm.valid(data.data.atlas.storm): return {}
 	if not Model.Tunnel.valid(data.data): return {}
 	if not Model.A.Council.valid(data.data.atlas.council): return {}
+	if not Model.Fight.valid(data.data.combat): return {}
+	if not Model.Director.valid(data.data.director): return {}
+	if not Model.RiverMod.valid(data.data.river): return {}
+	if not Model.DesertMod.valid(data.data.desert): return {}
+	if not Model.ForestMod.valid(data.data.forest): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

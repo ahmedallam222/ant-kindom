@@ -9,6 +9,16 @@ const MIN_DEPTH:=.7
 const BOTTOM_GAP:=.78
 const MAX_AIR:=82.0
 const LIM:=Vector2(108,54)
+const ALT_SHORES:Array[Vector2]=[Vector2(42,0),Vector2(54,12.5),Vector2(66,0),Vector2(54,-12.5)]
+static func nearest_shore(q:Vector2)->Vector2:
+	var best:=ALT_SHORES[0]
+	var dist:=q.distance_squared_to(best)
+	for sh:Vector2 in ALT_SHORES:
+		var d:=q.distance_squared_to(sh)
+		if d<dist:
+			dist=d
+			best=sh
+	return best
 static func make()->Dictionary:
 	return {'aim':-1,'gift':false,'scout':point(4),'swim':false,'active':false,'depth':0.0,'air':MAX_AIR,'shore':Vector2(42,0),'seen':{},'trail':{},'breach':false,'net':'tied','garden':'bare','age':0.0,'link':false,'shell':false,'alarm':false,'rescue':false,'escaped':0.0}
 
@@ -158,7 +168,8 @@ static func move(s:Variant,dt:float,input:Vector2,fast:bool,axis:float)->void:
 	var speed:float=(6.8 if boost else 4.3)*(.84 if s.cargo!='' else 1.0)
 	var flow:=Vector2.ZERO
 	if a.active and a.depth>5.0 and s.p.x>32 and s.p.x<85 and absf(s.p.y)<13:
-		flow=Vector2(1.55 if not a.breach else -.46,.37*sin(s.seconds*.48))
+		var rain_mult:=1.35 if (s.rain() and not a.breach) else 1.0
+		flow=Vector2((1.55 if not a.breach else -.46)*rain_mult,.37*sin(s.seconds*.48)*rain_mult)
 	s.velocity=s.velocity.move_toward(input.limit_length()*speed+flow,dt*16.0)
 	var q:Vector2=s.p+s.velocity*dt
 	if a.swim:
@@ -184,6 +195,8 @@ static func move(s:Variant,dt:float,input:Vector2,fast:bool,axis:float)->void:
 		surface(s)
 		return
 	var cost:=1.0+float(a.depth)*.026+(.46 if boost else 0.0)
+	if input.length()<0.2 and depth_limit(s.p)<floor_depth(s.p)-2.0:
+		cost*=0.7
 	a.air=clampf(a.air+dt*(24.0 if breathing else -cost),0,MAX_AIR)
 	if a.air>25.0: a.alarm=false
 	if a.air<16.0 and not a.alarm:

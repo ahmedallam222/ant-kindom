@@ -14,12 +14,19 @@ const A=preload('res://src/Atlas.gd')
 const Night=preload('res://src/NightCycle.gd')
 const Fight=preload('res://src/Combat.gd')
 const Director=preload('res://src/WorldDirector.gd')
+const Biomes=preload('res://src/BiomeRegistry.gd')
+const RiverMod=preload('res://src/River.gd')
+const DesertMod=preload('res://src/Desert.gd')
+const ForestMod=preload('res://src/Forest.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
 var challenge:=1 # 0 calm, 1 balanced, 2 harsh
 var combat:Dictionary=Fight.make()
 var director:Dictionary=Director.make()
+var river:Dictionary=RiverMod.make()
+var desert:Dictionary=DesertMod.make()
+var forest:Dictionary=ForestMod.make()
 var muted:=false
 var lefty:=false
 const Brains=preload('res://src/Brains.gd')
@@ -52,7 +59,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -132,6 +139,7 @@ func depth() -> float:
 	return 0.38
 
 static func height(q:Vector2) -> float:
+	if Biomes.in_expanded(q): return Biomes.height(q)
 	if q.x< -35.5: return A.Wild.height(q)
 	if q.x< -34.5: return .03*(-34.5-q.x)
 	if q.x>36: return L.level(q)
@@ -413,7 +421,9 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	var speed:float=10.0 if roll>0 else (RUN if run else WALK)
 	if cargo!='': speed*=0.78
 	if deep and den.sneak and not sprint: speed=1.38
-	if zone==0 and not inside and not deep and at(POOL,3.4) and depth()>0.2: speed*=0.4
+	if zone==0 and not inside and not deep:
+		if at(POOL,3.4) and depth()>0.2: speed*=0.4
+		if Biomes.biome_at(p)=='desert': speed*=DesertMod.sand_drag(p)
 	velocity=velocity.move_toward(input.limit_length()*speed,dt*52.0)
 	var q:=p+velocity*dt
 	if zone!=0:
@@ -427,15 +437,16 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 		velocity=(p-previous)/maxf(dt,0.0001)
 		return
 	var bounds:=Vector2(6.2,5.9) if inside else Vector2(35.5,29.5)
-	if not inside and (q.x< -35.5 or p.x< -35.5):
+	if not inside and (q.x< -35.5 or p.x< -35.5) and not Biomes.in_expanded(q):
 		q=A.Wild.bounds(p,q)
-	else: q=q.clamp(-bounds,bounds if inside else Vector2(77,29.5))
+	elif not inside: q=Biomes.clamp_world(p,q)
+	else: q=q.clamp(-bounds,bounds)
 	if not inside:
-		if q.x>=38.0 and not L.land(q,lake.bridge):
+		if q.x>=38.0 and q.x<=77.0 and absf(q.y)<=29.5 and not L.land(q,lake.bridge):
 			if L.land(Vector2(p.x,q.y),lake.bridge): q.x=p.x
 			elif L.land(Vector2(q.x,p.y),lake.bridge): q.y=p.y
 			else: q=p
-		if q.x<35 and absf(height(q)-height(p))>q.distance_to(p)*1.04+0.0001:
+		if q.x<35 and absf(q.y)<=29.5 and absf(height(q)-height(p))>q.distance_to(p)*1.04+0.0001:
 			q.x=p.x
 		if q.distance_to(POOL)<2.9 and depth()>0.2 and not at(POOL,2.9): q=POOL+POOL.direction_to(q)*2.91
 	p=q
@@ -475,6 +486,9 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	Night.step(self,dt,live)
 	Fight.step(combat,dt)
 	Director.step(self,dt,live)
+	RiverMod.step(self,dt,live)
+	DesertMod.step(self,dt,live)
+	ForestMod.step(self,dt,live)
 	if zone!=0 and hp<=0.0: faint_room()
 	if inside and atlas.nursery.born>atlas.nursery.reported:
 		atlas.nursery.reported=atlas.nursery.born
@@ -585,6 +599,9 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	A.Council.step(self,dt,false)
 	A.Hunt.step(self,dt,false)
 	Director.step(self,dt,false)
+	RiverMod.step(self,dt,false)
+	DesertMod.step(self,dt,false)
+	ForestMod.step(self,dt,false)
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
 func atlas_idle(dt:float) -> void:
