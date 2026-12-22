@@ -582,7 +582,7 @@ func _draw() -> void:
 		draw_progress(mid)
 		pill('menu',text('menu'),mid+Vector2(-385,246),175)
 		pill('switch','English' if s.lang=='ar' else 'العربية',mid+Vector2(-189,246),178)
-		pill('quality',text('light' if s.low_fx else 'detail'),mid+Vector2(19,246),205)
+		pill('quality',text(['light','detail','cinema'][clampi(s.fx,0,2)]),mid+Vector2(19,246),205)
 		pill('back',text('wait'),mid+Vector2(304,246),318,true)
 		return
 	var zone:=zone_now()
