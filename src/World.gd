@@ -11,9 +11,15 @@ var pin:Dictionary={}
 
 const Buddy=preload('res://src/Companion.gd')
 const A=preload('res://src/Atlas.gd')
+const Night=preload('res://src/NightCycle.gd')
+const Fight=preload('res://src/Combat.gd')
+const Director=preload('res://src/WorldDirector.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
+var challenge:=1 # 0 calm, 1 balanced, 2 harsh
+var combat:Dictionary=Fight.make()
+var director:Dictionary=Director.make()
 var muted:=false
 var lefty:=false
 const Brains=preload('res://src/Brains.gd')
@@ -46,7 +52,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -381,6 +387,8 @@ func chomp() -> void:
 	elif at(spider,1.6) and face.dot(p.direction_to(spider))>0.15:
 		stun=1.8
 		hunt=0
+		if roll>0: Fight.tactical_strike(self,true)
+		else: Fight.fast_strike(self)
 	elif at(COOKIE,2.4) and taken<6:
 		taken+=1
 		cargo='crumb'
@@ -464,6 +472,9 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	A.Eco.step(self,dt,live)
 	A.Council.step(self,dt,live)
 	A.Hunt.step(self,dt,live)
+	Night.step(self,dt,live)
+	Fight.step(combat,dt)
+	Director.step(self,dt,live)
 	if zone!=0 and hp<=0.0: faint_room()
 	if inside and atlas.nursery.born>atlas.nursery.reported:
 		atlas.nursery.reported=atlas.nursery.born
@@ -573,6 +584,7 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	A.Eco.step(self,dt,false)
 	A.Council.step(self,dt,false)
 	A.Hunt.step(self,dt,false)
+	Director.step(self,dt,false)
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
 func atlas_idle(dt:float) -> void:

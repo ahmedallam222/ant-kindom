@@ -10,3 +10,6 @@ export_credentials.cfg
 *.key
 .env*
 docs/ORIGINAL.md
+
+*.uid
+*.import

@@ -35,6 +35,10 @@ func read_one(path:String) -> Dictionary:
 				if item is Dictionary and not item.has('zone'): item.zone=0
 		data['from_schema']=data.schema
 		data.schema=3
+	if not data.data.has('fx'): data.data['fx']=-1
+	if not data.data.has('challenge'): data.data['challenge']=1
+	if not data.data.has('combat'): data.data['combat']=Model.Fight.make()
+	if not data.data.has('director'): data.data['director']=Model.Director.make()
 	for k in Model.SAVE_FIELDS:
 		if not data.data.has(k): return {}
 	if not data.data.den is Dictionary or not data.data.lake is Dictionary: return {}
@@ -92,7 +96,9 @@ func commit(world:Model) -> bool:
 	if out==null: return false
 	out.store_buffer(ctx.finish())
 	out.store_buffer(bytes)
+	var write_err:=out.get_error()
 	out.close()
+	if write_err!=OK: return false
 	if read_one(path+'.tmp').get('revision')!=next: return false
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(path+'.tmp'),ProjectSettings.globalize_path(path))!=OK: return false
 	revision=next

@@ -502,15 +502,19 @@ void fragment(){
 	mi.custom_aabb=AABB(Vector3(-200,-200,-200),Vector3(400,400,400))
 	add_child(mi)
 
+func grade(env:Environment,on:bool) -> void:
+	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC if on else Environment.TONE_MAPPER_LINEAR
+	env.tonemap_exposure=1.08 if on else 0.91
+	env.tonemap_white=6.0
+	env.adjustment_enabled=true
+	env.adjustment_contrast=1.07 if on else 1.02
+	env.glow_enabled=on
+	env.glow_intensity=0.42
+	env.glow_bloom=0.06
+	env.glow_hdr_threshold=0.92
+
 func cinematic(on:bool) -> void:
-	sky.tonemap_mode=Environment.TONE_MAPPER_FILMIC if on else Environment.TONE_MAPPER_LINEAR
-	sky.tonemap_exposure=1.08 if on else 0.91
-	sky.tonemap_white=6.0
-	sky.adjustment_contrast=1.07 if on else 1.02
-	sky.glow_enabled=on
-	sky.glow_intensity=0.42
-	sky.glow_bloom=0.06
-	sky.glow_hdr_threshold=0.92
+	grade(sky,on)
 	sky.fog_sun_scatter=0.32 if on else 0.14
 	sky.fog_aerial_perspective=0.34 if on else 0.18
 	sun.light_angular_distance=0.9 if on else 0.0

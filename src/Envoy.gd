@@ -92,6 +92,9 @@ static func step(s:Variant,c:Dictionary,dt:float,live:bool)->void:
 			if e.u<=0.0:
 				e.phase='home' if e.choice=='' else 'done'
 				e.timer=24.0
+				if e.phase=='done':
+					c.leaf_known=e.full
+					c.leaf_report_at=float(s.seconds)
 	if not live: return
 	if s.at(FOLD,4.0):
 		s.fact('ev_fold')
@@ -121,6 +124,7 @@ static func act(s:Variant,c:Dictionary,key:String)->void:
 			e.choice='cistern'
 			s.cargo=''
 			retreat(e)
+			c.influence=clampf(float(c.influence)-0.1,-1.0,1.0)
 			s.fact('ev_built')
 		'ev_ratify':
 			e.choice='accord'
@@ -130,6 +134,7 @@ static func act(s:Variant,c:Dictionary,key:String)->void:
 			c.turn=''
 			c.tension=minf(15.0,c.tension)
 			c.standing=mini(3,int(c.standing)+1)
+			c.influence=clampf(float(c.influence)+0.05,-1.0,1.0)
 			if c.red.leg=='guard': c.red.leg='back'
 			s.fact('cv_pact')
 			s.fact('ev_signed')

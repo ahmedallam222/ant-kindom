@@ -40,7 +40,7 @@ const RETREAT:=150.0
 const CLEAR_COST:=8.0
 # seen bits: 0 post, 1 spring, 2 stone, 3 gap, 4 red nest
 const CONFIRM:=3.0
-const KEYS:=['arm','observed','gift_trip','supplied','thirsty','sap','grow','terms','tension','standing','turn','last','route','ridge','scars','clashes','routs','retreat','returned','seen','black','red','ledger']
+const KEYS:=['arm','observed','gift_trip','supplied','thirsty','sap','grow','terms','tension','standing','turn','last','route','ridge','scars','clashes','routs','retreat','returned','seen','leaf_known','leaf_report_at','influence','black','red','ledger']
 
 static func caravan(side:String)->Dictionary:
 	return {'leg':'rest','u':0.0,'t':12.0 if side=='black' else 4.0,'load':0,'escort':false,'route':'open'}
@@ -48,6 +48,7 @@ static func caravan(side:String)->Dictionary:
 static func make()->Dictionary:
 	return {'envoy':Envoy.make(),'arm':0.0,'observed':'none','gift_trip':-1,'supplied':0,'thirsty':false,
 		'sap':SAP_MAX,'grow':0.0,'terms':'none','tension':10.0,'standing':0,'turn':'','last':'','route':'open','ridge':0,'scars':0,'clashes':0,'routs':0,'retreat':0.0,'returned':false,'seen':0,
+		'leaf_known':false,'leaf_report_at':-1.0,'influence':0.0,
 		'black':caravan('black'),'red':caravan('red'),
 		'ledger':{'black':{'store':1,'trips':0,'lost':0,'dry':0,'eat':0.0},'red':{'store':3,'trips':0,'lost':0,'dry':0,'eat':0.0}}}
 
@@ -66,6 +67,8 @@ static func valid(c:Variant)->bool:
 	if not c.route is String or c.route not in ['open','ridge'] or (c.route=='ridge' and c.ridge<2): return false
 	if not whole(c.scars,0,8) or not whole(c.clashes,0,1<<30) or not whole(c.routs,0,1<<30) or not c.returned is bool: return false
 	if not c.ledger is Dictionary or not c.thirsty is bool: return false
+	if not c.leaf_known is bool or not (c.leaf_report_at is float and is_finite(c.leaf_report_at) and c.leaf_report_at>=-1.0): return false
+	if not num(c.influence,-1.0,1.0): return false
 	if not c.observed is String or c.observed not in TERMS or not num(c.arm,0.0,CONFIRM): return false
 	if not whole(c.supplied,0,1<<30) or not whole(c.gift_trip,-1,1<<31): return false
 	for side:String in SIDES:
@@ -86,8 +89,8 @@ static func valid(c:Variant)->bool:
 	if c.black.route=='leaf' or c.red.route=='ridge': return false
 	if c.red.route=='leaf':
 		if c.envoy.choice!='cistern' or c.red.leg not in ['out','draw','back']: return false
-		if c.red.leg in ['out','draw'] and not c.envoy.full: return false
-		if c.red.leg=='back' and (c.red.load!=1 or c.envoy.served<1): return false
+		if c.red.leg in ['out','draw'] and not c.envoy.full and not bool(c.leaf_known): return false
+		if c.red.leg=='back' and c.red.load==1 and c.envoy.served<1: return false
 	if c.envoy.served>c.ledger.red.trips+int(c.red.load): return false
 	if c.retreat>0.0 and c.red.leg!='off': return false
 	if c.black.route=='ridge' and c.ridge<2: return false
@@ -202,8 +205,8 @@ static func depart(c:Dictionary,side:String,escort:bool)->void:
 	v.escort=escort
 	if side=='black': v.route=c.route
 	else:
-		# The reds learn about the new site only when the envoy makes it home.
-		v.route='leaf' if c.envoy.full and c.envoy.phase=='done' else 'open'
+		# The reds choose the leaf route from their last returned scout report, or rain-filled cistern after envoy returns.
+		v.route='leaf' if c.envoy.choice=='cistern' and c.envoy.phase=='done' and (bool(c.leaf_known) or c.envoy.full) else 'open'
 
 static func arrive(s:Variant,c:Dictionary,side:String,live:bool)->void:
 	var v:Dictionary=c[side]
@@ -228,10 +231,15 @@ static func collect(c:Dictionary,side:String)->void:
 	var v:Dictionary=c[side]
 	if v.route=='leaf':
 		# Red-only reservation. No spring stock, turn or dispute ever changes here.
-		c.envoy.full=false
-		c.envoy.served+=1
-		c.thirsty=false
-		v.load=1
+		if c.envoy.full:
+			c.envoy.full=false
+			c.envoy.served+=1
+			c.thirsty=false
+			v.load=1
+		else:
+			c.leaf_known=false
+			c.ledger.red.dry+=1
+			c.thirsty=true
 		v.leg='back'
 		return
 	if side=='red': c.thirsty=c.sap==0
@@ -257,6 +265,7 @@ static func deliver(c:Dictionary,side:String)->void:
 	if v.load>0:
 		l.store=mini(STORE_MAX,int(l.store)+1)
 		l.trips+=1
+		c.influence=clampf(float(c.influence)+(0.08 if side=='black' else -0.08),-1.0,1.0)
 	v.load=0
 	v.u=0.0
 	v.escort=false
@@ -272,6 +281,7 @@ static func clash(s:Variant,c:Dictionary,side:String,live:bool)->void:
 	c.clashes+=1
 	c.scars=mini(8,int(c.scars)+1)
 	c.tension=minf(100.0,float(c.tension)+25.0)
+	c.influence=clampf(float(c.influence)+(0.12 if wins else -0.12),-1.0,1.0)
 	c.ledger[lose].lost+=1
 	loser.load=0
 	loser.leg='back'
@@ -368,12 +378,14 @@ static func act(s:Variant,key:String)->void:
 		'cv_supply':
 			c.ledger.black.store-=1
 			c.supplied+=1
+			c.influence=clampf(float(c.influence)+0.05,-1.0,1.0)
 			s.stocks+=1
 			s.fact('cv_pantry')
 			s.say('cv_supplied','chime')
 		'cv_relief':
 			c.standing=mini(3,int(c.standing)+1)
 			c.tension=maxf(0.0,float(c.tension)-10.0)
+			c.influence=clampf(float(c.influence)-0.05,-1.0,1.0)
 			s.fact('cv_helped')
 			if stance(c)=='ally': s.fact('cv_ally')
 			s.say('cv_ally' if stance(c)=='ally' else 'cv_helped','chime')
@@ -386,7 +398,7 @@ static func act(s:Variant,key:String)->void:
 			c.terms='feud'
 			c.tension=90.0
 			c.turn=''
-			c.standing=mini(-1,int(c.standing)-2)
+			c.standing=clampi(mini(-1,int(c.standing)-2),-3,3)
 			s.cargo='crumb'
 			s.fact('cv_breach')
 			s.say('cv_breach','web')

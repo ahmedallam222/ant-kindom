@@ -130,7 +130,11 @@ func round_key(id:String,t:String,pt:Vector2,rad:float,active:bool=false,tint:Co
 	var on:=active or fingers.values().has(id)
 	draw_circle(pt,rad,tint if on else Color('092522c9'),true,-1,true)
 	draw_arc(pt,rad-2,0,TAU,56,CREAM if on else Color('ffefbc99'),2,true)
-	label(id,t,pt,2*rad-6,22 if rad>52 else 19,INK if on else CREAM)
+	var base_px:=22 if rad>52 else 19
+	var max_w:=2*rad-10
+	var tw:float=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,base_px).x
+	var px:=base_px if tw<=max_w else maxi(12,floori(base_px*max_w/maxf(1.0,tw)))
+	label(id,t,pt,2*rad-6,px,INK if on else CREAM)
 
 func reset() -> void:
 	stick=Vector2.ZERO
@@ -557,7 +561,8 @@ func _draw() -> void:
 		return
 	if mode=='book':
 		draw_rect(Rect2(Vector2.ZERO,size),Color('031414aa'))
-		rect(mid,Vector2(1030,622),DARK,42)
+		var jw:=minf(1030.0,size.x-24.0)
+		rect(mid,Vector2(jw,622),DARK,42)
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(63,-255),424,27,GOLD)
 		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-253),180)
 		draw_map(mid+Vector2(-264,-12))
@@ -580,10 +585,15 @@ func _draw() -> void:
 		if not s.recap.is_empty(): info=str(snappedf(s.recap.seconds/60.0,.1))+' '+text('recap')+'    /    '+text('stock')+'  +'+str(s.recap.sugar)
 		label('summary',info,mid+Vector2(216,-172),520,22,JADE)
 		draw_progress(mid)
-		pill('menu',text('menu'),mid+Vector2(-385,246),175)
-		pill('switch','English' if s.lang=='ar' else 'العربية',mid+Vector2(-189,246),178)
-		pill('quality',text(['light','detail','cinema'][clampi(s.fx,0,2)]),mid+Vector2(19,246),205)
-		pill('back',text('wait'),mid+Vector2(304,246),318,true)
+		var ch_idx:=clampi(int(s.get('challenge')) if s.get('challenge')!=null else 1,0,2)
+		var ch_key:String=['calm','balanced','harsh'][ch_idx]
+		var ch_lbl:String=text(ch_key)
+		if ch_lbl==ch_key: ch_lbl=(['هادئ','متوازن','قاسٍ'] if s.lang=='ar' else ['Calm','Balanced','Harsh'])[ch_idx]
+		pill('menu',text('menu'),mid+Vector2(-405,246),145)
+		pill('switch','English' if s.lang=='ar' else 'العربية',mid+Vector2(-245,246),150)
+		pill('quality',text(['light','detail','cinema'][clampi(s.fx,0,2)]),mid+Vector2(-75,246),165)
+		pill('challenge',ch_lbl,mid+Vector2(95,246),150)
+		pill('back',text('wait'),mid+Vector2(325,246),280,true)
 		return
 	var zone:=zone_now()
 	var status:=safe+Vector2(142,36)

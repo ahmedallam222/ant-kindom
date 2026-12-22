@@ -28,6 +28,7 @@ var loose:Array[MeshInstance3D]=[]
 var yaw:=0.0
 var pitch:=0.44
 var elapsed:=0.0
+var save_retry:=0.0
 var preview:=0.0
 var ground_fn:=Callable(W,'height')
 var suspended:=false
@@ -196,7 +197,11 @@ func persist(live:bool=true) -> void:
 	elif s.clock_base==0:
 		s.clock_base=now
 		s.accounted=now
-	if not save.commit(s): s.say('failed')
+	if not save.commit(s):
+		s.say('failed')
+		save_retry=5.0
+	else:
+		save_retry=0.0
 	elapsed=0
 
 func cancel_pending()->void:
@@ -242,6 +247,12 @@ func command(k:String) -> void:
 	if ui.mode=='title':
 		if k in ['ar','en']: s.lang=k
 		if k in ['slot0','slot1']: play(1 if k=='slot0' else 2)
+		if k in ['reset_slot0','reset_slot1']:
+			var n:=1 if k=='reset_slot0' else 2
+			for suffix in ['0','1','0.tmp','1.tmp']:
+				var p:String='user://garden_%d_'%n+suffix
+				if FileAccess.file_exists(p): DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+			show_title()
 	elif k in ['back','book']:
 		cancel_pending()
 		ui.page=0
@@ -258,6 +269,10 @@ func command(k:String) -> void:
 			s.fx=(s.fx+2)%3
 			s.low_fx=s.fx==0
 			quality()
+		if k=='challenge':
+			var cur:=int(s.get('challenge')) if s.get('challenge')!=null else 1
+			s.set('challenge',(cur+1)%3)
+			s.dirty=true
 		if k=='switch': s.lang='ar' if s.lang=='en' else 'en'
 		if k=='menu':
 			persist()
@@ -511,8 +526,9 @@ func _physics_process(dt:float) -> void:
 		player.stream=sounds.get(s.audio_event,sounds.pop)
 		player.play()
 		s.audio_event=''
+	if save_retry>0.0: save_retry=maxf(0.0,save_retry-dt)
 	elapsed+=dt
-	if elapsed>12 or s.dirty: persist()
+	if (elapsed>12 or s.dirty) and save_retry<=0.0: persist()
 
 func _process(dt:float) -> void:
 	ambience.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)
