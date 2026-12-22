@@ -25,6 +25,7 @@ var particle:MultiMeshInstance3D
 var glimmer:ShaderMaterial
 var highlight:OmniLight3D
 var player_scent:MeshInstance3D
+var cinema:=false
 
 func build(v:Variant,deep:Variant)->void:
 	ground=v
@@ -55,8 +56,18 @@ render_mode unshaded;
 uniform sampler2D frame : hint_screen_texture, repeat_disable, filter_linear;
 uniform vec3 tone=vec3(1.);
 uniform float warmth=0.;
+uniform float cine=0.;
+uniform float close=0.;
 void fragment(){
  vec2 uv=SCREEN_UV; vec3 c=texture(frame,uv).rgb;
+ vec2 d=(uv-.5)*vec2(1.,.84);float r=length(d);
+ if(close>.01){
+  // Close-up lens: the ant stays sharp, the rim softens like a shallow focus.
+  float b=smoothstep(.16,.5,r)*close;vec2 px=SCREEN_PIXEL_SIZE*(1.+b*5.);
+  vec3 s=texture(frame,uv+vec2(px.x,px.y)).rgb+texture(frame,uv+vec2(-px.x,px.y)).rgb+texture(frame,uv+vec2(px.x,-px.y)).rgb+texture(frame,uv-px).rgb;
+  s+=texture(frame,uv+vec2(px.x*2.,0.)).rgb+texture(frame,uv-vec2(px.x*2.,0.)).rgb+texture(frame,uv+vec2(0.,px.y*2.)).rgb+texture(frame,uv-vec2(0.,px.y*2.)).rgb;
+  c=mix(c,s*.125,b);}
+ if(cine>.5){vec2 o=(uv-.5)*r*.006;c.r=mix(c.r,texture(frame,uv+o).r,.8);c.b=mix(c.b,texture(frame,uv-o).b,.8);}
  vec3 dx=texture(frame,uv+vec2(SCREEN_PIXEL_SIZE.x,0.)).rgb+texture(frame,uv-vec2(SCREEN_PIXEL_SIZE.x,0.)).rgb;
  vec3 dy=texture(frame,uv+vec2(0.,SCREEN_PIXEL_SIZE.y)).rgb+texture(frame,uv-vec2(0.,SCREEN_PIXEL_SIZE.y)).rgb;
  c=clamp(c+(c-(dx+dy)*.25)*.17,0.,1.);
@@ -64,8 +75,9 @@ void fragment(){
  c=mix(vec3(l),c,1.045);
  c+=vec3(.018,.028,.035)*(1.-l)*(1.-l);
  c*=tone+vec3(.04,.005,-.04)*warmth*l;
- vec2 d=(uv-.5)*vec2(1.,.84);float edge=smoothstep(.13,.68,length(d));
- c*=1.-.22*edge*edge;
+ float edge=smoothstep(.13,.68,r);
+ c*=1.-(.22+.2*close)*edge*edge;
+ if(cine>.5)c+=(fract(sin(dot(FRAGCOORD.xy+fract(TIME)*91.,vec2(12.99,78.23)))*43758.5)-.5)*.014;
  COLOR=vec4(clamp(c,0.,1.),1.);
 }"""
 	mat.shader=sh
@@ -120,8 +132,15 @@ func get_room(z:int)->Node3D:
 		env.fog_density=.009
 		env.fog_light_energy=.54
 		env.fog_light_color=Color({2:'ffd3a8',5:'fac98d',6:'aab2ff'}[z])
+		ground.grade(env,cinema)
 		skies[z]=env
 	return rooms[z]
+
+func cinematic(on:bool)->void:
+	cinema=on
+	for env:Environment in skies.values(): ground.grade(env,on)
+	light.shadow_blur=0.9 if on else 1.2
+	if film!=null: film.material.set_shader_parameter('cine',1.0 if on else 0.0)
 
 func ring_bell(parent:Node3D,q:Vector2,z:int)->void:
 	var root:=Node3D.new()
