@@ -4,14 +4,15 @@ extends RefCounted
 # only where the caravans actually are. Player choices (escort, negotiate, open the ridge, mend a feud) need the
 # ant on the spot. The same step runs while the player is away: caravans keep travelling, colonies eat their
 # stores, but no facts, standing or items are granted remotely. State: atlas.council (schema 3, plain Variants).
+const Envoy=preload('res://src/Envoy.gd')
 const SPRING:=Vector2(14,-20)
 const SOUTH:=Vector2(14.6,-18.4)
 const NORTH:=Vector2(12.8,-22.3)
-const STONE:=Vector2(11.5,-14.5)
+const STONE:=Envoy.STONE
 const POST:=Vector2(8.2,14.2)
 const GAP:=Vector2(5.8,-14.6)
 const BLACK_HOME:=Vector2(5.6,16.4)
-const RED_HOME:=Vector2(26.6,-16.6)
+const RED_HOME:=Envoy.HOME
 const OPEN:Array[Vector2]=[BLACK_HOME,Vector2(6,11.5),Vector2(6,3),Vector2(9,-6),Vector2(11.5,-13),SOUTH]
 const RIDGE:Array[Vector2]=[BLACK_HOME,Vector2(6,11.5),Vector2(6,3),Vector2(4,-8),GAP,Vector2(7,-19),Vector2(10,-25),NORTH]
 const RED_WAY:Array[Vector2]=[RED_HOME,Vector2(22,-17.5),Vector2(18,-18.6),SOUTH]
@@ -45,7 +46,7 @@ static func caravan(side:String)->Dictionary:
 	return {'leg':'rest','u':0.0,'t':12.0 if side=='black' else 4.0,'load':0,'escort':false,'route':'open'}
 
 static func make()->Dictionary:
-	return {'arm':0.0,'observed':'none','gift_trip':-1,'supplied':0,'thirsty':false,
+	return {'envoy':Envoy.make(),'arm':0.0,'observed':'none','gift_trip':-1,'supplied':0,'thirsty':false,
 		'sap':SAP_MAX,'grow':0.0,'terms':'none','tension':10.0,'standing':0,'turn':'','last':'','route':'open','ridge':0,'scars':0,'clashes':0,'routs':0,'retreat':0.0,'returned':false,'seen':0,
 		'black':caravan('black'),'red':caravan('red'),
 		'ledger':{'black':{'store':1,'trips':0,'lost':0,'dry':0,'eat':0.0},'red':{'store':3,'trips':0,'lost':0,'dry':0,'eat':0.0}}}
@@ -58,6 +59,7 @@ static func whole(v:Variant,lo:int,hi:int)->bool:
 
 static func valid(c:Variant)->bool:
 	if not c is Dictionary or not c.has_all(KEYS): return false
+	if not Envoy.valid(c.get('envoy')): return false
 	if not whole(c.sap,0,SAP_MAX) or not num(c.grow,0.0,1.0) or not num(c.tension,0.0,100.0) or not num(c.retreat,0.0,RETREAT): return false
 	if not c.terms is String or c.terms not in TERMS or not whole(c.standing,-3,3) or not whole(c.ridge,0,2) or not whole(c.seen,0,31): return false
 	if not c.turn is String or c.turn not in ['','black','red'] or not c.last is String or c.last not in ['','black','red']: return false
@@ -69,7 +71,7 @@ static func valid(c:Variant)->bool:
 	for side:String in SIDES:
 		var v:Variant=c[side]
 		if not v is Dictionary or not v.has_all(['leg','u','t','load','escort','route']): return false
-		if not v.leg is String or v.leg not in LEGS or not v.route is String or v.route not in ['open','ridge'] or not v.escort is bool: return false
+		if not v.leg is String or v.leg not in LEGS or not v.route is String or v.route not in ['open','ridge','leaf'] or not v.escort is bool: return false
 		if not whole(v.load,0,1) or not num(v.t,0.0,1000.0): return false
 		if not v.u is float or not is_finite(v.u) or v.u<0.0 or v.u>length(way(side,v.route))+0.001: return false
 		if v.leg=='off' and (side!='red' or c.retreat<=0.0): return false
@@ -81,14 +83,19 @@ static func valid(c:Variant)->bool:
 			if not whole(l.get(k),0,1<<30): return false
 	if c.supplied>c.ledger.black.trips or c.gift_trip>rounds(c): return false
 	if c.arm>0.0 and (c.terms not in PEACE or c.sap==0): return false
-	if c.red.route!='open': return false
+	if c.black.route=='leaf' or c.red.route=='ridge': return false
+	if c.red.route=='leaf':
+		if c.envoy.choice!='cistern' or c.red.leg not in ['out','draw','back']: return false
+		if c.red.leg in ['out','draw'] and not c.envoy.full: return false
+		if c.red.leg=='back' and (c.red.load!=1 or c.envoy.served<1): return false
+	if c.envoy.served>c.ledger.red.trips+int(c.red.load): return false
 	if c.retreat>0.0 and c.red.leg!='off': return false
 	if c.black.route=='ridge' and c.ridge<2: return false
 	return true
 
 # ---- geometry --------------------------------------------------------------------------------------------------------
 static func way(side:String,route:String)->Array[Vector2]:
-	if side=='red': return RED_WAY
+	if side=='red': return Envoy.ROAD if route=='leaf' else RED_WAY
 	return RIDGE if route=='ridge' else OPEN
 
 static func length(path:Array[Vector2])->float:
@@ -124,7 +131,7 @@ static func stance(c:Dictionary)->String:
 # A caravan counts as present at the contested mouth while it works there or walks within CLASH_R of it.
 static func contested(c:Dictionary,side:String)->bool:
 	var v:Dictionary=c[side]
-	if side=='black' and v.route=='ridge': return false
+	if v.route!='open': return false
 	if v.leg in ['draw','wait','guard']: return true
 	return v.leg in ['out','back'] and pos(c,side).distance_to(SOUTH)<CLASH_R
 
@@ -158,6 +165,7 @@ static func step(s:Variant,dt:float,live:bool)->void:
 	move(s,c,'red',dt,live)
 	if c.arm>0.0:
 		c.arm=maxf(0.0,float(c.arm)-dt) if live and can_raid(s,c) else 0.0
+	Envoy.step(s,c,dt,live)
 	if live: witness(s,c)
 
 static func move(s:Variant,c:Dictionary,side:String,dt:float,live:bool)->void:
@@ -193,10 +201,13 @@ static func depart(c:Dictionary,side:String,escort:bool)->void:
 	v.t=0.0
 	v.escort=escort
 	if side=='black': v.route=c.route
+	else:
+		# The reds learn about the new site only when the envoy makes it home.
+		v.route='leaf' if c.envoy.full and c.envoy.phase=='done' else 'open'
 
 static func arrive(s:Variant,c:Dictionary,side:String,live:bool)->void:
 	var v:Dictionary=c[side]
-	var ridge:bool=side=='black' and v.route=='ridge'
+	var ridge:bool=v.route!='open'
 	if not ridge:
 		if c.terms in PEACE:
 			var yields:bool=side=='black' and stance(c)=='ally'
@@ -215,6 +226,14 @@ static func arrive(s:Variant,c:Dictionary,side:String,live:bool)->void:
 # Drawing takes time at the mouth; the stock may be gone by the end, which is the finite contest itself.
 static func collect(c:Dictionary,side:String)->void:
 	var v:Dictionary=c[side]
+	if v.route=='leaf':
+		# Red-only reservation. No spring stock, turn or dispute ever changes here.
+		c.envoy.full=false
+		c.envoy.served+=1
+		c.thirsty=false
+		v.load=1
+		v.leg='back'
+		return
 	if side=='red': c.thirsty=c.sap==0
 	if c.ledger[side].store>=STORE_MAX:
 		v.leg='back'
@@ -242,6 +261,7 @@ static func deliver(c:Dictionary,side:String)->void:
 	v.u=0.0
 	v.escort=false
 	v.leg='rest'
+	if side=='red': v.route='open'
 	v.t=REST[side]
 
 static func clash(s:Variant,c:Dictionary,side:String,live:bool)->void:
@@ -316,12 +336,15 @@ static func action(s:Variant)->String:
 	var c:Dictionary=s.atlas.council
 	if s.inside and not s.deep and s.zone==0 and s.at(s.STORE,2.0) and s.cargo=='' and c.ledger.black.store>1: return 'cv_supply'
 	if not here(s): return ''
+	var mission:=Envoy.action(s,c.envoy)
+	if mission!='': return mission
 	if can_raid(s,c): return 'cv_seize_confirm' if c.arm>0.0 else 'cv_seize'
 	if c.black.leg=='rest' and s.at(pos(c,'black'),REACH) and s.cargo=='': return 'cv_escort'
 	if near_red(s,c) or (c.terms=='feud' and s.at(STONE,REACH)):
 		var space:bool=c.ledger.red.store+c.red.load<STORE_MAX
+		if c.red.route=='leaf' and c.red.leg in ['out','draw']: space=c.ledger.red.store+1<STORE_MAX
 		if c.terms=='feud' and s.cargo in FOOD and space: return 'cv_mend'
-		if need(c) and s.cargo in FOOD: return 'cv_relief'
+		if space and need(c) and s.cargo in FOOD: return 'cv_relief'
 		if c.terms=='none' and near_red(s,c):
 			if s.cargo in FOOD and space: return 'cv_offer'
 			if s.share: return 'cv_talk'
@@ -332,6 +355,9 @@ static func action(s:Variant)->String:
 static func act(s:Variant,key:String)->void:
 	if key=='' or key!=action(s): return
 	var c:Dictionary=s.atlas.council
+	if key.begins_with('ev_'):
+		Envoy.act(s,c,key)
+		return
 	if key in ['cv_offer','cv_relief','cv_mend']:
 		c.ledger.red.store+=1
 		c.thirsty=false
@@ -401,6 +427,8 @@ static func hint(s:Variant)->String:
 	var c:Dictionary=s.atlas.council
 	var black:Dictionary=c.black
 	if can_raid(s,c): return 'cv_warning'
+	var border:=Envoy.hint(s,c.envoy)
+	if border!='': return border
 	if s.at(BLACK_HOME,3.0) and c.ledger.black.store>1: return 'cv_pantry'
 	if black.escort and black.leg=='out':
 		return 'cv_wait' if s.p.distance_to(pos(c,'black'))>ESCORT_R else 'cv_escorting'

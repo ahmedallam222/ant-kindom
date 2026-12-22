@@ -269,6 +269,7 @@ func _input(e:InputEvent) -> void:
 				return
 		for key:String in centers:
 			if centers[key].has_point(e.position):
+				if key=='use' and fingers.values().has('use'): return
 				fingers[e.index]=key
 				if not local(key): command.emit(key)
 				return
@@ -581,7 +582,7 @@ func _draw() -> void:
 		draw_progress(mid)
 		pill('menu',text('menu'),mid+Vector2(-385,246),175)
 		pill('switch','English' if s.lang=='ar' else 'العربية',mid+Vector2(-189,246),178)
-		pill('quality',text('light' if s.low_fx else 'detail'),mid+Vector2(19,246),205)
+		pill('quality',text(['light','detail','cinema'][clampi(s.fx,0,2)]),mid+Vector2(19,246),205)
 		pill('back',text('wait'),mid+Vector2(304,246),318,true)
 		return
 	var zone:=zone_now()
@@ -700,6 +701,14 @@ func draw_council(anchor:Vector2,unit:float) -> void:
 		var open:Array[Vector2]=A.Council.OPEN
 		for i in range(1,open.size()):
 			draw_line(anchor+open[i-1]*unit,anchor+open[i]*unit,GOLD,2.0 if c.route=='open' else 1.0,true)
+	var e:Dictionary=c.envoy
+	if s.known.has('ev_fold'):
+		var fold:Vector2=anchor+A.Council.Envoy.FOLD*unit
+		draw_arc(fold,6,0,TAU,18,Color('b0edca'),2.0,true)
+		if e.choice=='cistern': draw_circle(fold,3,Color('65cfe4'))
+		if e.phase in ['lead','stone']: draw_dashed_line(fold,anchor+A.Council.STONE*unit,CREAM,1.5,4.0)
 	if not A.Council.here(s): return
+	var messenger:=A.Council.Envoy.location(e)
+	if e.phase not in ['home','done'] and s.at(messenger,12.0): draw_circle(anchor+messenger*unit,3.5,CREAM)
 	if s.at(A.Council.pos(c,'black'),12.0): draw_circle(anchor+A.Council.pos(c,'black')*unit,4,Color('2b2622'))
 	if c.red.leg!='off' and s.at(A.Council.pos(c,'red'),12.0): draw_circle(anchor+A.Council.pos(c,'red')*unit,4,Color('d55342'))

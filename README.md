@@ -2,11 +2,16 @@
 
 [خطة التطوير وآخر نقطة استكمال | Roadmap](ROADMAP.md) · [نتائج البناء](BUILD_STATUS.md)
 
-**08A · نقطة حفظ قيد الاختبار** | القوافل والتحالف وتموين العش. [90 تحققًا](docs/Test-results-08A-checkpoint.txt). التالي: [مراجعة العرض واختبار النسخة وتصدير Android](AGENTS.md). آخر APK يخص 07G.
+## 08B · رسولة الورقة | The folded leaf
 
+من مخرج العش، لف حول البركة من الشرق وامشِ شمالًا حتى البسكويت. اتجه شمال شرق قليلًا للورقة الخضراء. لو لقيت آثارًا حمراء انتظر رجوع الرسولة. جرّب فتحتين مختلفتين لرؤية أثر القرارين:
 
+1. بفك فارغ، رافق صاحبة الخيط الأبيض. تريّث لو سبقتها، واتبعها غربًا ثم اختم الهدنة عند الحجر. بعد الاتفاق تتناوب القافلتان، وقد ينكسر العهد بالسرقة.
+2. احمل فتاتًا من قرب نقطة البداية، أو سكرًا أو فطرًا. أكّد تمويل الخزان عند الرسولة. ارجع بعد المطر وشاهد الناقلات تأخذ ماء الورقة بدلًا من مزاحمة قافلتك. التمويل يُغلق خيار المرافقة في الفتحة نفسها، ولا يمنع التفاوض العادي مع الحمر.
 
-**فرع التطوير · 07G · Godot 4.4.1**
+Find the white silk just northeast of the biscuit. Follow its bearer to the council stone and seal a truce, or spend one ration with two taps to fund a permanent rain collector. Watch the next red route after rain. The choice belongs to this save slot. [Run and test](docs/RUNBOOK.md).
+
+## رحلات سابقة
 
 تسلّق الساق غرب العش، وراقب حركة الأرجل وانحناء النباتات. جرّب السباحة والعبّارة في المطر، وارجع للضفة بعد الغوص.
 
@@ -50,6 +55,6 @@ Head west from the nest with Sense enabled. Follow the gold trail and decide whe
 
 Open `project.godot` in Godot 4.4.1 stable (GL Compatibility). Choose Arabic or English and a free save slot. Drag left to move and right to turn. Tap the context action to interact; left-handed controls, sound, language and low FX are in the journal. Keyboard: WASD, Shift, E, Q, Space, Z, M, C (stealth underground), F (scout), X (dismiss milestone).
 
-The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.living.preview07g`; it does not import other app IDs. A physical device test is outstanding.
+The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.living.preview08b`; it does not import other app IDs. A physical device test is outstanding.
 
-[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-07G.txt) · [Licenses](LICENSES.md)
+[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-08B.txt) · [Licenses](LICENSES.md)

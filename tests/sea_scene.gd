@@ -58,6 +58,7 @@ func test()->void:
 	tap('pin')
 	tap('hand')
 	tap('quality')
+	tap('quality')
 	check(s.pin.has('sea') and not s.pin.has('field') and s.low_fx and s.lefty,'pin and lower quality in journal')
 	var dest:Vector2=game.ui.size*.5-Vector2(415.2,12)+S.POINTS[5]*2.8
 	touch(8,dest,true)

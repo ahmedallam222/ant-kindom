@@ -111,6 +111,7 @@ uniform vec4 mask_rect = vec4(-50.0, -45.0, 100.0, 90.0);
 uniform vec4 cover_rect = vec4(-55.0, -49.0, 110.0, 98.0);
 uniform vec2 seed_off = vec2(0.0);
 uniform float wetness = 0.0;
+uniform float rain = 0.0;
 uniform bool cheap = false;
 varying vec3 wpos;
 mat2 rot(float a) {
@@ -198,11 +199,29 @@ void fragment() {
 	float damp=wetness*(.48+.52*smoothstep(.14,.79,n2.g+path*.18));
 	col *= 1.0-damp*.27;
 	g *= 1.0-.35*damp;
+	// Hollows fill only after the soil is soaked; rings need live rain.
+	float hollow = smoothstep(.6, .82, n1.g*.6 + n2.b*.4 + path*.14);
+	float pool = smoothstep(.55, 1.0, wetness) * hollow * (1.0 - cover*.85);
+	vec2 rip = vec2(0.0);
+	if(!cheap && rain > 0.0 && pool > .01){
+		for(int k = 0; k < 2; k++){
+			vec2 cp = wpos.xz*3.1 + float(k)*.37;
+			vec2 cell = floor(cp);
+			vec4 h = nz(cell*.137 + float(k)*.5);
+			vec2 off = fract(cp) - .5 - (h.rg - .5)*.5;
+			float age = fract(TIME*.9 + h.b*3.0);
+			float d = length(off);
+			rip += off/(d + 1e-4) * exp(-pow((d - age*.48)*26.0, 2.0)) * (1.0 - age);
+		}
+		rip *= rain*.55;
+	}
+	col = mix(col, col*.42 + vec3(.018, .024, .03), pool*.85);
+	g = mix(g, rip, pool);
 	vec3 nw = normalize(vec3(-g.x, 1.0, -g.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ALBEDO = pow(clamp(col, 0.0, 1.0), vec3(1.61));
-	ROUGHNESS = mix(0.96, 0.8, spk) - opn * 0.08 - damp*.44;
-	SPECULAR = .25+.32*damp;
+	ROUGHNESS = mix(mix(0.96, 0.8, spk) - opn * 0.08 - damp*.44, .04, pool);
+	SPECULAR = mix(.25+.32*damp, .6, pool);
 }
 """
 
@@ -290,6 +309,7 @@ func contact(at:Vector3,rain:bool,low:bool,dt:float)->void:
 		_gnd_mat.set_shader_parameter('wetness',wet)
 		_fol_mat.set_shader_parameter('moisture',wet)
 		set_wind(.72+.68*wet,1.0)
+	_gnd_mat.set_shader_parameter('rain',1.0 if rain else 0.0)
 	if preset!=int(low):
 		preset=int(low)
 		_gnd_mat.set_shader_parameter('cheap',low)

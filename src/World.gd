@@ -13,6 +13,7 @@ const Buddy=preload('res://src/Companion.gd')
 const A=preload('res://src/Atlas.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
+var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
 var muted:=false
 var lefty:=false
 const Brains=preload('res://src/Brains.gd')
@@ -45,7 +46,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -268,7 +269,7 @@ func interact() -> void:
 	if a.begins_with('tc_'):
 		A.Team.act(self,a)
 		return
-	if a.begins_with('cv_'):
+	if a.begins_with('cv_') or a.begins_with('ev_'):
 		A.Council.act(self,a)
 		return
 	if a.begins_with('sf_'):
@@ -476,7 +477,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	A.Storm.step(self)
 	if at(D.LAKE,4): fact('lake_cave')
 	if at(CRYSTAL,4) and den.vent=='open': fact('garden_spores')
-	if at(Vector2(11,16),4.5): fact('water_hint')
+	if at(Vector2(11,16),4.5) and not at(A.Council.POST,3.0): fact('water_hint')
 	if at(WEB,8) and nova=='caught' and not known.has('threads'): fact('threads')
 	if at(STEM,2.8): fact('stem')
 	A.Climb.step(self)
@@ -647,6 +648,7 @@ func restore(d:Dictionary) -> void:
 	velocity=Vector2.ZERO
 	sense=false
 	repair()
+	atlas.council.envoy.arm=0.0
 	atlas.council.arm=0.0 # A restored game must never inherit consent to raid.
 	dirty=false
 

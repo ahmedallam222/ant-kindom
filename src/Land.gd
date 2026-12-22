@@ -131,6 +131,8 @@ func build(seed_number:int) -> void:
 	locations.append_array([W.A.Eco.SITE,W.A.Climb.START,W.A.Climb.FINISH,W.Tunnel.SURF])
 	locations.append_array(W.A.Storm.SITES)
 	locations.append_array([W.A.Council.SPRING,W.A.Council.STONE,W.A.Council.GAP,W.A.Council.BLACK_HOME,W.A.Council.NORTH])
+	# Reserve the wet crossing and the fork for the carriers, including the camera approach.
+	locations.append_array([W.A.Council.POST,Vector2(6,10),Vector2(6,5),Vector2(7,-1),Vector2(9,-8),Vector2(9,-13),Vector2(19,-11),Vector2(16,-13)])
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
 	for part in [web,paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
@@ -499,6 +501,19 @@ void fragment(){
 	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.custom_aabb=AABB(Vector3(-200,-200,-200),Vector3(400,400,400))
 	add_child(mi)
+
+func cinematic(on:bool) -> void:
+	sky.tonemap_mode=Environment.TONE_MAPPER_FILMIC if on else Environment.TONE_MAPPER_LINEAR
+	sky.tonemap_exposure=1.08 if on else 0.91
+	sky.tonemap_white=6.0
+	sky.adjustment_contrast=1.07 if on else 1.02
+	sky.glow_enabled=on
+	sky.glow_intensity=0.42
+	sky.glow_bloom=0.06
+	sky.glow_hdr_threshold=0.92
+	sky.fog_sun_scatter=0.32 if on else 0.14
+	sky.fog_aerial_perspective=0.34 if on else 0.18
+	sun.light_angular_distance=0.9 if on else 0.0
 
 func reflect(s:W,dt:float) -> void:
 	if not s.inside and not s.deep:

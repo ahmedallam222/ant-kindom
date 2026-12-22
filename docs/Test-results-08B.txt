@@ -1,0 +1,2200 @@
+Ant Kingdom: A Living World | 0.8.0-dev.2 | 2026-12-21
+Godot 4.4.1.stable.official.49a5bc7b6, Linux x86_64. Instructions: docs/RUNBOOK.md.
+2036 passing assertions (including nested checks), 0 failing assertions in these selected runs.
+36 headless scripts: 2002 checks. Full 08B run: 1995, then the affected council, border, truce_journey, provisions and legacy suites rerun after delaying dispatch until the envoy is home. Replaced those blocks here, including seven extra border checks. No duplicate rerun totals.
+13 HUD and 20 synthetic touch checks via X11. 1 extra 08A migration: save from 6e5b4e9 after 250 steps of 0.05s following the black convoy, reopened and saved with 08B. 07G legacy uses make_legacy.gd from f6783b7. No personal save included.
+Controlled visuals: 9 council and 8 border PNGs from Main.tscn, 960x540 Mesa llvmpipe, not counted as assertions. No phone tested. Manual angle setup, not raw player footage.
+Earlier failures: old editor import killed (used model-only fixture writer instead), concurrent rendering interrupted (sequential rerun), two ledger/clearance regressions fixed, route retiming broke truce journey (restored timing, moved stone). Touch-only test disables 3D rendering. Logs below keep assertions and renderer identifiers. Environment noise: fontconfig, xkbcommon Compose, input method, vsync.
+
+== run_all (41 PASS)
+PASS | M0 nest pickup
+PASS | M0 cross layer with cargo
+PASS | M0 cargo blocks jaws
+PASS | M0 same ant and cargo on return
+PASS | M0 deposit exactly once
+PASS | T03 climb root without visiting the spider
+PASS | T03 reach lid from alternate route
+PASS | T04 cut credit and outcome
+PASS | T04 cut no repeated credit
+PASS | A04 inscription & sugar after cut
+PASS | T04 lure credit and outcome
+PASS | T04 lure no repeated credit
+PASS | A04 inscription & sugar after lure
+PASS | T04 ignored credit and outcome
+PASS | T04 ignored no repeated credit
+PASS | A04 inscription & sugar after ignored
+PASS | T04 preempt credit and outcome
+PASS | T04 preempt no repeated credit
+PASS | A04 inscription & sugar after preempt
+PASS | T05 no worker takes lid sugar before report
+PASS | T05 one physical delivery unlocks route
+PASS | T17 worker deliveries conserve inventory
+PASS | A02 open drain
+PASS | A02 unattended evacuation
+PASS | A03 share and pick a piece
+PASS | T12 offline seconds 0
+PASS | T12 no duplicate resume 0
+PASS | T14 clock rollback 0
+PASS | T12 offline seconds 28800
+PASS | T12 no duplicate resume 28800
+PASS | T14 clock rollback 28800
+PASS | T12 offline seconds 259200
+PASS | T12 no duplicate resume 259200
+PASS | T14 clock rollback 259200
+PASS | T12 offline seconds 2592000
+PASS | T12 no duplicate resume 2592000
+PASS | T14 clock rollback 2592000
+PASS | A04 drain at west plug
+PASS | T14 first valid revision
+PASS | T14 second valid revision
+PASS | T14 valid previous revision recovered
+TOTAL 41 passed, 0 failed
+
+== test_brains (26 PASS)
+PASS | R1 route high=false has no steep slope
+PASS | R1 low route clear of idle spider and flood footprint
+PASS | R1 route high=true has no steep slope
+PASS | K1 no report: scouts stay near, nothing taken
+PASS | K1 scout reasons visible, no teleporting
+PASS | K2 haul only after learning at nest, inventory conserved
+PASS | K2 haul reasons and nest visits
+PASS | K3 block_scent blocks nest learning
+PASS | K3 learning resumes when unblocked
+PASS | X1 rumor passes to a close worker, not a distant one
+PASS | X2 correction supersedes on contact only
+PASS | D1 stale report corrected by a visiting worker, nothing created
+PASS | D1 corrected workers stop hauling
+PASS | S1 workers discover spider and report it to the nest
+PASS | S1 retreat and high-root path reasons
+PASS | S1 keep distance, deliveries still happen by high root
+PASS | S2 control without danger stays on the low route
+PASS | F1 flooded footprint discovered and avoided
+PASS | F2 drained pond is not a danger
+PASS | O1 cautious ants remember danger longer
+PASS | O2 stale rumor: bold investigates, cautious stays high
+PASS | O3 very old danger forgotten
+PASS | V1 restore reproduces workers and intel
+PASS | V1 restored world evolves identically
+PASS | V2 save with brains state
+PASS | V2 disk round trip keeps memory
+TOTAL 26 passed, 0 failed
+
+== lagoon (28 PASS)
+PASS | Walk continuously beyond the old garden boundary
+PASS | Reach ferry entirely on foot
+PASS | Water stops ordinary walking
+PASS | A09 physically ride moving leaf
+PASS | Save mid-crossing
+PASS | Same arrival and state after disk restore
+PASS | Ferry arrives once
+PASS | Round trip
+PASS | Weight delays ferry, cargo preserved
+PASS | Loaded arrival
+PASS | A09 second route via narrow root
+PASS | Unique pearl claimed
+PASS | Dropped pearl can be retrieved
+PASS | A11 reach east log with cargo
+PASS | A11 open a permanent return route over water
+PASS | Pearl lights shelter exactly once
+PASS | A11 convoy reaches beacon and credits builder
+PASS | Helper physically arrives before convoy reaches refuge
+PASS | A03 + rain: foreign helper reaches the log, takes credit
+PASS | No unseen news in journal
+PASS | Control without shared food: no outside aid
+PASS | Cover shields the moving player
+PASS | A10 frog announces a fixed aim
+PASS | A10 stationary target hit once
+PASS | A10 two misses relocate the ambush
+PASS | A10 lure seed attracts the strike elsewhere
+PASS | Lure spent once without damage
+PASS | Safe long absence: no island discovery granted
+TOTAL 28 passed, 0 failed
+
+== companion (9 PASS)
+PASS | T09 Nova refuses after escaping injured
+PASS | T09 consume food, record aid without stealing credit
+PASS | T09 joins after food without duplicating trust
+PASS | Nova follows observed footprints
+PASS | Companion memory and footsteps survive restore
+PASS | Wait request stops follower in place
+PASS | Long-distance calls cannot summon her
+PASS | Nova warns and stops near frog
+PASS | Rescue remains a distinct memory
+TOTAL 9 passed, 0 failed
+
+== depths (54 PASS)
+PASS | Nest to shaft preserves physical cargo
+PASS | Walk south route without teleports
+PASS | Reach east gate on foot with load
+PASS | Arrive on north lagoon shore with same load
+PASS | Second entrance via lagoon
+PASS | West leads to crystal arch
+PASS | Crystal entrance works both ways
+PASS | Complete multi-layer return
+PASS | Single deposit after multi-layer travel
+PASS | Ridge blocks walking
+PASS | Amber wall blocks chamber
+PASS | A13 echo reveals fault and bite cooldown prevents double action
+PASS | A13 independent excavation
+PASS | A13 physical chamber and evidence
+PASS | A15 link witness or remains to prior surface discovery
+PASS | A14 light and scent alone do not attract blind hunter
+PASS | Creeping stays quiet
+PASS | Normal footsteps trigger listening
+PASS | Predator locks onto vibration rather than hidden player
+PASS | A14 rolling seed redirects the hunter
+PASS | A14 miss recorded with no remote damage
+PASS | Strike has visible windup before damage
+PASS | One strike causes one injury
+PASS | Recovery leaves unique cargo on cave floor
+PASS | Surface cannot pick up underground pearl
+PASS | Recover unique cargo on original layer
+PASS | Mourning nurse cannot pass a broken root
+PASS | A15 nurse crosses repaired root and opens nursery independently
+PASS | A15 distant help cannot reveal hidden facts
+PASS | Correct helper gets credit when player revisits
+PASS | Harvest transfers one real crop
+PASS | A16 open air grows faster when dry
+PASS | A16 sealed vent grows faster in rain
+PASS | Fungus changes home stock and restores health once
+PASS | Commit mid-chase
+PASS | Restore exact chase outcome, journal and pin
+PASS | T13 partition and save equality for 37 wall seconds
+PASS | T12 repeat resume, health and discovery 37
+PASS | T13 partition and save equality for 300 wall seconds
+PASS | T12 repeat resume, health and discovery 300
+PASS | T13 partition and save equality for 28800 wall seconds
+PASS | T12 repeat resume, health and discovery 28800
+PASS | T13 partition and save equality for 259200 wall seconds
+PASS | T12 repeat resume, health and discovery 259200
+PASS | T13 partition and save equality for 2592000 wall seconds
+PASS | T12 repeat resume, health and discovery 2592000
+PASS | 30-day recap and continued worker simulation beyond first 180 s
+PASS | Live play starts a new absence origin
+PASS | No supply route before a witnessed delivery
+PASS | First fungus shipment is in transit, not yet deposited
+PASS | One shipment after restoring mid-trip
+PASS | Full store holds physical cargo
+PASS | Storage space releases one delivery
+PASS | Empty farm creates no food
+TOTAL 54 passed, 0 failed
+
+== scene (15 PASS)
+PASS | Actual title loaded
+PASS | Select empty slot via touch
+PASS | T02 simultaneous walk, bite and sense
+PASS | Reach nest exit on foot
+PASS | Exit to garden and release stick
+PASS | Pause with no held inputs
+PASS | Low FX reduces shadow cost
+PASS | Mute via journal
+PASS | Restore same garden after returning to title
+PASS | Real scene transition hides both original layers
+PASS | Creep toggles via HUD
+PASS | Journal selects left-handed layout and cave marker
+PASS | Interaction button moved to left
+PASS | Movement is on the right in left-handed mode
+PASS | Reopen cave with hand, marker and stealth intact
+
+== house_test (129 PASS)
+PASS | make() deterministic and saves as plain Variant
+PASS | spot and words h_carpet
+PASS | spot and words h_fold
+PASS | spot and words h_thread
+PASS | spot and words h_pulse
+PASS | spot and words h_freed
+PASS | spot and words h_crowd
+PASS | spot and words h_trade
+PASS | spot and words h_vent
+PASS | spot and words h_fan
+PASS | spot and words h_white
+PASS | spot and words h_prints
+PASS | spot and words h_hive
+PASS | spot and words h_pass
+PASS | required story keys
+PASS | label fits h_tug
+PASS | label fits h_crumb
+PASS | label fits h_pave
+PASS | label fits h_line
+PASS | label fits h_chip
+PASS | label fits h_cover
+PASS | label fits h_mark
+PASS | label fits h_wedge
+PASS | label fits h_flag
+PASS | prefix h_tug
+PASS | prefix h_crumb
+PASS | prefix h_pave
+PASS | prefix h_line
+PASS | prefix h_chip
+PASS | prefix h_cover
+PASS | prefix h_mark
+PASS | prefix h_wedge
+PASS | prefix h_flag
+PASS | prefix h_carpet
+PASS | prefix h_fold
+PASS | prefix h_thread
+PASS | prefix h_pulse
+PASS | prefix h_freed
+PASS | prefix h_crowd
+PASS | prefix h_trade
+PASS | prefix h_vent
+PASS | prefix h_fan
+PASS | prefix h_white
+PASS | prefix h_prints
+PASS | prefix h_hive
+PASS | prefix h_pass
+PASS | prefix h_tied
+PASS | prefix h_took
+PASS | prefix h_layer
+PASS | prefix h_covered
+PASS | prefix h_swap_ok
+PASS | prefix h_swap_bad
+PASS | prefix h_nip
+PASS | prefix h_flagged
+PASS | prefix h_hit
+PASS | prefix h_lost
+PASS | h_white gives junkyard clue via east
+PASS | exit reachable (0.0, 14.0)
+PASS | clear 2.8 around exit (0.0, 14.0)
+PASS | exit reachable (-21.0, 0.0)
+PASS | clear 2.8 around exit (-21.0, 0.0)
+PASS | exit reachable (21.0, 0.0)
+PASS | clear 2.8 around exit (21.0, 0.0)
+PASS | reach KNOT
+PASS | reach crumb0
+PASS | reach crumb1
+PASS | reach crumb2
+PASS | reach honey edge
+PASS | reach slits
+PASS | reach paper
+PASS | reach white
+PASS | reach wedge
+PASS | reach flag
+PASS | reach hive
+PASS | reach prints
+PASS | reach fan
+PASS | hive reachable with no wedge via east strip (no softlock)
+PASS | flap blocks lane before wedge
+PASS | wedge opens lane
+PASS | vacuum in the open hurts 30
+PASS | roll dodges vacuum
+PASS | fold shelters from vacuum and suction
+PASS | faint drops cargo, safe return, hp 100
+PASS | away: world moves, no hurt or discovery
+PASS | cross carpet during calm window
+PASS | vacuum cycles, shifts crumbs, leaves strip
+PASS | tug offered at knot
+PASS | thread tied
+PASS | thread jams vacuum
+PASS | jammed vacuum has no suction
+PASS | vacuum resumes after jam
+PASS | line offered at honey with spare thread
+PASS | line route frees beetle
+PASS | crumb heap
+PASS | carry crumb
+PASS | pave offered
+PASS | first layer
+PASS | second layer frees beetle
+PASS | beetle walks home, shoves stopper
+PASS | side vent discovered
+PASS | honey is sticky
+PASS | crowd frees it later without credit
+PASS | hardened honey offers chip
+PASS | chip route
+PASS | hard honey is solid
+PASS | needs patience
+PASS | watching reveals trade
+PASS | mark offered after secret
+PASS | shared biscuit gives trade
+PASS | moving does not count as watching
+PASS | paper offered
+PASS | paper over side vent speeds discovery
+PASS | no relationship gives dispute
+PASS | guards nip in dispute
+PASS | avoid guards by keeping distance
+PASS | fan cycles by itself
+PASS | blades hurt and throw back
+PASS | stalled fan is safe to cross
+PASS | roll through blades
+PASS | fan inflow pulls toward blades
+PASS | no discovery while away
+PASS | discover white land
+PASS | prints lead to hive
+PASS | lane blocked, wedge offered
+PASS | wedge secures path
+PASS | flag offered behind fan
+PASS | flag secures path too
+PASS | save roundtrip continues identically
+PASS | every runtime notice has words
+
+== yard_test (67 PASS)
+PASS | exits clear within 2.8, can at node 0
+PASS | exits clear within 2.8, can at node 1
+PASS | exits clear within 2.8, can at node 2
+PASS | can is solid, walking into it slides
+PASS | A19 cross under gear at rest
+PASS | A19 under-gear fact
+PASS | turning gear blocks passage
+PASS | gear turn crushes and flings player out
+PASS | tooth offers y_lift
+PASS | lift tooth opens hatch
+PASS | roach gift offered
+PASS | resin from roach grease
+PASS | hatch passage works
+PASS | lever offers y_stall
+PASS | sabotage: grudge, rerouted roaches, gear stopped
+PASS | repair offered after sabotage
+PASS | repair resumes gear but gives no gift
+PASS | market observe
+PASS | market demand revealed
+PASS | trade offered with cargo
+PASS | A20 matching cargo buys resin
+PASS | mismatching cargo is half a price
+PASS | second offer completes resin
+PASS | pluck fibers at three snags without cargo
+PASS | fibers trade offered
+PASS | resin from fibers with no cargo
+PASS | plucked snag empty, regrows later
+PASS | snag regrows
+PASS | A20 tailing the trader to the resin source gives resin
+PASS | source can be found alone
+PASS | alone: source known, no permit yet
+PASS | flood moves market to dry site (away)
+PASS | stale report at old site
+PASS | thread offers warning
+PASS | A17 warn residents
+PASS | empty can lifts after warning
+PASS | can set at second node
+PASS | residents return
+PASS | enter can
+PASS | grip offered while shaking
+PASS | gripped rider keeps health and travels
+PASS | rider moves with can
+PASS | save mid-lift
+PASS | save roundtrip mid-lift identical after landing
+PASS | exit remains after landing
+PASS | leave can onto ground outside it
+PASS | ungripped rider jolted
+PASS | ride fact after arrival
+PASS | can landing squashes bystander and flings
+PASS | unwarned residents are carried
+PASS | survivors recover and fact recorded
+PASS | A18 hot light burns
+PASS | shade cover cools spot 0
+PASS | moving cover heats the other lane
+PASS | night extinguishes hot spots
+PASS | faint: drop cargo, safe spawn, hp 100
+PASS | A18 follow fly shadow reveals sun
+PASS | paper barrier solid
+PASS | cut opens corridor
+PASS | cover post
+PASS | east doorway reaches glass core without cutting
+PASS | away: no facts, hurt or movement
+PASS | away: yard keeps living
+PASS | away drops stale rider flag
+PASS | every interaction point reachable on foot
+PASS | all text keys exist []
+PASS | labels fit 7 chars and keys prefixed (5)
+TOTAL passed=67 failed=0
+
+== street_test (123 PASS)
+PASS | make() defaults
+PASS | spot has text st_pave
+PASS | spot has text st_wheel
+PASS | spot has text st_bell
+PASS | spot has text st_bird
+PASS | spot has text st_tree
+PASS | spot has text st_neon
+PASS | spot has text st_sky
+PASS | spot has text st_garden
+PASS | spot has text st_old
+PASS | spot has text st_gap
+PASS | spot has text st_east
+PASS | spot has text st_west
+PASS | spot has text st_damp
+PASS | every key used by Street has text []
+PASS | words well formed, action labels <=7 []
+PASS | both exits stay clear within 2.8
+PASS | wheel contact patch blocks
+PASS | tree trunk blocks
+PASS | curb and bounds clamp
+PASS | restaurant wall blocks
+PASS | wall corner slides
+PASS | walking across wide pavement never gets stuck
+PASS | A21 caravan waits for shade and is noticed
+PASS | A21 action st_leaf got st_leaf
+PASS | A21 take leaf
+PASS | leaf can be thrown away without dropping an item
+PASS | A21 action st_shade got st_shade
+PASS | A21 leaf shade placed, covered
+PASS | A21 leaf route founds first chamber near tree
+PASS | A21 action st_line got st_line
+PASS | A21 curb line route founds chamber under the curb, no away facts
+PASS | A21 scout decides unaided and asks for support
+PASS | A21 unaided colony still founded while away
+PASS | away: passes accrue but no ending, hurt or discovery
+PASS | back live: waiting ending is granted, no softlock
+PASS | A22 bird warns at exposed ant
+PASS | A22 standing in the open is hit once
+PASS | A22 avoid: slip under the bike
+PASS | A22 avoid: dodge aimed strike by moving
+PASS | roll flag set
+PASS | A22 column in open loses one ant, player safe
+PASS | A22 chain lane protects column
+PASS | A22 action st_lead got st_lead
+PASS | A22 lead column under the bike
+PASS | A22 action st_ring got st_ring
+PASS | A22 bell during warning aborts the stoop
+PASS | A22 bird stays away after ringing
+PASS | A22 action st_ring got st_ring
+PASS | A22 action st_ring got st_ring
+PASS | A22 third ring rolls bike, groove becomes path
+PASS | A22 action st_ring got st_ring
+PASS | A22 bird habituates to repeated ringing
+PASS | A23 action st_settle got st_settle
+PASS | A23 action st_greet got st_greet
+PASS | A23 warm kin scent exchange
+PASS | A23 action st_settle got st_settle
+PASS | A23 action st_greet got st_greet
+PASS | A23 cold history: patrol is wary
+PASS | A23 action st_crumb got st_crumb
+PASS | A23 action st_gift got st_gift
+PASS | A23 gift wins them over
+PASS | A23 action st_brood got st_brood
+PASS | carry brood
+PASS | brood can be returned
+PASS | A24 unlinked columns meet in standoff
+PASS | A24 action st_link got st_link
+PASS | one station is not a network
+PASS | A24 action st_link got st_link
+PASS | A24 both stations linked
+PASS | A24 columns of both groups cross
+PASS | A24 rain cuts the direct road
+PASS | A24 action st_link got st_link
+PASS | A24 refuge link keeps traffic alive in rain
+PASS | hint: white land
+PASS | hint: air path
+PASS | hint: house trade
+PASS | hint: resin
+PASS | hint: fungus
+PASS | hint: link refuge
+PASS | E1 action st_link got st_link
+PASS | E1 action st_link got st_link
+PASS | ENDING shared: both stations, two groups cross, house trade seen
+PASS | E1b action st_link got st_link
+PASS | E1b action st_link got st_link
+PASS | shared needs h_trade
+PASS | shared arrives once h_trade known
+PASS | E2 action st_feed got st_feed
+PASS | refuge: feed alone is not enough
+PASS | E2 action st_link got st_link
+PASS | ENDING refuge: fungus delivered, damp root linked
+PASS | E3 action st_line got st_line
+PASS | E3 action st_seal got st_seal
+PASS | E3 action st_gift got st_gift
+PASS | E3 action st_brood got st_brood
+PASS | E3 action st_tuck got st_tuck
+PASS | secret without h_pass waits
+PASS | ENDING secret: resin seal, curb line, brood moved to neutral shelter
+PASS | E3 action st_line got st_line
+PASS | seal reachable at the line mouth
+PASS | E3 action st_line got st_line
+PASS | E3 action st_seal got st_seal
+PASS | seal without resin tells what is missing
+PASS | R action st_link got st_link
+PASS | R action st_link got st_link
+PASS | R action st_feed got st_feed
+PASS | R action st_link got st_link
+PASS | all three endings reachable in one world: ["secret", "shared", "refuge"]
+PASS | endings do not repeat by themselves
+PASS | replay: goals reset, world kept
+PASS | replay: ending can be earned again
+PASS | death: drop cargo, safe spawn, hp 100
+PASS | S action st_leaf got st_leaf
+PASS | S action st_shade got st_shade
+PASS | S action st_ring got st_ring
+PASS | S action st_link got st_link
+PASS | street save commits
+PASS | street restored from disk
+PASS | identical snapshot after restore
+PASS | identical continuation after restore
+PASS | view geometry node budget 183
+PASS | view syncs in zone 6 with all states
+PASS | view hides outside zone 6
+TOTAL 123 passed, 0 failed
+
+== atlas_world (89 PASS)
+PASS | defaults: zone 0 and fresh atlas/house/yard/street
+PASS | SAVE_FIELDS has zone
+PASS | SAVE_FIELDS has atlas
+PASS | SAVE_FIELDS has house
+PASS | SAVE_FIELDS has yard
+PASS | SAVE_FIELDS has street
+PASS | snapshot/restore identical
+PASS | snapshot is a deep copy
+PASS | restore of a snapshot without atlas fields fills defaults
+PASS | garden gate action to_house
+PASS | to_house: zone 2, cargo kept, arrival point
+PASS | atlas remembers visit and trip
+PASS | house south exit action
+PASS | house -> garden keeps cargo
+PASS | every gate in every region leads to the right layer with cargo intact
+PASS | cave pipe gate beats cave actions
+PASS | cave -> house leaves deep layer
+PASS | bell outside
+PASS | bell rings once, fact granted
+PASS | brood/leaf cannot leave the street
+PASS | discard clears cargo in place
+PASS | garden: st_discard only at a gate
+PASS | garden discard does not crash or travel
+PASS | garden spider and trail never touch a room
+PASS | garden facts are not granted by room coordinates
+PASS | chomp in a room does not bite garden things
+PASS | garden actions invisible in a room
+PASS | companion prompt hidden in a room even at the same coordinates
+PASS | companion prompt back in the garden
+PASS | follower waits when the ant is in another region
+PASS | no worker highlighting inside a room
+PASS | zone 0 seed visible in the garden
+PASS | same coordinates in a room do not offer the garden seed
+PASS | room: drop with cargo
+PASS | drop in room tags the item with its zone
+PASS | room item can be picked up again
+PASS | room item invisible from another room
+PASS | pickup removes exactly one item
+PASS | item without zone key counts as zone 0
+PASS | garden drop near a gate lands clear of it
+PASS | item dropped by a gate can be picked up
+PASS | room drop near a gate lands clear of it
+PASS | room walking uses the room collision and box
+PASS | room box clamps the ant
+PASS | street box
+PASS | schema 3 commit
+PASS | schema 3 round trip
+PASS | restored world identical
+PASS | schema 1 save migrates
+PASS | schema 1: zone 0, fresh rooms, items zone 0
+PASS | schema 1: items preserved (8)
+PASS | schema 1: rewritten as schema 3
+PASS | schema 2 save migrates
+PASS | schema 2: zone 0, fresh rooms, items zone 0
+PASS | schema 2: items preserved (8)
+PASS | schema 2: rewritten as schema 3
+PASS | zone with deep layer is refused
+PASS | unknown zone refused
+PASS | riding the can outside the yard refused
+PASS | schema 3 missing a field refused
+PASS | missing room keys are filled, not fatal
+PASS | restore repairs layer flags and position
+PASS | visited room keeps running, unvisited room stays frozen
+PASS | live=false keeps the bird on its perch
+PASS | absence: no damage, cargo kept, dismounted
+PASS | absence: resumes in the same room, in free space
+PASS | absence: grace after resuming in a room
+PASS | absence: visited rooms advanced
+PASS | absence: not under a landing can, no facts granted
+PASS | one absence == any partition, rooms included
+PASS | short absence leaves the ant where she stood
+PASS | absence in the nest unaffected
+PASS | absence in the garden still shelters at home
+PASS | long absence in zone 2 wakes at the safe spot
+PASS | long absence in zone 5 wakes at the safe spot
+PASS | long absence in zone 6 wakes at the safe spot
+PASS | house faint: safe spot, hp restored, cargo becomes an item in the house
+PASS | safety net: zero hp in a room faints cleanly
+PASS | yard faint while riding drops the cargo beside the can
+PASS | garden hazards unchanged
+PASS | soak: 60 s of random play in garden and every room stays finite and alive
+PASS | save while crossing into the cave
+PASS | cave state restores identical
+PASS | tour passes every gate: ["to_house", "to_deep", "to_house", "to_yard", "to_street", "to_lake"]
+PASS | tour ends at the lake with cargo and health untouched
+PASS | atlas remembers each region
+PASS | absence in the cave with rooms visited keeps the ant in the cave
+PASS | cave play after absence is safe during grace
+PASS | 30-day absence with all rooms completes (1757 ms)
+TOTAL 89 passed, 0 failed
+
+== campaign (499 PASS)
+PASS | SAVE_FIELDS has zone
+PASS | SAVE_FIELDS has atlas
+PASS | SAVE_FIELDS has house
+PASS | SAVE_FIELDS has yard
+PASS | SAVE_FIELDS has street
+PASS | new world starts on zone 0
+PASS | new world carries untouched module state
+PASS | every starting item has a zone
+PASS | gate data holds exactly the 12 directed edges under test (12)
+PASS | area() is 0 inside the nest, layer() names the field
+PASS | 1 to_house -> 2: gate data points at the expected area
+PASS | 1 to_house -> 2: just outside the radius the portal is silent
+PASS | 1 to_house -> 2: portal offered at the gate
+PASS | 1 to_house -> 2: area after the portal
+PASS | 1 to_house -> 2: deep and zone flags
+PASS | 1 to_house -> 2: arrival point from the gate table
+PASS | 1 to_house -> 2: the very same cargo, no item created or lost
+PASS | 1 to_house -> 2: arrival notice and visited area
+PASS | 1 to_house -> 2: travel log records from 1
+PASS | 1 to_house -> 2: arrival is a legal standing spot
+PASS | 1 to_house -> 2: arrival is outside every exit volume
+PASS | 1 to_house -> 2: a gate leads back
+PASS | 1 to_house -> 2: return gate is just beyond the arrival point (2.4)
+PASS | 1 to_house -> 2: first tick keeps position, layer and cargo
+PASS | 1 to_house -> 2: return portal offered (to_garden)
+PASS | 1 to_house -> 2: returns to the original layer
+PASS | 1 to_house -> 2: round trip lands beside the original gate with the cargo
+PASS | 1 to_yard -> 5: gate data points at the expected area
+PASS | 1 to_yard -> 5: just outside the radius the portal is silent
+PASS | 1 to_yard -> 5: portal offered at the gate
+PASS | 1 to_yard -> 5: area after the portal
+PASS | 1 to_yard -> 5: deep and zone flags
+PASS | 1 to_yard -> 5: arrival point from the gate table
+PASS | 1 to_yard -> 5: the very same cargo, no item created or lost
+PASS | 1 to_yard -> 5: arrival notice and visited area
+PASS | 1 to_yard -> 5: travel log records from 1
+PASS | 1 to_yard -> 5: arrival is a legal standing spot
+PASS | 1 to_yard -> 5: arrival is outside every exit volume
+PASS | 1 to_yard -> 5: a gate leads back
+PASS | 1 to_yard -> 5: return gate is just beyond the arrival point (2.4)
+PASS | 1 to_yard -> 5: first tick keeps position, layer and cargo
+PASS | 1 to_yard -> 5: return portal offered (to_garden)
+PASS | 1 to_yard -> 5: returns to the original layer
+PASS | 1 to_yard -> 5: round trip lands beside the original gate with the cargo
+PASS | 1 to_street -> 6: gate data points at the expected area
+PASS | 1 to_street -> 6: just outside the radius the portal is silent
+PASS | 1 to_street -> 6: portal offered at the gate
+PASS | 1 to_street -> 6: area after the portal
+PASS | 1 to_street -> 6: deep and zone flags
+PASS | 1 to_street -> 6: arrival point from the gate table
+PASS | 1 to_street -> 6: the very same cargo, no item created or lost
+PASS | 1 to_street -> 6: arrival notice and visited area
+PASS | 1 to_street -> 6: travel log records from 3
+PASS | 1 to_street -> 6: arrival is a legal standing spot
+PASS | 1 to_street -> 6: arrival is outside every exit volume
+PASS | 1 to_street -> 6: a gate leads back
+PASS | 1 to_street -> 6: return gate is just beyond the arrival point (2.4)
+PASS | 1 to_street -> 6: first tick keeps position, layer and cargo
+PASS | 1 to_street -> 6: return portal offered (to_lake)
+PASS | 1 to_street -> 6: returns to the original layer
+PASS | 1 to_street -> 6: round trip lands beside the original gate with the cargo
+PASS | 2 to_garden -> 1: gate data points at the expected area
+PASS | 2 to_garden -> 1: just outside the radius the portal is silent
+PASS | 2 to_garden -> 1: portal offered at the gate
+PASS | 2 to_garden -> 1: area after the portal
+PASS | 2 to_garden -> 1: deep and zone flags
+PASS | 2 to_garden -> 1: arrival point from the gate table
+PASS | 2 to_garden -> 1: the very same cargo, no item created or lost
+PASS | 2 to_garden -> 1: arrival notice and visited area
+PASS | 2 to_garden -> 1: travel log records from 2
+PASS | 2 to_garden -> 1: arrival is a legal standing spot
+PASS | 2 to_garden -> 1: arrival is outside every exit volume
+PASS | 2 to_garden -> 1: a gate leads back
+PASS | 2 to_garden -> 1: return gate is just beyond the arrival point (2.35)
+PASS | 2 to_garden -> 1: first tick keeps position, layer and cargo
+PASS | 2 to_garden -> 1: return portal offered (to_house)
+PASS | 2 to_garden -> 1: returns to the original layer
+PASS | 2 to_garden -> 1: round trip lands beside the original gate with the cargo
+PASS | 2 to_deep -> 4: gate data points at the expected area
+PASS | 2 to_deep -> 4: just outside the radius the portal is silent
+PASS | 2 to_deep -> 4: portal offered at the gate
+PASS | 2 to_deep -> 4: area after the portal
+PASS | 2 to_deep -> 4: deep and zone flags
+PASS | 2 to_deep -> 4: arrival point from the gate table
+PASS | 2 to_deep -> 4: the very same cargo, no item created or lost
+PASS | 2 to_deep -> 4: arrival notice and visited area
+PASS | 2 to_deep -> 4: travel log records from 2
+PASS | 2 to_deep -> 4: arrival is a legal standing spot
+PASS | 2 to_deep -> 4: arrival is outside every exit volume
+PASS | 2 to_deep -> 4: a gate leads back
+PASS | 2 to_deep -> 4: return gate is just beyond the arrival point (2.3)
+PASS | 2 to_deep -> 4: first tick keeps position, layer and cargo
+PASS | 2 to_deep -> 4: return portal offered (to_house)
+PASS | 2 to_deep -> 4: returns to the original layer
+PASS | 2 to_deep -> 4: round trip lands beside the original gate with the cargo
+PASS | 2 to_yard -> 5: gate data points at the expected area
+PASS | 2 to_yard -> 5: just outside the radius the portal is silent
+PASS | 2 to_yard -> 5: portal offered at the gate
+PASS | 2 to_yard -> 5: area after the portal
+PASS | 2 to_yard -> 5: deep and zone flags
+PASS | 2 to_yard -> 5: arrival point from the gate table
+PASS | 2 to_yard -> 5: the very same cargo, no item created or lost
+PASS | 2 to_yard -> 5: arrival notice and visited area
+PASS | 2 to_yard -> 5: travel log records from 2
+PASS | 2 to_yard -> 5: arrival is a legal standing spot
+PASS | 2 to_yard -> 5: arrival is outside every exit volume
+PASS | 2 to_yard -> 5: a gate leads back
+PASS | 2 to_yard -> 5: return gate is just beyond the arrival point (2.55)
+PASS | 2 to_yard -> 5: first tick keeps position, layer and cargo
+PASS | 2 to_yard -> 5: return portal offered (to_house)
+PASS | 2 to_yard -> 5: returns to the original layer
+PASS | 2 to_yard -> 5: round trip lands beside the original gate with the cargo
+PASS | 4 to_house -> 2: gate data points at the expected area
+PASS | 4 to_house -> 2: just outside the radius the portal is silent
+PASS | 4 to_house -> 2: portal offered at the gate
+PASS | 4 to_house -> 2: area after the portal
+PASS | 4 to_house -> 2: deep and zone flags
+PASS | 4 to_house -> 2: arrival point from the gate table
+PASS | 4 to_house -> 2: the very same cargo, no item created or lost
+PASS | 4 to_house -> 2: arrival notice and visited area
+PASS | 4 to_house -> 2: travel log records from 4
+PASS | 4 to_house -> 2: arrival is a legal standing spot
+PASS | 4 to_house -> 2: arrival is outside every exit volume
+PASS | 4 to_house -> 2: a gate leads back
+PASS | 4 to_house -> 2: return gate is just beyond the arrival point (2.55)
+PASS | 4 to_house -> 2: first tick keeps position, layer and cargo
+PASS | 4 to_house -> 2: return portal offered (to_deep)
+PASS | 4 to_house -> 2: returns to the original layer
+PASS | 4 to_house -> 2: round trip lands beside the original gate with the cargo
+PASS | 5 to_garden -> 1: gate data points at the expected area
+PASS | 5 to_garden -> 1: just outside the radius the portal is silent
+PASS | 5 to_garden -> 1: portal offered at the gate
+PASS | 5 to_garden -> 1: area after the portal
+PASS | 5 to_garden -> 1: deep and zone flags
+PASS | 5 to_garden -> 1: arrival point from the gate table
+PASS | 5 to_garden -> 1: the very same cargo, no item created or lost
+PASS | 5 to_garden -> 1: arrival notice and visited area
+PASS | 5 to_garden -> 1: travel log records from 5
+PASS | 5 to_garden -> 1: arrival is a legal standing spot
+PASS | 5 to_garden -> 1: arrival is outside every exit volume
+PASS | 5 to_garden -> 1: a gate leads back
+PASS | 5 to_garden -> 1: return gate is just beyond the arrival point (2.45)
+PASS | 5 to_garden -> 1: first tick keeps position, layer and cargo
+PASS | 5 to_garden -> 1: return portal offered (to_yard)
+PASS | 5 to_garden -> 1: returns to the original layer
+PASS | 5 to_garden -> 1: round trip lands beside the original gate with the cargo
+PASS | 5 to_house -> 2: gate data points at the expected area
+PASS | 5 to_house -> 2: just outside the radius the portal is silent
+PASS | 5 to_house -> 2: portal offered at the gate
+PASS | 5 to_house -> 2: area after the portal
+PASS | 5 to_house -> 2: deep and zone flags
+PASS | 5 to_house -> 2: arrival point from the gate table
+PASS | 5 to_house -> 2: the very same cargo, no item created or lost
+PASS | 5 to_house -> 2: arrival notice and visited area
+PASS | 5 to_house -> 2: travel log records from 5
+PASS | 5 to_house -> 2: arrival is a legal standing spot
+PASS | 5 to_house -> 2: arrival is outside every exit volume
+PASS | 5 to_house -> 2: a gate leads back
+PASS | 5 to_house -> 2: return gate is just beyond the arrival point (2.35)
+PASS | 5 to_house -> 2: first tick keeps position, layer and cargo
+PASS | 5 to_house -> 2: return portal offered (to_yard)
+PASS | 5 to_house -> 2: returns to the original layer
+PASS | 5 to_house -> 2: round trip lands beside the original gate with the cargo
+PASS | 5 to_street -> 6: gate data points at the expected area
+PASS | 5 to_street -> 6: just outside the radius the portal is silent
+PASS | 5 to_street -> 6: portal offered at the gate
+PASS | 5 to_street -> 6: area after the portal
+PASS | 5 to_street -> 6: deep and zone flags
+PASS | 5 to_street -> 6: arrival point from the gate table
+PASS | 5 to_street -> 6: the very same cargo, no item created or lost
+PASS | 5 to_street -> 6: arrival notice and visited area
+PASS | 5 to_street -> 6: travel log records from 5
+PASS | 5 to_street -> 6: arrival is a legal standing spot
+PASS | 5 to_street -> 6: arrival is outside every exit volume
+PASS | 5 to_street -> 6: a gate leads back
+PASS | 5 to_street -> 6: return gate is just beyond the arrival point (2.55)
+PASS | 5 to_street -> 6: first tick keeps position, layer and cargo
+PASS | 5 to_street -> 6: return portal offered (to_yard)
+PASS | 5 to_street -> 6: returns to the original layer
+PASS | 5 to_street -> 6: round trip lands beside the original gate with the cargo
+PASS | 6 to_lake -> 3: gate data points at the expected area
+PASS | 6 to_lake -> 3: just outside the radius the portal is silent
+PASS | 6 to_lake -> 3: portal offered at the gate
+PASS | 6 to_lake -> 3: area after the portal
+PASS | 6 to_lake -> 3: deep and zone flags
+PASS | 6 to_lake -> 3: arrival point from the gate table
+PASS | 6 to_lake -> 3: the very same cargo, no item created or lost
+PASS | 6 to_lake -> 3: arrival notice and visited area
+PASS | 6 to_lake -> 3: travel log records from 6
+PASS | 6 to_lake -> 3: arrival is a legal standing spot
+PASS | 6 to_lake -> 3: arrival is outside every exit volume
+PASS | 6 to_lake -> 3: a gate leads back
+PASS | 6 to_lake -> 3: return gate is just beyond the arrival point (2.5)
+PASS | 6 to_lake -> 3: first tick keeps position, layer and cargo
+PASS | 6 to_lake -> 3: return portal offered (to_street)
+PASS | 6 to_lake -> 3: returns to the original layer
+PASS | 6 to_lake -> 3: round trip lands beside the original gate with the cargo
+PASS | 6 to_yard -> 5: gate data points at the expected area
+PASS | 6 to_yard -> 5: just outside the radius the portal is silent
+PASS | 6 to_yard -> 5: portal offered at the gate
+PASS | 6 to_yard -> 5: area after the portal
+PASS | 6 to_yard -> 5: deep and zone flags
+PASS | 6 to_yard -> 5: arrival point from the gate table
+PASS | 6 to_yard -> 5: the very same cargo, no item created or lost
+PASS | 6 to_yard -> 5: arrival notice and visited area
+PASS | 6 to_yard -> 5: travel log records from 6
+PASS | 6 to_yard -> 5: arrival is a legal standing spot
+PASS | 6 to_yard -> 5: arrival is outside every exit volume
+PASS | 6 to_yard -> 5: a gate leads back
+PASS | 6 to_yard -> 5: return gate is just beyond the arrival point (2.35)
+PASS | 6 to_yard -> 5: first tick keeps position, layer and cargo
+PASS | 6 to_yard -> 5: return portal offered (to_street)
+PASS | 6 to_yard -> 5: returns to the original layer
+PASS | 6 to_yard -> 5: round trip lands beside the original gate with the cargo
+PASS | walking into a gate area never travels by itself; only interact does
+PASS | travel log is capped at 36 entries
+PASS | yard: the can mouth is offered
+PASS | yard: riding the can
+PASS | portals are closed while riding the can
+PASS | riding offers only the way down
+PASS | zone 2: walking south from the arrival point reaches the to_garden exit on foot
+PASS | zone 2: interact at the walked-to exit leaves the room
+PASS | zone 5: walking south from the arrival point reaches the to_garden exit on foot
+PASS | zone 5: interact at the walked-to exit leaves the room
+PASS | zone 6: walking south from the arrival point reaches the to_lake exit on foot
+PASS | zone 6: interact at the walked-to exit leaves the room
+PASS | cave: walking west from the arrival reaches the lamp pipe
+PASS | cave: pipe leads back to the house
+PASS | channel valve needs free jaws
+PASS | channel valve offered with free jaws
+PASS | valve sounds once
+PASS | a second valve use is not offered
+PASS | garden bell offered at the lake shore
+PASS | bell rings once
+PASS | a second bell use is not offered
+PASS | garden crumb offered
+PASS | crumb picked up for real
+PASS | chain hop 0 to_house
+PASS | chain: crumb still the same single cargo after to_house
+PASS | chain hop 1 to_deep
+PASS | chain: crumb still the same single cargo after to_deep
+PASS | chain hop 2 to_house
+PASS | chain: crumb still the same single cargo after to_house
+PASS | chain hop 3 to_yard
+PASS | chain: crumb still the same single cargo after to_yard
+PASS | chain hop 4 to_garden
+PASS | chain: crumb still the same single cargo after to_garden
+PASS | chain hop 5 to_street
+PASS | chain: crumb still the same single cargo after to_street
+PASS | chain: save and restore in the street keeps the cargo
+PASS | chain hop 6 to_yard
+PASS | chain: crumb still the same single cargo after to_yard
+PASS | chain hop 7 to_street
+PASS | chain: crumb still the same single cargo after to_street
+PASS | chain hop 8 to_lake
+PASS | chain: crumb still the same single cargo after to_lake
+PASS | chain: all six areas visited, ended on the lake shore
+PASS | chain: log first and last hop
+PASS | seeing all six areas earns the traveller award on a live tick
+PASS | nest door offers enter (got enter)
+PASS | enter the nest from the garden
+PASS | store offers deliver (got deliver)
+PASS | the crumb is deposited exactly once after nine portals
+PASS | garden seed offered
+PASS | second chain: a seed survives yard, house, garden, street and lake
+PASS | leaf offers st_leaf (got st_leaf)
+PASS | leaf at to_yard must be discarded first
+PASS | leaf is discarded at to_yard and the ant stays in the street
+PASS | leaf again offers st_leaf (got st_leaf)
+PASS | leaf at to_lake must be discarded first
+PASS | leaf is discarded at to_lake and the ant stays in the street
+PASS | leaf again offers st_leaf (got st_leaf)
+PASS | house drop offers drop (got drop)
+PASS | house: crumb dropped in the open
+PASS | house: the dropped item remembers zone 2
+PASS | house: the item is found on the same layer
+PASS | layer 1 cannot see the house crumb at the same coordinates
+PASS | layer 4 cannot see the house crumb at the same coordinates
+PASS | layer 5 cannot see the house crumb at the same coordinates
+PASS | layer 6 cannot see the house crumb at the same coordinates
+PASS | house: the crumb is picked up again, once
+PASS | zone 5 drop offers drop (got drop)
+PASS | zone 5: drop works
+PASS | zone 5: item zone recorded
+PASS | zone 5: pick up offered on the same layer
+PASS | zone 5: picked up again
+PASS | zone 6 drop offers drop (got drop)
+PASS | zone 6: drop works
+PASS | zone 6: item zone recorded
+PASS | zone 6: pick up offered on the same layer
+PASS | zone 6: picked up again
+PASS | cave: no surface or room item is reachable from the shaft
+PASS | cave: item list unchanged
+PASS | zone 2: the room stops the ant at its own wall (1.0, 0.0) (23.0)
+PASS | zone 2: still a legal spot after pushing the wall (1.0, 0.0)
+PASS | zone 2: the room stops the ant at its own wall (-1.0, 0.0) (-23.0)
+PASS | zone 2: still a legal spot after pushing the wall (-1.0, 0.0)
+PASS | zone 2: the room stops the ant at its own wall (0.0, 1.0) (16.0)
+PASS | zone 2: still a legal spot after pushing the wall (0.0, 1.0)
+PASS | zone 5: the room stops the ant at its own wall (1.0, 0.0) (23.0)
+PASS | zone 5: still a legal spot after pushing the wall (1.0, 0.0)
+PASS | zone 5: the room stops the ant at its own wall (-1.0, 0.0) (-23.0)
+PASS | zone 5: still a legal spot after pushing the wall (-1.0, 0.0)
+PASS | zone 5: the room stops the ant at its own wall (0.0, 1.0) (16.0)
+PASS | zone 5: still a legal spot after pushing the wall (0.0, 1.0)
+PASS | zone 6: the room stops the ant at its own wall (1.0, 0.0) (22.5)
+PASS | zone 6: still a legal spot after pushing the wall (1.0, 0.0)
+PASS | zone 6: the room stops the ant at its own wall (-1.0, 0.0) (-23.0)
+PASS | zone 6: still a legal spot after pushing the wall (-1.0, 0.0)
+PASS | zone 6: the room stops the ant at its own wall (0.0, 1.0) (16.0)
+PASS | zone 6: still a legal spot after pushing the wall (0.0, 1.0)
+PASS | rain and the garden pool do not slow the ant inside the house (2.4)
+PASS | zone 2: garden and nest actions never appear in a room []
+PASS | zone 2: the web spider ignores a walker in a room []
+PASS | zone 2: garden discoveries cannot happen in a room []
+PASS | zone 2: room walking leaves no surface trail
+PASS | zone 2: the garden keeps living (scout moved) while the player is in the room
+PASS | zone 2: health intact after the garden hotspot tour
+PASS | zone 2: jaws do not steal garden biscuits or stun the spider from a room
+PASS | zone 5: garden and nest actions never appear in a room []
+PASS | zone 5: the web spider ignores a walker in a room []
+PASS | zone 5: garden discoveries cannot happen in a room []
+PASS | zone 5: room walking leaves no surface trail
+PASS | zone 5: the garden keeps living (scout moved) while the player is in the room
+PASS | zone 5: health intact after the garden hotspot tour
+PASS | zone 5: jaws do not steal garden biscuits or stun the spider from a room
+PASS | zone 6: garden and nest actions never appear in a room []
+PASS | zone 6: the web spider ignores a walker in a room []
+PASS | zone 6: garden discoveries cannot happen in a room []
+PASS | zone 6: room walking leaves no surface trail
+PASS | zone 6: the garden keeps living (scout moved) while the player is in the room
+PASS | zone 6: health intact after the garden hotspot tour
+PASS | zone 6: jaws do not steal garden biscuits or stun the spider from a room
+PASS | rooms never visited are not simulated, the garden is the only visited area
+PASS | nest door offers enter (got enter)
+PASS | visited rooms keep simulating offscreen (300 s)
+PASS | offscreen rooms never touch health, position or cargo
+PASS | offscreen rooms grant no facts and no endings
+PASS | standing on the house vacuum lane coordinates in the garden hurts nobody
+PASS | standing on the street bird lane coordinates in the garden hurts nobody
+PASS | standing on the yard gear coordinates in the garden hurts nobody
+PASS | standing on the house fan coordinates in the garden hurts nobody
+PASS | control: the same coordinates inside the house do hurt (vacuum sweep)
+PASS | absence of 10 minutes: no health change, no new room facts, no ending
+PASS | absence of 10 minutes: the ant is still on a legal spot of its layer ((0.0, 11.2) zone 6)
+PASS | absence in the yard leaves the ant on a legal yard spot ((0.0, 10.6))
+PASS | every key Atlas uses has Arabic and English text []
+PASS | Hud.text() looks keys up in Words.TXT only; these room text files are not merged into it or referenced by Hud, Main or Words []
+PASS | house: restore reproduces the snapshot
+PASS | house: layer, position, cargo and items survive
+PASS | house: restored world and original stay identical after 12 s of play
+PASS | yard tooth offers y_lift (got y_lift)
+PASS | yard: restore reproduces the snapshot
+PASS | yard: layer, position, cargo and items survive
+PASS | yard: restored world and original stay identical after 12 s of play
+PASS | street leaf offers st_leaf (got st_leaf)
+PASS | street shade offers st_shade (got st_shade)
+PASS | street with the caravan under way: restore reproduces the snapshot
+PASS | street with the caravan under way: layer, position, cargo and items survive
+PASS | street with the caravan under way: restored world and original stay identical after 12 s of play
+PASS | cave: restore reproduces the snapshot
+PASS | cave: layer, position, cargo and items survive
+PASS | cave: restored world and original stay identical after 12 s of play
+PASS | lake shore: restore reproduces the snapshot
+PASS | lake shore: layer, position, cargo and items survive
+PASS | lake shore: restored world and original stay identical after 12 s of play
+PASS | mutating a restored world leaves the source untouched
+PASS | a snapshot is a deep copy of the module state
+PASS | commit a mid-campaign save
+PASS | the save reads back through the checksum and shape checks
+PASS | disk round trip keeps atlas, house, yard and street exactly (int and Vector2i keys included)
+PASS | a world loaded from disk plays on identically
+PASS | a save written before the Atlas fields existed still loads (compatibility)
+PASS | an old save restores with fresh module state
+PASS | objective starts at the white land
+PASS | house: the white land is witnessed on a live tick
+PASS | house flag offers h_flag (got h_flag)
+PASS | house: planting the flag discovers the air path
+PASS | refuge leaf offers st_leaf (got st_leaf)
+PASS | refuge shade offers st_shade (got st_shade)
+PASS | refuge: leaf shade placed, jaws free
+PASS | refuge: reached the cave through house and lamp pipe
+PASS | refuge farm offers gather (got gather)
+PASS | refuge: real fungus in the jaws
+PASS | refuge: fungus crossed deep, house and yard into the street
+PASS | refuge: the caravan founded its chamber while the player was elsewhere
+PASS | refuge: no ending before the feed and the link
+PASS | refuge post offers st_feed (got st_feed)
+PASS | refuge: feeding alone does not end the game
+PASS | refuge shelter offers st_link (got st_link)
+PASS | refuge ending reached through feed and shelter link
+PASS | only refuge so far in this run
+PASS | house: the white land is witnessed on a live tick
+PASS | house flag offers h_flag (got h_flag)
+PASS | house: planting the flag discovers the air path
+PASS | secret line offers st_line (got st_line)
+PASS | secret: tunnel opened under the curb
+PASS | secret seal without resin offers st_seal (got st_seal)
+PASS | secret: the gap refuses to seal without resin
+PASS | yard tooth offers y_lift (got y_lift)
+PASS | yard hatch offers y_take (got y_take)
+PASS | yard: the helped gear pays with resin
+PASS | secret: chamber exists
+PASS | secret crumb offers st_crumb (got st_crumb)
+PASS | secret gift offers st_gift (got st_gift)
+PASS | secret: gift wins the outpost
+PASS | secret brood offers st_brood (got st_brood)
+PASS | secret: brood in the jaws
+PASS | secret: brood cannot be carried through a portal
+PASS | secret refuge tuck offers st_tuck (got st_tuck)
+PASS | secret: brood moved, nothing ends yet
+PASS | secret seal offers st_seal (got st_seal)
+PASS | secret ending reached through tunnel, resin, seal and brood
+PASS | only the secret in this run
+PASS | shared: objective points at the first missing fact
+PASS | shared cookie offers split (got split)
+PASS | shared: biscuit shared with the red ants
+PASS | house: the white land is witnessed on a live tick
+PASS | house flag offers h_flag (got h_flag)
+PASS | house: planting the flag discovers the air path
+PASS | shared: objective asks for the house trade
+PASS | shared: patient watching at the wall reveals the trade in ~9 s
+PASS | shared: objective asks for the posts
+PASS | shared wall offers h_mark (got h_mark)
+PASS | shared: the trade pays stock because the biscuit was shared
+PASS | shared west post offers st_link (got st_link)
+PASS | shared: one post is not a network
+PASS | shared east post offers st_link (got st_link)
+PASS | shared: network is ready, columns have not crossed yet
+PASS | shared: leaving through the south gate lands at the lake shore
+PASS | shared nest door offers enter (got enter)
+PASS | shared: both columns crossed while the player was away
+PASS | shared: nothing is granted while away
+PASS | shared: nothing hurt or discovered while away
+PASS | shared ending granted on the first live tick back, no soft lock
+PASS | only shared in this run, objective moves on to feeding the outpost
+PASS | house: the white land is witnessed on a live tick
+PASS | house flag offers h_flag (got h_flag)
+PASS | house: planting the flag discovers the air path
+PASS | refuge leaf offers st_leaf (got st_leaf)
+PASS | refuge shade offers st_shade (got st_shade)
+PASS | refuge: leaf shade placed, jaws free
+PASS | refuge: reached the cave through house and lamp pipe
+PASS | refuge farm offers gather (got gather)
+PASS | refuge: real fungus in the jaws
+PASS | refuge: fungus crossed deep, house and yard into the street
+PASS | refuge: the caravan founded its chamber while the player was elsewhere
+PASS | refuge: no ending before the feed and the link
+PASS | refuge post offers st_feed (got st_feed)
+PASS | refuge: feeding alone does not end the game
+PASS | refuge shelter offers st_link (got st_link)
+PASS | refuge ending reached through feed and shelter link
+PASS | campaign after refuge: restore reproduces the snapshot
+PASS | campaign after refuge: layer, position, cargo and items survive
+PASS | campaign after refuge: restored world and original stay identical after 12 s of play
+PASS | secret line offers st_line (got st_line)
+PASS | secret: tunnel opened under the curb
+PASS | secret seal without resin offers st_seal (got st_seal)
+PASS | secret: the gap refuses to seal without resin
+PASS | yard tooth offers y_lift (got y_lift)
+PASS | yard hatch offers y_take (got y_take)
+PASS | yard: the helped gear pays with resin
+PASS | secret: chamber exists
+PASS | secret brood offers st_brood (got st_brood)
+PASS | secret: brood in the jaws
+PASS | secret: brood cannot be carried through a portal
+PASS | secret refuge tuck offers st_tuck (got st_tuck)
+PASS | secret: brood moved, nothing ends yet
+PASS | secret seal offers st_seal (got st_seal)
+PASS | secret ending reached through tunnel, resin, seal and brood
+PASS | campaign: two endings in order
+PASS | campaign after secret: restore reproduces the snapshot
+PASS | campaign after secret: layer, position, cargo and items survive
+PASS | campaign after secret: restored world and original stay identical after 12 s of play
+PASS | shared: objective points at the first missing fact
+PASS | shared cookie offers split (got split)
+PASS | shared: biscuit shared with the red ants
+PASS | shared: objective asks for the house trade
+PASS | shared: patient watching at the wall reveals the trade in ~9 s
+PASS | shared: objective asks for the posts
+PASS | shared wall offers h_mark (got h_mark)
+PASS | shared: the trade pays stock because the biscuit was shared
+PASS | shared west post offers st_link (got st_link)
+PASS | shared: one post is not a network
+PASS | shared east post offers st_link (got st_link)
+PASS | shared: network is ready, columns have not crossed yet
+PASS | shared: leaving through the south gate lands at the lake shore
+PASS | shared nest door offers enter (got enter)
+PASS | shared: both columns crossed while the player was away
+PASS | shared: nothing is granted while away
+PASS | shared: nothing hurt or discovered while away
+PASS | shared ending granted on the first live tick back, no soft lock
+PASS | campaign: three distinct endings in one save
+PASS | campaign: objective is complete
+PASS | campaign: scout and traveller awards earned along the way
+PASS | campaign complete: restore reproduces the snapshot
+PASS | campaign complete: layer, position, cargo and items survive
+PASS | campaign complete: restored world and original stay identical after 12 s of play
+PASS | campaign: finished state is stable after restore, no repeated endings
+TOTAL 499 passed, 0 failed
+
+== journey (24 PASS)
+PASS | on foot: pick_crumb at (0.899396, 0.201207), got pick_crumb
+PASS | on foot: exit at (0.032074, -4.821865), got exit
+PASS | on foot: to_house at (-4.873469, 22.82151), got to_house
+PASS | on foot: to_yard at (20.83169, 0.092968), got to_yard
+PASS | on foot: to_street at (20.7927, 0.0), got to_street
+PASS | arrive at street with the original crumb
+PASS | resume safely in same zone after 15 min
+PASS | on foot: to_yard at (-20.8153, 0.098508), got to_yard
+PASS | on foot: to_garden at (0.194475, 13.95667), got to_garden
+PASS | on foot: enter at (0.209578, 17.97328), got enter
+PASS | on foot: deliver at (-2.906094, 0.840682), got deliver
+PASS | original crumb reaches home store once
+PASS | flood before a_bell
+PASS | audible, traversable outlet: a_bell
+PASS | exclusive outlet persists: a_bell
+PASS | no false nurse evacuation after a_bell
+PASS | only the valve irrigates while absent; no remote discovery
+PASS | dry weather returns after a_bell
+PASS | flood before a_valve
+PASS | audible, traversable outlet: a_valve
+PASS | exclusive outlet persists: a_valve
+PASS | no false nurse evacuation after a_valve
+PASS | only the valve irrigates while absent; no remote discovery
+PASS | dry weather returns after a_valve
+
+== frontier_scene (12 PASS)
+PASS | lazy rooms before first entry
+PASS | house entry releases held touch
+PASS | surface and cave hidden
+PASS | room environment and UI ordering
+PASS | no garden root height in house
+PASS | switch to yard hides house and dropped crumb
+PASS | camera and ant ride raised can
+PASS | carried brood only
+PASS | carried leaf only
+PASS | restore garden sun and sky
+PASS | distinct channel chime plays
+PASS | disable postprocess and shadows at low quality
+
+== nursery (15 PASS)
+PASS | no egg below two rations
+PASS | lay once, reserve exactly two food
+PASS | egg hatches before recruitment
+PASS | fungus consumed once
+PASS | save fed larva
+PASS | exact larva disk restore
+PASS | accelerated larva becomes a cocoon
+PASS | new worker has her own memory
+PASS | new worker leaves on a real scouting trip
+PASS | growing workforce survives disk save
+PASS | reject missing recruit without harming previous save
+PASS | capacity stops new spending at four recruits
+PASS | one offline birth across resume partitions, no remote fact
+PASS | returning to the nest reports once
+PASS | pre-nursery schema 3 gains an idle clutch
+
+== team_carry (77 PASS)
+PASS | make is a valid idle berry at (-47,13)
+PASS | Atlas.make carries the team state
+PASS | valid rejects malformed team states
+PASS | valid rejects a carrier holding private cargo
+PASS | idle scouts patrol to the berry on their own and remember it (min dist 0.4)
+PASS | patrol is limited to two scouts and they come back to the nest
+PASS | no discovery or payout while the player stays away
+PASS | absence keeps patrolling without free discovery or payout
+PASS | patrols stay inside the expanded west
+PASS | two patrol scouts are in the field
+PASS | player walks to the berry through the new west
+PASS | berry is found live and offers a call
+PASS | two real workers are within reach of the call
+PASS | call recruits exactly two distinct workers
+PASS | recruiting touches no inventory or stock
+PASS | the two workers react at different speeds
+PASS | a second interact does not recruit again
+PASS | workers walk, never teleport
+PASS | workers meet at the berry and lift it
+PASS | each carrier carries her own memory of the berry
+PASS | the pair physically escorts the berry toward HOME
+PASS | berry arrives and pays once
+PASS | workers are released on arrival
+PASS | release made no inventory or world item
+PASS | no second berry payout before the first garden delivery
+PASS | former carrier released or exclusively booked for garden 1
+PASS | former carrier released or exclusively booked for garden 3
+PASS | a delivered berry offers nothing further
+PASS | test haul starts
+PASS | team waits when the player is beyond sight
+PASS | paused berry does not creep
+PASS | team resumes when the player comes back
+PASS | entering the nest layer pauses the carry
+PASS | absence moves nothing, pays nothing, finds nothing
+PASS | return outdoors resumes after the absence
+PASS | another layer (deep) also pauses it
+PASS | another room zone pauses too
+PASS | save mid-transport
+PASS | exact disk round trip of the carry
+PASS | one berry payout per timeline
+PASS | dry garden contributes exactly three harvested pods
+PASS | exact balance: one berry plus three pods
+PASS | one berry payout per timeline
+PASS | dry garden contributes exactly three harvested pods
+PASS | exact balance: one berry plus three pods
+PASS | original and restored timelines match after garden recruitment
+PASS | delivered state saves
+PASS | loading a delivered berry cannot pay twice
+PASS | save rejects an impossible carry without overwriting the good slot
+PASS | previous save is intact
+PASS | berry offers call before cutting
+PASS | a bite cuts the berry solo for a smaller reward
+PASS | cut pays once and removes the claim
+PASS | cut survives save/load
+PASS | called team on its way
+PASS | cut before lift releases the called workers
+PASS | biting a berry already being carried is consumed and harmless
+PASS | no scent before the berry is known
+PASS | no handoff when no worker is at the door
+PASS | scent handoff when two unladen workers touch the player at HOME
+PASS | laden player does not hand off
+PASS | handoff recruits two
+PASS | workers start where they stood, not at the berry
+PASS | they travel on their own, individually
+PASS | they wait at the berry for the player (no free action)
+PASS | player arrival starts the carry
+PASS | handoff team delivers too
+PASS | single payment after handoff
+PASS | call at the berry cannot summon workers from the nest
+PASS | call needs to be at the berry
+PASS | one scout is not two
+PASS | far scout does not answer
+PASS | laden worker does not answer
+PASS | two unladen nearby workers answer
+PASS | Brains leaves carriers alone
+PASS | ordinary workers still run Brains
+PASS | an inconsistent carry heals to an idle berry instead of crashing
+
+== wilds (42 PASS)
+PASS | nest exit on foot
+PASS | unbroken walk to west berry
+PASS | silk rendezvous
+PASS | free the silk beetle without food
+PASS | follow beetle to waypoint 1
+PASS | unfed beetle shelters through rain
+PASS | follow beetle to waypoint 2
+PASS | follow beetle to waypoint 3
+PASS | follow beetle to waypoint 4
+PASS | guide alone opens an alternate route
+PASS | gate opens permanently
+PASS | arrival outside trigger prevents bounce
+PASS | return by arch
+PASS | return trip reaches vale
+PASS | walk to (-154.0, 64.0)
+PASS | walk to (-154.0, -64.0)
+PASS | walk to (-36.0, -62.0)
+PASS | walk to (-36.0, 11.0)
+PASS | walk to (-24.0, 13.0)
+PASS | walk to (0.0, 18.0)
+PASS | gather pollen and find orchard
+PASS | follow trail to plant
+PASS | single pollen cost
+PASS | rain grows crop while away without discovery or payout
+PASS | ripe crop discovered on return
+PASS | single harvest in jaws
+PASS | carry crop to beetle
+PASS | feed for wet-weather guide
+PASS | fed beetle keeps going in rain
+PASS | guide waits at distance
+PASS | second planting via garden seed
+PASS | spring dew produces immediate harvest
+PASS | gate initially sealed
+PASS | seal cannot pay twice: 4
+PASS | seal cannot pay twice: 5
+PASS | two seals bypass guide
+PASS | save opened vault
+PASS | vault route persists
+PASS | invalid route rejected with prior slot intact
+PASS | 0.4 state upgrades without replacing old facts
+PASS | every expansion string has two different nonempty translations
+PASS | no teleport at re-entrant boundary
+
+== wild_hunter (63 PASS)
+PASS | atlas carries a valid hunter state
+PASS | state has pos and phase
+PASS | unknown phase rejected
+PASS | non-finite position rejected
+PASS | position outside territory rejected
+PASS | missing key or wrong type rejected
+PASS | every hunter string has two different translations
+PASS | hint keys and prompts exist in TXT
+PASS | territory keeps 7+ units from every quest site
+PASS | leaf tents never overlap a quest interaction
+PASS | safe outer path links arch and orchard outside the lair
+PASS | tents inside the lair and near both objectives
+PASS | quest route points are outside the territory
+PASS | still player behind the mantis is unseen and unheard
+PASS | running behind its back is heard
+PASS | slow sneaking at the same spot stays unheard
+PASS | player in front of the mantis is seen
+PASS | rain shortens its sight
+PASS | still player under a tent is invisible
+PASS | tent also muffles footsteps while hidden
+PASS | phases alert, stalk and windup lead to a strike
+PASS | strike is preceded by a full windup telegraph
+PASS | standing in the ring takes one 12 hp hit
+PASS | recovery follows a strike
+PASS | it retreats after attacking
+PASS | stepping out of the locked ring dodges the strike
+PASS | dodge roll is invulnerable
+PASS | repeated hits are capped at the hp floor: 40.0
+PASS | no unfair death
+PASS | tent offers hiding when the mantis is alert
+PASS | hiding action works from World.interact
+PASS | hidden player is never harmed for 40 s
+PASS | walking away ends hiding
+PASS | no prompt away from tents
+PASS | reaching a tent during the windup avoids the hit
+PASS | mantis never blocks tents and never leaves its territory
+PASS | cargo carrier with no escape route is not attacked
+PASS | cargo survives a hit and damage is halved
+PASS | T10 team state, quest state and cargo stay untouched
+PASS | mantis investigates a distant seed and is fooled
+PASS | it remembers the bait spot
+PASS | it ignores a second seed bait
+PASS | save mantis memory
+PASS | bait memory persists through save and load
+PASS | 0.5 saves upgrade with a fresh hunter
+PASS | invalid hunter state refuses to save
+PASS | offline hunter is harmless and grants nothing
+PASS | offline hunter walks home
+PASS | World.advance_absent keeps it harmless
+PASS | no harm while the player is in another room
+PASS | no harm underground
+PASS | no harm inside the nest
+PASS | resume after offline time is safe
+PASS | returning gives a grace period before attacks
+PASS | World.tick runs the hunter
+PASS | World.action returns hunter action before Wild.action
+PASS | quest sites keep their actions
+PASS | objective action is not shadowed
+PASS | mantis, tents and legs are built
+PASS | mesh count is reasonable: 164
+PASS | telegraph ring appears only during windup and strike
+PASS | claws swing out during the strike
+PASS | renderer hides when the player is away from the west
+
+== sea (71 PASS)
+PASS | dry burrow
+PASS | reach nest door
+PASS | walk across garden to dock
+PASS | leaf option still present
+PASS | choose swimming instead
+PASS | swim to island and walk inland
+PASS | collect island pearl and return to water
+PASS | dive from island
+PASS | follow sonar to first air column
+PASS | breathe at vent
+PASS | swim to giant shell
+PASS | shell reveals passage without marking it visited
+PASS | traverse ridge
+PASS | descend to net
+PASS | cut net without spending pearl
+PASS | swim through current to arch
+PASS | dry cave arrival with pearl and clear path
+PASS | walk back to submerged entrance
+PASS | return to trench without bounce
+PASS | surface anywhere with exact entry point and pearl
+PASS | return to mainland on foot
+PASS | no cross-layer pickup or bite
+PASS | one world clock during dives
+PASS | west edge and bottom clamp
+PASS | no interactions through vertical separation
+PASS | sonar toggles
+PASS | air warning redirects sonar
+PASS | out of air starts rescue
+PASS | rescue overrides dive input and preserves cargo
+PASS | offline swim remains at surface
+PASS | cannot leave ferry by stacking swimming
+PASS | alternate nursery route using seed
+PASS | one seed used without rescuing fish
+PASS | no double growth while diving
+PASS | split absence equivalent
+PASS | absence preserves depth and air with no discovery
+PASS | offline coral ripens without payout
+PASS | one harvest only
+PASS | reach wheel carrying fungus
+PASS | eastward drift
+PASS | reverse flow
+PASS | offer harvested fungus
+PASS | feeding frees fry and spends fungus once
+PASS | fry allow planting with empty jaws
+PASS | fed fry and reversed current speed growth
+PASS | carry second harvest to arch
+PASS | walk cave bypass to nest shaft
+PASS | return sea harvest directly to colony
+PASS | fed fish cannot sense across basin
+PASS | no offline bubble grant
+PASS | fry swims to diver instead of teleporting
+PASS | bubble delivered by nearby fed fry
+PASS | one gift per dive
+PASS | air emergency overrides selected destination
+PASS | manual aim returns when safe
+PASS | arrival clears manual aim
+PASS | solid needle stops descent above sand
+PASS | free ascent after meeting a spire
+PASS | write submerged save
+PASS | read submerged save at deep vent
+PASS | reject malformed sea { "depth": nan }
+PASS | reject malformed sea { "depth": 55.0 }
+PASS | reject malformed sea { "swim": true }
+PASS | reject malformed sea { "air": 99.0 }
+PASS | reject malformed sea { "shore": (0.0, 0.0) }
+PASS | reject malformed sea { "seen": { 22: true } }
+PASS | reject malformed sea { "net": "bogus" }
+PASS | invalid candidate does not replace usable revision
+PASS | accept pre-sea schema 3
+PASS | legacy state gets sea defaults without losing west
+PASS | both languages populated
+
+== sea_scene (21 PASS)
+PASS | lazy ocean before first swim
+PASS | touch Swim and paddle
+PASS | sea isolated from other geometry
+PASS | underwater camera environment
+PASS | cargo attached, no ground shadow
+PASS | no surface actors underwater
+PASS | touch buttons switch to depth controls
+PASS | thumbstick, descent and dash together
+PASS | camera clears floor
+PASS | focus pause clears touch without displacing diver
+PASS | pin and lower quality in journal
+PASS | hidden mark cannot be selected
+PASS | tap shell-disclosed passage for sonar
+PASS | left-handed air control and low FX
+PASS | reopen diver with depth, target and cargo
+PASS | switch to cave atmosphere
+PASS | dry-side arch visible, walk resumes
+PASS | return without rebuilding reef
+PASS | hold Up to regain daylight
+PASS | ascent clears depth input without dropping seed
+PASS | restore walking and shadows
+
+== red_pact (61 PASS)
+PASS | unattended caravan takes the last crumb without teaching the player
+PASS | walk to nest exit
+PASS | walk from garden entrance to empty biscuit site
+PASS | no false approaching notice after depletion
+PASS | arriving late offers a second route
+PASS | acceptance alone is not an alliance
+PASS | visible scout travels on foot
+PASS | commit slot with valid A03 progress
+PASS | restore complete pact and cargo
+PASS | single and split absence do not earn trust or reports
+PASS | far from player after sheltering, holds position
+PASS | walk back from shelter and recover scout
+PASS | rain slows guide pace
+PASS | sprinting alone cannot sign escort pact
+PASS | no progress by waiting at destination
+PASS | retrieve scout after sprint
+PASS | escort in rain requires explicit final handshake
+PASS | alliance without respawn or free stock
+PASS | commit slot with valid A03 progress
+PASS | restore complete pact and cargo
+PASS | cannot sign twice
+PASS | red ants build the lagoon bridge during rain
+PASS | eligible food crumb
+PASS | one offering and truce crumb
+PASS | no trade payout at red nest
+PASS | repeat cannot spend new cargo
+PASS | second chance to mark the wall
+PASS | trade settled in person
+PASS | eligible food sugar
+PASS | one offering and truce sugar
+PASS | no trade payout at red nest
+PASS | repeat cannot spend new cargo
+PASS | second chance to mark the wall
+PASS | trade settled in person
+PASS | eligible food fungus
+PASS | one offering and truce fungus
+PASS | no trade payout at red nest
+PASS | repeat cannot spend new cargo
+PASS | second chance to mark the wall
+PASS | trade settled in person
+PASS | commit slot with valid A03 progress
+PASS | restore complete pact and cargo
+PASS | no repeat trade after loading
+PASS | early sharing remains available
+PASS | early ally gets no duplicate pact
+PASS | player taking last piece sends empty caravan home
+PASS | quest pearl protected
+PASS | seed protected
+PASS | no cross-layer pact deep
+PASS | no cross-layer pact inside
+PASS | no cross-layer pact house
+PASS | no cross-layer pact sea
+PASS | no cross-layer pact swim
+PASS | reject inconsistent pact { "progress": nan }
+PASS | reject inconsistent pact { "stage": "signed" }
+PASS | reject inconsistent pact { "progress": 1.2 }
+PASS | reject inconsistent pact { "via": "food" }
+PASS | reject inconsistent pact { "stage": "home" }
+PASS | reject inconsistent pact { "stage": "forged" }
+PASS | legacy late arrival can negotiate
+PASS | Arabic and English text for every new key
+
+== nova_return (38 PASS)
+PASS | early arrival can still cut the silk
+PASS | early rescue keeps first rescuer and offers no escort
+PASS | unattended 90 s: Nova escapes hurt, no credit, no knowledge
+PASS | walk to nest exit
+PASS | leave the nest on foot
+PASS | walk to the web site
+PASS | torn web and drag marks are learned on site only
+PASS | follow the tracks and find Nova
+PASS | late feed option preserved
+PASS | feeding heals once and closes the escort route
+PASS | empty jaws near Nova offer the nurse escort
+PASS | companion button still asks for food
+PASS | accepting the escort grants nothing yet
+PASS | Nova limps on foot at injured pace
+PASS | commit valid save mid
+PASS | restore escort state mid
+PASS | single and split absence give no progress or credit
+PASS | walk away from Nova
+PASS | Nova waits when the player leaves
+PASS | walk back to Nova
+PASS | Nova resumes when the player returns
+PASS | escort reaches the nurse
+PASS | trust once, rescuer and injury history unchanged
+PASS | Nova remembers the escort
+PASS | no repeat reward after healing
+PASS | calling after the nurse does not add trust
+PASS | commit valid save home
+PASS | restore escort state home
+PASS | healed state validates
+PASS | reject healed stage without aid
+PASS | reject out-of-range progress
+PASS | reject escort order without escort stage
+PASS | legacy bond without care is accepted
+PASS | legacy save commits
+PASS | legacy restore defaults to no escort
+PASS | immediate pause after feeding is saveable
+PASS | feeding mid-escort ends the escort without double trust
+PASS | all 07B keys have Arabic and English
+TOTAL 38 passed, 0 failed
+
+== nova_scene (6 PASS)
+PASS | torn web visible after Nova escapes alone
+PASS | escort active in scene
+PASS | limping prints and nurse marker shown
+PASS | Nova and nurse actors present
+PASS | HUD shows localized 07B guidance
+PASS | Arabic text resolves
+TOTAL errors 0
+
+== root_climb (67 PASS)
+PASS | leave the nest on foot
+PASS | walk to a garden crumb
+PASS | carry the crumb
+PASS | walk to the old stem beside STEM
+PASS | bilingual cue and climb prompt at the stem foot
+PASS | grip the root with cargo
+PASS | near the foot the action steps off
+PASS | jaws stay closed while gripping
+PASS | stick up climbs the vertical stem
+PASS | continuous surface contact, no jumps: gap 0.0 step 0.073
+PASS | body normal is horizontal on the stem
+PASS | forward stays tangent to the bark
+PASS | mid stem offers a safe let go
+PASS | commit a slot during the climb
+PASS | restore climb state
+PASS | reload mid climb keeps grip, pose and cargo
+PASS | walk underneath the high branch
+PASS | contact kept through the bend
+PASS | sideways stick circles the branch to the top
+PASS | circle back underneath
+PASS | descend the aerial root and step off
+PASS | upper road complete with cargo, unharmed
+PASS | ground road is shorter than the upper road
+PASS | normal walking resumes after the descent
+PASS | climb from the far end too
+PASS | up on the aerial root
+PASS | safe let go keeps the seed and health
+PASS | lands below with a fall cue
+PASS | walks off after landing
+PASS | drop at 8.0 lands on walkable ground
+PASS | drop at 13.0 lands on walkable ground
+PASS | drop at 17.0 lands on walkable ground
+PASS | drop at 22.0 lands on walkable ground
+PASS | nova escort freezes exactly as if away
+PASS | red scout escort holds during the climb
+PASS | colony keeps simulating as if away
+PASS | ground road under the branch is unchanged
+PASS | walking never grips the stem
+PASS | no grip from inside
+PASS | no grip from deep
+PASS | no grip from house
+PASS | no grip from riding
+PASS | no grip from sea
+PASS | wet bark slows the climb
+PASS | short absence keeps the grip
+PASS | long absence shelters at home, not stranded on bark
+PASS | reject climb { "t": nan }
+PASS | reject climb { "t": 999.0 }
+PASS | reject climb { "side": 9.0 }
+PASS | reject climb { "dir": 0 }
+PASS | reject climb { "on": "yes" }
+PASS | reject climb { "yaw": inf }
+PASS | reject grip below ground
+PASS | write a pre-07C slot
+PASS | pre-07C slot loads with climb defaults
+PASS | restore fills climb state
+PASS | Arabic and English for every climb key
+PASS | camera drag before first render keeps stick forward on bark
+PASS | hero body follows the bark normal
+PASS | feet wrap the bark curvature
+PASS | camera stays near and above ground
+PASS | camera sits on the open side of the bark
+PASS | organic stem mesh built: 8816 triangles
+PASS | joystick mapping uses the live camera yaw
+PASS | HUD guidance and action words
+PASS | pose resets after letting go
+PASS | landing camera clears the hanging root
+
+== tunnel_supports (64 PASS)
+PASS | Fresh cave has an untouched branch wall
+PASS | Solid soil blocks the branch before digging
+PASS | Loose soil beside the farm is noticed live
+PASS | Dig is offered at the face near the farm
+PASS | Bite cooldown stops a double dig
+PASS | Three bites open a raw branch and cost stamina
+PASS | Crop taken at the farm
+PASS | Walk from farm through the dug branch on foot
+PASS | Branch end leads up
+PASS | Arrive in the garden beside the nest with the same crop
+PASS | Shortcut use counted once
+PASS | Nest door is a short walk from the new mouth
+PASS | Crop delivered once through the shortcut
+PASS | Branch road is far shorter than the root road
+PASS | Garden mouth leads back down while dry
+PASS | Down into the branch at a legal spot
+PASS | Unsupported branch collapses when the garden floods
+PASS | Collapse pushes the ant out with her cargo
+PASS | Cargo left in the branch is moved out, never lost
+PASS | Witnessed collapse cue
+PASS | Carrying a seed offers a beam
+PASS | Two seeds brace the branch
+PASS | No third beam is charged
+PASS | Braced branch floods but survives rain
+PASS | Flood eases the ant out with cargo
+PASS | Flooded branch cannot be entered
+PASS | Garden mouth stays shut while flooded
+PASS | Bilingual flood cue at the garden mouth
+PASS | Branch reopens when the rain stops
+PASS | Sump offered beside the branch
+PASS | Drain costs labour, not material
+PASS | Drained branch stays open in rain
+PASS | Drained water speeds the farm in rain
+PASS | Empty-handed at the face offers roll back
+PASS | First press only asks to confirm
+PASS | Second press fills it in
+PASS | Two beams return as two seeds
+PASS | Refunded seeds lie on reachable floor
+PASS | No second refund
+PASS | Material ledger balances
+PASS | Stale confirmation expires and asks again
+PASS | Root still broken
+PASS | Supplier takes the branch and walks the garden leg
+PASS | One parcel through the branch
+PASS | Root road has not arrived yet in the same time
+PASS | Flood holds the hauler and her parcel
+PASS | Parcel lands once after the water drains
+PASS | Filling mid-haul reroutes the hauler with her parcel
+PASS | Rerouted parcel still arrives once
+PASS | Commit while standing in the branch before rain
+PASS | Resume during rain never traps the ant (first frame)
+PASS | Older save gets a default branch
+PASS | Impossible beam count is rejected
+PASS | Unknown branch stage is rejected
+PASS | Save without branch state still loads
+PASS | Unbalanced material ledger is rejected
+PASS | Partitioned absence equality with branch 300
+PASS | Absence grants no facts and keeps beams 300
+PASS | Haulers keep using the branch while away 300
+PASS | Partitioned absence equality with branch 28800
+PASS | Absence grants no facts and keeps beams 28800
+PASS | Haulers keep using the branch while away 28800
+PASS | Collapse while away frees the ant without a fact
+PASS | Every branch cue is Arabic and English in the HUD table
+TOTAL 64 passed, 0 failed
+
+== tunnel_scene (7 PASS)
+PASS | Plug fills the wall gap before digging
+PASS | Dug branch opens with a lit exit
+PASS | Both beams drawn
+PASS | Camera stays inside the narrow branch or rises above it
+PASS | Flood water drawn and ant outside
+PASS | Garden mouth visible on the surface
+PASS | Surface hauler walks between mouth and door
+TOTAL errors 0
+
+== economy (104 PASS)
+PASS | make is valid and Atlas.make carries it
+PASS | valid rejects malformed garden states
+PASS | valid rejects a worker who is already a team member
+PASS | a forager may carry a unit the garden really gave up
+PASS | before the berry milestone the economy state never changes
+PASS | before the milestone no worker is owned by the garden
+PASS | standing on the site before the milestone discovers nothing
+PASS | no garden action before discovery
+PASS | cutting the berry also counts as the milestone
+PASS | early-game food is untouched
+PASS | no scout is sent while the player is far from the nest
+PASS | absence never discovers the garden or grants knowledge
+PASS | a scout reporting at the nest door in front of the player opens the garden
+PASS | the scout really walked to the garden (0.0)
+PASS | the scout carries the knowledge in her own memory
+PASS | the nest now believes the garden is ripe
+PASS | invariants held during the scouting trip
+PASS | unwitnessed report: nest knows, player does not
+PASS | no remote knowledge facts were awarded
+PASS | walking up to the plant discovers it
+PASS | returning to the nest later gets a witnessed report
+PASS | planning twice cannot bypass the one-forager limit with twelve rations
+PASS | workers carried all three pods: stock 0 yield 3
+PASS | rations rose by exactly the garden yield, once each
+PASS | nobody keeps a phantom load
+PASS | crew never exceeds the cap (1)
+PASS | crew move at walking speed (0.125)
+PASS | invariants held while foraging
+PASS | a dry garden stays empty and nothing is invented
+PASS | garden emptied
+PASS | no regrowth without rain
+PASS | rain starts the regrowth gradually
+PASS | rain refills the garden once
+PASS | a worker tends the bare garden in the rain
+PASS | tending speeds regrowth (25.3 s vs 30 s)
+PASS | garden is finite: 15 rations over 4 regrowths
+PASS | food gained equals worker yield exactly (no inflation)
+PASS | a spent garden never bears again
+PASS | invariants held over every cycle
+PASS | flood makes workers take the detour (5147 crew-steps)
+PASS | no worker entered the flooded pond (4.33)
+PASS | with no danger they take the short road across the dry pond (0.06)
+PASS | workers who remember danger start on the alternative path
+PASS | invariants held in the danger runs
+PASS | team members are not available to the garden
+PASS | hauling workers are not available
+PASS | loaded workers are not available
+PASS | workers far from the nest are not available
+PASS | an engaged worker is owned and unavailable
+PASS | the sugar brain leaves a garden worker alone
+PASS | sugar hauling and garden crews never share a worker and food is conserved
+PASS | the sugar route still works (remaining 0)
+PASS | invariants held in the booking runs
+PASS | a conflicting crew entry is dissolved safely
+PASS | at a ripe plant the action is pick
+PASS | player picks one pod and the stock drops
+PASS | carrying: the usual drop action
+PASS | an empty plant gives information
+PASS | the info explains it needs rain
+PASS | a plant the player has not discovered cannot be picked
+PASS | mid stocks: two foragers
+PASS | hungry colony: more foragers
+PASS | well-fed colony: one forager
+PASS | a thin colony keeps 5 workers free
+PASS | nobody is assigned when the colony is at its minimum
+PASS | only workers who know the garden are sent
+PASS | crew cap counts current crew
+PASS | empty garden in rain: one tender
+PASS | only one tender at a time
+PASS | dry and unknown: a checking scout
+PASS | scout checks are spaced
+PASS | before the player knows: scouting only
+PASS | a spent garden needs nobody
+PASS | 8 h away: garden yield is bounded (3)
+PASS | 8 h away: rations equal yield, nothing stuck in a worker's arms
+PASS | 8 h away: valid state and no knowledge granted
+PASS | absence simulation stays fast
+PASS | one absence equals the same absence split in three
+PASS | no punishment while away: stocks never fell
+PASS | reached a moment when a worker carries a pod
+PASS | save commits with a worker mid-trip
+PASS | saved state round-trips
+PASS | continuing after load equals continuing without saving
+PASS | the carried pod is delivered once after load
+PASS | rations after load match, no double payment
+PASS | a save from before 07E loads with a fresh garden
+PASS | and keeps a valid state after restore
+PASS | old milestone saves are eligible
+PASS | a save with inconsistent garden stock is rejected
+PASS | a carried pod nobody took is rejected
+PASS | a worker booked by both team and garden is rejected
+PASS | inconsistent crew heals without crashing
+PASS | English save keeps the garden
+PASS | every garden string exists in Arabic and English
+PASS | every crew intent has a label
+PASS | the HUD label for a live crew intent exists (eco_forage)
+PASS | garden plant is small and real (35 meshes)
+PASS | plant is hidden before the milestone
+PASS | ripe plant shows its three pods near the player
+PASS | plant stands at the garden site
+PASS | pods follow the stock
+PASS | a regrowing plant is small and podless
+PASS | an exhausted plant looks dead
+PASS | distant plant is not drawn
+
+== storm_fall (26 PASS)
+PASS | seed changes first fall location and time
+PASS | first drop falls in a natural rain window
+PASS | local warning before impact
+PASS | camera reveals stem before drop
+PASS | persist between absence slices
+PASS | same storm across split absence and save
+PASS | absence gives no credit or inventory
+PASS | rediscover a fallen fruit after absence
+PASS | normal camera returns after impact
+PASS | collect once
+PASS | save picked fruit
+PASS | no duplicate pickup after reload
+PASS | plant instead of eating
+PASS | permanent shoot consumes seed and fruit
+PASS | next rain fills leaf cup
+PASS | one drink per rain
+PASS | save planted leaf cup
+PASS | reload does not refill cup
+PASS | another storm replenishes the same cup
+PASS | missed opportunity leaves a visible rind
+PASS | next drop rotates to another site
+PASS | no discovery across layers
+PASS | 07E receives default state
+PASS | reject unsupported site
+PASS | plant rendered without advancing event memory
+PASS | all cues resolve in both languages
+
+== room_lifetime (31 PASS)
+PASS | live indexes garden
+PASS | gate to 2 keeps cargo
+PASS | live indexes house
+PASS | gate to 5 keeps cargo
+PASS | live indexes yard
+PASS | gate to 6 keeps cargo
+PASS | live indexes street
+PASS | old house and badges freed after two transitions
+PASS | disk save after eviction
+PASS | view lifetime does not change saved facts or cargo
+PASS | gate to 5 keeps cargo
+PASS | gate to 2 keeps cargo
+PASS | live indexes house_rebuilt
+PASS | dropped item reappears in restored house
+PASS | restored language and environment
+PASS | budget shrinks in-place without losing the visible room
+PASS | gate to 0 keeps cargo
+PASS | live indexes return_low
+PASS | low budget returns all room views to engine
+PASS | gate to 2 keeps cargo
+PASS | gate to 5 keeps cargo
+PASS | gate to 6 keeps cargo
+PASS | gate to 0 keeps cargo
+PASS | live indexes return_high_0
+PASS | only last exit warm on surface
+PASS | gate to 2 keeps cargo
+PASS | gate to 5 keeps cargo
+PASS | gate to 6 keeps cargo
+PASS | gate to 0 keeps cargo
+PASS | live indexes return_high_1
+PASS | only last exit warm on surface
+
+== view_budget (11 PASS)
+PASS | memory pressure never frees visible reef
+PASS | short surface interval stays warm
+PASS | reef freed outside lagoon after grace period
+PASS | deep cave arch still owned by cave
+PASS | render budget never rewrites simulation
+PASS | rebuilding preserves air and node count
+PASS | background reef released under memory pressure
+PASS | rain wets soil gradually
+PASS | contact follows real surface position
+PASS | wet soil persists after rain
+PASS | low FX limits soil samples
+
+== footing (22 PASS)
+PASS | terrain hook and two bristle nodes exist
+PASS | standing still keeps all six feet planted without drift
+PASS | the walk climbed the real garden ramp
+PASS | feet step repeatedly while walking: 250
+PASS | at least three feet stay planted at every frame
+PASS | stance feet do not skate
+PASS | stance feet touch the sampled ramp surface, no floating or digging
+PASS | planted legs reach their contact without stretching
+PASS | body pitches up with the ramp
+PASS | stopped on the slope with every foot planted on the surface
+PASS | teleport resets all feet beside the body
+PASS | long gap in poses resets feet
+PASS | gripped the root
+PASS | World velocity stays zero on the bark
+PASS | stride speed measured from displacement on bark: 2.25
+PASS | feet step along the bark: 142
+PASS | bark feet stay on the curled surface
+PASS | stance feet barely slide along the bark: 0.0
+PASS | gait phase advances with bark motion
+PASS | gait stops when the hero stops on bark
+PASS | dismount resets feet to flat contact
+PASS | ordinary ants keep the old gait path
+
+== water_response (25 PASS)
+PASS | Log steps emit bounded rings
+PASS | Steps alternate over both log edges
+PASS | Dry ground and shore emit nothing
+PASS | Hero far from the lagoon causes no rings
+PASS | Standing on the log stays quiet
+PASS | Ring age advances with scene time
+PASS | Rings expire after their life
+PASS | Teleport clears every ring and uniform
+PASS | Rings resume after teleport
+PASS | Time gap (layer change or hidden lake) clears history
+PASS | A ring can be emitted after a reset
+PASS | Time going backwards clears history
+PASS | Moving ferry leaves a three-ring V wake
+PASS | Ferry wake spreads to both sides
+PASS | Low FX keeps at most 8 rings
+PASS | Surface swimming leaves its own moving wake
+PASS | Quality switch immediately trims older ring slots
+PASS | Rain starts at once on first frame
+PASS | Rain fades out instead of snapping
+PASS | Ring uniforms fill the fixed array
+PASS | Night lights add pearl and lamp glints
+PASS | Daylight keeps the point-light glints faint
+PASS | A frog strike splashes once
+PASS | A strike aimed at land leaves no ring
+PASS | quiet() clears the lake
+TOTAL 25 passed, 0 failed
+
+== provisions (27 PASS)
+PASS | walk from nest floor to the exit
+PASS | reach the first actual convoy before departure
+PASS | follow to spring and back: one real delivery
+PASS | a caravan drop is not a second free ration
+PASS | walk from convoy to tunnel mouth
+PASS | reach reserve in nest with empty jaws
+PASS | one honeydew moved to pantry, one stays for convoy
+PASS | commit supply transaction
+PASS | reload cannot duplicate the transfer
+PASS | reach queen on foot
+PASS | the caravan ration pays for an egg
+PASS | the new worker joins after the entire nursery cycle
+PASS | gift reaches the other colony and opens talks
+PASS | no repeated gift on the same visit
+PASS | red convoy accepts relief on a later trip when short
+PASS | relief earns alliance and physically feeds the red colony
+PASS | raiding is a deliberate two-step decision
+PASS | leaving cancels confirmation
+PASS | one stolen unit turns allies to rivals
+PASS | save breach before restitution
+PASS | restitution costs the stolen cargo after reload
+PASS | journal cannot learn distant feud
+PASS | local observation updates stone memory
+PASS | reject damaged supplied
+PASS | reject damaged gift_trip
+PASS | reject damaged observed
+PASS | reject damaged arm
+
+== truce_journey (20 PASS)
+PASS | leave the nursery
+PASS | skirt the pool to reach the biscuit
+PASS | share the biscuit, then carry a real piece
+PASS | catch up to the moving envoy with the first gift
+PASS | return for another piece
+PASS | second pickup spends exactly one piece before the red biscuit carriers continue
+PASS | a shortage develops under the truce without editing the ledgers
+PASS | two biscuit pieces earn a genuine alliance
+PASS | walk to the hidden north bank
+PASS | a renewed drop opens the breach choice
+PASS | pause immediately after first tap
+PASS | a save never carries over raid confirmation
+PASS | raid times out harmlessly
+PASS | breach takes exactly one drop
+PASS | walk from the north lip to the stone
+PASS | restitution restores peace, not loyalty
+PASS | carried food still takes priority over withdrawing dew
+PASS | stale double action cannot spend the reserve
+PASS | refuse credit for future relief
+PASS | refuse more transfers than actual deliveries
+
+== council (46 PASS)
+PASS | fresh world has valid council defaults
+PASS | quest hook reached within seconds of leaving the nest
+PASS | signpost marked on the map only after visiting
+PASS | escort the resting caravan right outside the nest
+PASS | both colonies ran caravans while away
+PASS | spring stock stays finite and valid
+PASS | absence grants no facts, cargo, standing or map marks
+PASS | demand outruns the spring: some trips come back dry
+PASS | save between absence slices
+PASS | split absence and reload match a single absence
+PASS | unescorted caravan driven off, scar left, standing untouched
+PASS | distant clash is not reported as a fact
+PASS | escort starts the caravan
+PASS | caravan waits when the escort strays
+PASS | escorted caravan holds the mouth, reds lose standing toward you
+PASS | witnessed clash recorded
+PASS | no bargaining empty-jawed without the red pact
+PASS | offer food to the red caravan
+PASS | gift buys a turn-taking pact
+PASS | no clashes under the pact across a long absence
+PASS | red-nest pact (RedPact) opens talks without a gift
+PASS | ridge not selectable before clearing
+PASS | two pushes clear the twig at an energy cost
+PASS | signpost offers the ridge
+PASS | route applies to the next departure, not mid-trip
+PASS | ridge is the longer road
+PASS | ridge caravan reaches the north lip without a clash, even in a feud
+PASS | feud seen, nothing to offer yet
+PASS | food mends the feud at the council stone
+PASS | conflict repaired
+PASS | beaten rival with an empty larder withdraws
+PASS | withdrawal witnessed on the spot
+PASS | defeated colony returns after a while, no endless war
+PASS | return is not reported remotely
+PASS | return discovered when the ant meets the caravan
+PASS | 07G save without council loads with defaults
+PASS | impossible spring stock rejected
+PASS | ridge route without cleared twig rejected
+PASS | save mid-escort
+PASS | reload keeps caravan position, escort and ledgers
+PASS | escort lapses when the player leaves; the caravan goes on alone
+PASS | view shows scars and escort ring without changing state
+PASS | ledger does not float across the ridge
+PASS | ledger readable at council
+PASS | black caravan goes around the council stone
+PASS | all council cues resolve in Arabic and English
+
+== border (41 PASS)
+PASS | reach nest exit
+PASS | walk around the pool to the folded leaf
+PASS | meet the independent messenger at her shelter
+PASS | messenger stops if the escort falls behind
+PASS | save paused escort
+PASS | same waiting point after reload
+PASS | no remote treaty or escort credit
+PASS | walk with her and reach the stone in person
+PASS | arrival needs the player to ratify
+PASS | ratify a witnessed truce and save immediately
+PASS | no duplicated trust
+PASS | pick up a real crumb in the nest
+PASS | reach nest exit
+PASS | walk around the pool to the folded leaf
+PASS | feeding is a different contextual action
+PASS | show the irreversible decision before consuming anything
+PASS | save with confirmation visible
+PASS | restore cannot confirm the payment
+PASS | one ration builds an empty rain catcher
+PASS | funding permanently closes the other path
+PASS | rain alone stocks the alternate route
+PASS | save mid detour
+PASS | route, reserve and position survive reopening
+PASS | a red carrier physically collects the only drop
+PASS | leaf visitors do not contest the aphid spring
+PASS | one delivery, then resume normal route
+PASS | witness a depleted catcher on return
+PASS | save completed rain route
+PASS | offline rain trips are partition invariant without new knowledge
+PASS | reject impossible water history
+PASS | cannot reserve a dry cup
+PASS | second visitor can also start escort
+PASS | a deserted guide retreats without free credit
+PASS | no border action in the house
+PASS | the nest cannot use a route before the messenger returns
+PASS | envoy reaches home and unlocks the next dispatch
+PASS | last storage slot reserved for water
+PASS | no second drop this rain, no debit at the spring
+PASS | reserved drop reaches storage without overflow
+PASS | funding prompt expires without consuming sugar
+PASS | walking away clears confirmation
+
+== legacy (1 PASS)
+PASS | Legacy save retains ant, cargo, position, known facts, inventory and four cave seeds
+
+== migration_08a (1 PASS)
+08A escort={ "leg": "out", "u": 17.5, "t": 0.0, "load": 0, "escort": true, "route": "open" } committed=true
+08B escort={ "leg": "out", "u": 17.5, "t": 0.0, "load": 0, "escort": true, "route": "open" }
+PASS | 08A active escort and stock survive migration and immediate rewrite
+
+== hud_check (13 PASS)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+PASS | gate action has text to_yard
+PASS | pending ending
+PASS | ending dismissed by touch, ack=1
+PASS | ending timed out, ack=3
+PASS | no goal after all roads
+PASS | replay button when 3 roads
+PASS | first tap only arms
+PASS | second tap replays goals
+PASS | pin stored on z2 layer
+PASS | pin z6 isolated
+PASS | local keys not forwarded
+PASS | journal paging forwarded
+PASS | all atlas keys translated []
+TOTAL fails=0
+
+== border_touch (20 PASS)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+PASS | ar left=true funding button translated
+PASS | ar left=true two simultaneous fingers do not pay
+PASS | ar left=true journal cancels pending payment
+PASS | ar left=true loss of focus cancels confirmation
+PASS | ar left=true two discrete taps complete the cup
+PASS | ar left=false funding button translated
+PASS | ar left=false two simultaneous fingers do not pay
+PASS | ar left=false journal cancels pending payment
+PASS | ar left=false loss of focus cancels confirmation
+PASS | ar left=false two discrete taps complete the cup
+PASS | en left=true funding button translated
+PASS | en left=true two simultaneous fingers do not pay
+PASS | en left=true journal cancels pending payment
+PASS | en left=true loss of focus cancels confirmation
+PASS | en left=true two discrete taps complete the cup
+PASS | en left=false funding button translated
+PASS | en left=false two simultaneous fingers do not pay
+PASS | en left=false journal cancels pending payment
+PASS | en left=false loss of focus cancels confirmation
+PASS | en left=false two discrete taps complete the cup
+
+== council_frames (0 PASS)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+CAPTURE council_hook
+CAPTURE council_escort
+CAPTURE council_spring
+CAPTURE council_feud
+CAPTURE council_ridge
+CAPTURE council_mended
+CAPTURE council_raid
+CAPTURE council_breach
+CAPTURE council_pantry
+
+== border_frames (0 PASS)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+CAPTURE 01_visit
+CAPTURE 02_silk
+CAPTURE 03_treaty
+CAPTURE 04_choice
+CAPTURE 05_rain
+CAPTURE 06_collect
+CAPTURE 07_return_low
+CAPTURE 08_map
+
+== CPU microbenchmark (not FPS)
+Council.step us/tick, 10 warmup + 100 batches of 120 ticks, median=31.01 p95=76.93
+
+== Android preview checks
+APK: AntKingdom-08B-arm64.apk  size=28394428  sha256=8fecb087fedb6df8d8312ca7e83f60806bc37620aec83aa8dbc3ecaa9e24dcd6
+PASS  unzip -t integrity
+PASS  apksigner verify
+PASS  signature scheme v1
+PASS  signature scheme v2
+PASS  signature scheme v3
+      Signer #1 certificate DN: CN=Ant Kingdom Temporary Debug, O=local, C=EG
+      Signer #1 certificate SHA-256 digest: f1d9cd73c27a58e1ea534a63f7b1dbec956d3fd14c4d94c348616c24455f2d16
+PASS  zipalign -c 4
+PASS  lib/arm64-v8a/libgodot_android.so present
+PASS  only arm64-v8a native libs
+PASS  libgodot_android.so ELF machine = AArch64 (183)
+      package: name='org.antkingdom.living.preview08b' versionCode='82' versionName='0.8.0-dev.2' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+      sdkVersion:'21'
+      targetSdkVersion:'34'
+      application-label:'Ant Kingdom: A Living World'
+      native-code: 'arm64-v8a'
+PASS  native-code: arm64-v8a only
+PASS  no INTERNET permission
+PASS  package id org.antkingdom.living.preview08b
+PASS  versionCode 82
+PASS  versionName 0.8.0-dev.2
+PASS  game files present as APK assets (135 entries)
+PASS  assets/src/World.gdc present
+PASS  assets/src/Main.gdc present
+PASS  main scene present
+PASS  project.binary present
+PASS  OFL license included
+PASS  Godot license files included
+PASS  no plaintext .gd (compiled .gdc only)
+PASS  no assets/tests, assets/handoff, *.md, .git
+RESULT: ALL PASS
