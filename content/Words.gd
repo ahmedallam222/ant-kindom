@@ -298,7 +298,7 @@ const TXT={
 ,
 
  'muted':['الصوت مغلق','Sound off'],'sound':['الصوت يعمل','Sound on'],
-"call_nova": ["نوفا، اتبعيني", "Nova · Follow"], "stop_nova": ["نوفا، انتظري", "Nova · Wait"], "talk_nova": ["اسأل نوفا", "Check on Nova"], "nurse_nova": ["أطعم نوفا", "Feed Nova"], "healed": ["تعافت نوفا. تتذكّر أنك أطعمتها.", "Nova recovered. She remembers your help."], "refuses": ["نوفا مصابة. أحضر لها فتاتة أو سكّرًا.", "Nova needs food before she can follow."], "following": ["نوفا تتبع خطواتك ما دمت قريبًا.", "Nova follows your tracks while you stay close."], "waiting": ["ستنتظرك نوفا هنا.", "Nova will wait here."], "nova_shelter": ["توقفت نوفا عند الخطر. ارجع إليها.", "Nova sensed danger and stopped. Return to her."], "nova_warning": ["نوفا تحذّرك: ضفدع بين القصب!", "Nova warns of a frog in the reeds."], "detail": ["تفاصيل عالية", "High detail"], "light": ["وضع خفيف", "Light mode"],
+"call_nova": ["نوفا، اتبعيني", "Nova · Follow"], "stop_nova": ["نوفا، انتظري", "Nova · Wait"], "talk_nova": ["اسأل نوفا", "Check on Nova"], "nurse_nova": ["أطعم نوفا", "Feed Nova"], "healed": ["تعافت نوفا. تتذكّر أنك أطعمتها.", "Nova recovered. She remembers your help."], "refuses": ["نوفا مصابة. أحضر لها فتاتة أو سكّرًا.", "Nova needs food before she can follow."], "following": ["نوفا تتبع خطواتك ما دمت قريبًا.", "Nova follows your tracks while you stay close."], "waiting": ["ستنتظرك نوفا هنا.", "Nova will wait here."], "nova_shelter": ["توقفت نوفا عند الخطر. ارجع إليها.", "Nova sensed danger and stopped. Return to her."], "nova_warning": ["نوفا تحذّرك: ضفدع بين القصب!", "Nova warns of a frog in the reeds."], "detail": ["جودة متوازنة", "Balanced"], "cinema": ["جودة سينمائية", "Cinematic"], "light": ["وضع خفيف", "Light mode"],
 
 
  "lake": [
