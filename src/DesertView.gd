@@ -1,6 +1,10 @@
 extends Node3D
+const B = preload('res://src/BiomeRegistry.gd')
+const Terrain = preload('res://src/TerrainMesh.gd')
+const Night = preload('res://src/NightCycle.gd')
 
 var built := false
+var ground: Terrain
 var _dunes: MeshInstance3D
 var _pebbles: MultiMeshInstance3D
 var _grass: MultiMeshInstance3D
@@ -34,41 +38,36 @@ func _mat(col: Color, alpha: float = 1.0, rough: float = 0.85, glow: float = 0.0
 		m.emission_energy_multiplier = glow
 	return m
 
-func build(_land: Variant) -> void:
-	if built: return
-	built = true
+func _ground(x: float, z: float) -> float:
+	return Terrain.ground_at(B.DESERT_RECT, x, z)
 
-	# Golden rolling sand dune heightfield ArrayMesh
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const NX := 24
-	const NZ := 16
+func _under_river(c: Vector2) -> bool:
+	return B.RIVER_RECT.has_point(c)
+
+# Height of the drawn ground (NAN where this view draws none).
+func surface_at(x: float, z: float) -> float:
+	return ground.surface_at(x, z) if ground != null else NAN
+
+func build(land: Variant) -> void:
+	for step in build_steps(land): step.call()
+
+# Small steps for ChunkStreamer to run within a frame budget; build() runs them all at once.
+func build_steps(_land: Variant) -> Array[Callable]:
+	if built: return []
+	built = true
+	# Golden dunes from the shared BiomeRegistry.height (the old mesh used its own formula and
+	# stood up to a metre above the ground the ant walked on). Cells under the river are skipped:
+	# the river view draws that ground.
+	ground = Terrain.new(B.DESERT_RECT, 2.5, [-35.5, 0.0, 36.0, 77.0, 105.0, 115.0], [29.5, 55.0, 65.0, 67.0, 110.0], Color('c99a58'), Color('e6c486'), _under_river)
+	var out: Array[Callable] = ground.steps(self, 8)
+	out.append(_build_props)
+	return out
+
+func _build_props() -> void:
 	const X0 := -35.5
 	const X1 := 115.0
 	const Z0 := 29.5
 	const Z1 := 110.0
-	for iz in NZ:
-		for ix in NX:
-			var x0 := lerpf(X0, X1, float(ix) / float(NX))
-			var x1 := lerpf(X0, X1, float(ix + 1) / float(NX))
-			var z0 := lerpf(Z0, Z1, float(iz) / float(NZ))
-			var z1 := lerpf(Z0, Z1, float(iz + 1) / float(NZ))
-			var h00 := sin(x0 * 0.08) * cos(z0 * 0.07) * 1.15 - 0.1
-			var h10 := sin(x1 * 0.08) * cos(z0 * 0.07) * 1.15 - 0.1
-			var h01 := sin(x0 * 0.08) * cos(z1 * 0.07) * 1.15 - 0.1
-			var h11 := sin(x1 * 0.08) * cos(z1 * 0.07) * 1.15 - 0.1
-			st.set_normal(Vector3.UP)
-			st.add_vertex(Vector3(x0, h00, z0))
-			st.add_vertex(Vector3(x1, h10, z0))
-			st.add_vertex(Vector3(x0, h01, z1))
-			st.add_vertex(Vector3(x0, h01, z1))
-			st.add_vertex(Vector3(x1, h10, z0))
-			st.add_vertex(Vector3(x1, h11, z1))
-	_dunes = MeshInstance3D.new()
-	_dunes.mesh = st.commit()
-	_dunes.material_override = _mat(Color('d8ae6a'), 1.0, 0.94)
-	add_child(_dunes)
-
 	# Oasis pool at (38, 72)
 	var omesh := CylinderMesh.new()
 	omesh.top_radius = 6.2
@@ -77,7 +76,7 @@ func build(_land: Variant) -> void:
 	omesh.radial_segments = 24
 	_oasis = MeshInstance3D.new()
 	_oasis.mesh = omesh
-	_oasis.position = Vector3(OASIS.x, 0.08, OASIS.y)
+	_oasis.position = Vector3(OASIS.x, _ground(OASIS.x, OASIS.y) + 0.08, OASIS.y)
 	_oasis.material_override = _mat(Color('2fa8b8'), 0.85, 0.14)
 	add_child(_oasis)
 
@@ -98,7 +97,7 @@ func build(_land: Variant) -> void:
 	smm.mesh = smesh
 	for i in shade_list.size():
 		var sh: Vector3 = shade_list[i]
-		smm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sh.z / 4.6, 1.0, sh.z / 4.6)), Vector3(sh.x, 1.9, sh.y)))
+		smm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sh.z / 4.6, 1.0, sh.z / 4.6)), Vector3(sh.x, _ground(sh.x, sh.y) + 1.9, sh.y)))
 	_shades = MultiMeshInstance3D.new()
 	_shades.multimesh = smm
 	_shades.material_override = _mat(Color('8f6544'), 1.0, 0.9)
@@ -121,7 +120,7 @@ func build(_land: Variant) -> void:
 	tmm.mesh = tmesh
 	for i in trap_list.size():
 		var tr: Vector2 = trap_list[i]
-		tmm.set_instance_transform(i, Transform3D(Basis(), Vector3(tr.x, 0.02, tr.y)))
+		tmm.set_instance_transform(i, Transform3D(Basis(), Vector3(tr.x, _ground(tr.x, tr.y) + 0.02, tr.y)))
 	_traps = MultiMeshInstance3D.new()
 	_traps.multimesh = tmm
 	_traps.material_override = _mat(Color('a67b42'), 1.0, 0.96)
@@ -143,7 +142,7 @@ func build(_land: Variant) -> void:
 	for i in pmm.instance_count:
 		var x := rng.randf_range(X0 + 4.0, X1 - 4.0)
 		var z := rng.randf_range(Z0 + 4.0, Z1 - 4.0)
-		pmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.6, 1.5)), Vector3(x, 0.14, z)))
+		pmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.6, 1.5)), Vector3(x, _ground(x, z) + 0.14, z)))
 	_pebbles = MultiMeshInstance3D.new()
 	_pebbles.multimesh = pmm
 	_pebbles.material_override = _mat(Color('a88255'), 1.0, 0.92)
@@ -162,7 +161,7 @@ func build(_land: Variant) -> void:
 	for i in gmm.instance_count:
 		var x := rng.randf_range(X0 + 4.0, X1 - 4.0)
 		var z := rng.randf_range(Z0 + 4.0, Z1 - 4.0)
-		gmm.set_instance_transform(i, Transform3D(Basis(), Vector3(x, 0.72, z)))
+		gmm.set_instance_transform(i, Transform3D(Basis(), Vector3(x, _ground(x, z) + 0.72, z)))
 	_grass = MultiMeshInstance3D.new()
 	_grass.multimesh = gmm
 	_grass.material_override = _mat(Color('bfa354'), 1.0, 0.88)
@@ -185,19 +184,20 @@ func build(_land: Variant) -> void:
 	tmi.position = Vector3(0, 0.65, 0.85)
 	tmi.material_override = _mat(Color('ff4d3b'), 1.0, 0.4, 0.85)
 	_scorpion.add_child(tmi)
-	_scorpion.position = Vector3(52.0, 0.35, 68.0)
+	_scorpion.position = Vector3(52.0, _ground(52.0, 68.0) + 0.35, 68.0)
 	_scorpion.visible = false
 	add_child(_scorpion)
 
 func sync(s: Variant, t: float) -> void:
-	if not built or s == null: return
+	if not built or s == null or _scorpion == null: return
 	visible = not bool(s.inside) and not bool(s.deep) and int(s.zone) == 0
 	if not visible: return
-	var Night = preload('res://src/NightCycle.gd')
 	var ch := int(s.get('challenge')) if s.get('challenge') != null else 1
 	var ph := String(Night.info(float(s.seconds), ch).get('phase', 'day'))
 	_scorpion.visible = ph in ['dusk', 'night'] and ch > 0
 	if _scorpion.visible:
 		var ang := t * 0.35
-		_scorpion.position = Vector3(OASIS.x + cos(ang) * 14.0, 0.35, OASIS.y + sin(ang) * 14.0)
+		var sx := OASIS.x + cos(ang) * 14.0
+		var sz := OASIS.y + sin(ang) * 14.0
+		_scorpion.position = Vector3(sx, _ground(sx, sz) + 0.35, sz)
 		_scorpion.rotation.y = -ang

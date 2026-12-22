@@ -1,5 +1,6 @@
 extends Node3D
 
+const B = preload('res://src/BiomeRegistry.gd')
 const RiverView = preload('res://src/RiverView.gd')
 const DesertView = preload('res://src/DesertView.gd')
 const ForestView = preload('res://src/ForestView.gd')
@@ -14,11 +15,12 @@ var _max_cap := 3
 func build(land: Variant) -> void:
 	_land = land
 
+# The biome the ant stands in, by the same rectangles the walk uses. The old thresholds
+# (x >= 72 river, y >= 26 desert) streamed the river view while the ant stood in the desert
+# east of x = 77 above y = 55, so no desert ground was drawn under her.
 func _biome_for(p: Vector2) -> String:
-	if p.x >= 72.0: return 'river'
-	if p.y >= 26.0: return 'desert'
-	if p.y <= -26.0: return 'forest'
-	return ''
+	var b := B.biome_at(p)
+	return b if b in ['river', 'desert', 'forest'] else ''
 
 func _create_view(id: String) -> Node3D:
 	var v: Node3D
@@ -61,6 +63,14 @@ func sync(s: Variant, t: float) -> void:
 	_evict_to_cap()
 	for id: String in _views:
 		_views[id].call('sync', s, t)
+
+# Highest drawn biome ground under q among built views, NAN when none draws there.
+func surface_at(q: Vector2) -> float:
+	var best := NAN
+	for id: String in _views:
+		var h: float = _views[id].call('surface_at', q.x, q.y)
+		if not is_nan(h) and (is_nan(best) or h > best): best = h
+	return best
 
 func discard_hidden() -> void:
 	for id: String in _views.keys():
