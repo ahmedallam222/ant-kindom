@@ -32,21 +32,69 @@ static func active_chunks(q: Vector2, radius_chunks: int = 1) -> Array[Vector2i]
 		for dx in range(-r, r + 1):
 			out.append(Vector2i(c.x + dx, c.y + dz))
 	return out
+# One shared ground height for the expanded biomes. The walk (World.height), the biome ground
+# meshes (TerrainMesh) and the western wilds mesh all read this function, so the ant's feet and
+# the visible ground can never disagree at a seam. Every seam with a walkable neighbour blends over
+# BLEND metres from the neighbour's own height (core_base) to the biome's interior relief, so both
+# sides meet at exactly the same value. Interiors never dip below 0, because the meadow ground plane
+# (y = 0, x -105..105, z -67..67) would otherwise hide the ant.
+const BLEND := 10.0
+const Wilds = preload('res://src/Wilds.gd')
+static func core_base(q: Vector2) -> float:
+	# Same values as World.height for the core near every seam (bridge, cap and lagoon features are
+	# at least 8 m inside the core, beyond any seam).
+	if q.x < -35.5:
+		return Wilds.height(q)
+	if q.x < -34.5:
+		return 0.03 * (-34.5 - q.x)
+	return 0.0
+static func interior(b: String, q: Vector2) -> float:
+	if b == 'river':
+		# Low wet banks, never under the meadow plane; the channel water sits a little above.
+		return 0.05 + 0.1 * (0.5 + 0.5 * sin(q.y * 0.09))
+	if b == 'desert':
+		var dune := 0.65 * sin(q.x * 0.07) * cos(q.y * 0.08) + 0.25 * sin(q.x * 0.17 + q.y * 0.11)
+		return maxf(0.0, dune + 0.25)
+	if b == 'forest':
+		var moss := 0.5 * sin(q.x * 0.06) + 0.35 * cos(q.y * 0.09)
+		return 0.62 + 0.6 * moss
+	return 0.0
+static func _seg(q: Vector2, a: Vector2, b: Vector2) -> float:
+	return q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b))
+# Seam segments of each biome: edges shared with a walkable neighbour of another biome. Edges
+# facing outside the world are not seams: nothing walkable lies beyond them.
+const SEAMS := {
+	'river': [[Vector2(77.0, -55.0), Vector2(77.0, 55.0)], [Vector2(77.0, 55.0), Vector2(115.0, 55.0)]],
+	'desert': [[Vector2(-35.5, 29.5), Vector2(77.0, 29.5)], [Vector2(-35.5, 29.5), Vector2(-35.5, 65.0)], [Vector2(77.0, 29.5), Vector2(77.0, 55.0)], [Vector2(77.0, 55.0), Vector2(115.0, 55.0)]],
+	'forest': [[Vector2(-115.0, -29.5), Vector2(77.0, -29.5)], [Vector2(-115.0, -65.0), Vector2(-115.0, -29.5)], [Vector2(77.0, -55.0), Vector2(77.0, -29.5)]],
+}
+static func seam_distance(b: String, q: Vector2) -> float:
+	var d := INF
+	for s: Array in SEAMS.get(b, []):
+		d = minf(d, _seg(q, s[0], s[1]))
+	return d
+# 0 on every seam, 1 BLEND metres away from all of them. A product of per-seam smoothsteps rather
+# than one smoothstep of the nearest distance: no crease along the corner diagonals, so a mesh
+# cell never straddles a kink and bulges above the walk height.
+static func interior_weight(b: String, q: Vector2) -> float:
+	var w := 1.0
+	for s: Array in SEAMS.get(b, []):
+		w *= smoothstep(0.0, BLEND, _seg(q, s[0], s[1]))
+	return w
 static func height(q: Vector2) -> float:
 	var b := biome_at(q)
-	if b == 'river':
-		var edge := clampf((q.x - 77.0) / 10.0, 0.0, 1.0)
-		var valley := -0.45 + 0.35 * sin(q.y * 0.09)
-		return lerpf(0.0, valley, edge)
-	if b == 'desert':
-		var edge := clampf((q.y - 29.5) / 10.0, 0.0, 1.0)
-		var dune := 0.65 * sin(q.x * 0.07) * cos(q.y * 0.08) + 0.25 * sin(q.x * 0.17 + q.y * 0.11)
-		return lerpf(0.0, maxf(0.0, dune + 0.25), edge)
-	if b == 'forest':
-		var edge := clampf((-29.5 - q.y) / 10.0, 0.0, 1.0)
-		var moss := 0.5 * sin(q.x * 0.06) + 0.35 * cos(q.y * 0.09)
-		return lerpf(0.0, moss + 0.3, edge)
-	return 0.0
+	var base := core_base(q)
+	if b != 'river' and b != 'desert' and b != 'forest':
+		return base
+	return lerpf(base, interior(b, q), interior_weight(b, q))
+# The ground a mesh should draw at q for an expanded biome, clamped into that biome's rectangle so
+# vertices just outside the world (mesh skirts) continue the edge instead of rising into a hill.
+static func rect_of(b: String) -> Rect2:
+	match b:
+		'river': return RIVER_RECT
+		'desert': return DESERT_RECT
+		'forest': return FOREST_RECT
+	return Rect2()
 static func clamp_world(p: Vector2, q: Vector2) -> Vector2:
 	var next := Vector2(clampf(q.x, WORLD_MIN.x, WORLD_MAX.x), clampf(q.y, WORLD_MIN.y, WORLD_MAX.y))
 	if in_expanded(next) or (next.x >= -35.5 and next.x <= 77.0 and next.y >= -29.5 and next.y <= 29.5):

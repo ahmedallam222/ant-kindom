@@ -217,8 +217,10 @@ func sync(s: Variant, t: float) -> void:
 	var target_c := red_c.lerp(neu_c, inf + 1.0) if inf < 0.0 else neu_c.lerp(blk_c, inf)
 	for i in _cairns.size():
 		_cairns[i].visible = outdoors
-		_cairn_mats[i].albedo_color = target_c
-		_cairn_mats[i].emission = target_c
+		# Only touch the materials when the colour moves: a write every frame re-uploads them.
+		if _cairn_mats[i].albedo_color != target_c:
+			_cairn_mats[i].albedo_color = target_c
+			_cairn_mats[i].emission = target_c
 
 	# NightCycle fireflies and distant eye-glow orbs
 	var ch := int(s.get('challenge')) if s.get('challenge') != null else 1

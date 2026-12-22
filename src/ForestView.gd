@@ -1,7 +1,10 @@
 extends Node3D
 const Night = preload('res://src/NightCycle.gd')
+const B = preload('res://src/BiomeRegistry.gd')
+const Terrain = preload('res://src/TerrainMesh.gd')
 
 var built := false
+var ground: Terrain
 var _trunks: MultiMeshInstance3D
 var _bridge: MeshInstance3D
 var _mushrooms: MultiMeshInstance3D
@@ -21,10 +24,28 @@ func _mat(col: Color, alpha: float = 1.0, rough: float = 0.78, glow: float = 0.0
 		m.emission_energy_multiplier = glow
 	return m
 
-func build(_land: Variant) -> void:
-	if built: return
-	built = true
+func _ground(x: float, z: float) -> float:
+	return Terrain.ground_at(B.FOREST_RECT, x, z)
 
+# Height of the drawn ground (NAN where this view draws none).
+func surface_at(x: float, z: float) -> float:
+	return ground.surface_at(x, z) if ground != null else NAN
+
+func build(land: Variant) -> void:
+	for step in build_steps(land): step.call()
+
+# Small steps for ChunkStreamer to run within a frame budget; build() runs them all at once.
+func build_steps(_land: Variant) -> Array[Callable]:
+	if built: return []
+	built = true
+	# Moss floor from the shared BiomeRegistry.height. Before, the forest had no ground of its own:
+	# the ant walked at moss height under the wilds hills or over empty space past z = -67.
+	ground = Terrain.new(B.FOREST_RECT, 2.0, [-105.0, -35.5, 0.0, 36.0], [-97.5, -67.0, -65.0, -55.0], Color('3f5a33'), Color('6f8a4a'))
+	var out: Array[Callable] = ground.steps(self, 4)
+	out.append(_build_props)
+	return out
+
+func _build_props() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6311
 
@@ -42,7 +63,7 @@ func build(_land: Variant) -> void:
 		var x := rng.randf_range(-108.0, 72.0)
 		var z := rng.randf_range(-98.0, -34.0)
 		var sc := rng.randf_range(0.75, 1.45)
-		tmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sc, sc, sc)), Vector3(x, 6.2 * sc, z)))
+		tmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sc, sc, sc)), Vector3(x, _ground(x, z) + 6.2 * sc, z)))
 	_trunks = MultiMeshInstance3D.new()
 	_trunks.multimesh = tmm
 	_trunks.material_override = _mat(Color('47593b'), 1.0, 0.92)
@@ -56,7 +77,7 @@ func build(_land: Variant) -> void:
 	bmesh.radial_segments = 12
 	_bridge = MeshInstance3D.new()
 	_bridge.mesh = bmesh
-	_bridge.position = Vector3(-16.0, 1.2, -62.0)
+	_bridge.position = Vector3(-16.0, _ground(-16.0, -62.0) + 1.2, -62.0)
 	_bridge.rotation_degrees = Vector3(0, 0, 90)
 	_bridge.material_override = _mat(Color('5e3f28'), 1.0, 0.9)
 	add_child(_bridge)
@@ -74,7 +95,7 @@ func build(_land: Variant) -> void:
 	for i in mmm.instance_count:
 		var x := rng.randf_range(-95.0, 65.0)
 		var z := rng.randf_range(-90.0, -36.0)
-		mmm.set_instance_transform(i, Transform3D(Basis(), Vector3(x, 0.36, z)))
+		mmm.set_instance_transform(i, Transform3D(Basis(), Vector3(x, _ground(x, z) + 0.36, z)))
 	_mush_mat = _mat(Color('68ffd0'), 1.0, 0.42, 0.25)
 	_mushrooms = MultiMeshInstance3D.new()
 	_mushrooms.multimesh = mmm
@@ -94,7 +115,7 @@ func build(_land: Variant) -> void:
 	for i in rmm.instance_count:
 		var x := rng.randf_range(-85.0, 58.0)
 		var z := rng.randf_range(-84.0, -38.0)
-		rmm.set_instance_transform(i, Transform3D(Basis(), Vector3(x, 0.28, z)))
+		rmm.set_instance_transform(i, Transform3D(Basis(), Vector3(x, _ground(x, z) + 0.28, z)))
 	_resin = MultiMeshInstance3D.new()
 	_resin.multimesh = rmm
 	_resin.material_override = _mat(Color('ffb83b'), 0.9, 0.22, 0.35)
@@ -119,12 +140,12 @@ func build(_land: Variant) -> void:
 		emi.position = Vector3(side * 0.28, 0.22, -0.9)
 		emi.material_override = _mat(Color('ff5a36'), 1.0, 0.2, 2.0)
 		_wolf.add_child(emi)
-	_wolf.position = Vector3(-18.0, 0.55, -62.0)
+	_wolf.position = Vector3(-18.0, _ground(-18.0, -62.0) + 0.55, -62.0)
 	_wolf.visible = false
 	add_child(_wolf)
 
 func sync(s: Variant, t: float) -> void:
-	if not built or s == null: return
+	if not built or s == null or _wolf == null: return
 	visible = not bool(s.inside) and not bool(s.deep) and int(s.zone) == 0
 	if not visible: return
 	var ch := int(s.get('challenge')) if s.get('challenge') != null else 1
@@ -133,4 +154,6 @@ func sync(s: Variant, t: float) -> void:
 	_mush_mat.emission_energy_multiplier = 1.85 if night_on else 0.18
 	_wolf.visible = night_on and ch > 0
 	if _wolf.visible:
-		_wolf.position = Vector3(-16.0 + sin(t * 0.4) * 18.0, 0.55, -62.0 + cos(t * 0.28) * 10.0)
+		var wx := -16.0 + sin(t * 0.4) * 18.0
+		var wz := -62.0 + cos(t * 0.28) * 10.0
+		_wolf.position = Vector3(wx, _ground(wx, wz) + 0.55, wz)

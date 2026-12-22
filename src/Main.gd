@@ -15,6 +15,7 @@ var eco_view:=preload("res://src/EcoView.gd").new()
 var council_view:=preload("res://src/CouncilView.gd").new()
 var director_view:=preload('res://src/DirectorView.gd').new()
 var chunk_streamer:=preload('res://src/ChunkStreamer.gd').new()
+var warmup:=preload('res://src/Warmup.gd').new()
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
 var reeds:=Reeds.new()
@@ -32,7 +33,8 @@ var pitch:=0.44
 var elapsed:=0.0
 var save_retry:=0.0
 var preview:=0.0
-var ground_fn:=Callable(W,'height')
+var ground_fn:=Callable(self,'ground_y')
+const SAVE_GAP:=0.5
 var suspended:=false
 var sounds:Dictionary={}
 var player:=AudioStreamPlayer.new()
@@ -57,6 +59,8 @@ func _ready() -> void:
 	director_view.build(land)
 	land.field.add_child(chunk_streamer)
 	chunk_streamer.build(land)
+	add_child(warmup)
+	chunk_streamer.ready_hook=warmup.collect
 	land.field.add_child(fruit_view)
 	fruit_view.build(land)
 	land.field.add_child(hunt_view)
@@ -71,6 +75,7 @@ func _ready() -> void:
 	ocean.build(land,depth_view)
 	add_child(frontier)
 	frontier.build(land,depth_view)
+	frontier.ready_hook=warmup.collect
 	cam.fov=57
 	cam.near=0.075
 	cam.far=100
@@ -299,6 +304,8 @@ func command(k:String) -> void:
 					last_focus=Vector3(400,400,400)
 					s.velocity=Vector2.ZERO
 					ui.reset()
+					# Keep the save off the frame that swaps the scene.
+					elapsed=minf(elapsed,SAVE_GAP-0.2)
 			'swim':
 				if Sea.can_swim(s):
 					Sea.start(s)
@@ -330,7 +337,7 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 	c.visible=((s.zone==0 and not s.deep) or id=='hero') and indoor==s.inside and q.distance_squared_to(s.p)<625
 	if not c.visible: return
 	if s.low_fx and id!='hero' and q.distance_to(s.p)>9 and Engine.get_process_frames()%3!=0: return
-	var pos:=Vector3(q.x,0,q.y) if indoor or s.deep or s.zone!=0 else land.xyz(q)
+	var pos:=Vector3(q.x,0,q.y) if indoor or s.deep or s.zone!=0 else Vector3(q.x,ground_y(q),q.y)
 	if id=='hero' and s.zone==5 and s.yard.rides:
 		pos.y=W.A.Yard.can_height(s.yard)+0.12
 	if direction.length_squared()<0.01: direction=Vector2(pos.x-c.position.x,pos.z-c.position.z)
@@ -341,6 +348,20 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 	c.paddling=id=='hero' and (s.atlas.sea.active or s.atlas.sea.swim)
 	c.terrain=ground_fn if not indoor and not s.deep and s.zone==0 and not (id=='hero' and s.lake.riding) else Callable()
 	c.pose(preview,speed,load_item,bite)
+
+# Where an outdoor body is drawn: the walk height (World.height), raised onto the drawn ground
+# wherever a mesh cell's straight edges pass above it. The western wilds and the streamed biome
+# grounds are piecewise-linear copies of the same shared heights; near steep seams a cell can
+# bulge a few centimetres over the formula, and the feet must never be inside it.
+func ground_y(q:Vector2) -> float:
+	var h:=W.height(q)
+	if q.x< -35.5 or q.y< -29.5:
+		var wild:float=wild_view.surface_at(q.x,q.y)
+		if not is_nan(wild): h=maxf(h,wild)
+	if W.Biomes.in_expanded(q):
+		var biome:float=chunk_streamer.surface_at(q)
+		if not is_nan(biome): h=maxf(h,biome)
+	return h
 
 func update_scene(dt:float) -> void:
 	var diving:bool=s.atlas.sea.active
@@ -446,7 +467,7 @@ func update_scene(dt:float) -> void:
 		if mesh.visible:
 			var q:Vector2=s.items[i].at
 			var is_seed:bool=s.items[i].kind=='seed'
-			mesh.position=Vector3(q.x,.21,q.y) if s.deep or s.inside or s.zone!=0 else land.xyz(q,0.21)
+			mesh.position=Vector3(q.x,.21,q.y) if s.deep or s.inside or s.zone!=0 else Vector3(q.x,ground_y(q)+0.21,q.y)
 			mesh.scale=Vector3(0.43,0.44,0.8) if is_seed else Vector3.ONE*0.45
 			mesh.material_override=land.mat('60ffe0' if s.items[i].kind=='fungus' else 'ffd277' if s.items[i].kind=='pearl' else ('ffb737' if is_seed else 'fff8db'),0.28)
 	var center:=hero.position+Vector3.UP*0.26
@@ -495,6 +516,7 @@ func update_scene(dt:float) -> void:
 	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17
 	cam.look_at(target)
 	root_view.sync(s,preview,dt,cam,hero,self)
+	warmup.step(cam)
 
 func obstructed(q:Vector2) -> bool:
 	if s.deep: return not W.D.valid(q,s.den)
@@ -538,7 +560,9 @@ func _physics_process(dt:float) -> void:
 		s.audio_event=''
 	if save_retry>0.0: save_retry=maxf(0.0,save_retry-dt)
 	elapsed+=dt
-	if (elapsed>12 or s.dirty) and save_retry<=0.0: persist()
+	# A change is saved within SAVE_GAP seconds of the previous save, not on the very frame of
+	# every press: commit() writes, re-reads and validates the whole world on the main thread.
+	if (elapsed>12 or (s.dirty and elapsed>=SAVE_GAP)) and save_retry<=0.0: persist()
 
 func _process(dt:float) -> void:
 	ambience.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)

@@ -1,0 +1,70 @@
+# fix/freeze-terrain-gates · headless results · Godot 4.4.1 stable (linux arm64, --headless, dummy renderer) · 2026-12-22
+# Visual tests (hud_check border_touch council_frames border_frames) NOT run: no X server / xvfb in this sandbox.
+
+ok run_all: TOTAL 41 passed, 0 failed
+ok test_brains: TOTAL 26 passed, 0 failed
+ok lagoon: TOTAL 28 passed, 0 failed
+ok companion: TOTAL 9 passed, 0 failed
+ok depths: TOTAL 54 passed, 0 failed
+ok scene: SCENE FAILURES 0
+ok house_test: house tests: 129 passed, 0 failed
+ok yard_test: TOTAL passed=67 failed=0
+ok street_test: TOTAL 123 passed, 0 failed
+ok atlas_world: TOTAL 89 passed, 0 failed
+ok campaign: TOTAL 499 passed, 0 failed
+ok journey: Journey failures: 0
+ok frontier_scene: Frontier failures: 0
+ok nursery: Nursery failures: 0
+ok team_carry: TeamCarry failures: 0
+ok wilds: Wilds failures: 0
+ok wild_hunter: Wild hunter failures: 0
+ok sea: SEA FAILURES 0
+ok sea_scene: SEA SCENE FAILURES 0
+ok red_pact: RED PACT FAILURES 0
+ok nova_return: TOTAL 38 passed, 0 failed
+ok nova_scene: TOTAL errors 0
+ok root_climb: ROOT CLIMB PASSED 67 FAILURES 0
+ok tunnel_supports: TOTAL 64 passed, 0 failed
+ok tunnel_scene: TOTAL errors 0
+ok economy: economy: 104 passed, 0 failed
+ok storm_fall: Storm failures: 0
+ok room_lifetime: Room lifetime failures: 0
+ok view_budget: Budget failures: 0
+ok footing: footing: 22 passed, 0 failed
+ok water_response: TOTAL 25 passed, 0 failed
+ok provisions: Supply failures: 0
+ok truce_journey: Diplomatic journey failures: 0
+ok council: Council checks: 46 failures: 0
+ok border: Border failures: 0
+ok border_intel: border_intel OK (23 checks)
+ok night_cycle: PASS: NightCycle info var_to_bytes round-trip
+ok combat: PASS: Combat var_to_bytes round-trip
+ok world_director: PASS: WorldDirector var_to_bytes round-trip
+ok biomes: PASS: clamp_world clamps outer bounds
+ok river: PASS: River var_to_bytes round-trip
+ok desert: PASS: Desert var_to_bytes round-trip
+ok forest: PASS: Forest var_to_bytes round-trip
+ok chunk_streamer: chunk_streamer: 6 passed, 0 failed
+ok director_view: director_view: 8 passed, 0 failed
+ok sea_shores: sea_shores OK (15 checks)
+ok terrain_seams: TOTAL 62 passed, 0 failed
+ok gates: TOTAL 88 passed, 0 failed
+ok frame_budget: TOTAL 14 passed, 0 failed
+ok council_probe: Council.step us/tick, 10 warmup + 100 batches of 120 ticks, median=19.27 p95=20.97
+legacy: PASS | Legacy save retains ant, cargo, position, known facts, inventory and four cave seeds
+
+## frame_budget timings (sandbox CPU, NOT a phone; no GPU work measured)
+cold one-frame builds (ms, this CPU): { "river": 15.004, "desert": 15.414, "forest": 24.093, 2: 16.149, 5: 64.55, 6: 39.043 }
+run into river: worst frame 5.81 ms, worst streaming 3.69 ms
+run into desert: worst frame 6.81 ms, worst streaming 4.15 ms
+run into forest: worst frame 6.69 ms, worst streaming 4.93 ms
+run into desert from river: worst frame 0.91 ms, worst streaming 0.07 ms
+to_house: worst preparing frame 8.81 ms, scene swap frame 5.37 ms (cold build 16.1 ms)
+to_yard: worst preparing frame 13.03 ms, scene swap frame 5.89 ms (cold build 64.5 ms)
+to_street: worst preparing frame 7.11 ms, scene swap frame 4.50 ms (cold build 39.0 ms)
+save commit (write + verify): 1.85 ms each
+
+## terrain_seams logic run against 2745f29 (before the fix)
+terrain_seams logic run against 2745f29 (W.height vs drawn ground): 28 FAIL; worst sinks: forest 7.8 m (wilds outer hills over forest beyond z<-65), wilds|forest seam 7.06 m, forest under wilds hills 3.2 m, river 0.80 m under meadow plane, desert 0.59-0.62 m under dunes, lagoon edge 0.18 m under desert mesh; cliffs: forest/wilds 2.6-3.2 m, river/desert 1.29 m, lagoon/river 0.53 m, desert/wilds 0.37 m; river & forest had no ground mesh at all.
+
+## gates.gd against 2745f29: 3 FAIL (street drain gate replaced by frog 'decoy' while carrying a seed; 9 masked cases)
