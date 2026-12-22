@@ -247,7 +247,18 @@ func at3(q:Vector2,h:float=0.0) -> Vector3:
 	return Vector3(q.x,h,q.y)
 
 func build(land:Variant) -> void:
+	for step in build_steps(land): step.call()
+
+# The same build as small steps, so Frontier can prepare the yard over several frames while
+# the ant walks up to its gate instead of freezing on the frame she goes through.
+func build_steps(land:Variant) -> Array[Callable]:
+	if _steps_taken: return []
+	_steps_taken=true
 	v=land
+	return [_make_materials,make_sky,make_ground,make_rim_and_scrap,_make_scrap,make_can,make_glass,make_clock,_make_watch,_make_roaches,make_market,make_misc]
+
+var _steps_taken:=false
+func _make_materials() -> void:
 	sm(METAL_SH,'metal')
 	sm(GLASS_SH,'glass')
 	sm(GLOW_SH,'glow')
@@ -256,14 +267,6 @@ func build(land:Variant) -> void:
 	sm(DOME_SH,'dome')
 	sm(TRAIL_SH,'trail')
 	for k in ['metal','glass','ground','dome']: shared.append(m[k])
-	make_sky()
-	make_ground()
-	make_rim_and_scrap()
-	make_can()
-	make_glass()
-	make_clock()
-	make_market()
-	make_misc()
 
 func make_sky() -> void:
 	var sp:=SphereMesh.new()
@@ -290,6 +293,7 @@ func make_ground() -> void:
 
 func make_rim_and_scrap() -> void:
 	var b:=MB.new(11)
+	_rim=b
 	var wood:=Color('6b4a2e')
 	var tin:=Color('7c8a86')
 	var rust:=Color('9a4a22')
@@ -307,9 +311,16 @@ func make_rim_and_scrap() -> void:
 			var hgt:=0.5+b.rs.randf()*0.9
 			var bs:=Basis.from_euler(Vector3((b.rs.randf()-0.5)*0.3,b.rs.randf()*PI,(b.rs.randf()-0.5)*0.4))
 			b.box(pos+Vector3(0,hgt*0.45,0),Vector3(0.12+b.rs.randf()*0.4,hgt*0.5,0.05+b.rs.randf()*0.08),bs,b.vary(pal[b.rs.randi()%pal.size()],0.15))
+var _rim:MB
+# Scattered scrap on the same builder (second step). The eight tyre stacks that used to follow
+# were added to the builder after its mesh was taken, so they were never drawn: dropped.
+func _make_scrap() -> void:
+	var b:MB=_rim
+	_rim=null
+	var fresh:=Y.make() # resolve only reads it; one copy instead of 150 fresh yard states
 	for i in 150:
 		var q:=Vector2(b.rs.randf_range(-22.5,22.5),b.rs.randf_range(-15.5,15.5))
-		if Y.resolve(Y.make(),q).distance_to(q)>0.01 or q.distance_to(Y.EXIT_G)<2.6 or absf(q.x)>19.8 and absf(q.y)<2.6: continue
+		if Y.resolve(fresh,q).distance_to(q)>0.01 or q.distance_to(Y.EXIT_G)<2.6 or absf(q.x)>19.8 and absf(q.y)<2.6: continue
 		var kind:=b.rs.randi()%4
 		if kind==0: b.cyl(Vector3(q.x,0.08,q.y),Basis.from_euler(Vector3(b.rs.randf()*0.4,0,b.rs.randf()*0.4)),0.17,0.14,6,Color('8e8a7c'),-1.0)
 		elif kind==1: b.cyl(Vector3(q.x,0.04,q.y),Basis.IDENTITY,0.3,0.05,14,b.vary(Color('b8742f'),0.2))
@@ -317,12 +328,6 @@ func make_rim_and_scrap() -> void:
 		else: b.cyl(Vector3(q.x,0.17,q.y),Basis.from_euler(Vector3(0,0,PI/2.0)).rotated(Vector3.UP,b.rs.randf()*PI),0.12,0.7,8,Color('4b7a7a'))
 	var me:=inst(self,b.mesh(),m.metal)
 	me.name='ScrapRim'
-	for k in 8:
-		var cx:float=[-21.5,-17.0,-9.0,6.0,16.0,22.0,-22.5,21.5][k]
-		var cz:float=[15.0,-14.5,16.0,-15.5,15.5,-14.0,-9.0,8.0][k]
-		var c:=Vector3(cx,0,cz)
-		for t in 4:
-			b.cyl(c+Vector3(0,0.28+t*0.5,0),Basis.IDENTITY,0.95-t*0.04,0.46,18,Color('1d1c1c'),-1.0)
 
 func make_can() -> void:
 	var root:=node(self,'can')
@@ -497,6 +502,8 @@ func make_clock() -> void:
 		gears.append([pv,sp[6],sp[1]])
 	var jam:MeshInstance3D=v.orb(self,Vector3(Y.TOOTH.x+0.75,0.35,Y.TOOTH.y),Vector3(0.28,0.28,0.28),'ff5a2a',1.4)
 	n.jam=jam
+
+func _make_watch() -> void:
 	var w:=node(self,'watch',Vector3(Y.WATCH.x,0.0,Y.WATCH.y))
 	w.rotation.x=deg_to_rad(58.0)
 	w.position.y=2.5
@@ -560,6 +567,8 @@ func make_clock() -> void:
 	wl.light_energy=1.2
 	wl.position=Vector3(Y.WATCH.x,3.0,Y.WATCH.y+2.5)
 	add_child(wl)
+
+func _make_roaches() -> void:
 	var rb:=MB.new(40)
 	rb.box(Vector3(0,0.15,0),Vector3(0.15,0.1,0.27),Basis.IDENTITY,Color('5a3418'))
 	rb.box(Vector3(0,0.14,-0.33),Vector3(0.09,0.08,0.1),Basis.IDENTITY,Color('4a2a14'))

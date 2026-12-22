@@ -47,7 +47,7 @@ func build_steps(_land: Variant) -> Array[Callable]:
 	if built: return []
 	built = true
 	ground = Terrain.new(B.RIVER_RECT, 2.0, [77.0, 105.0, 115.0], [-29.5, 0.0, 29.5, 55.0], Color('6f7a55'), Color('9a9a6e'))
-	var out: Array[Callable] = ground.steps(self, 14)
+	var out: Array[Callable] = ground.steps(self, 7)
 	out.append(_build_water)
 	out.append(_build_props)
 	return out

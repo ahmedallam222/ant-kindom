@@ -59,7 +59,7 @@ func build_steps(_land: Variant) -> Array[Callable]:
 	# stood up to a metre above the ground the ant walked on). Cells under the river are skipped:
 	# the river view draws that ground.
 	ground = Terrain.new(B.DESERT_RECT, 2.5, [-35.5, 0.0, 36.0, 77.0, 105.0, 115.0], [29.5, 55.0, 65.0, 67.0, 110.0], Color('c99a58'), Color('e6c486'), _under_river)
-	var out: Array[Callable] = ground.steps(self, 8)
+	var out: Array[Callable] = ground.steps(self, 4)
 	out.append(_build_props)
 	return out
 

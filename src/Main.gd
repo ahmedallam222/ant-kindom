@@ -15,6 +15,7 @@ var eco_view:=preload("res://src/EcoView.gd").new()
 var council_view:=preload("res://src/CouncilView.gd").new()
 var director_view:=preload('res://src/DirectorView.gd').new()
 var chunk_streamer:=preload('res://src/ChunkStreamer.gd').new()
+var warmup:=preload('res://src/Warmup.gd').new()
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
 var reeds:=Reeds.new()
@@ -33,6 +34,7 @@ var elapsed:=0.0
 var save_retry:=0.0
 var preview:=0.0
 var ground_fn:=Callable(self,'ground_y')
+const SAVE_GAP:=0.5
 var suspended:=false
 var sounds:Dictionary={}
 var player:=AudioStreamPlayer.new()
@@ -57,6 +59,8 @@ func _ready() -> void:
 	director_view.build(land)
 	land.field.add_child(chunk_streamer)
 	chunk_streamer.build(land)
+	add_child(warmup)
+	chunk_streamer.ready_hook=warmup.collect
 	land.field.add_child(fruit_view)
 	fruit_view.build(land)
 	land.field.add_child(hunt_view)
@@ -71,6 +75,7 @@ func _ready() -> void:
 	ocean.build(land,depth_view)
 	add_child(frontier)
 	frontier.build(land,depth_view)
+	frontier.ready_hook=warmup.collect
 	cam.fov=57
 	cam.near=0.075
 	cam.far=100
@@ -299,6 +304,8 @@ func command(k:String) -> void:
 					last_focus=Vector3(400,400,400)
 					s.velocity=Vector2.ZERO
 					ui.reset()
+					# Keep the save off the frame that swaps the scene.
+					elapsed=minf(elapsed,SAVE_GAP-0.2)
 			'swim':
 				if Sea.can_swim(s):
 					Sea.start(s)
@@ -509,6 +516,7 @@ func update_scene(dt:float) -> void:
 	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17
 	cam.look_at(target)
 	root_view.sync(s,preview,dt,cam,hero,self)
+	warmup.step(cam)
 
 func obstructed(q:Vector2) -> bool:
 	if s.deep: return not W.D.valid(q,s.den)
@@ -552,7 +560,9 @@ func _physics_process(dt:float) -> void:
 		s.audio_event=''
 	if save_retry>0.0: save_retry=maxf(0.0,save_retry-dt)
 	elapsed+=dt
-	if (elapsed>12 or s.dirty) and save_retry<=0.0: persist()
+	# A change is saved within SAVE_GAP seconds of the previous save, not on the very frame of
+	# every press: commit() writes, re-reads and validates the whole world on the main thread.
+	if (elapsed>12 or (s.dirty and elapsed>=SAVE_GAP)) and save_retry<=0.0: persist()
 
 func _process(dt:float) -> void:
 	ambience.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)

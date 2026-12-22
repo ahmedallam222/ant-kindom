@@ -55,10 +55,15 @@ func many(parent:Node,mesh:Mesh,xf:Array[Transform3D],cols:Array[Color],shadow:b
 func hash2(x:float,y:float) -> float:
 	return fposmod(sin(x*12.9898+y*78.233)*43758.5453,1.0)
 
-func pave_tex() -> ImageTexture:
-	var n:=128
-	var img:=Image.create(n,n,true,Image.FORMAT_RGB8)
-	for y in n:
+const PAVE_N:=128
+var _pave:Image
+var _pave_rows:=0
+# One quarter of the paving texture per call, so the street can be prepared in short steps.
+func _pave_part() -> void:
+	var n:=PAVE_N
+	if _pave==null: _pave=Image.create(n,n,true,Image.FORMAT_RGB8)
+	var y1:=mini(_pave_rows+n/4,n)
+	for y in range(_pave_rows,y1):
 		for x in n:
 			var g:float=0.62+0.10*hash2(x,y)-0.05+0.09*(hash2(floorf(x/9.0),floorf(y/9.0))-0.5)
 			if hash2(x*3.1,y*1.7)>0.985: g*=0.55
@@ -66,31 +71,33 @@ func pave_tex() -> ImageTexture:
 			if x<2 or y<2: g=0.34+0.05*hash2(y,x)
 			if absf((x-n*0.28)+y*0.22+sin(y*0.3)*2.0)<1.1: g*=0.5
 			if absf((y-n*0.7)-x*0.12+sin(x*0.25)*2.0)<0.9 and x>n*0.4: g*=0.55
-			img.set_pixel(x,y,Color(g,g*0.96,g*0.9))
-	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
+			_pave.set_pixel(x,y,Color(g,g*0.96,g*0.9))
+	_pave_rows=y1
+
+func pave_tex() -> ImageTexture:
+	while _pave_rows<PAVE_N: _pave_part()
+	_pave.generate_mipmaps()
+	return ImageTexture.create_from_image(_pave)
 
 func build(land:Variant) -> void:
+	for step in build_steps(land): step.call()
+
+# The same build as small steps, so Frontier can prepare the street over several frames while
+# the ant walks up to its gate instead of freezing on the frame she goes through.
+func build_steps(land:Variant) -> Array[Callable]:
+	if _steps_taken: return []
+	_steps_taken=true
 	v=land
+	var out:Array[Callable]=[_setup,_pave_part,_pave_part,_pave_part,_pave_part,ground,curb_road,skyline,fences,restaurant,tree,bike,litter,weeds,trails,markers,make_bird,atmosphere]
+	for kind:Array in [['e0','guard'],['e1','guard'],['qn','queen'],['y0','worker'],['y1','worker'],['y2','worker'],['y3','worker'],['r0','red'],['r1','red'],['r2','red']]:
+		out.append(ant.bind(kind[0],kind[1]))
+	return out
+
+var _steps_taken:=false
+func _setup() -> void:
 	_ball.radial_segments=8
 	_ball.rings=4
 	for part:Node in [bike_root,leaf_cover,mouth_open,seal,mound,lane_trail,leaf_trail,line_trail,bird,rain_node]: add_child(part)
-	ground()
-	curb_road()
-	skyline()
-	fences()
-	restaurant()
-	tree()
-	bike()
-	litter()
-	weeds()
-	trails()
-	markers()
-	make_bird()
-	atmosphere()
-	for kind:Array in [['e0','guard'],['e1','guard'],['qn','queen']]: ant(kind[0],kind[1])
-	for i in 4: ant('y'+str(i),'worker')
-	for i in 3: ant('r'+str(i),'red')
 
 func ground() -> void:
 	ground_mat=StandardMaterial3D.new()

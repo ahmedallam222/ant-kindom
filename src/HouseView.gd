@@ -209,9 +209,17 @@ func critter(kind:String) -> Critter:
 	return c
 
 func build(land:Variant) -> void:
-	if built: return
+	for step in build_steps(land): step.call()
+
+# The same build as small steps, so Frontier can prepare the room over several frames while
+# the ant walks up to its gate instead of freezing on the frame she goes through.
+func build_steps(land:Variant) -> Array[Callable]:
+	if built: return []
 	built=true
 	v=land
+	return [_build_shell,build_rug,build_table,build_spoon,build_beetle,build_wall,build_fridge,build_field,build_hive,build_vacuum,build_light,_build_walkers.bind(0,3),_build_walkers.bind(3,6),_build_cast]
+
+func _build_shell() -> void:
 	flat(Vector2(64,46),Vector3(0,-0.03,0),sm(FLOOR_SH))
 	wall(Vector2(64,9),Vector3(0,4.5,-16.8),0.0)
 	for side in [-1.0,1.0]:
@@ -219,17 +227,11 @@ func build(land:Variant) -> void:
 			wall(Vector2(13.4,9),Vector3(24.6*side,4.5,zc),PI*0.5*side)
 		box(self,Vector3(24.45*side,0.7,0),Vector3(0.3,1.4,33.2),'8a5a34')
 	box(self,Vector3(0,0.7,-16.55),Vector3(49.2,1.4,0.3),'8a5a34')
-	build_rug()
-	build_table()
-	build_spoon()
-	build_beetle()
-	build_wall()
-	build_fridge()
-	build_field()
-	build_hive()
-	build_vacuum()
-	build_light()
-	for i in 6: walkers.append(critter('worker' if i<3 else 'red'))
+
+func _build_walkers(from:int,to:int) -> void:
+	for i in range(from,to): walkers.append(critter('worker' if i<3 else 'red'))
+
+func _build_cast() -> void:
 	for i in 2:
 		guards.append(critter('guard'))
 		survivors.append(critter('worker' if i==0 else 'nurse'))

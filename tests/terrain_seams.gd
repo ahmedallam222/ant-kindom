@@ -78,7 +78,7 @@ func go()->void:
 	for at:Vector2 in [Vector2(110,0),Vector2(30,80),Vector2(-20,-70)]:
 		s.p=at
 		game.chunk_streamer.sync(s,0.0)
-	check(game.chunk_streamer.stats().active==3,'river, desert and forest views streamed in')
+	check(game.chunk_streamer.stats().active==3 and game.chunk_streamer.stats().pending==0,'river, desert and forest views streamed in')
 	var count:=0
 	var meshes:=0
 	for node in root.get_tree().get_nodes_in_group('terrain'):

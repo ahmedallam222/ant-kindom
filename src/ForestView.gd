@@ -41,7 +41,7 @@ func build_steps(_land: Variant) -> Array[Callable]:
 	# Moss floor from the shared BiomeRegistry.height. Before, the forest had no ground of its own:
 	# the ant walked at moss height under the wilds hills or over empty space past z = -67.
 	ground = Terrain.new(B.FOREST_RECT, 2.0, [-105.0, -35.5, 0.0, 36.0], [-97.5, -67.0, -65.0, -55.0], Color('3f5a33'), Color('6f8a4a'))
-	var out: Array[Callable] = ground.steps(self, 8)
+	var out: Array[Callable] = ground.steps(self, 4)
 	out.append(_build_props)
 	return out
 
