@@ -18,6 +18,10 @@ const Biomes=preload('res://src/BiomeRegistry.gd')
 const RiverMod=preload('res://src/River.gd')
 const DesertMod=preload('res://src/Desert.gd')
 const ForestMod=preload('res://src/Forest.gd')
+const MarshMod=preload('res://src/Marsh.gd')
+const CliffMod=preload('res://src/Cliff.gd')
+const LifeMod=preload('res://src/ColonyLife.gd')
+const EcoLifeMod=preload('res://src/Ecology.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
@@ -27,6 +31,10 @@ var director:Dictionary=Director.make()
 var river:Dictionary=RiverMod.make()
 var desert:Dictionary=DesertMod.make()
 var forest:Dictionary=ForestMod.make()
+var marsh:Dictionary=MarshMod.make()
+var cliff:Dictionary=CliffMod.make()
+var life:Dictionary=LifeMod.make()
+var ecology:Dictionary=EcoLifeMod.make()
 var muted:=false
 var lefty:=false
 const Brains=preload('res://src/Brains.gd')
@@ -59,7 +67,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -424,6 +432,7 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	if zone==0 and not inside and not deep:
 		if at(POOL,3.4) and depth()>0.2: speed*=0.4
 		if Biomes.biome_at(p)=='desert': speed*=DesertMod.sand_drag(p)
+		if Biomes.biome_at(p)=='marsh': speed*=MarshMod.mud_drag(p)
 	velocity=velocity.move_toward(input.limit_length()*speed,dt*52.0)
 	var q:=p+velocity*dt
 	if zone!=0:
@@ -489,6 +498,12 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	RiverMod.step(self,dt,live)
 	DesertMod.step(self,dt,live)
 	ForestMod.step(self,dt,live)
+	MarshMod.step(self,dt,live)
+	CliffMod.step(self,dt,live)
+	EcoLifeMod.step(self,ecology,dt,live)
+	LifeMod.step(life,dt,rain())
+	if A.Climb.on(self): LifeMod.gain_skill(life,'climb',dt*0.5)
+	if atlas.sea.active or atlas.sea.swim: LifeMod.gain_skill(life,'swim',dt*0.5)
 	if zone!=0 and hp<=0.0: faint_room()
 	if inside and atlas.nursery.born>atlas.nursery.reported:
 		atlas.nursery.reported=atlas.nursery.born
@@ -602,6 +617,10 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	RiverMod.step(self,dt,false)
 	DesertMod.step(self,dt,false)
 	ForestMod.step(self,dt,false)
+	MarshMod.step(self,dt,false)
+	CliffMod.step(self,dt,false)
+	EcoLifeMod.step(self,ecology,dt,false)
+	LifeMod.step(life,dt,rain())
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
 func atlas_idle(dt:float) -> void:

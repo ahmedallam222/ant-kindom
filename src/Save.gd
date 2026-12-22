@@ -42,6 +42,10 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.has('river'): data.data['river']=Model.RiverMod.make()
 	if not data.data.has('desert'): data.data['desert']=Model.DesertMod.make()
 	if not data.data.has('forest'): data.data['forest']=Model.ForestMod.make()
+	if not data.data.has('marsh'): data.data['marsh']=Model.MarshMod.make()
+	if not data.data.has('cliff'): data.data['cliff']=Model.CliffMod.make()
+	if not data.data.has('life'): data.data['life']=Model.LifeMod.make()
+	if not data.data.has('ecology'): data.data['ecology']=Model.EcoLifeMod.make()
 	for k in Model.SAVE_FIELDS:
 		if not data.data.has(k): return {}
 	if not data.data.den is Dictionary or not data.data.lake is Dictionary: return {}
@@ -81,6 +85,10 @@ func read_one(path:String) -> Dictionary:
 	if not Model.RiverMod.valid(data.data.river): return {}
 	if not Model.DesertMod.valid(data.data.desert): return {}
 	if not Model.ForestMod.valid(data.data.forest): return {}
+	if not Model.MarshMod.valid(data.data.marsh): return {}
+	if not Model.CliffMod.valid(data.data.cliff): return {}
+	if not Model.LifeMod.valid(data.data.life): return {}
+	if not Model.EcoLifeMod.valid(data.data.ecology): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

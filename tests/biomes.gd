@@ -31,4 +31,12 @@ func _initialize() -> void:
 	var cl_out := B.clamp_world(Vector2(0, 0), Vector2(999, 999))
 	check(cl_out.x <= B.WORLD_MAX.x and cl_out.y <= B.WORLD_MAX.y, 'clamp_world clamps outer bounds')
 
+	check(B.biome_at(Vector2(140, 60)) == 'marsh', 'east-south expanded is marsh')
+	check(B.biome_at(Vector2(-140, -60)) == 'cliff', 'north-west expanded is cliff')
+	check(B.in_expanded(Vector2(140, 60)) and B.in_expanded(Vector2(-140, -60)), 'in_expanded true for marsh and cliff')
+	check(is_finite(B.height(Vector2(140, 60))) and is_finite(B.height(Vector2(-140, -60))), 'marsh and cliff heights are finite')
+	check(B.clamp_world(Vector2(115, 60), Vector2(140, 60)) == Vector2(140, 60), 'clamp_world allows marsh entry')
+	check(B.clamp_world(Vector2(-115, -60), Vector2(-140, -60)) == Vector2(-140, -60), 'clamp_world allows cliff entry')
+	check(B.BIOMES.has('marsh') and B.BIOMES.has('cliff'), 'BIOMES lists marsh and cliff')
+
 	quit(1 if failures > 0 else 0)

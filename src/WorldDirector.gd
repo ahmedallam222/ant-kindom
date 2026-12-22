@@ -1,7 +1,7 @@
 extends RefCounted
-# Surprise event director with fair telegraphs (5-10s warning) and first 3 human interventions.
+# Surprise event director with fair telegraphs (5-10s warning) and human interventions.
 const PHASES := ['idle', 'telegraph', 'active', 'cooldown']
-const EVENTS := ['giant_step', 'hose_spray', 'picnic_drop']
+const EVENTS := ['giant_step', 'hose_spray', 'picnic_drop', 'lawn_mower', 'spray_cloud']
 const MIN_TELEGRAPH := 5.0
 const MAX_TELEGRAPH := 10.0
 static func make() -> Dictionary:
@@ -87,8 +87,10 @@ static func _pick_event(d: Dictionary, s: Variant, challenge: int) -> void:
 	var idx := int(d.count) % EVENTS.size()
 	var ev: String = EVENTS[idx]
 	var tg := 8.0 if challenge <= 0 else (6.5 if challenge == 1 else 5.5)
-	var act := 2.0 if ev == 'giant_step' else (3.5 if ev == 'hose_spray' else 4.0)
-	var rad := 3.2 if ev == 'giant_step' else (4.0 if ev == 'hose_spray' else 2.5)
+	if ev in ['lawn_mower', 'spray_cloud']:
+		tg = 10.0 if challenge <= 0 else (8.5 if challenge == 1 else 7.0)
+	var act := 2.0 if ev == 'giant_step' else (3.5 if ev in ['hose_spray', 'lawn_mower'] else 4.0)
+	var rad := 3.2 if ev == 'giant_step' else (4.0 if ev == 'hose_spray' else (4.5 if ev == 'lawn_mower' else (5.0 if ev == 'spray_cloud' else 2.5)))
 	var px := 0.0
 	var pz := 0.0
 	var p = _get_val(s, 'p', null)
@@ -124,7 +126,7 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 				d['phase'] = 'active'
 				d['timer'] = float(d.active_len)
 		'active':
-			if not bool(d.hit) and challenge > 0 and String(d.event) in ['giant_step', 'hose_spray']:
+			if not bool(d.hit) and challenge > 0 and String(d.event) in ['giant_step', 'hose_spray', 'lawn_mower', 'spray_cloud']:
 				var vel = _get_val(s, 'velocity', null)
 				var moving := true
 				if vel is Vector2 and vel == Vector2.ZERO:

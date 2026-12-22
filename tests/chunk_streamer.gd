@@ -44,10 +44,20 @@ func _init() -> void:
 	st.sync(s, 3.0)
 	check(st.stats().active == 3 and st.stats().builds == 3, 'forest view built up to cap 3')
 
-	# Low FX evicts down to cap 1 (keeps most recently used: forest)
+	# Marsh builds and evicts oldest (river)
+	s.p = Vector2(130, 50)
+	st.sync(s, 3.5)
+	check(st.stats().active == 3 and st.stats().builds == 4 and st.stats().evictions >= 1, 'marsh view streams and evicts oldest LRU view')
+
+	# Cliff builds and evicts oldest (desert)
+	s.p = Vector2(-130, -50)
+	st.sync(s, 3.8)
+	check(st.stats().active == 3 and st.stats().builds == 5 and st.stats().evictions >= 2, 'cliff view streams and evicts oldest LRU view')
+
+	# Low FX evicts down to cap 1 (keeps most recently used: cliff)
 	s.low_fx = true
 	st.sync(s, 4.0)
-	check(st.stats().active == 1 and st.stats().max_cap == 1 and st.stats().evictions >= 2, 'low_fx evicts LRU views to cap 1')
+	check(st.stats().active == 1 and st.stats().max_cap == 1 and st.stats().evictions >= 4, 'low_fx evicts LRU views to cap 1')
 
 	# discard_hidden frees all
 	st.discard_hidden()

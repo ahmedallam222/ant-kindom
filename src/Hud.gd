@@ -75,6 +75,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/EcoWords.gd').TXT)
 		_words.merge(preload('res://content/CouncilWords.gd').TXT)
 		_words.merge(preload('res://content/S3Words.gd').TXT)
+		_words.merge(preload('res://content/S4Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -159,7 +160,7 @@ func area_name() -> String:
 	if int(s.zone)!=0: return String(A.NAMES[int(s.zone)])
 	if s.p.x<A.Wild.EDGE: return A.Wild.region(s.p)
 	var bio:String=W.Biomes.biome_at(s.p)
-	if bio in ['river','desert','forest']: return 'bio_'+bio
+	if bio in ['river','desert','forest','marsh','cliff']: return 'bio_'+bio
 	return 'waters' if s.p.x>33 else ('rain' if s.rain() else 'garden')
 
 func visited(z:int) -> bool:

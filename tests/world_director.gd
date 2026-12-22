@@ -58,4 +58,21 @@ func _initialize() -> void:
 	var copy: Variant = bytes_to_var(blob)
 	check(copy is Dictionary and W.valid(copy) and copy == d, 'WorldDirector var_to_bytes round-trip')
 
+	# Late human events: lawn_mower & spray_cloud
+	check(W.EVENTS.has('lawn_mower') and W.EVENTS.has('spray_cloud'), 'EVENTS includes lawn_mower and spray_cloud')
+	var lm_d := W.make()
+	lm_d['count'] = 3
+	lm_d['timer'] = 0.0
+	var lm_s := {'director': lm_d, 'challenge': 1, 'place': 'surface', 'p': Vector2(0, 0), 'hp': 50.0}
+	W.step(lm_s, 0.1, true)
+	check(lm_d.phase == 'telegraph' and lm_d.event == 'lawn_mower' and lm_d.telegraph_len >= 7.0 and lm_d.telegraph_len <= 10.0, 'lawn_mower picks fair 7-10s telegraph')
+	check(W.valid(lm_d), 'lawn_mower state is valid')
+	var sc_d := W.make()
+	sc_d['count'] = 4
+	sc_d['timer'] = 0.0
+	var sc_s := {'director': sc_d, 'challenge': 1, 'place': 'surface', 'p': Vector2(0, 0), 'hp': 50.0}
+	W.step(sc_s, 0.1, true)
+	check(sc_d.phase == 'telegraph' and sc_d.event == 'spray_cloud' and sc_d.telegraph_len >= 7.0 and sc_d.telegraph_len <= 10.0, 'spray_cloud picks fair 7-10s telegraph')
+	check(W.valid(sc_d), 'spray_cloud state is valid')
+
 	quit(1 if failures > 0 else 0)

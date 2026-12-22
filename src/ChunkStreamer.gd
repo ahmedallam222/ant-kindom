@@ -3,6 +3,8 @@ extends Node3D
 const RiverView = preload('res://src/RiverView.gd')
 const DesertView = preload('res://src/DesertView.gd')
 const ForestView = preload('res://src/ForestView.gd')
+const MarshView = preload('res://src/MarshView.gd')
+const CliffView = preload('res://src/CliffView.gd')
 
 var _land: Variant = null
 var _views: Dictionary = {}
@@ -15,6 +17,8 @@ func build(land: Variant) -> void:
 	_land = land
 
 func _biome_for(p: Vector2) -> String:
+	if p.x >= 112.0 and p.y >= 26.0: return 'marsh'
+	if p.x <= -112.0 and p.y <= -26.0: return 'cliff'
 	if p.x >= 72.0: return 'river'
 	if p.y >= 26.0: return 'desert'
 	if p.y <= -26.0: return 'forest'
@@ -26,6 +30,8 @@ func _create_view(id: String) -> Node3D:
 		'river': v = RiverView.new()
 		'desert': v = DesertView.new()
 		'forest': v = ForestView.new()
+		'marsh': v = MarshView.new()
+		'cliff': v = CliffView.new()
 		_: return null
 	add_child(v)
 	v.call('build', _land)
