@@ -15,6 +15,8 @@ var eco_view:=preload("res://src/EcoView.gd").new()
 var council_view:=preload("res://src/CouncilView.gd").new()
 var director_view:=preload('res://src/DirectorView.gd').new()
 var chunk_streamer:=preload('res://src/ChunkStreamer.gd').new()
+var ecology_view:=preload('res://src/EcologyView.gd').new()
+var pheromone_view:=preload('res://src/PheromoneView.gd').new()
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
 var reeds:=Reeds.new()
@@ -57,6 +59,10 @@ func _ready() -> void:
 	director_view.build(land)
 	land.field.add_child(chunk_streamer)
 	chunk_streamer.build(land)
+	land.field.add_child(ecology_view)
+	ecology_view.build(land)
+	land.field.add_child(pheromone_view)
+	pheromone_view.build(land)
 	land.field.add_child(fruit_view)
 	fruit_view.build(land)
 	land.field.add_child(hunt_view)
@@ -281,12 +287,57 @@ func command(k:String) -> void:
 			var cur:=int(s.get('challenge')) if s.get('challenge')!=null else 1
 			s.set('challenge',(cur+1)%3)
 			s.dirty=true
+		if k=='tab_colony': ui.book_tab='colony'
+		if k=='tab_journal': ui.book_tab='journal'
+		if k=='spec_next':
+			var specs:=W.LifeMod.SPECS
+			var idx:=specs.find(String(s.life.get('spec','')))
+			W.LifeMod.set_spec(s.life,specs[(idx+1)%specs.size()])
+			s.dirty=true
+		if k=='collect_dew':
+			W.LifeMod.collect_honeydew(s)
+			s.dirty=true
+		if k=='add_aphid':
+			W.LifeMod.upgrade_aphids(s)
+			s.dirty=true
+		if k=='found_daughter':
+			W.LifeMod.found_daughter(s.life)
+			s.dirty=true
+		if k=='torch':
+			W.LifeMod.light_torch(s.life)
+			s.dirty=true
+		if k=='fly':
+			W.LifeMod.toggle_fly(s.life)
+			s.dirty=true
+		if k.begins_with('wp_'):
+			if W.QuestMod.travel(s,k.substr(3)):
+				ui.book_tab='journal'
+				ui.mode='play'
+				ui.reset()
+		if k.begins_with('qt_'):
+			W.QuestMod.track(s,k.substr(3))
+		if k.begins_with('qc_'):
+			W.QuestMod.claim(s,k.substr(3))
+			s.dirty=true
 		if k=='switch': s.lang='ar' if s.lang=='en' else 'en'
 		if k=='menu':
 			persist()
 			show_title()
 	else:
 		match k:
+			'rally':
+				W.Fight.rally(s)
+				W.Pher.drop(s,'rally')
+				s.dirty=true
+			'scent':
+				W.Pher.drop(s,'food')
+				s.dirty=true
+			'torch':
+				W.LifeMod.light_torch(s.life)
+				s.dirty=true
+			'fly':
+				W.LifeMod.toggle_fly(s.life)
+				s.dirty=true
 			'use':
 				var was:=s.inside
 				var below:=s.deep
@@ -359,6 +410,8 @@ func update_scene(dt:float) -> void:
 			council_view.sync(s,preview)
 			director_view.sync(s,preview)
 			chunk_streamer.sync(s,preview)
+			ecology_view.sync(s,preview)
+			pheromone_view.sync(s,preview)
 			fruit_view.sync(s,preview)
 			hunt_view.sync(s,preview)
 	if s.deep or diving:
@@ -410,6 +463,8 @@ func update_scene(dt:float) -> void:
 		ocean.sync(s,preview,cam)
 		return
 	if s.atlas.sea.swim: hero.position.y=.108+.036*sin(3.1*preview)
+	if s.zone==0 and not s.inside and not s.deep and bool(s.life.get('flying',false)):
+		hero.position.y+=2.6+0.15*sin(preview*3.5)
 	var convoy:Vector2=s.lake.party
 	for j in 3:
 		var side:=Vector2(-0.72*j,(j%2)*0.43-0.2)
@@ -490,6 +545,8 @@ func update_scene(dt:float) -> void:
 			var obstacle:=W.height(Vector2(sample.x,sample.z))
 			if sample.y<obstacle+0.24: desired.y+=(obstacle+0.24-sample.y)/a
 		if not W.A.Climb.on(s): desired=root_view.ground_camera(center,desired)
+	if s.director is Dictionary and String(s.director.get('phase',''))=='active' and String(s.director.get('event','')) in ['giant_step','lawn_mower']:
+		desired+=Vector3(sin(preview*47.0),cos(preview*53.0)*0.6,sin(preview*41.0))*0.14
 	cam.position=desired
 	var target:=center+Vector3(0,0.02+attention*1.48,-0.84).rotated(Vector3.UP,yaw)
 	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17

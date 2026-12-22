@@ -24,6 +24,7 @@ var s:W
 var mode:='title'
 var bearing:=0.0
 var page:=0
+var book_tab:='journal'
 var slot_names:Array=[]
 var centers:Dictionary={}
 var fingers:Dictionary={}
@@ -76,6 +77,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/CouncilWords.gd').TXT)
 		_words.merge(preload('res://content/S3Words.gd').TXT)
 		_words.merge(preload('res://content/S4Words.gd').TXT)
+		_words.merge(preload('res://content/S5Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -143,6 +145,7 @@ func reset() -> void:
 	fingers.clear()
 	origin=Vector2.ZERO
 	replay_ms=-100000
+	book_tab='journal'
 
 # ---- state helpers -------------------------------------------------------------------
 
@@ -567,7 +570,48 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO,size),Color('031414aa'))
 		var jw:=minf(1030.0,size.x-24.0)
 		rect(mid,Vector2(jw,622),DARK,42)
+		if book_tab=='colony':
+			label('journal',text('tab_colony')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
+			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
+			var sk:Dictionary=s.life.get('skills',{})
+			var spec_k:=String(s.life.get('spec',''))
+			var sk_txt:='%s %d  ·  %s %d  ·  %s %d  ·  %s %d'%[text('sk_climb'),int(sk.get('climb',0)),text('sk_swim'),int(sk.get('swim',0)),text('sk_combat'),int(sk.get('combat',0)),text('sk_diplomacy'),int(sk.get('diplomacy',0))]
+			label('c_skills',sk_txt,mid+Vector2(-150,-185),560,18,JADE)
+			pill('spec_next',text('lf_spec')+': '+(text('spec_'+spec_k) if spec_k!='' else '-'),mid+Vector2(290,-185),260)
+			var aph_txt:='%s %d  ·  %s %d  ·  %s %d  ·  %s %d'%[text('lf_aphids'),int(s.life.get('aphids',0)),text('lf_honeydew'),int(s.life.get('honeydew',0)),text('lf_resin'),int(s.life.get('resin',0)),text('lf_gen'),int(s.life.get('generation',1))]
+			label('c_life',aph_txt,mid+Vector2(-150,-118),560,18,CREAM)
+			pill('collect_dew',text('lf_collect'),mid+Vector2(230,-118),150)
+			pill('add_aphid',text('lf_add_aphid'),mid+Vector2(395,-118),150)
+			pill('torch',text('lf_torch')+' '+str(int(s.life.get('torch',0))),mid+Vector2(-280,-48),190,float(s.life.get('torch',0))>0.0)
+			pill('found_daughter',text('lf_daughter'),mid+Vector2(-60,-48),210,bool(s.life.get('daughter_colony',false)))
+			if bool(s.life.get('fly_mount',false)):
+				pill('fly',text('lf_flying'),mid+Vector2(170,-48),180,bool(s.life.get('flying',false)))
+			label('c_wpt',text('wp_title'),mid+Vector2(-370,22),200,17,GOLD)
+			var wps:Dictionary=s.quests.get('wps',{})
+			var wx:=0
+			for wid:String in W.QuestMod.WAYPOINTS:
+				if not bool(wps.get(wid,false)): continue
+				pill('wp_'+wid,text('wp_'+wid),mid+Vector2(-350+145*(wx%5),78+58*int(wx/5)),132)
+				wx+=1
+			var cat:Array=W.QuestMod.catalog()
+			var active_q:=String(s.quests.get('active',''))
+			var done_q:Dictionary=s.quests.get('done',{})
+			var claimed_q:Dictionary=s.quests.get('claimed',{})
+			label('c_qt',text('q_title'),mid+Vector2(290,22),220,17,GOLD)
+			for i in mini(4,cat.size()):
+				var qd:Dictionary=cat[i]
+				var qid:String=String(qd.id)
+				var is_done:bool=bool(done_q.get(qid,false))
+				var is_claimed:bool=bool(claimed_q.get(qid,false))
+				if is_done and not is_claimed:
+					pill('qt_'+qid,text(qid)+' ✓',mid+Vector2(205,72+52*i),205,qid==active_q)
+					pill('qc_'+qid,text('q_claim'),mid+Vector2(372,72+52*i),112,true)
+				else:
+					pill('qt_'+qid,text(qid)+(' ✓' if is_done else ''),mid+Vector2(260,72+52*i),300,qid==active_q)
+			pill('back',text('wait'),mid+Vector2(325,246),280,true)
+			return
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(63,-255),424,27,GOLD)
+		pill('tab_colony',text('tab_colony'),mid+Vector2(430,-172),130)
 		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-253),180)
 		draw_map(mid+Vector2(-264,-12))
 		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-250),137)
@@ -641,6 +685,21 @@ func _draw() -> void:
 			draw_line(origin_pin-forward*14,origin_pin+forward*15,Color('ff928b'),4,true)
 			for a in [-0.6,0.6]: draw_line(origin_pin+forward*15,origin_pin+forward*15-forward.rotated(a)*13,Color('ff928b'),4,true)
 		if zone==0 and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
+			var qtarget:Vector2=W.QuestMod.target_pos(s)
+			var qdist:float=qtarget.distance_to(s.p)
+			if qdist>2.5:
+				var qorigin:=Vector2(mid.x+(92.0 if s.pin.has(layer) else 0.0),safe.y+114)
+				var qvec:Vector2=(qtarget-s.p).rotated(bearing).normalized()
+				draw_circle(qorigin,28,DARK)
+				draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
+				for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
+				label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(0,36),64,13,JADE)
+			pill('rally',text('btn_rally'),safe+Vector2(68,128),104)
+			pill('scent',text('btn_scent'),safe+Vector2(182,128),104)
+			if int(s.life.get('resin',0))>0 or float(s.life.get('torch',0.0))>0.0:
+				pill('torch',text('btn_torch'),safe+Vector2(68,174),104,float(s.life.get('torch',0.0))>0.0)
+			if bool(s.life.get('fly_mount',false)):
+				pill('fly',text('btn_fly'),safe+Vector2(182,174),104,bool(s.life.get('flying',false)))
 			var word:=W.Buddy.prompt(s)
 			if word!='': pill('buddy',text(word),Vector2(mid.x,bottom-153),262,true)
 			var wi:=s.nearest_worker()

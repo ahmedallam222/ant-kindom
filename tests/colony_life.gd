@@ -27,6 +27,24 @@ func _initialize() -> void:
 
 	check(L.valid(d), 'ColonyLife valid after progression')
 	check(not L.valid({}), 'valid() rejects empty dict')
+	# S5 progression: resin, torch, flying, collect_honeydew, upgrade_aphids
+	check(not L.light_torch(d), 'light_torch fails with 0 resin')
+	d['resin'] = 2
+	check(L.light_torch(d) and d.resin == 1 and is_equal_approx(d.torch, 60.0), 'light_torch spends resin and sets torch')
+	L.step(d, 10.0, false)
+	check(is_equal_approx(d.torch, 50.0), 'dry torch decays 1.0x')
+	L.step(d, 10.0, true)
+	check(is_equal_approx(d.torch, 36.0), 'rain torch decays 1.4x')
+	check(L.toggle_fly(d) and d.flying, 'toggle_fly flips flying when fly_mount unlocked')
+	var locked := L.make()
+	check(not L.toggle_fly(locked), 'toggle_fly requires fly_mount')
+
+	d['honeydew'] = 2
+	var s := {'life': d, 'stocks': 3}
+	var got := L.collect_honeydew(s)
+	check(got == 2 and d.honeydew == 0 and s.stocks == 5, 'collect_honeydew moves honeydew to stocks')
+	check(L.upgrade_aphids(s) and d.aphids == 3 and s.stocks == 3, 'upgrade_aphids spends 2 stocks for +1 aphid')
+
 	var blob := var_to_bytes(d)
 	var copy: Variant = bytes_to_var(blob)
 	check(copy is Dictionary and L.valid(copy) and copy == d, 'ColonyLife var_to_bytes round-trip')

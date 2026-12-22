@@ -4,7 +4,7 @@
 
 ## أين توقفنا؟
 
-**S0–S4 · العالم المفتوح (5 مناطق متصلة)، حياة المستعمرة والبيئة، واستخبارات 08C** | نُفّذت مناطق `river` و`desert` و`forest` و`marsh` و`cliff` مع `ChunkStreamer`، و`NightCycle` و`Combat` و`WorldDirector` (`lawn_mower`/`spray_cloud`)، و`ColonyLife` و`Ecology`، وتحسينات `Sea` للمرحلة 09. اجتاز 50/50 اختبار headless و`hud_check` و`border_touch` وترحيل الحفظ القديم. اختبار الهاتف الفعلي ما زال مفتوحًا. راجع [دليل التشغيل](docs/RUNBOOK.md) و[مصفوفة المغامرات](docs/COVERAGE.md).
+**S0–S5 · تفاعلات المناطق، المهام العشر، الفيرومونات، وتبويب المستعمرة** | اكتملت S0–S5: 5 مناطق متصلة (`river`/`desert`/`forest`/`marsh`/`cliff`)، تفاعلات `BiomeInteract`، فيرومونات `Pheromone`/`PheromoneView`، 10 مهام و7 نقاط تنقل سريع (`Quests` باستلام صريح للمكافأة)، `EcologyView`، إصلاح تموضع `DirectorView`، إضاءة `Land` وأصوات `Ambient`، وتبويب المستعمرة في `Hud.gd`. اجتاز 55/55 اختبار headless و`hud_check` و`border_touch` وترحيل الحفظ القديم. اختبار الهاتف الفعلي ما زال مفتوحًا. راجع [دليل التشغيل](docs/RUNBOOK.md) و[مصفوفة المغامرات](docs/COVERAGE.md).
 
 ## الواقعية واختيار المحرك | شرط لكل مرحلة
 
@@ -79,6 +79,7 @@
 
 | التاريخ | الجزء | المنجز والدليل | المتبقي وأول إجراء |
 |---|---|---|---|
+| 2026-12-22 | S5 | `BiomeInteract`، `Pheromone`/`PheromoneView`، 10 مهام و7 نقاط تنقل سريع (`Quests.claim`)، `EcologyView`، إصلاح `DirectorView`، إضاءة `Land` وأصوات `Ambient`، وتبويب المستعمرة في `Hud.gd` (55/55 headless، `hud_check`، `border_touch`، `legacy` PASS). | قياس الأداء واللقطات على هاتف Android فعلي. |
 | 2026-12-22 | S4 | منطقتا `marsh`/`cliff` (5 مناطق متصلة)، `ColonyLife`، `Ecology`، وأحداث `lawn_mower`/`spray_cloud` (50/50 headless، `hud_check`، `border_touch`، `legacy` PASS). | قياس الأداء واللقطات على هاتف Android فعلي. |
 | 2026-12-22 | S0–S3 | `5b6770c` + S3: استخبارات الكشافة 08C، `NightCycle`، `Combat`، `WorldDirector`، المناطق المتصلة (`river`/`desert`/`forest`)، `ChunkStreamer`، وتحسينات `Sea` للمرحلة 09 (46/46 headless، `hud_check`، `border_touch`، `legacy` PASS). | قياس الأداء واللقطات على هاتف Android فعلي، ثم بناء APK جديد بعد الفحص. |
 | 2026-12-21 | 08B | [الورقة والمجلس واللمس](docs/Test-results-08B.txt) | 08C: تقرير ميداني مؤرخ، واختبار مرور القافلة بعد تقادم الخبر. |

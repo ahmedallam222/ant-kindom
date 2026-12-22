@@ -528,7 +528,9 @@ func reflect(s:W,dt:float) -> void:
 	field.visible=not s.inside
 	nest.visible=s.inside
 	sun.visible=not s.inside
-	var light:=clampf(0.62+0.55*cos(s.seconds*TAU/1440.0),0.12,1.0)
+	var night_info:Dictionary=W.Night.info(s.seconds,int(s.challenge))
+	var phase:String=String(night_info.get('phase','day'))
+	var light:=clampf(float(night_info.get('light_factor',1.0)),0.24,1.0)
 	sun.light_energy=light*(0.47 if s.rain() else 0.79)
 	sky.ambient_light_energy=0.49 if s.inside else (0.34+light*0.12)
 	sky.fog_density=0.022 if s.inside else (0.019 if s.rain() else 0.0085)
@@ -537,15 +539,20 @@ func reflect(s:W,dt:float) -> void:
 	sky.adjustment_saturation=1.1 if s.inside else (0.96 if s.rain() else 1.16)
 	sky.ambient_light_color=Color('ffd0a0') if s.inside else Color('fff1d7').lerp(Color('b9c9ff'),clampf(1.0-light,0.0,1.0)*0.6)
 	var warm:=smoothstep(0.1,1.0,light)
-	sun.light_color=Color('ff9a55').lerp(Color('ffcf96'),smoothstep(0.1,0.55,light)).lerp(Color('fff0d4'),smoothstep(0.55,1.0,light))
+	var base_sun:=Color('ff9a55').lerp(Color('ffcf96'),smoothstep(0.1,0.55,light)).lerp(Color('fff0d4'),smoothstep(0.55,1.0,light))
+	if phase=='dawn': base_sun=base_sun.lerp(Color('ffb6a8'),0.35)
+	elif phase=='dusk': base_sun=base_sun.lerp(Color('d88ae0'),0.3)
+	elif phase=='night': base_sun=base_sun.lerp(Color('9ab8ff'),0.45)
+	sun.light_color=base_sun
 	sun.rotation_degrees.x=-lerpf(13.0,46.0,warm)
 	if _skym!=null:
 		var gr:=0.55 if s.rain() else 0.0
 		_skym.sky_top_color=Color('1d2f5c').lerp(Color('2f86b2'),smoothstep(0.15,0.85,light)).lerp(Color('73858f'),gr)
 		_skym.sky_horizon_color=Color('f2a56b').lerp(Color('bbdee2'),smoothstep(0.2,0.95,light)).lerp(Color('b4c0c2'),gr)
 		_skym.ground_horizon_color=Color('c98a5a').lerp(Color('e9c987'),warm)
-	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else Color('ffd98a'))
-	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (0.2 if s.rain() else 0.9))
+	var torch_on:bool=not s.inside and not s.deep and float(s.life.get('torch',0.0))>0.0 and phase in ['dusk','night']
+	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else (Color('ffae42') if torch_on else Color('ffd98a')))
+	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if s.rain() else 0.9)))
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		egg.visible=n.stage=='egg'

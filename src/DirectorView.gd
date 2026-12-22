@@ -15,6 +15,10 @@ var _hose_ring: MeshInstance3D
 var _picnic_root: Node3D
 var _picnic_shadow: MeshInstance3D
 var _picnic_crumbs: MultiMeshInstance3D
+var _mower_root: Node3D
+var _mower_blade: MeshInstance3D
+var _spray_root: Node3D
+var _spray_cloud: MeshInstance3D
 
 # Dynamic Council influence cairns along spring border
 var _cairns: Array[MeshInstance3D] = []
@@ -25,6 +29,11 @@ var _fireflies: MultiMeshInstance3D
 var _eyes: MultiMeshInstance3D
 var _firefly_mat: StandardMaterial3D
 var _eye_mat: StandardMaterial3D
+
+func _ground_y(q: Vector2, h: float) -> float:
+	if _land != null and _land.has_method('xyz'):
+		return float(_land.call('xyz', q, h).y)
+	return h
 
 func _mat(col: Color, alpha: float = 1.0, glow: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -120,6 +129,45 @@ func build(land: Variant) -> void:
 	_picnic_root.add_child(_picnic_crumbs)
 	_picnic_root.visible = false
 
+	# 3b. lawn_mower: sweeping wide dark blade band + amber warning ring
+	_mower_root = Node3D.new()
+	add_child(_mower_root)
+	var bmesh := BoxMesh.new()
+	bmesh.size = Vector3(6.8, 0.22, 0.85)
+	_mower_blade = MeshInstance3D.new()
+	_mower_blade.mesh = bmesh
+	_mower_blade.position = Vector3(0, 0.28, 0)
+	_mower_blade.material_override = _mat(Color('2a2826'), 0.88, 0.2)
+	_mower_blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mower_root.add_child(_mower_blade)
+	var mring := TorusMesh.new()
+	mring.inner_radius = 3.1
+	mring.outer_radius = 3.45
+	mring.rings = 24
+	mring.ring_segments = 10
+	var mrmi := MeshInstance3D.new()
+	mrmi.mesh = mring
+	mrmi.material_override = _mat(Color('ffad38'), 0.8, 0.7)
+	mrmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mower_root.add_child(mrmi)
+	_mower_root.visible = false
+
+	# 3c. spray_cloud: translucent green-white mist cylinder + warning ring
+	_spray_root = Node3D.new()
+	add_child(_spray_root)
+	var smesh := CylinderMesh.new()
+	smesh.top_radius = 3.2
+	smesh.bottom_radius = 3.6
+	smesh.height = 4.2
+	smesh.radial_segments = 20
+	_spray_cloud = MeshInstance3D.new()
+	_spray_cloud.mesh = smesh
+	_spray_cloud.position = Vector3(0, 2.1, 0)
+	_spray_cloud.material_override = _mat(Color('b5e8a4'), 0.34, 0.35)
+	_spray_cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_spray_root.add_child(_spray_cloud)
+	_spray_root.visible = false
+
 	# 4. Council influence cairns along spring border (10,-14.5) to (14,-20)
 	var stone_mesh := SphereMesh.new()
 	stone_mesh.radius = 0.28
@@ -133,7 +181,7 @@ func build(land: Variant) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = stone_mesh
 		mi.material_override = mat
-		mi.position = Vector3(pos2.x, 0.18, pos2.y)
+		mi.position = Vector3(pos2.x, _ground_y(pos2, 0.18), pos2.y)
 		add_child(mi)
 		_cairns.append(mi)
 		_cairn_mats.append(mat)
@@ -178,13 +226,13 @@ func sync(s: Variant, t: float) -> void:
 	var d: Dictionary = d_var if d_var is Dictionary else Director.make()
 	var phase := String(d.get('phase', 'idle'))
 	var ev := String(d.get('event', ''))
-	var pos_v: Variant = d.get('pos', Vector2.ZERO)
-	var pos2: Vector2 = pos_v if pos_v is Vector2 else Vector2.ZERO
+	var pos2 := Vector2(float(d.get('x', 0.0)), float(d.get('z', 0.0)))
+	var gy := _ground_y(pos2, 0.08)
 	var timer := float(d.get('timer', 0.0))
 
 	_step_root.visible = outdoors and ev == 'giant_step' and phase in ['telegraph', 'active']
 	if _step_root.visible:
-		_step_root.position = Vector3(pos2.x, 0.08, pos2.y)
+		_step_root.position = Vector3(pos2.x, gy, pos2.y)
 		var pulse := 0.85 + 0.15 * sin(t * 9.0)
 		_step_ring.scale = Vector3(pulse, 1.0, pulse)
 		var shrink := 1.0 if phase == 'active' else clampf(timer / 5.0, 0.35, 1.25)
@@ -192,20 +240,31 @@ func sync(s: Variant, t: float) -> void:
 
 	_hose_root.visible = outdoors and ev == 'hose_spray' and phase in ['telegraph', 'active']
 	if _hose_root.visible:
-		_hose_root.position = Vector3(pos2.x, 0.08, pos2.y)
+		_hose_root.position = Vector3(pos2.x, gy, pos2.y)
 		_hose_cone.visible = phase == 'active'
 		var rpulse := 0.78 + 0.22 * sin(t * 7.0)
 		_hose_ring.scale = Vector3(rpulse, 1.0, rpulse)
 
 	_picnic_root.visible = outdoors and ev == 'picnic_drop' and phase in ['telegraph', 'active']
 	if _picnic_root.visible:
-		_picnic_root.position = Vector3(pos2.x, 0.08, pos2.y)
+		_picnic_root.position = Vector3(pos2.x, gy, pos2.y)
 		var cmm := _picnic_crumbs.multimesh
 		for i in cmm.instance_count:
 			var ang := TAU * float(i) / float(cmm.instance_count)
 			var fall := 0.2 if phase == 'active' else clampf(timer * 0.65 + float(i % 3) * 0.5, 0.2, 4.0)
 			var xform := Transform3D(Basis(), Vector3(cos(ang) * 1.4, fall, sin(ang) * 1.1))
 			cmm.set_instance_transform(i, xform)
+
+	_mower_root.visible = outdoors and ev == 'lawn_mower' and phase in ['telegraph', 'active']
+	if _mower_root.visible:
+		_mower_root.position = Vector3(pos2.x, gy, pos2.y)
+		_mower_blade.position.z = sin(t * (12.0 if phase == 'active' else 3.0)) * 1.6
+
+	_spray_root.visible = outdoors and ev == 'spray_cloud' and phase in ['telegraph', 'active']
+	if _spray_root.visible:
+		_spray_root.position = Vector3(pos2.x, gy, pos2.y)
+		var spulse := 0.9 + 0.14 * sin(t * 4.0)
+		_spray_cloud.scale = Vector3(spulse, 1.0, spulse)
 
 	# Council influence border cairns (-1.0 red -> 0.0 neutral -> +1.0 black)
 	var inf := 0.0

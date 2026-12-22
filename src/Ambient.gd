@@ -54,6 +54,14 @@ func mix_scene(s:Variant,dt:float,quiet:bool) -> void:
 	if s.zone==2: gains=[0.42,0.0,0.0,0.0,0.12]
 	elif s.zone==5: gains=[0.0,0.26,0.0,0.65 if s.rain() else 0.0,0.0]
 	elif s.zone==6: gains=[0.0,0.0,0.0,0.85 if s.rain() else 0.0,0.21]
+	elif s.zone==0 and not s.inside and not s.deep:
+		var bio:String=preload('res://src/BiomeRegistry.gd').biome_at(s.p)
+		if bio=='river': gains=[0.0,0.35,0.95,gains[3],0.0]
+		elif bio in ['desert','cliff']: gains=[0.0,0.85,0.0,gains[3]*0.5,0.15]
+		elif bio=='forest': gains=[0.25,0.55,0.0,gains[3],0.25]
+		elif bio=='marsh': gains=[0.18,0.25,0.65,gains[3],0.3]
+		var ninfo:Dictionary=preload('res://src/NightCycle.gd').info(float(s.seconds),int(s.challenge))
+		if String(ninfo.get('phase','day'))=='night': gains[1]=float(gains[1])*0.45
 	if s.atlas.sea.active: gains=[0.0,0.0,.42,0.0,.69]
 	for i in 5:
 		var db:float=-66.0 if quiet or gains[i]<=0.01 else linear_to_db(float(gains[i]))-22.0-(4.0 if i>=2 else 0.0)

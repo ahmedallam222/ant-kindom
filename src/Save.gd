@@ -46,6 +46,9 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.has('cliff'): data.data['cliff']=Model.CliffMod.make()
 	if not data.data.has('life'): data.data['life']=Model.LifeMod.make()
 	if not data.data.has('ecology'): data.data['ecology']=Model.EcoLifeMod.make()
+	if not data.data.has('pheromones'): data.data['pheromones']=Model.Pher.make()
+	if not data.data.has('quests'): data.data['quests']=Model.QuestMod.make()
+	if data.data.life is Dictionary: Model.fill_missing(data.data.life,Model.LifeMod.make())
 	for k in Model.SAVE_FIELDS:
 		if not data.data.has(k): return {}
 	if not data.data.den is Dictionary or not data.data.lake is Dictionary: return {}
@@ -89,6 +92,8 @@ func read_one(path:String) -> Dictionary:
 	if not Model.CliffMod.valid(data.data.cliff): return {}
 	if not Model.LifeMod.valid(data.data.life): return {}
 	if not Model.EcoLifeMod.valid(data.data.ecology): return {}
+	if not Model.Pher.valid(data.data.pheromones): return {}
+	if not Model.QuestMod.valid(data.data.quests): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

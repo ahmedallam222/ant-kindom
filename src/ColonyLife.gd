@@ -17,6 +17,9 @@ static func make() -> Dictionary:
 		'generation': 1,
 		'daughter_colony': false,
 		'fly_mount': false,
+		'resin': 0,
+		'torch': 0.0,
+		'flying': false,
 	}
 static func valid(d: Variant) -> bool:
 	if not d is Dictionary or not d.has_all(make().keys()):
@@ -35,6 +38,12 @@ static func valid(d: Variant) -> bool:
 	if not d.generation is int or d.generation < 1 or d.generation > 1 << 20:
 		return false
 	if not d.daughter_colony is bool or not d.fly_mount is bool:
+		return false
+	if not d.resin is int or d.resin < 0 or d.resin > 999:
+		return false
+	if not d.torch is float or not is_finite(d.torch) or d.torch < 0.0 or d.torch > 180.0:
+		return false
+	if not d.flying is bool:
 		return false
 	return true
 static func gain_skill(life: Dictionary, kind: String, amount: float) -> void:
@@ -59,9 +68,44 @@ static func unlock_mount(life: Dictionary) -> bool:
 		life['fly_mount'] = true
 		return true
 	return false
+static func light_torch(life: Dictionary) -> bool:
+	var r := int(life.get('resin', 0))
+	if r <= 0:
+		return false
+	life['resin'] = r - 1
+	life['torch'] = minf(180.0, float(life.get('torch', 0.0)) + 60.0)
+	return true
+static func collect_honeydew(s: Variant) -> int:
+	if s == null:
+		return 0
+	var life: Dictionary = s.life
+	var amt := int(life.get('honeydew', 0))
+	if amt <= 0:
+		return 0
+	life['honeydew'] = 0
+	s.stocks = int(s.stocks) + amt
+	return amt
+static func upgrade_aphids(s: Variant) -> bool:
+	if s == null:
+		return false
+	var life: Dictionary = s.life
+	var count := int(life.get('aphids', 0))
+	if count >= MAX_APHIDS or int(s.stocks) < 2:
+		return false
+	s.stocks = int(s.stocks) - 2
+	life['aphids'] = count + 1
+	return true
+static func toggle_fly(life: Dictionary) -> bool:
+	if not bool(life.get('fly_mount', false)):
+		return false
+	life['flying'] = not bool(life.get('flying', false))
+	return true
 static func step(life: Dictionary, dt: float, rain: bool) -> void:
 	if dt <= 0.0 or not is_finite(dt):
 		return
+	var torch := float(life.get('torch', 0.0))
+	if torch > 0.0:
+		life['torch'] = maxf(0.0, torch - dt * (1.4 if rain else 1.0))
 	var aphids := int(life.get('aphids', 0))
 	if aphids <= 0:
 		return
