@@ -502,6 +502,19 @@ void fragment(){
 	mi.custom_aabb=AABB(Vector3(-200,-200,-200),Vector3(400,400,400))
 	add_child(mi)
 
+func cinematic(on:bool) -> void:
+	sky.tonemap_mode=Environment.TONE_MAPPER_FILMIC if on else Environment.TONE_MAPPER_LINEAR
+	sky.tonemap_exposure=1.08 if on else 0.91
+	sky.tonemap_white=6.0
+	sky.adjustment_contrast=1.07 if on else 1.02
+	sky.glow_enabled=on
+	sky.glow_intensity=0.42
+	sky.glow_bloom=0.06
+	sky.glow_hdr_threshold=0.92
+	sky.fog_sun_scatter=0.32 if on else 0.14
+	sky.fog_aerial_perspective=0.34 if on else 0.18
+	sun.light_angular_distance=0.9 if on else 0.0
+
 func reflect(s:W,dt:float) -> void:
 	if not s.inside and not s.deep:
 		var contact_at:Vector3=W.A.Climb.pose(s).origin if W.A.Climb.on(s) else xyz(s.p)
