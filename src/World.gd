@@ -167,6 +167,9 @@ func action() -> String:
 	if marine!='': return marine
 	var branch:=Tunnel.action(self)
 	if branch!='': return branch
+	# A gate in reach beats every nearby activity: the lake frog's 10 m 'decoy' used to replace
+	# the street drain gate while carrying a seed, so the gate could not be taken at all.
+	if not inside and not A.gate(self).is_empty(): return A.special(self)
 	if deep:
 		var passage:=A.special(self)
 		return passage if passage!='' else D.action(self)
