@@ -166,11 +166,26 @@ func play(n:int) -> void:
 	persist(false)
 	ui.queue_redraw()
 
+static func device_tier() -> int:
+	if not OS.has_feature('mobile'): return 2
+	var gpu:=RenderingServer.get_video_adapter_name().to_lower()
+	for strong in ['adreno (tm) 7','adreno (tm) 8','immortalis','mali-g7','mali-g9','xclipse','apple']:
+		if gpu.contains(strong) and OS.get_processor_count()>=8: return 2
+	return 1
+
 func quality() -> void:
+	if s.fx<0: s.fx=0 if s.low_fx else device_tier()
+	elif s.low_fx: s.fx=0
+	elif s.fx==0: s.fx=1
+	var cinema:=s.fx==2
 	land.sun.shadow_enabled=not s.low_fx
-	get_viewport().msaa_3d=Viewport.MSAA_DISABLED if s.low_fx else Viewport.MSAA_2X
+	land.sun.directional_shadow_max_distance=36.0 if cinema else 27.0
+	land.sun.shadow_blur=1.6 if cinema else 2.2
+	RenderingServer.directional_shadow_atlas_set_size(2048 if cinema else 1024,true)
+	get_viewport().msaa_3d=Viewport.MSAA_DISABLED if s.low_fx else (Viewport.MSAA_4X if cinema else Viewport.MSAA_2X)
 	get_viewport().scaling_3d_scale=0.73 if s.low_fx else 1.0
 	Engine.max_fps=30 if s.low_fx else 60
+	land.cinematic(cinema)
 
 func persist(live:bool=true) -> void:
 	if save==null: return
@@ -240,7 +255,8 @@ func command(k:String) -> void:
 		if k=='mute': s.muted=not s.muted
 		if k=='hand': s.lefty=not s.lefty
 		if k=='quality':
-			s.low_fx=not s.low_fx
+			s.fx=(s.fx+2)%3
+			s.low_fx=s.fx==0
 			quality()
 		if k=='switch': s.lang='ar' if s.lang=='en' else 'en'
 		if k=='menu':
@@ -308,6 +324,7 @@ func update_scene(dt:float) -> void:
 	ocean.visible=diving
 	ocean.budget(s,dt)
 	if (diving or s.zone!=0 or s.deep or s.inside) and reeds.lake.wk.last_t>=0: reeds.lake.quiet()
+	Critter.set_wet(land.meadow.wetness if s.zone==0 and not s.deep and not s.inside and not diving else 0.0)
 	if s.zone==0 and not diving:
 		land.reflect(s,dt)
 		if not s.deep and not s.inside:
