@@ -2,6 +2,7 @@ extends Node3D
 const Marsh = preload('res://src/Marsh.gd')
 const B = preload('res://src/BiomeRegistry.gd')
 const TerrainMesh = preload('res://src/TerrainMesh.gd')
+const Models = preload('res://src/ModelLib.gd')
 
 var built := false
 var _ground: TerrainMesh
@@ -118,6 +119,18 @@ func build(_land: Variant) -> void:
 	_fireflies.material_override = _mat(Color('d8ff6e'), 0.9, 0.3, 1.9)
 	_fireflies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_fireflies)
+	var marsh_props := [
+		['fallen_leaf', Vector2(128.0, 48.0)],
+		['snail', Vector2(136.0, 58.0)],
+		['pill_bug', Vector2(148.0, 52.0)],
+		['caterpillar', Vector2(122.0, 70.0)],
+		['mossy_rock', Vector2(154.0, 66.0)],
+	]
+	for row in marsh_props:
+		var prop: Node3D = Models.instantiate(String(row[0]), 1.3)
+		var q: Vector2 = row[1]
+		prop.position = Vector3(q.x, 0.04, q.y)
+		add_child(prop)
 
 func sync(s: Variant, t: float) -> void:
 	if not built or s == null: return

@@ -1,23 +1,38 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
+
 [application]
+
 config/name="Ant Kingdom: A Living World"
-config/version="2.0.0-dev.1"
-config/icon="res://assets/lotus.svg"
+config/version="2.0.0-dev.2"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
-boot_splash/bg_color=Color(0.03,0.08,0.07,1)
+boot_splash/bg_color=Color(0.03, 0.08, 0.07, 1)
+config/icon="res://assets/lotus.svg"
+
 [display]
+
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=0
+
 [input_devices]
-pointing/emulate_mouse_from_touch=false
+
 pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=false
+
 [rendering]
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/size=1024
+anti_aliasing/quality/msaa_3d=1

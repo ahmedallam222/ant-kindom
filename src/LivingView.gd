@@ -2,12 +2,14 @@ extends Node3D
 # View-only meshes for jumping spider, rhino beetle, aphid herds, red patrol, spoils, fireflies, and hit juice.
 const Night = preload('res://src/NightCycle.gd')
 const Look = preload('res://src/MacroLook.gd')
+const Models = preload('res://src/ModelLib.gd')
 var built := false
 var _land: Variant = null
 var _spider: Node3D
 var _rhino: Node3D
 var _herds: Array[Node3D] = []
-var _reds: MultiMeshInstance3D
+var _reds: Node3D
+var _red_ants: Array[Node3D] = []
 var _spoils: MeshInstance3D
 var _loot: MeshInstance3D
 var _flies: MultiMeshInstance3D
@@ -44,17 +46,13 @@ func build(land: Variant) -> void:
 		var plant := _make_herd()
 		_herds.append(plant)
 		add_child(plant)
-	var rmm := MultiMesh.new()
-	rmm.transform_format = MultiMesh.TRANSFORM_3D
-	rmm.instance_count = 8
-	var rmesh := SphereMesh.new()
-	rmesh.radius = 0.15
-	rmesh.height = 0.2
-	rmm.mesh = rmesh
-	_reds = MultiMeshInstance3D.new()
-	_reds.multimesh = rmm
-	_reds.material_override = _mat(Color('b4332a'), 1.0, 0.55)
+	_reds = Node3D.new()
+	_reds.name = 'RedPatrol'
 	add_child(_reds)
+	for i in 8:
+		var ant: Node3D = Models.instantiate('ant_red_rival', 0.9)
+		_reds.add_child(ant)
+		_red_ants.append(ant)
 	_spoils = MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.28
@@ -93,73 +91,11 @@ func build(land: Variant) -> void:
 	add_child(_juice)
 
 func _make_spider() -> Node3D:
-	var n := Node3D.new()
-	var abdomen := SphereMesh.new()
-	abdomen.radius = 0.38
-	abdomen.height = 0.5
-	var am := MeshInstance3D.new()
-	am.mesh = abdomen
-	am.scale = Vector3(1.05, 0.72, 1.25)
-	am.material_override = _mat(Color('3a2a22'), 1.0, 0.48, 0.08)
-	n.add_child(am)
-	var head := SphereMesh.new()
-	head.radius = 0.22
-	head.height = 0.28
-	var hm := MeshInstance3D.new()
-	hm.mesh = head
-	hm.position = Vector3(0, 0.08, -0.38)
-	hm.material_override = _mat(Color('1c1410'), 1.0, 0.4)
-	n.add_child(hm)
-	for side in [-1.0, 1.0]:
-		var eye := MeshInstance3D.new()
-		var em := SphereMesh.new()
-		em.radius = 0.07
-		em.height = 0.1
-		eye.mesh = em
-		eye.position = Vector3(side * 0.1, 0.16, -0.5)
-		eye.material_override = _mat(Color('7dffb0'), 1.0, 0.2, 0.9)
-		n.add_child(eye)
-		for i in 4:
-			var leg := MeshInstance3D.new()
-			var lm := CylinderMesh.new()
-			lm.top_radius = 0.025
-			lm.bottom_radius = 0.03
-			lm.height = 0.55
-			leg.mesh = lm
-			leg.position = Vector3(side * 0.32, -0.05, -0.2 + float(i) * 0.14)
-			leg.rotation_degrees = Vector3(0, 0, side * 55.0)
-			leg.material_override = _mat(Color('2a211c'), 1.0, 0.6)
-			n.add_child(leg)
+	var n: Node3D = Models.instantiate('jumping_spider', 1.55)
 	return n
 
 func _make_rhino() -> Node3D:
-	var n := Node3D.new()
-	var body := SphereMesh.new()
-	body.radius = 0.62
-	body.height = 0.7
-	var bm := MeshInstance3D.new()
-	bm.mesh = body
-	bm.scale = Vector3(1.15, 0.7, 1.45)
-	bm.material_override = _mat(Color('4a2c16'), 1.0, 0.38, 0.05)
-	n.add_child(bm)
-	var horn := MeshInstance3D.new()
-	var hm := CylinderMesh.new()
-	hm.top_radius = 0.04
-	hm.bottom_radius = 0.12
-	hm.height = 0.85
-	horn.mesh = hm
-	horn.position = Vector3(0, 0.28, -0.72)
-	horn.rotation_degrees = Vector3(58, 0, 0)
-	horn.material_override = _mat(Color('2a1a10'), 1.0, 0.32)
-	n.add_child(horn)
-	var plate := MeshInstance3D.new()
-	var pm := SphereMesh.new()
-	pm.radius = 0.34
-	pm.height = 0.28
-	plate.mesh = pm
-	plate.position = Vector3(0, 0.22, -0.28)
-	plate.material_override = _mat(Color('6a3e1c'), 1.0, 0.42)
-	n.add_child(plate)
+	var n: Node3D = Models.instantiate('rhino_beetle', 1.65)
 	return n
 
 func _make_herd() -> Node3D:
@@ -182,13 +118,8 @@ func _make_herd() -> Node3D:
 	leaf.material_override = _mat(Color('6db34a'), 1.0, 0.55)
 	n.add_child(leaf)
 	for i in 5:
-		var aphid := MeshInstance3D.new()
-		var am := SphereMesh.new()
-		am.radius = 0.07
-		am.height = 0.09
-		aphid.mesh = am
-		aphid.position = Vector3(-0.16 + float(i) * 0.08, 0.7, 0.05 * float(i % 2))
-		aphid.material_override = _mat(Color('c6e27a'), 1.0, 0.45, 0.15)
+		var aphid: Node3D = Models.instantiate('aphid', 0.85)
+		aphid.position = Vector3(-0.16 + float(i) * 0.08, 0.62, 0.05 * float(i % 2))
 		n.add_child(aphid)
 	return n
 
@@ -248,11 +179,12 @@ func sync(s: Variant, t: float) -> void:
 	var redz := float(e.get('red_z', -12.0))
 	_reds.visible = origin.distance_squared_to(Vector2(redx, redz)) <= cull2
 	if _reds.visible:
-		var ry := _ground_y(Vector2(redx, redz), 0.12)
-		for i in _reds.multimesh.instance_count:
+		var ry := _ground_y(Vector2(redx, redz), 0.02)
+		for i in _red_ants.size():
 			var ox := float(i % 4 - 2) * 0.42
 			var oz := float(i / 4 - 1) * 0.42
-			_reds.multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(redx + ox, ry, redz + oz)))
+			_red_ants[i].position = Vector3(redx + ox, ry, redz + oz)
+			_red_ants[i].rotation.y = t * 0.4 + float(i)
 	_spoils.visible = bool(e.get('spoils', false))
 	if _spoils.visible:
 		var sx := float(e.get('spoils_x', 0.0))

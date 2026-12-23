@@ -13,3 +13,6 @@ docs/ORIGINAL.md
 
 *.uid
 *.import
+!assets/models/**/*.import
+**/__pycache__/
+*.pyc

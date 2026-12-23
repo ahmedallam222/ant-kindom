@@ -3,6 +3,7 @@ const Night = preload('res://src/NightCycle.gd')
 const B = preload('res://src/BiomeRegistry.gd')
 const Terrain = preload('res://src/TerrainMesh.gd')
 const Look = preload('res://src/MacroLook.gd')
+const Models = preload('res://src/ModelLib.gd')
 
 var built := false
 var ground: Terrain
@@ -104,7 +105,20 @@ func _build_props() -> void:
 	_mushrooms = MultiMeshInstance3D.new()
 	_mushrooms.multimesh = mmm
 	_mushrooms.material_override = _mush_mat
+	_mushrooms.visible = false
 	add_child(_mushrooms)
+	var mush_spots := [Vector2(-42.0, -58.0), Vector2(-18.0, -70.0), Vector2(8.0, -52.0), Vector2(-66.0, -44.0), Vector2(22.0, -78.0)]
+	for i in mush_spots.size():
+		var cluster: Node3D = Models.instantiate('mushroom_cluster', 1.6)
+		var mp: Vector2 = mush_spots[i]
+		cluster.position = Vector3(mp.x, _ground(mp.x, mp.y), mp.y)
+		add_child(cluster)
+	var extras := [['pinecone', Vector2(-30.0, -64.0)], ['mossy_rock', Vector2(-8.0, -48.0)], ['twig_arch', Vector2(4.0, -60.0)], ['acorn', Vector2(-50.0, -72.0)]]
+	for row in extras:
+		var prop: Node3D = Models.instantiate(String(row[0]), 1.5)
+		var q: Vector2 = row[1]
+		prop.position = Vector3(q.x, _ground(q.x, q.y), q.y)
+		add_child(prop)
 
 	# Amber resin drops
 	var rmm := MultiMesh.new()
