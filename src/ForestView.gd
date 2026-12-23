@@ -12,6 +12,7 @@ var _mushrooms: MultiMeshInstance3D
 var _mush_mat: StandardMaterial3D
 var _resin: MultiMeshInstance3D
 var _wolf: Node3D
+var _trunk_pts: Array[Vector3] = []
 
 func _mat(col: Color, alpha: float = 1.0, rough: float = 0.78, glow: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -60,11 +61,13 @@ func _build_props() -> void:
 	tmesh.height = 14.0
 	tmesh.radial_segments = 10
 	tmm.mesh = tmesh
+	_trunk_pts.clear()
 	for i in tmm.instance_count:
 		var x := rng.randf_range(-108.0, 72.0)
 		var z := rng.randf_range(-98.0, -34.0)
 		var sc := rng.randf_range(0.75, 1.45)
 		tmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sc, sc, sc)), Vector3(x, _ground(x, z) + 6.2 * sc, z)))
+		_trunk_pts.append(Vector3(x, 2.4 * sc, z))
 	_trunks = MultiMeshInstance3D.new()
 	_trunks.multimesh = tmm
 	_trunks.material_override = Look.pbr_material('bark')
@@ -80,7 +83,7 @@ func _build_props() -> void:
 	_bridge.mesh = bmesh
 	_bridge.position = Vector3(-16.0, _ground(-16.0, -62.0) + 1.2, -62.0)
 	_bridge.rotation_degrees = Vector3(0, 0, 90)
-	_bridge.material_override = _mat(Color('5e3f28'), 1.0, 0.9)
+	_bridge.material_override = Look.pbr_material('wood')
 	add_child(_bridge)
 
 	# Glowing night mushrooms
@@ -144,6 +147,18 @@ func _build_props() -> void:
 	_wolf.position = Vector3(-18.0, _ground(-18.0, -62.0) + 0.55, -62.0)
 	_wolf.visible = false
 	add_child(_wolf)
+
+func set_combat_clear(on: bool) -> void:
+	if _trunks != null:
+		_trunks.visible = not on
+	if _bridge != null:
+		_bridge.visible = not on
+
+func trunk_blockers() -> Array:
+	var out: Array = []
+	for p: Vector3 in _trunk_pts:
+		out.append({'kind': 'cyl', 'c': Vector2(p.x, p.z), 'r': 1.7, 'h': p.y * 2.4})
+	return out
 
 func sync(s: Variant, t: float) -> void:
 	if not built or s == null or _wolf == null: return

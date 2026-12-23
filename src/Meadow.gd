@@ -1,5 +1,6 @@
 extends Node3D
 # Meadow: procedural stylized macro-garden scenery. API: build(seed_number, clearings)
+const Tex = preload("res://src/MacroTex.gd")
 
 const AREA_X: float = 36.0
 const AREA_Z: float = 30.0
@@ -107,6 +108,10 @@ shader_type spatial;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D mask_tex : filter_linear, repeat_disable;
 uniform sampler2D cover_tex : filter_linear, repeat_disable;
+uniform sampler2D soil_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D soil_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform vec4 mask_rect = vec4(-50.0, -45.0, 100.0, 90.0);
 uniform vec4 cover_rect = vec4(-55.0, -49.0, 110.0, 98.0);
 uniform vec2 seed_off = vec2(0.0);
@@ -154,50 +159,48 @@ void fragment() {
 	vec3 moss = vec3(0.26, 0.34, 0.12);
 	vec3 straw = vec3(0.70, 0.56, 0.28);
 	vec3 clay = vec3(0.62, 0.46, 0.27);
-	vec3 col = mix(soil_dark, soil_loam, smoothstep(0.15, 0.7, mid * 0.65 + big * 0.35));
-	col = mix(col, soil_amber, big * smoothstep(0.35, 0.9, n2.g) * 0.65);
+	vec3 soil_tex = texture(soil_albedo, wpos.xz * 0.42).rgb;
+	vec3 grass_tex = texture(grass_albedo, wpos.xz * 0.48).rgb;
+	vec3 col = soil_tex * vec3(1.10, 1.02, 0.92);
+	col *= 0.96 + 0.05 * n1.r;
 	float mossy = smoothstep(0.55, 0.85, 1.0 - n1.b);
-	float mossamt = clamp(mossy * 0.6 + cover * 0.5, 0.0, 1.0) * (1.0 - opn);
-	col = mix(col, moss * mix(0.7, 1.1, n3.r), mossamt * 0.7);
-	float crumb = smoothstep(0.08, 0.55, n4.b);
-	col *= mix(0.74, 1.1, crumb);
-	col *= 0.9 + 0.2 * n5.a;
-	float spk = smoothstep(0.72, 0.88, n5.a);
-	float pit = 1.0 - smoothstep(0.1, 0.28, n5.a);
-	col = mix(col, vec3(0.78, 0.7, 0.55), spk * 0.45);
-	col *= 1.0 - pit * 0.35;
-	float litter = smoothstep(0.78, 0.93, n3.g);
-	col = mix(col, straw * (0.7 + 0.4 * n4.r), litter * (0.55 - 0.3 * opn) * (1.0 - cover * 0.4));
-	float crack = smoothstep(0.9, 0.98, n2.g);
-	vec3 clay_c = clay * mix(0.8, 1.15, n3.r) * mix(0.9, 1.05, crumb);
+	float mossamt = clamp(mossy * 0.35 + cover * 0.55, 0.0, 1.0) * (1.0 - opn);
+	col = mix(col, grass_tex * vec3(0.92, 1.06, 0.80), mossamt * 0.78);
+	float crumb = 0.5;
+	float spk = 0.0;
+	float litter = smoothstep(0.82, 0.95, n3.g);
+	col = mix(col, straw * (0.75 + 0.25 * n2.r), litter * 0.18 * (1.0 - cover));
+	float crack = smoothstep(0.92, 0.99, n2.g);
+	vec3 clay_c = clay * mix(0.88, 1.08, n3.r);
 	float pedge = smoothstep(0.05, 0.4, path) * (1.0 - smoothstep(0.45, 0.95, path));
-	col = mix(col, clay_c, smoothstep(0.12, 0.7, path));
-	col = mix(col, soil_loam * 1.15, smoothstep(0.1, 0.9, clr) * 0.6);
-	col = mix(col, clay_c * 1.05, smoothstep(0.35, 1.0, clr) * 0.7 * smoothstep(0.2, 0.7, n1.r));
-	col = mix(col, moss * 0.8, pedge * 0.28 * (1.0 - clr));
-	col *= 1.0 - crack * opn * 0.5;
-	col = mix(col, moss * 0.6, cover * 0.22 * (1.0 - opn));
-	col *= mix(1.0, 0.5, cover);
+	col = mix(col, clay_c, smoothstep(0.12, 0.7, path) * 0.32);
+	col = mix(col, soil_tex * 1.08, smoothstep(0.1, 0.9, clr) * 0.35);
+	col = mix(col, clay_c, smoothstep(0.35, 1.0, clr) * 0.16);
+	col = mix(col, grass_tex * 0.85, pedge * 0.22 * (1.0 - clr));
+	col *= 1.0 - crack * opn * 0.22;
+	col = mix(col, grass_tex, cover * 0.62);
+	col *= mix(1.0, 0.72, cover);
 	vec2 drift = vec2(sin(TIME * 0.11), cos(TIME * 0.083)) * 0.7;
 	float d1 = nz(wpos.xz * 0.064 + drift * 0.06).r;
 	float d2 = nz(rot(1.3) * wpos.xz * 0.17 + drift * 0.08).a;
 	float dap = smoothstep(0.42, 0.6, d1 * 0.6 + d2 * 0.4);
-	float lit = mix(0.55, 1.12, dap);
-	lit = mix(lit, 1.02, opn * 0.55);
-	col *= lit * mix(vec3(0.86, 0.95, 1.02), vec3(1.07, 1.0, 0.9), dap);
-	float fleck = smoothstep(0.86, 0.96, n4.g) * (1.0 - opn * 0.6);
-	col = mix(col, vec3(0.5, 0.34, 0.14) * (0.8 + 0.4 * n5.b), fleck * 0.3);
+	float lit = mix(0.90, 1.06, dap);
+	lit = mix(lit, 1.00, opn * 0.55);
+	col *= lit * mix(vec3(0.96, 0.98, 1.01), vec3(1.03, 1.0, 0.96), dap);
+	float fleck = smoothstep(0.92, 0.99, n4.g) * (1.0 - opn * 0.6);
+	col = mix(col, vec3(0.5, 0.34, 0.14) * (0.8 + 0.4 * n5.b), fleck * 0.05);
 	col *= 1.0 - (1.0 - smoothstep(0.0, 0.35, abs(path - 0.45))) * 0.06 * step(0.02, path);
 	float e = 0.045;
-	vec2 g=(n4.gb-.5)*.21;
+	vec2 g=(n4.gb-.5)*.08;
 	if(!cheap && dot(VERTEX,VERTEX)<324.0){
 	float h0 = hfield(q);
 	float hx = hfield(q + vec2(e, 0.0));
 	float hz = hfield(q + vec2(0.0, e));
-	g = mix(vec2(hx-h0,hz-h0)/e*.12*mix(1.0,.55,path),g,smoothstep(11.,18.,length(VERTEX)));
+	g = mix(vec2(hx-h0,hz-h0)/e*.05*mix(1.0,.55,path),g,smoothstep(11.,18.,length(VERTEX)));
 	}
 	float damp=wetness*(.48+.52*smoothstep(.14,.79,n2.g+path*.18));
-	col *= 1.0-damp*.27;
+	col *= 1.0-damp*.46;
+	col *= mix(1.0, 0.82, rain);
 	g *= 1.0-.35*damp;
 	// Hollows fill only after the soil is soaked; rings need live rain.
 	float hollow = smoothstep(.6, .82, n1.g*.6 + n2.b*.4 + path*.14);
@@ -219,7 +222,10 @@ void fragment() {
 	g = mix(g, rip, pool);
 	vec3 nw = normalize(vec3(-g.x, 1.0, -g.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	ALBEDO = pow(clamp(col, 0.0, 1.0), vec3(1.61));
+	vec3 ntex = mix(texture(soil_normal, wpos.xz * 0.36).xyz, texture(grass_normal, wpos.xz * 0.42).xyz, cover);
+	NORMAL_MAP = ntex;
+	NORMAL_MAP_DEPTH = 0.72;
+	ALBEDO = pow(clamp(col, 0.0, 1.0), vec3(1.12));
 	ROUGHNESS = mix(mix(0.96, 0.8, spk) - opn * 0.08 - damp*.44, .04, pool);
 	SPECULAR = mix(.25+.32*damp, .6, pool);
 }
@@ -386,6 +392,12 @@ func _make_materials() -> void:
 	_gnd_mat.shader = gs
 	_gnd_mat.set_shader_parameter("noise_tex", _make_noise_texture())
 	_gnd_mat.set_shader_parameter("seed_off", Vector2(float(_seed % 997) * 1.37, float(_seed % 613) * 0.91))
+	var soil_maps: Dictionary = Tex.maps("soil")
+	var grass_maps: Dictionary = Tex.maps("grass")
+	_gnd_mat.set_shader_parameter("soil_albedo", soil_maps.albedo)
+	_gnd_mat.set_shader_parameter("grass_albedo", grass_maps.albedo)
+	_gnd_mat.set_shader_parameter("soil_normal", soil_maps.normal)
+	_gnd_mat.set_shader_parameter("grass_normal", grass_maps.normal)
 
 func _mb_at(x: float, z: float) -> MB:
 	var ix: int = clampi(int(floor((x - CHUNK_ORG_X) / CHUNK_SIZE)), 0, 4)
@@ -773,7 +785,7 @@ func _grass_palette(amber_bias: float) -> Array[Color]:
 	return out
 
 func _scatter_grass() -> void:
-	var target: int = int(400.0 * density_scale)
+	var target: int = int(150.0 * density_scale)
 	var made: int = 0
 	var tries: int = 0
 	while made < target and tries < target * 14:
@@ -789,13 +801,13 @@ func _scatter_grass() -> void:
 		_grass_cluster(x, z, rc, dn)
 		_cover_stamp(x, z, rc * 1.8 + 0.8, 0.85)
 		made += 1
-		if made % 16 == 0 and _total_tris() > 46000:
+		if made % 16 == 0 and _total_tris() > 18000:
 			break
 
 func _grass_cluster(cx: float, cz: float, rc: float, dn: float) -> void:
 	var of: float = _open_factor(cx, cz)
 	var hbase: float = lerpf(3.6, 8.2, _noise2.get_noise_2d(cx * 0.03 + 40.0, cz * 0.03) * 0.5 + 0.5) * lerpf(0.42, 1.0, of)
-	var nb: int = int(lerpf(8.0, 22.0, dn) * lerpf(0.65, 1.0, of))
+	var nb: int = int(lerpf(5.0, 11.0, dn) * lerpf(0.65, 1.0, of))
 	var ab: float = clampf(_noise.get_noise_2d(cx * 0.025 - 70.0, cz * 0.025 + 30.0) * 1.3 + 0.5, 0.0, 1.0)
 	var swept: float = _rng.randf() * TAU
 	var mb: MB = _mb_at(cx, cz)
@@ -817,12 +829,12 @@ func _grass_cluster(cx: float, cz: float, rc: float, dn: float) -> void:
 		if _rng.randf() < 0.35:
 			yaw = swept + _rng.randf_range(-0.5, 0.5)
 		yaw = _steer_yaw(bx, bz, yaw, h * sin(minf(lean0 + bend * 0.7, 1.3)) * 0.8 + 0.5)
-		var seg: int = 5 if h > 8.0 else (4 if h > 3.6 else 3)
+		var seg: int = 3 if h > 3.6 else 2
 		var pal: Array[Color] = _grass_palette(ab)
 		_blade(mb, Vector3(bx, 0.0, bz), yaw, lean0, h, w, bend, _rng.randf_range(-0.7, 0.7), 0.0, seg, 0, pal[0], pal[1], pal[2], 0.0, h * 0.055, _rng.randf() * TAU, 0.08)
 
 func _scatter_verge() -> void:
-	var n: int = int(190.0 * density_scale)
+	var n: int = int(90.0 * density_scale)
 	for i in n:
 		var x: float
 		var z: float = _rng.randf_range(-AREA_Z, AREA_Z)
@@ -838,7 +850,7 @@ func _scatter_verge() -> void:
 			continue
 		var mb: MB = _mb_at(x, z)
 		var ab: float = _rng.randf()
-		for k in _rng.randi_range(4, 6):
+		for k in _rng.randi_range(3, 4):
 			var bx: float = x + _rng.randf_range(-0.5, 0.5)
 			var bz: float = z + _rng.randf_range(-0.5, 0.5)
 			var h: float = _rng.randf_range(0.9, 2.6)
@@ -852,11 +864,11 @@ func _scatter_perimeter() -> void:
 		var hx: float = AREA_X + row
 		var hz: float = AREA_Z + row
 		var perim: float = 4.0 * (hx + hz)
-		var cnt: int = int(perim / 2.0 * density_scale)
+		var cnt: int = int(perim / 3.4 * density_scale)
 		for i in cnt:
 			var p: Vector2 = _rect_point(hx, hz, (float(i) + _rng.randf_range(-0.3, 0.3)) / float(cnt) * perim)
 			_wall_tuft(p.x + _rng.randf_range(-0.6, 0.6), p.y + _rng.randf_range(-0.6, 0.6))
-	for i in int(100.0 * density_scale):
+	for i in int(48.0 * density_scale):
 		var x: float = _rng.randf_range(-54.0, 54.0)
 		var z: float = _rng.randf_range(-48.0, 48.0)
 		var dout: float = maxf(absf(x) - AREA_X, absf(z) - AREA_Z)
@@ -882,7 +894,7 @@ func _wall_tuft(x: float, z: float) -> void:
 	if _portal_near(x, z, PORTAL_R + 1.5): return
 	var mb: MB = _mb_at(x, z)
 	var inward: float = atan2(-z, -x)
-	for i in 7:
+	for i in 4:
 		var bx: float = x + _rng.randf_range(-0.8, 0.8)
 		var bz: float = z + _rng.randf_range(-0.8, 0.8)
 		var h: float = _rng.randf_range(9.0, 17.5)
@@ -913,7 +925,7 @@ func _flower_patch(cx: float, cz: float, kind: int) -> void:
 func _scatter_flowers() -> void:
 	var n: int = int(46.0 * density_scale)
 	for i in n:
-		if _total_tris() > 74000:
+		if _total_tris() > 26000:
 			return
 		_flower_patch(_rng.randf_range(-AREA_X, AREA_X), _rng.randf_range(-AREA_Z, AREA_Z), _rng.randi() % 5)
 	var z: float = 24.0
@@ -927,7 +939,7 @@ func _scatter_flowers() -> void:
 
 func _scatter_clover() -> void:
 	for i in int(44.0 * density_scale):
-		if _total_tris() > 90000:
+		if _total_tris() > 28000:
 			break
 		var cx: float = _rng.randf_range(-AREA_X, AREA_X)
 		var cz: float = _rng.randf_range(-AREA_Z, AREA_Z)
@@ -957,8 +969,8 @@ func _scatter_clover() -> void:
 
 func _scatter_details() -> void:
 	var pebble_cols: Array[Color] = [_c(0.55, 0.5, 0.44), _c(0.72, 0.6, 0.42), _c(0.35, 0.28, 0.22), _c(0.85, 0.82, 0.74), _c(0.42, 0.44, 0.46)]
-	for i in int(440.0 * density_scale):
-		if _total_tris() > 108000:
+	for i in int(180.0 * density_scale):
+		if _total_tris() > 33000:
 			break
 		var x: float = _rng.randf_range(-AREA_X - 3.0, AREA_X + 3.0)
 		var z: float = _rng.randf_range(-AREA_Z - 3.0, AREA_Z + 3.0)
@@ -982,7 +994,7 @@ func _scatter_details() -> void:
 		var pc: Color = pebble_cols[_rng.randi() % 5]
 		var top: Color = pc.lerp(_c(0.35, 0.45, 0.2), 0.45) if _rng.randf() < 0.2 else _shade(pc, 1.15)
 		_ico(_mb_at(x, z), Vector3(x, r * 0.15, z), Vector3(r, r * _rng.randf_range(0.45, 0.75), r * _rng.randf_range(0.7, 1.1)), 0.14, top, _shade(pc, 0.7), 0.0, 0.12 if _rng.randf() < 0.3 else 0.0)
-	for i in int(120.0 * density_scale):
+	for i in int(60.0 * density_scale):
 		var x3: float = _rng.randf_range(-AREA_X, AREA_X)
 		var z3: float = _rng.randf_range(-AREA_Z, AREA_Z)
 		if absf(x3) < 2.2:
@@ -992,7 +1004,7 @@ func _scatter_details() -> void:
 		var s: float = _rng.randf_range(0.18, 0.45)
 		_ico(_mb_at(x3, z3), Vector3(x3, s * 0.1, z3), Vector3(s, s * 0.5, s * 0.8), 0.28, _c(0.3, 0.2, 0.11), _c(0.15, 0.1, 0.06), 0.0, 0.0)
 	var leaf_cols: Array[Color] = [_c(0.8, 0.5, 0.15), _c(0.55, 0.28, 0.1), _c(0.4, 0.26, 0.12), _c(0.5, 0.5, 0.2)]
-	for i in int(190.0 * density_scale):
+	for i in int(80.0 * density_scale):
 		var x4: float = _rng.randf_range(-AREA_X, AREA_X)
 		var z4: float = _rng.randf_range(-AREA_Z, AREA_Z)
 		if absf(x4) < 2.3:
@@ -1005,7 +1017,7 @@ func _scatter_details() -> void:
 			_blade(mb, Vector3(x4, 0.05, z4), _rng.randf() * TAU, _rng.randf_range(1.35, 1.5), _rng.randf_range(1.8, 3.0), _rng.randf_range(0.7, 1.1), 0.0, _rng.randf_range(-0.4, 0.4), _rng.randf_range(0.0, 0.4), 3, 1, _shade(lc, 0.6), lc, _shade(lc, 1.1), 0.0, 0.0, 0.0, 0.0)
 		else:
 			_blade(mb, Vector3(x4, 0.06, z4), _rng.randf() * TAU, _rng.randf_range(1.3, 1.45), _rng.randf_range(2.0, 5.0), 0.09, _rng.randf_range(-0.2, 0.1), _rng.randf_range(-0.5, 0.5), 0.0, 3, 0, _c(0.62, 0.5, 0.25), _c(0.76, 0.62, 0.32), _c(0.82, 0.7, 0.4), 0.0, 0.0, 0.0, 0.0)
-	for i in int(160.0 * density_scale):
+	for i in int(70.0 * density_scale):
 		var x5: float = _rng.randf_range(-AREA_X, AREA_X)
 		var z5: float = _rng.randf_range(-AREA_Z, AREA_Z)
 		_dew(_mb_at(x5, z5), Vector3(x5, 0.05, z5), _rng.randf_range(0.08, 0.2), 0.0)

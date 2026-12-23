@@ -119,18 +119,22 @@ func build(land: Variant) -> void:
 	rm.transform_format = MultiMesh.TRANSFORM_3D
 	rm.instance_count = WorldEvents.RAIN_CAP
 	var drop := BoxMesh.new()
-	drop.size = Vector3(0.03, 0.28, 0.03)
+	drop.size = Vector3(0.18, 1.35, 0.18)
 	rm.mesh = drop
 	_rain = MultiMeshInstance3D.new()
 	_rain.multimesh = rm
-	_rain.material_override = _mat(Color('9ec9e8'), 0.55)
+	_rain.material_override = _mat(Color('c5e4f6'), 0.82)
 	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_rain)
 	_flood = MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(18.0, 18.0)
-	_flood.mesh = plane
-	_flood.material_override = _mat(Color('2a5d78'), 0.42, 0.1)
+	var sheet := CylinderMesh.new()
+	sheet.top_radius = 11.0
+	sheet.bottom_radius = 11.0
+	sheet.height = 0.05
+	sheet.radial_segments = 36
+	sheet.rings = 8
+	_flood.mesh = sheet
+	_flood.material_override = Look.water_material()
 	_flood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_flood)
 	_raft = MeshInstance3D.new()
@@ -212,11 +216,13 @@ func sync(s: Variant, t: float) -> void:
 		for i in rain_n:
 			var ox := fmod(float(i) * 1.7 + t * 3.0, 16.0) - 8.0
 			var oz := fmod(float(i) * 2.3 + t * 1.4, 16.0) - 8.0
-			var oy := 3.2 - fmod(t * 6.0 + float(i) * 0.37, 3.2)
+			var oy := 4.4 - fmod(t * 7.4 + float(i) * 0.37, 4.4)
 			_rain.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(origin.x + ox, oy, origin.y + oz)))
-	_flood.visible = float(wx.flood) >= 0.25
-	_flood.position = _ground(WorldEvents.POOL) + Vector3(0, 0.04 + float(wx.flood) * 0.18, 0)
-	_flood.scale = Vector3.ONE * (0.7 + float(wx.flood) * 0.8)
+	_flood.visible = float(wx.flood) >= 0.18
+	_flood.position = _ground(WorldEvents.POOL) + Vector3(0, 0.02 + float(wx.flood) * 0.28, 0)
+	_flood.scale = Vector3.ONE * (0.85 + float(wx.flood) * 0.95)
+	Look.water_material().set_shader_parameter('flood', float(wx.flood))
+	Look.water_material().set_shader_parameter('rain', 1.0 if raining else 0.0)
 	_raft.visible = bool(wx.raft)
 	if bool(wx.raft):
 		_raft.position = _ground(Vector2(float(wx.raft_x), float(wx.raft_z))) + Vector3(0, 0.12, 0)

@@ -85,8 +85,8 @@ func build(land: Variant) -> void:
 	add_child(_flies)
 	_juice = MeshInstance3D.new()
 	var jm := SphereMesh.new()
-	jm.radius = 0.55
-	jm.height = 0.3
+	jm.radius = 0.22
+	jm.height = 0.12
 	_juice.mesh = jm
 	_juice.material_override = _mat(Color('fff1b0'), 0.45, 0.2, 1.2)
 	_juice.visible = false

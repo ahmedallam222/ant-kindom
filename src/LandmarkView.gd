@@ -2,6 +2,7 @@ extends Node3D
 # Giant human landmarks, visible from afar as navigation beacons.
 const Landmarks = preload('res://src/Landmarks.gd')
 const Look = preload('res://src/MacroLook.gd')
+const MacroTex = preload('res://src/MacroTex.gd')
 const Night = preload('res://src/NightCycle.gd')
 var built := false
 var _honey: Node3D
@@ -121,6 +122,12 @@ func build(_land: Variant) -> void:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = colors[i]
 		mat.roughness = 0.48
+		var wood_maps: Dictionary = MacroTex.maps('wood')
+		mat.albedo_texture = wood_maps.albedo
+		mat.normal_enabled = true
+		mat.normal_texture = wood_maps.normal
+		mat.uv1_triplanar = true
+		mat.uv1_scale = Vector3(0.45, 0.45, 0.45)
 		var bmi := MeshInstance3D.new()
 		bmi.mesh = box
 		bmi.material_override = mat

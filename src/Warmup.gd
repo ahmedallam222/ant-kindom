@@ -6,7 +6,7 @@ extends Node3D
 # frame on specks a few millimetres wide just in front of the camera (plain and instanced, as
 # MultiMesh draws use their own variant), then removes them the next frame.
 # Measured nothing on a phone: compile cost and whether the driver caches are device-specific.
-const PER_FRAME:=6
+const PER_FRAME:=10
 const SPECK:=0.004
 var queue:Array=[] # [Material, bool instanced]
 var seen:Dictionary={}

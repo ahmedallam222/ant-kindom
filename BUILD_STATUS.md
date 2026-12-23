@@ -1,3 +1,17 @@
+## V2.1 · إصلاحات الاستوديو البصرية | 2026-12-23
+
+- **الفرع:** `cursor/v2.1-studio-visual-764c` من `main` (`f33a3be`).
+- **الإصدار:** `2.0.0-dev.1` (`version/code=201`).
+- **المنجز:** كاميرا خارجية تتفادى المعالم والجذوع والقصب مع إبقاء البطل والزعيم ظاهرين، حمولة بحجم الفك أمام الرأس، دفتر بلا تداخل أزرار وخريطة عضوية، خامات PBR متبلطة تحت 2MB، ماء فيضان وبركة متحرك، ليل مقروء، إحماء شيدر أثناء العش، وعشب الحديقة ضمن ميزانية 35 ألف مثلث على الجودة المتوازنة.
+- **التحقق (Godot 4.4.1):**
+  - `--import`: بلا `SCRIPT ERROR` / `ERROR:`.
+  - **77/77** اختبار headless ناجح بما فيها `camera_clear` و`studio_v21` و`release_readiness` و`frame_budget` و`council_probe`.
+  - X11/`xvfb` (`gl_compatibility`): `hud_check` (`TOTAL fails=0` عند 1280×720 و1080×2400)، `border_touch` (`Touch failures: 0`)، وكل اختبارات `*_frames` و`captures` و`frame_probe` ناجحة.
+  - ترحيل الحفظ القديم (`make_legacy.gd` → `legacy.gd`): `PASS`. schema 3 كما هو.
+- **ما لم يُغلق هنا:** هاتف Android فعلي ومحاذاة ELF 16KB.
+
+---
+
 ## Phase 5 · إصدار 1.0.0 وتحسين Android | 2026-12-23
 
 - **الفرع:** `cursor/phase5-android-release-8cb2` من `main` (`29cda4f`).

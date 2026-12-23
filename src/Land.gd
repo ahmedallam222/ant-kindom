@@ -174,9 +174,23 @@ func build(seed_number:int) -> void:
 	sun.shadow_blur=2.2
 	sun.shadow_opacity=0.86
 	sun.light_specular=1.25
-	sun.shadow_normal_bias=1.5
-	sun.directional_shadow_max_distance=27.0
+	sun.shadow_normal_bias=1.15
+	sun.shadow_bias=0.04
+	sun.directional_shadow_max_distance=32.0
+	sun.directional_shadow_fade_start=0.62
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
+	night_fill=OmniLight3D.new()
+	night_fill.light_color=Color('9eb6ff')
+	night_fill.light_energy=0.0
+	night_fill.omni_range=9.5
+	night_fill.shadow_enabled=false
+	add_child(night_fill)
+	fire_glow=OmniLight3D.new()
+	fire_glow.light_color=Color('ffd27a')
+	fire_glow.light_energy=0.0
+	fire_glow.omni_range=6.5
+	fire_glow.shadow_enabled=false
+	add_child(fire_glow)
 	make_nest()
 	nest_detail()
 	make_bridge()
@@ -233,6 +247,8 @@ func make_nest() -> void:
 			orb(field,xyz(q)+Vector3(cos(a)*1.5,0.05,sin(a)*1.5),Vector3(0.9,rng.randf_range(0.4,1.15),0.9),'864624' if q==W.RED else '60462f')
 
 var ramp_mat:=ShaderMaterial.new()
+var night_fill:OmniLight3D
+var fire_glow:OmniLight3D
 func bark_texture()->ImageTexture:
 	# Tileable fibres with a bent grain. Generated once, shared by the three faces.
 	const N:=128
@@ -330,8 +346,18 @@ func make_cap() -> void:
 		piece(crystals,BoxMesh.new(),xyz(W.CAP,0.18)+Vector3(1.45+0.3*(i%3),0,-0.55+floorf(i/3.0)*0.39),Vector3.ONE*0.32,'ede4d3',0.09).rotation.y=0.54*i
 
 func make_sites() -> void:
-	basin=cyl(field,xyz(W.POOL),3.36,0.03,'53b8b3b8',0.22)
+	var pond:=CylinderMesh.new()
+	pond.top_radius=3.45
+	pond.bottom_radius=3.45
+	pond.height=0.04
+	pond.radial_segments=28
+	pond.rings=2
+	basin=MeshInstance3D.new()
+	basin.mesh=pond
+	basin.position=xyz(W.POOL,0.03)
 	basin.material_override=Look.water_material()
+	basin.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	field.add_child(basin)
 	for i in 5:
 		piece(field,BoxMesh.new(),xyz(W.POOL,0.025)+Vector3(0,0,(i-2)*0.89),Vector3(4.1,0.06,0.43),'67402c').rotation.y=0.16
 	brood=Node3D.new()
@@ -532,9 +558,13 @@ func reflect(s:W,dt:float) -> void:
 	sun.visible=not s.inside
 	var night_info:Dictionary=W.Night.info(s.seconds,int(s.challenge))
 	var phase:String=String(night_info.get('phase','day'))
-	var light:=clampf(float(night_info.get('light_factor',1.0)),0.24,1.0)
-	sun.light_energy=light*(0.47 if s.rain() else 0.79)
-	sky.ambient_light_energy=0.49 if s.inside else (0.34+light*0.12)
+	var light:=clampf(float(night_info.get('light_factor',1.0)),0.38,1.0)
+	sun.light_energy=light*(0.52 if s.rain() else 0.86)
+	if phase=='night':
+		sun.light_energy=maxf(sun.light_energy,0.34)
+	sky.ambient_light_energy=0.52 if s.inside else (0.46+light*0.16)
+	if phase=='night':
+		sky.ambient_light_energy=maxf(sky.ambient_light_energy,0.42)
 	sky.fog_density=0.022 if s.inside else (0.019 if s.rain() else 0.0085)
 	sky.fog_light_color=Color('692c22') if s.inside else Color('243053').lerp(Color('c5e7dd') if s.rain() else Color('a9cfcd'),light)
 	sky.background_energy_multiplier=light*0.65
@@ -545,17 +575,24 @@ func reflect(s:W,dt:float) -> void:
 	if phase=='dawn': base_sun=base_sun.lerp(Color('ffb6a8'),0.35)
 	elif phase=='dusk': base_sun=base_sun.lerp(Color('d88ae0'),0.3)
 	elif phase=='night':
-		base_sun=base_sun.lerp(Color('9ab8ff'),0.45)
-		sky.adjustment_contrast=1.18
-		sky.adjustment_saturation=1.04
+		base_sun=Color('b7ccff')
+		sky.adjustment_contrast=1.08
+		sky.adjustment_saturation=1.06
+		sky.ambient_light_color=Color('8ea4d8')
 	sun.light_color=base_sun
 	sun.rotation_degrees.x=-lerpf(13.0,46.0,warm)
+	if night_fill!=null:
+		night_fill.position=xyz(s.p,1.6)
+		night_fill.light_energy=0.0 if s.inside or phase!='night' else 1.15
 	if _skym!=null:
 		var gr:=0.55 if s.rain() else 0.0
 		_skym.sky_top_color=Color('1d2f5c').lerp(Color('2f86b2'),smoothstep(0.15,0.85,light)).lerp(Color('73858f'),gr)
 		_skym.sky_horizon_color=Color('f2a56b').lerp(Color('bbdee2'),smoothstep(0.2,0.95,light)).lerp(Color('b4c0c2'),gr)
 		_skym.ground_horizon_color=Color('c98a5a').lerp(Color('e9c987'),warm)
 	var torch_on:bool=not s.inside and not s.deep and float(s.life.get('torch',0.0))>0.0 and phase in ['dusk','night']
+	if fire_glow!=null:
+		fire_glow.position=xyz(s.p,0.7)
+		fire_glow.light_energy=0.85 if torch_on else (0.35 if phase=='night' and not s.inside else 0.0)
 	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else (Color('ffae42') if torch_on else Color('ffd98a')))
 	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if s.rain() else 0.9)))
 	if s.inside:

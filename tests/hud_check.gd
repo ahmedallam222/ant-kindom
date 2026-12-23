@@ -138,5 +138,38 @@ func go()->void:
 	for k in keys:
 		if not ui.words().has(k): miss.append(k)
 	ok(miss.is_empty(),'all atlas keys translated '+str(miss))
+	await check_book_overlaps()
 	print('TOTAL fails=',fails)
 	quit(1 if fails>0 else 0)
+
+func button_overlaps() -> Array:
+	var hits:Array=[]
+	var keys:Array=ui.centers.keys()
+	for i in keys.size():
+		for j in range(i+1,keys.size()):
+			var a:Rect2=ui.centers[keys[i]]
+			var b:Rect2=ui.centers[keys[j]]
+			if a.intersects(b):
+				hits.append(str(keys[i])+'∩'+str(keys[j]))
+	return hits
+
+func check_book_overlaps() -> void:
+	ui.mode='book'
+	s.inside=false
+	s.deep=false
+	s.zone=0
+	s.fx=2
+	s.fps_cap=60
+	for res in [Vector2i(1280,720), Vector2i(1080,2400)]:
+		DisplayServer.window_set_size(res)
+		root.size=res
+		ui.size=Vector2(res)
+		await process_frame
+		for tab in ['journal','colony','p3','p4']:
+			ui.book_tab=tab
+			ui.queue_redraw()
+			await process_frame
+			await process_frame
+			var hits:=button_overlaps()
+			ok(hits.is_empty(),'book '+tab+' has zero button overlap at '+str(res.x)+'x'+str(res.y)+' '+str(hits))
+			ok(ui.centers.has('back'),'book '+tab+' keeps Save & resume at '+str(res.x)+'x'+str(res.y))
