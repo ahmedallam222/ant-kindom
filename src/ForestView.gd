@@ -12,6 +12,7 @@ var _bridge: MeshInstance3D
 var _mushrooms: MultiMeshInstance3D
 var _mush_mat: StandardMaterial3D
 var _mush_clusters: Array[Node3D] = []
+var _mush_night := -1
 var _resin: MultiMeshInstance3D
 var _wolf: Node3D
 var _trunk_pts: Array[Vector3] = []
@@ -185,7 +186,10 @@ func sync(s: Variant, t: float) -> void:
 	var ni := Night.info(float(s.seconds), ch)
 	var night_on := String(ni.get('phase', 'day')) in ['dusk', 'night']
 	_mush_mat.emission_energy_multiplier = 1.85 if night_on else 0.18
-	_glow_clusters(night_on)
+	var night_flag := 1 if night_on else 0
+	if night_flag != _mush_night:
+		_mush_night = night_flag
+		_glow_clusters(night_on)
 	_wolf.visible = night_on and ch > 0
 	if _wolf.visible:
 		var wx := -16.0 + sin(t * 0.4) * 18.0

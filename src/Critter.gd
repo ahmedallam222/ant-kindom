@@ -517,13 +517,7 @@ func _collect_studio_legs(n: Node) -> void:
 func _pivot_studio_leg(mi: MeshInstance3D) -> Node3D:
 	# glTF legs keep vertices in model space with the node origin at 0, so swing
 	# around a hip pivot instead of the ant root.
-	var aabb := mi.get_aabb()
-	var cx := aabb.position.x + aabb.size.x * 0.5
-	var hip := Vector3(
-		aabb.position.x + (aabb.size.x if cx < 0.0 else 0.0),
-		aabb.position.y + aabb.size.y,
-		aabb.position.z + aabb.size.z * 0.5
-	)
+	var hip := _leg_hip(mi)
 	var host := mi.get_parent()
 	var pivot := Node3D.new()
 	pivot.name = String(mi.name) + 'Pivot'
@@ -534,6 +528,25 @@ func _pivot_studio_leg(mi: MeshInstance3D) -> Node3D:
 	pivot.add_child(mi)
 	host.add_child(pivot)
 	return pivot
+
+func _leg_hip(mi: MeshInstance3D) -> Vector3:
+	# Body-side endpoint: the vertex nearest the thorax, not an AABB corner.
+	var hip := Vector3(0.0, 0.28, -0.12)
+	if mi.mesh == null or mi.mesh.get_surface_count() == 0:
+		return hip
+	var arrays: Array = mi.mesh.surface_get_arrays(0)
+	if arrays.size() <= Mesh.ARRAY_VERTEX or arrays[Mesh.ARRAY_VERTEX] == null:
+		return hip
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var best := hip
+	var best_d := INF
+	var body := Vector3(0.0, 0.30, -0.16)
+	for v in verts:
+		var d := v.distance_squared_to(body)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
 
 func _hide_ik_legs() -> void:
 	for leg in _legs:

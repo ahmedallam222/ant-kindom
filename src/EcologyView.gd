@@ -123,7 +123,7 @@ func _pivot_wing(wing: Node3D) -> Node3D:
 	var host := mi.get_parent()
 	var pivot := Node3D.new()
 	pivot.name = String(mi.name) + 'Pivot'
-	pivot.position = hinge
+	pivot.position = mi.position + hinge
 	host.remove_child(mi)
 	mi.owner = null
 	mi.position = -hinge
