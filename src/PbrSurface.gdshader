@@ -32,22 +32,32 @@ float biome_w(vec2 p, vec2 mn, vec2 mx, float fade) {
 void fragment() {
 	vec2 uv = wpos.xz * uv_scale;
 	vec3 alb = texture(albedo_map, uv).rgb;
-	vec3 nrm = texture(normal_map, uv).xyz;
-	if (biome_blend > 0.5) {
+	vec3 nrm = vec3(0.5, 0.5, 1.0);
+	if (use_normal > 0.5) {
+		nrm = texture(normal_map, uv).xyz;
+	}
+	if (biome_blend > 0.5 && use_maps > 0.5) {
 		float grass_w = biome_w(wpos.xz, vec2(-35.5, -29.5), vec2(36.0, 29.5), 8.0);
 		grass_w = max(grass_w, biome_w(wpos.xz, vec2(-115.0, -105.0), vec2(77.0, -29.5), 8.0));
 		float sand_w = biome_w(wpos.xz, vec2(-35.5, 29.5), vec2(115.0, 110.0), 8.0);
 		float mud_w = biome_w(wpos.xz, vec2(115.0, 29.5), vec2(165.0, 95.0), 7.0);
 		mud_w = max(mud_w, biome_w(wpos.xz, vec2(77.0, -55.0), vec2(155.0, 55.0), 7.0) * 0.65);
 		float soil_w = clamp(1.0 - max(grass_w, max(sand_w, mud_w)), 0.0, 1.0);
+		float wsum = max(soil_w + grass_w + sand_w + mud_w, 0.0001);
+		soil_w /= wsum;
+		grass_w /= wsum;
+		sand_w /= wsum;
+		mud_w /= wsum;
 		vec3 g_alb = texture(grass_albedo, uv * 1.15).rgb;
 		vec3 s_alb = texture(sand_albedo, uv * 0.92).rgb;
 		vec3 m_alb = texture(mud_albedo, uv * 1.05).rgb;
 		alb = alb * soil_w + g_alb * grass_w + s_alb * sand_w + m_alb * mud_w;
-		vec3 g_n = texture(grass_normal, uv * 1.15).xyz;
-		vec3 s_n = texture(sand_normal, uv * 0.92).xyz;
-		vec3 m_n = texture(mud_normal, uv * 1.05).xyz;
-		nrm = nrm * soil_w + g_n * grass_w + s_n * sand_w + m_n * mud_w;
+		if (use_normal > 0.5) {
+			vec3 g_n = texture(grass_normal, uv * 1.15).xyz;
+			vec3 s_n = texture(sand_normal, uv * 0.92).xyz;
+			vec3 m_n = texture(mud_normal, uv * 1.05).xyz;
+			nrm = nrm * soil_w + g_n * grass_w + s_n * sand_w + m_n * mud_w;
+		}
 	}
 	if (use_maps < 0.5) {
 		alb = tint.rgb;

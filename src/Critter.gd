@@ -1216,7 +1216,7 @@ func _build_ant(c: Dictionary) -> void:
 				var tooth: MeshInstance3D = _mi(_head, _cyl(0.0, 0.5, 5), m_mand, Vector3(sx5 * (0.082 - 0.012 * float(tk)), -0.052, -0.19 - 0.03 * float(tk)), Vector3(0.016, 0.034, 0.016))
 				tooth.rotation = Vector3(-PI * 0.5, 0.0, sx5 * 0.4)
 
-	# cargo: white sugar crystal held in the mandibles
+	# cargo: amber crumb held in the mandibles
 	_cargo = Node3D.new()
 	_cargo.name = "Cargo"
 	_cargo.position = Vector3(0.0, -0.02, -0.34)

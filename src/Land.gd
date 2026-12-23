@@ -579,11 +579,13 @@ func reflect(s:W,dt:float) -> void:
 		sky.adjustment_contrast=1.08
 		sky.adjustment_saturation=1.06
 		sky.ambient_light_color=Color('8ea4d8')
+	else:
+		sky.adjustment_contrast=1.02
 	sun.light_color=base_sun
 	sun.rotation_degrees.x=-lerpf(13.0,46.0,warm)
 	if night_fill!=null:
 		night_fill.position=xyz(s.p,1.6)
-		night_fill.light_energy=0.0 if s.inside or phase!='night' else 1.15
+		night_fill.light_energy=0.0 if s.inside or s.deep or s.zone!=0 or phase!='night' else 1.15
 	if _skym!=null:
 		var gr:=0.55 if s.rain() else 0.0
 		_skym.sky_top_color=Color('1d2f5c').lerp(Color('2f86b2'),smoothstep(0.15,0.85,light)).lerp(Color('73858f'),gr)
@@ -592,7 +594,7 @@ func reflect(s:W,dt:float) -> void:
 	var torch_on:bool=not s.inside and not s.deep and float(s.life.get('torch',0.0))>0.0 and phase in ['dusk','night']
 	if fire_glow!=null:
 		fire_glow.position=xyz(s.p,0.7)
-		fire_glow.light_energy=0.85 if torch_on else (0.35 if phase=='night' and not s.inside else 0.0)
+		fire_glow.light_energy=0.85 if torch_on else (0.35 if phase=='night' and not s.inside and not s.deep and s.zone==0 else 0.0)
 	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else (Color('ffae42') if torch_on else Color('ffd98a')))
 	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if s.rain() else 0.9)))
 	if s.inside:
