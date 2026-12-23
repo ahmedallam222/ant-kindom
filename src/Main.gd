@@ -33,6 +33,8 @@ var yaw:=0.0
 var pitch:=0.44
 var elapsed:=0.0
 var save_retry:=0.0
+var reset_arm_key:=''
+var reset_arm_ms:=-100000
 var preview:=0.0
 var ground_fn:=Callable(W,'height')
 var suspended:=false
@@ -79,7 +81,7 @@ func _ready() -> void:
 	frontier.build(land,depth_view)
 	cam.fov=57
 	cam.near=0.075
-	cam.far=100
+	cam.far=260.0
 	add_child(cam)
 	cam.current=true
 	var layer:=CanvasLayer.new()
@@ -101,13 +103,15 @@ func sound(k:String) -> AudioStreamWAV:
 	wav.mix_rate=22050
 	wav.format=AudioStreamWAV.FORMAT_16_BITS
 	var b:=PackedByteArray()
-	var samples:=33075 if k=='chime' else 10000
+	var samples:=33075 if k in ['chime','bell'] else 10000
 	b.resize(samples*2)
 	for i in samples:
 		var t:=i/22050.0
 		var v:float=sin(TAU*(730*t+80*t*t))*exp(-8*t)+0.5*sin(1095*TAU*t)*exp(-10*t)
 		if k=='chime':
 			v=(sin(TAU*660*t)+.38*sin(TAU*1325*t)+.18*sin(TAU*1813*t))*exp(-3.9*t)
+		if k=='bell':
+			v=(sin(TAU*523*t)+.5*sin(TAU*1046*t)+.25*sin(TAU*1568*t))*exp(-2.8*t)
 		if k=='web': v=sin((144+18*sin(t*45))*TAU*t)*exp(-6*t)
 		if k=='water': v=sin(TAU*(510*t+340*t*t))*exp(-12*t)+0.45*sin(TAU*890*t)*exp(-8*t)
 		if k=='croak': v=(sin(TAU*(96*t+sin(31*t)*0.37))+0.45*sin(205*t*TAU))*absf(sin(t*24))*exp(-4*t)
@@ -230,6 +234,7 @@ func _notification(what:int) -> void:
 		chunk_streamer.discard_hidden()
 		if not s.atlas.sea.active: ocean.discard_hidden()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
+		ambience.halt()
 		if not suspended: persist()
 		get_tree().quit()
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -237,6 +242,7 @@ func _notification(what:int) -> void:
 		else: command('book')
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
 		if not suspended:
+			ambience.halt()
 			cancel_pending()
 			ui.reset()
 			persist()
@@ -262,6 +268,13 @@ func command(k:String) -> void:
 		if k in ['ar','en']: s.lang=k
 		if k in ['slot0','slot1']: play(1 if k=='slot0' else 2)
 		if k in ['reset_slot0','reset_slot1']:
+			var now_ms:=Time.get_ticks_msec()
+			if reset_arm_key!=k or now_ms-reset_arm_ms>4000:
+				reset_arm_key=k
+				reset_arm_ms=now_ms
+				return
+			reset_arm_key=''
+			reset_arm_ms=-100000
 			var n:=1 if k=='reset_slot0' else 2
 			for suffix in ['0','1','0.tmp','1.tmp']:
 				var p:String='user://garden_%d_'%n+suffix
@@ -324,20 +337,25 @@ func command(k:String) -> void:
 			persist()
 			show_title()
 	else:
+		var outdoors:=s.zone==0 and not s.inside and not s.deep
 		match k:
 			'rally':
-				W.Fight.rally(s)
-				W.Pher.drop(s,'rally')
-				s.dirty=true
+				if outdoors:
+					W.Fight.rally(s)
+					W.Pher.drop(s,'rally')
+					s.dirty=true
 			'scent':
-				W.Pher.drop(s,'food')
-				s.dirty=true
+				if outdoors:
+					W.Pher.drop(s,'food')
+					s.dirty=true
 			'torch':
-				W.LifeMod.light_torch(s.life)
-				s.dirty=true
+				if outdoors:
+					W.LifeMod.light_torch(s.life)
+					s.dirty=true
 			'fly':
-				W.LifeMod.toggle_fly(s.life)
-				s.dirty=true
+				if outdoors:
+					W.LifeMod.toggle_fly(s.life)
+					s.dirty=true
 			'use':
 				var was:=s.inside
 				var below:=s.deep

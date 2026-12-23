@@ -21,9 +21,12 @@ static func make() -> Dictionary:
 		'spider_active': false,
 		'glow_seen': 0,
 		'resin_found': 0,
+		'glow_picked': 0,
+		'glow_at': -100.0,
+		'resin_at': -100.0,
 	}
 static func valid(d: Variant) -> bool:
-	if not d is Dictionary or not d.has_all(make().keys()):
+	if not d is Dictionary or not d.has_all(['spider_x', 'spider_z', 'spider_active', 'glow_seen', 'resin_found']):
 		return false
 	if not d.spider_active is bool:
 		return false
@@ -31,6 +34,15 @@ static func valid(d: Variant) -> bool:
 		return false
 	if not d.resin_found is int or d.resin_found < 0 or d.resin_found > 1 << 30:
 		return false
+	if d.has('glow_picked') and (not d.glow_picked is int or d.glow_picked < 0 or d.glow_picked > 1 << 30):
+		return false
+	if d.has('glow_at') and (not d.glow_at is float or not is_finite(d.glow_at)):
+		return false
+	if d.has('resin_at') and (not d.resin_at is float or not is_finite(d.resin_at)):
+		return false
+	for bk: String in ['_at_glow', '_at_resin']:
+		if d.has(bk) and not d[bk] is bool:
+			return false
 	for k: String in ['spider_x', 'spider_z']:
 		if not d[k] is float or not is_finite(d[k]):
 			return false
@@ -64,12 +76,26 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 	var p = _get_val(s, 'p', null)
 	if not (p is Vector2):
 		return
+	var in_glow := false
 	if glow:
 		for site: Vector2 in FUNGI_SITES:
 			if p.distance_to(site) <= 4.0:
-				f['glow_seen'] = int(f.glow_seen) + 1
+				in_glow = true
 				break
+	if in_glow:
+		if not bool(f.get('_at_glow', false)):
+			f['glow_seen'] = int(f.glow_seen) + 1
+		f['_at_glow'] = true
+	else:
+		f.erase('_at_glow')
+	var in_resin := false
 	for rsite: Vector2 in RESIN_SITES:
 		if p.distance_to(rsite) <= 3.5:
-			f['resin_found'] = int(f.resin_found) + 1
+			in_resin = true
 			break
+	if in_resin:
+		if not bool(f.get('_at_resin', false)):
+			f['resin_found'] = int(f.resin_found) + 1
+		f['_at_resin'] = true
+	else:
+		f.erase('_at_resin')

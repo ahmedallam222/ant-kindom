@@ -110,8 +110,10 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 	if ch > 0 and fposmod(secs, 240.0) >= 150.0:
 		qd['night_sec'] = float(qd.get('night_sec', 0.0)) + dt
 	var dir = _get_val(s, 'director', null)
-	if dir is Dictionary and String(dir.get('phase', 'idle')) == 'active':
-		qd['human_seen'] = int(qd.get('human_seen', 0)) + 1
+	if dir is Dictionary and String(dir.get('phase', 'idle')) == 'active' and p is Vector2:
+		var dp := Vector2(float(dir.get('x', 0.0)), float(dir.get('z', 0.0)))
+		if not dir.has('x') or (p as Vector2).distance_to(dp) <= float(dir.get('radius', 0.0)) + 8.0:
+			qd['human_seen'] = int(qd.get('human_seen', 0)) + 1
 	var r = _get_val(s, 'river', {})
 	var d = _get_val(s, 'desert', {})
 	var f = _get_val(s, 'forest', {})
@@ -124,7 +126,7 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		'q_forest_glow': f is Dictionary and (int(f.get('glow_picked', 0)) > 0 or int(f.get('glow_seen', 0)) > 0),
 		'q_marsh_firefly': m is Dictionary and (int(m.get('firefly', 0)) > 0 or int(m.get('fireflies_seen', 0)) > 0),
 		'q_cliff_wings': c is Dictionary and bool(c.get('vista', false)),
-		'q_aphid_ranch': l is Dictionary and int(l.get('honeydew', 0)) >= 4,
+		'q_aphid_ranch': l is Dictionary and (int(l.get('aphids', 0)) >= 3 or int(l.get('honeydew', 0)) >= 4),
 		'q_daughter_kingdom': l is Dictionary and bool(l.get('daughter_colony', false)),
 		'q_human_survivor': int(qd.get('human_seen', 0)) > 0,
 		'q_border_intel': false,
@@ -142,6 +144,16 @@ static func travel(s: Variant, wp_id: String) -> bool:
 		return false
 	if int(_get_val(s, 'zone', 0)) != 0 or bool(_get_val(s, 'inside', false)) or bool(_get_val(s, 'deep', false)):
 		return false
+	var rv = _get_val(s, 'river', null)
+	if rv is Dictionary and bool(rv.get('riding', false)):
+		return false
+	var lk = _get_val(s, 'lake', null)
+	if lk is Dictionary and bool(lk.get('riding', false)):
+		return false
+	var atlas = _get_val(s, 'atlas', null)
+	if atlas is Dictionary and atlas.has('sea') and atlas.sea is Dictionary:
+		if bool(atlas.sea.get('active', false)) or bool(atlas.sea.get('swim', false)):
+			return false
 	var qd := _quests_dict(s)
 	if not bool(qd.wps.get(wp_id, false)):
 		return false

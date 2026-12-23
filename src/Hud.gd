@@ -55,12 +55,20 @@ func start(state:W) -> void:
 	name_edit.size=Vector2(310,51)
 	name_edit.add_theme_stylebox_override('normal',panel(Color('29463d'),24))
 	name_edit.add_theme_stylebox_override('focus',panel(Color('375748'),24))
+	update_safe_area()
+
+func update_safe_area() -> void:
 	if OS.has_feature('android'):
 		var r:=DisplayServer.get_display_safe_area()
 		var screen:=DisplayServer.screen_get_size()
 		var scale_factor:=720.0/maxf(1,screen.y)
 		safe.x=maxf(42,maxf(r.position.x,screen.x-r.end.x)*scale_factor+15)
 		safe.y=maxf(24,maxf(r.position.y,screen.y-r.end.y)*scale_factor+8)
+
+func _notification(what:int) -> void:
+	if what==NOTIFICATION_RESIZED:
+		update_safe_area()
+		queue_redraw()
 
 # One merged table: core words plus the three regional word files (h_, y_, st_ keys).
 static func words() -> Dictionary:
@@ -611,7 +619,7 @@ func _draw() -> void:
 			pill('back',text('wait'),mid+Vector2(325,246),280,true)
 			return
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(63,-255),424,27,GOLD)
-		pill('tab_colony',text('tab_colony'),mid+Vector2(430,-172),130)
+		pill('tab_colony',text('tab_colony'),mid+Vector2(jw*0.5-88.0,-172),130)
 		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-253),180)
 		draw_map(mid+Vector2(-264,-12))
 		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-250),137)

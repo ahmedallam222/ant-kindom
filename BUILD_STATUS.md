@@ -1,3 +1,19 @@
+# S0–S5 · العالم المفتوح، المهام، والفيرومونات | 2026-12-22
+
+الفرع `main`، الدفعة `753ffae`، Godot 4.4.1 stable، GL Compatibility. [دليل التشغيل](docs/RUNBOOK.md) · [الخطة](ROADMAP.md) · [السجل](CHANGELOG.md).
+
+- **التحقق عند `753ffae`:** 55/55 اختبار headless ناجح، `hud_check` (0 fails)، `border_touch` (0 fails)، `wet_frames` (exit 0 على GL Compatibility)، وترحيل الحفظ القديم `07G` و`08B` و`S4` (`PASS`).
+- **معاينات Android ARM64 (Google Drive):**
+  - S3: `org.antkingdom.living.previews3` (`0.9.0-dev.s3`, code 90, 28,457,767 بايت).
+  - S5: `org.antkingdom.living.previews5` (`0.10.0-dev.s5`, code 100, 28,517,000 بايت, SHA-256: `439d292a3f780d87bf3ded68c99e26d24f63c48af7dda2e469685dedde105ed6`, Drive ID: `11mMPsN5CTStECLU4ItmQZYQdNdi_DtgR`).
+- **عوائق Google Play المؤكدة في التدقيق:**
+  - محاذاة ELF في `lib/arm64-v8a/libgodot_android.so` و`libc++_shared.so` هي `0x1000` (4KB) وليست `0x4000` (16KB) رغم نجاح `zipalign -P 16`.
+  - `targetSdkVersion='34'`، و`screen/edge_to_edge=false`، و`gradle_build/use_gradle_build=false`.
+  - تحذير `aapt2`: `res/mipmap-anydpi-v26/themed_icon.xml` مفقود.
+  - اختبار الهاتف الفعلي (اللمس الحقيقي، التعليق/الاستئناف، الحرارة، 30/60 FPS) ما زال مفتوحًا.
+
+---
+
 # 08B · رسولة الورقة | 2026-12-21
 
 نسخة تطوير منفصلة `dev/border-08b`، Godot 4.4.1، GL Compatibility. [دليل التشغيل](docs/RUNBOOK.md) · [سجل الفحوص](docs/Test-results-08B.txt) · [الأدلة والفجوات](docs/COVERAGE.md).

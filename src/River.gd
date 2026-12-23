@@ -39,11 +39,14 @@ static func make() -> Dictionary:
 		'riding': false,
 		'wet_time': 0.0,
 		'crossings': 0,
+		'scoop': false,
 	}
 static func valid(d: Variant) -> bool:
-	if not d is Dictionary or not d.has_all(make().keys()):
+	if not d is Dictionary or not d.has_all(['raft_x', 'raft_z', 'riding', 'wet_time', 'crossings']):
 		return false
 	if not d.riding is bool:
+		return false
+	if d.has('scoop') and not d.scoop is bool:
 		return false
 	if not d.crossings is int or d.crossings < 0 or d.crossings > 1 << 30:
 		return false
@@ -76,7 +79,13 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 	if not live or dt <= 0.0 or not is_finite(dt) or s == null:
 		return
 	var r := _river_state(s)
-	var rain := bool(_get_val(s, 'rain_on', false))
+	var rain := false
+	if s is Dictionary:
+		rain = bool(s.get('rain_on', false))
+	elif s.has_method('rain'):
+		rain = bool(s.rain())
+	else:
+		rain = bool(_get_val(s, 'rain_on', false))
 	var raft_pos := Vector2(float(r.raft_x), float(r.raft_z))
 	# Gentle raft drift downstream when riding, reset past waterfall
 	if bool(r.riding):
@@ -87,6 +96,10 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 			raft_pos = RAFT_START
 			r['riding'] = false
 			r['crossings'] = int(r.crossings) + 1
+			r['raft_x'] = raft_pos.x
+			r['raft_z'] = raft_pos.y
+			_set_val(s, 'p', Vector2(146.0, -9.0))
+			return
 		r['raft_x'] = raft_pos.x
 		r['raft_z'] = raft_pos.y
 		_set_val(s, 'p', raft_pos)

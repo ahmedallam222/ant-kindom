@@ -1,4 +1,5 @@
 extends Node3D
+const Marsh = preload('res://src/Marsh.gd')
 
 var built := false
 var _basin: MeshInstance3D
@@ -8,21 +9,9 @@ var _bridges: MultiMeshInstance3D
 var _fireflies: MultiMeshInstance3D
 var _vent_mat: StandardMaterial3D
 
-const FALLBACK_VENTS: Array[Vector2] = [
-	Vector2(128.0, 48.0),
-	Vector2(146.0, 62.0),
-	Vector2(132.0, 78.0),
-]
-const FALLBACK_PITCHERS: Array[Vector2] = [
-	Vector2(124.0, 64.0),
-	Vector2(150.0, 44.0),
-	Vector2(152.0, 80.0),
-]
-const FALLBACK_ISLANDS: Array[Vector2] = [
-	Vector2(122.0, 38.0),
-	Vector2(138.0, 56.0),
-	Vector2(144.0, 76.0),
-]
+var FALLBACK_VENTS: Array[Vector2] = Marsh.GAS_VENTS
+var FALLBACK_PITCHERS: Array[Vector2] = Marsh.PITCHERS
+var FALLBACK_ISLANDS: Array[Vector2] = Marsh.ISLANDS
 
 func _mat(col: Color, alpha: float = 1.0, rough: float = 0.85, glow: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

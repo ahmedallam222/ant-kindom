@@ -1,4 +1,5 @@
 extends RefCounted
+const Biomes := preload('res://src/BiomeRegistry.gd')
 # Dynamic 4-type pheromone scent field (food, danger, rally, home), max 48 beacons.
 const TYPES := ['food', 'danger', 'rally', 'home']
 const MAX_NODES := 48
@@ -106,7 +107,7 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 	var workers = _get_val(s, 'workers', null)
 	if workers is Array:
 		for w in workers:
-			if not w is Dictionary or bool(w.get('busy', false)) or not w.has('p') or not (w.p is Vector2):
+			if not w is Dictionary or bool(w.get('busy', false)) or String(w.get('cargo', '')) != '' or not w.has('p') or not (w.p is Vector2):
 				continue
 			var wp: Vector2 = w.p
 			var target := strongest(pd, wp, 'food', 20.0)
@@ -114,4 +115,5 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 				target = strongest(pd, wp, 'rally', 20.0)
 			if not target.is_empty():
 				var tp := Vector2(float(target.x), float(target.z))
-				w['p'] = wp.move_toward(tp, 1.8 * dt)
+				var nxt := wp.move_toward(tp, 1.8 * dt)
+				w['p'] = Biomes.clamp_world(wp, nxt)

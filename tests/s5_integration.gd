@@ -93,7 +93,9 @@ func _initialize() -> void:
 		check(copy.pheromones.nodes.size() == s.pheromones.nodes.size(), 'pheromones survive round-trip')
 		check(bool(copy.life.flying) == bool(s.life.flying), 'life.flying survives round-trip')
 		# Clean up temp save files
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(f.base + 'a.sav'))
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(f.base + 'b.sav'))
+		for suf: String in ['0', '1', '0.tmp', '1.tmp', 'a.sav', 'b.sav']:
+			var fp := ProjectSettings.globalize_path(f.base + suf)
+			if FileAccess.file_exists(f.base + suf):
+				DirAccess.remove_absolute(fp)
 
 	quit(1 if failures > 0 else 0)

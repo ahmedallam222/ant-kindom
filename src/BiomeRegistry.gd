@@ -41,14 +41,18 @@ static func active_chunks(q: Vector2, radius_chunks: int = 1) -> Array[Vector2i]
 static func height(q: Vector2) -> float:
 	var b := biome_at(q)
 	if b == 'marsh':
-		var edge := clampf(minf((q.x - 115.0) / 10.0, (q.y - 29.5) / 10.0), 0.0, 1.0)
+		var edge_x := clampf((q.x - 115.0) / 10.0, 0.0, 1.0)
+		var edge_y := clampf((q.y - 29.5) / 10.0, 0.0, 1.0)
 		var basin := -0.35 + 0.22 * sin(q.x * 0.09 + q.y * 0.07)
-		return lerpf(0.0, basin, edge)
+		var dune_y := maxf(0.0, 0.65 * sin(q.x * 0.07) * cos(q.y * 0.08) + 0.25 * sin(q.x * 0.17 + q.y * 0.11) + 0.25)
+		return lerpf(lerpf(0.0, dune_y, edge_y), basin, edge_x * edge_y)
 	if b == 'cliff':
-		var edge := clampf(minf((-115.0 - q.x) / 10.0, (-29.5 - q.y) / 10.0), 0.0, 1.0)
+		var edge_x := clampf((-115.0 - q.x) / 10.0, 0.0, 1.0)
+		var edge_y := clampf((-29.5 - q.y) / 10.0, 0.0, 1.0)
 		var raw_shelf := clampf(((-115.0 - q.x) * 0.05) + ((-29.5 - q.y) * 0.03), 0.0, 4.0)
 		var shelf := floorf(raw_shelf) * 0.65 + smoothstep(0.3, 0.7, fposmod(raw_shelf, 1.0)) * 0.65
-		return lerpf(0.0, shelf, edge)
+		var moss_y := 0.5 * sin(q.x * 0.06) + 0.35 * cos(q.y * 0.09) + 0.3
+		return lerpf(lerpf(0.0, moss_y, edge_y), shelf, edge_x * edge_y)
 	if b == 'river':
 		var edge := clampf((q.x - 77.0) / 10.0, 0.0, 1.0)
 		var valley := -0.45 + 0.35 * sin(q.y * 0.09)

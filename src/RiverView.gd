@@ -147,8 +147,8 @@ func sync(s: Variant, t: float) -> void:
 	if not visible: return
 	var r_var: Variant = s.get('river')
 	var raft_pos := RAFT_START
-	if r_var is Dictionary and r_var.get('raft') is Vector2:
-		raft_pos = r_var.raft
+	if r_var is Dictionary:
+		raft_pos = Vector2(float(r_var.get('raft_x', RAFT_START.x)), float(r_var.get('raft_z', RAFT_START.y)))
 	_raft.position = Vector3(raft_pos.x, 0.11 + 0.03 * sin(t * 2.4), raft_pos.y)
 	_water.position.y = 0.025 * sin(t * 1.8)
 	_foam.position.y = -3.6 + 0.18 * sin(t * 6.0)

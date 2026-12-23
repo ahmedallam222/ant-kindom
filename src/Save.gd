@@ -85,6 +85,9 @@ func read_one(path:String) -> Dictionary:
 	if not Model.A.Council.valid(data.data.atlas.council): return {}
 	if not Model.Fight.valid(data.data.combat): return {}
 	if not Model.Director.valid(data.data.director): return {}
+	for pair:Array in [['river',Model.RiverMod.make()],['desert',Model.DesertMod.make()],['forest',Model.ForestMod.make()],['marsh',Model.MarshMod.make()],['cliff',Model.CliffMod.make()],['life',Model.LifeMod.make()],['pheromones',Model.Pher.make()],['quests',Model.QuestMod.make()]]:
+		var k:String=pair[0]
+		if data.data.get(k) is Dictionary: Model.fill_missing(data.data[k],pair[1])
 	if not Model.RiverMod.valid(data.data.river): return {}
 	if not Model.DesertMod.valid(data.data.desert): return {}
 	if not Model.ForestMod.valid(data.data.forest): return {}

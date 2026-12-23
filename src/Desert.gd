@@ -29,7 +29,7 @@ static func trap_pull(q: Vector2) -> Vector2:
 	for t: Vector2 in TRAPS:
 		var d := t - q
 		var dist := d.length()
-		if dist > 0.05 and dist <= TRAP_RADIUS:
+		if dist > 0.5 and dist <= TRAP_RADIUS:
 			var strength := (1.0 - dist / TRAP_RADIUS) * 2.4
 			return d.normalized() * strength
 	return Vector2.ZERO

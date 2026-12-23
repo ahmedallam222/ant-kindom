@@ -59,6 +59,16 @@ func _init() -> void:
 	pv.sync(s, 0.0)
 	check(pv._pips.multimesh.visible_instance_count == 0, 'PheromoneView safe with zero/missing pheromones')
 
+	# RiverView raft_x/raft_z tracking
+	var rv := preload('res://src/RiverView.gd').new()
+	root.add_child(rv)
+	rv.build(null)
+	s.river.raft_x = 112.5
+	s.river.raft_z = 4.25
+	rv.sync(s, 0.0)
+	check(is_equal_approx(rv._raft.position.x, 112.5) and is_equal_approx(rv._raft.position.z, 4.25), 'RiverView tracks river.raft_x/raft_z')
+
+	rv.queue_free()
 	dv.queue_free()
 	ev.queue_free()
 	pv.queue_free()

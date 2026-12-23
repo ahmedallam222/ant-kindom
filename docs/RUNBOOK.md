@@ -39,6 +39,12 @@ printf 'Images: %s\n' "$SHOTS"
 - `Council.gd`: تختار القافلة الحمراء طريق `leaf` عند الانطلاق إن وُجدت قطرة. احتفظ بمكان لحمولتها في المخزن. لا تحتسبها ضمن النزاع عند النبع. القطرة الواحدة تحتاج 16 ثانية مطر محاكى، بحد أقصى واحدة في دورة 120 ثانية. `EnvoyView.gd` و`CouncilView.gd` للعرض فقط.
 - `Atlas.gd` و`Frontier.gd` يربطان المناطق الست. `Brains.gd` و`TeamCarry.gd` و`Eco.gd` تحجز العاملات. طاقم المجلس والرسولة منفصلان عن رصيد عاملات العش. [المغامرات والفجوات](COVERAGE.md).
 
+## لقطات الشاشة الاختيارية (X11)
+
+سكربتات التصوير المرئي التالية غير مدرجة في حلقة الـheadless اليومية وتُشغّل اختياريًا عبر `xvfb-run -a` مع GL Compatibility لفحص المظهر البصري يدويًا:
+
+`captures`, `foot_frames`, `garden_frames`, `nova_frames`, `pact_frames`, `root_frames`, `sea_frames`, `storm_frames`, `tunnel_frames`, `water_frames`, `wet_frames`.
+
 ## فحص Android
 
 ثبّت قوالب Godot المطابقة وJDK 17 وAndroid SDK، واضبط مساراتها ومفتاح اختبار مؤقت خارج المشروع. صدّر إلى مجلد فارغ خارج المستودع:

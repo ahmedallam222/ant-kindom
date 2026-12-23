@@ -22,11 +22,18 @@ func _initialize() -> void:
 	check(not d.spider_active, 'spider patrol off in calm mode')
 	check(d.glow_seen > 0, 'glowing fungi can still be discovered in calm mode')
 
-	# Harsh night patrol + resin discovery
+	# Harsh night patrol + resin discovery (gated per visit, not per tick)
 	s.challenge = 2
 	s.p = F.RESIN_SITES[0]
 	F.step(s, 1.0, true)
-	check(d.spider_active and d.resin_found > 0, 'night wolf spider active and resin discovered')
+	var r1: int = d.resin_found
+	F.step(s, 0.1, true)
+	check(d.spider_active and r1 == 1 and d.resin_found == 1, 'night wolf spider active and resin discovered once per visit')
+	s.p = F.FUNGI_SITES[0]
+	F.step(s, 0.1, true)
+	var g1: int = d.glow_seen
+	F.step(s, 0.1, true)
+	check(d.glow_seen == g1, 'glow_seen does not inflate on repeated ticks')
 
 	# Day disables spider patrol
 	s.seconds = 90.0

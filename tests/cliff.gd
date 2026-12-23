@@ -21,8 +21,10 @@ func _initialize() -> void:
 	check(d.lookout_seen and s.energy == 60.0, 'calm cliff discovers lookout without drain')
 	s.challenge = 2
 	s.p = C.AMBER_SITES[0]
-	C.step(s, 2.0, true)
-	check(d.amber_found > 0, 'amber site discovered')
+	C.step(s, 0.1, true)
+	var a1: int = d.amber_found
+	C.step(s, 0.1, true)
+	check(a1 == 1 and d.amber_found == 1, 'amber site discovered once per visit')
 	check(s.energy <= 60.0, 'cliff wind handled safely')
 
 	check(not C.valid({}), 'valid() rejects empty dict')

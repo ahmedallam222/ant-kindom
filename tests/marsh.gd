@@ -26,12 +26,21 @@ func _initialize() -> void:
 	check(s.energy < 60.0, 'harsh marsh gas drains energy')
 
 	s.p = M.PITCHERS[0]
-	M.step(s, 1.0, true)
-	check(s.hp < 80.0 and d.pitcher_hits > 0, 'pitcher damages player in harsh mode')
+	M.step(s, 0.1, true)
+	var hp_after: float = s.hp
+	var ph1: int = d.pitcher_hits
+	s.seconds = 14.2
+	M.step(s, 0.1, true)
+	check(hp_after < 80.0 and ph1 == 1 and d.pitcher_hits == 1, 'pitcher damages player and throttles hit counter')
+	s.seconds = 15.2
+	M.step(s, 0.1, true)
+	check(d.pitcher_hits == 2, 'pitcher increments hit counter again after 1s')
 
 	s.p = M.ISLANDS[0]
-	M.step(s, 1.0, true)
-	check(d.fireflies_seen > 0, 'island increments fireflies_seen')
+	M.step(s, 0.1, true)
+	var f1: int = d.fireflies_seen
+	M.step(s, 0.1, true)
+	check(f1 == 1 and d.fireflies_seen == 1, 'island increments fireflies_seen once per visit')
 
 	check(not M.valid({}), 'valid() rejects empty dict')
 	var blob := var_to_bytes(d)

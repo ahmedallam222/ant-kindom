@@ -13,11 +13,19 @@ static func make() -> Dictionary:
 		'wind': 0.0,
 		'lookout_seen': false,
 		'amber_found': 0,
+		'vista': false,
+		'amber_at': -100.0,
 	}
 static func valid(d: Variant) -> bool:
-	if not d is Dictionary or not d.has_all(make().keys()):
+	if not d is Dictionary or not d.has_all(['wind', 'lookout_seen', 'amber_found']):
 		return false
 	if not d.lookout_seen is bool:
+		return false
+	if d.has('vista') and not d.vista is bool:
+		return false
+	if d.has('amber_at') and (not d.amber_at is float or not is_finite(d.amber_at)):
+		return false
+	if d.has('_at_amber') and not d._at_amber is bool:
 		return false
 	if not d.amber_found is int or d.amber_found < 0 or d.amber_found > 1 << 30:
 		return false
@@ -57,10 +65,17 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 	var pv: Vector2 = p
 	if pv.distance_to(LOOKOUT) <= 5.0:
 		c['lookout_seen'] = true
+	var in_amber := false
 	for site: Vector2 in AMBER_SITES:
 		if pv.distance_to(site) <= 4.0:
-			c['amber_found'] = int(c.amber_found) + 1
+			in_amber = true
 			break
+	if in_amber:
+		if not bool(c.get('_at_amber', false)):
+			c['amber_found'] = int(c.amber_found) + 1
+		c['_at_amber'] = true
+	else:
+		c.erase('_at_amber')
 	if challenge > 0 and w > 0.65:
 		var e := float(_get_val(s, 'energy', -1.0))
 		if e >= 0.0:

@@ -55,30 +55,35 @@ static func action(s: Variant) -> String:
 		if p.distance_to(DesertMod.OASIS) <= DesertMod.OASIS_RADIUS:
 			return 'ds_oasis'
 	elif b == 'forest':
-		if ForestMod.glow_active(secs, ch):
+		var f = _get_val(s, 'forest', {})
+		if ForestMod.glow_active(secs, ch) and (not (f is Dictionary) or secs >= float(f.get('glow_at', -100.0)) + 30.0):
 			for site: Vector2 in ForestMod.FUNGI_SITES:
 				if p.distance_to(site) <= 4.5:
 					return 'fr_glow'
-		for rsite: Vector2 in ForestMod.RESIN_SITES:
-			if p.distance_to(rsite) <= 4.5:
-				return 'fr_resin'
+		if not (f is Dictionary) or secs >= float(f.get('resin_at', -100.0)) + 30.0:
+			for rsite: Vector2 in ForestMod.RESIN_SITES:
+				if p.distance_to(rsite) <= 4.5:
+					return 'fr_resin'
 	elif b == 'marsh':
-		if p.distance_to(MarshMod.ISLANDS[0]) <= MarshMod.ISLAND_RADIUS:
+		var m = _get_val(s, 'marsh', {})
+		if p.distance_to(MarshMod.ISLANDS[0]) <= MarshMod.ISLAND_RADIUS and (not (m is Dictionary) or secs >= float(m.get('firefly_at', -100.0)) + 30.0):
 			return 'ms_firefly'
-		if p.distance_to(MarshMod.ISLANDS[1]) <= MarshMod.ISLAND_RADIUS and not MarshMod.gas_active(secs):
+		if p.distance_to(MarshMod.ISLANDS[1]) <= MarshMod.ISLAND_RADIUS and not MarshMod.gas_active(secs) and (not (m is Dictionary) or secs >= float(m.get('herb_at', -100.0)) + 30.0):
 			return 'ms_herb'
 	elif b == 'cliff':
 		var c = _get_val(s, 'cliff', {})
 		if p.distance_to(CliffMod.LOOKOUT) <= 5.5 and (not (c is Dictionary) or not bool(c.get('vista', false))):
 			return 'cl_vista'
-		for asite: Vector2 in CliffMod.AMBER_SITES:
-			if p.distance_to(asite) <= 4.5:
-				return 'cl_amber'
+		if not (c is Dictionary) or secs >= float(c.get('amber_at', -100.0)) + 30.0:
+			for asite: Vector2 in CliffMod.AMBER_SITES:
+				if p.distance_to(asite) <= 4.5:
+					return 'cl_amber'
 	return ''
 static func act(s: Variant, key: String) -> bool:
 	if key == '' or action(s) != key:
 		return false
 	var life = _get_val(s, 'life', null)
+	var secs := float(_get_val(s, 'seconds', 0.0))
 	match key:
 		'rv_board':
 			var r = _get_val(s, 'river', null)
@@ -114,8 +119,12 @@ static func act(s: Variant, key: String) -> bool:
 			var f = _get_val(s, 'forest', null)
 			if f is Dictionary:
 				f['glow_picked'] = int(f.get('glow_picked', 0)) + 1
+				f['glow_at'] = secs
 			return true
 		'fr_resin':
+			var f = _get_val(s, 'forest', null)
+			if f is Dictionary:
+				f['resin_at'] = secs
 			if life is Dictionary:
 				life['resin'] = int(life.get('resin', 0)) + 1
 				LifeMod.gain_skill(life, 'climb', 3.0)
@@ -124,10 +133,14 @@ static func act(s: Variant, key: String) -> bool:
 			var m = _get_val(s, 'marsh', null)
 			if m is Dictionary:
 				m['firefly'] = int(m.get('firefly', 0)) + 1
+				m['firefly_at'] = secs
 			if life is Dictionary:
 				LifeMod.gain_skill(life, 'climb', 4.0)
 			return true
 		'ms_herb':
+			var m = _get_val(s, 'marsh', null)
+			if m is Dictionary:
+				m['herb_at'] = secs
 			var hp := float(_get_val(s, 'hp', 100.0))
 			_set_val(s, 'hp', minf(100.0, hp + 20.0))
 			_add_stocks(s, 1)
@@ -142,6 +155,9 @@ static func act(s: Variant, key: String) -> bool:
 				LifeMod.unlock_mount(life)
 			return true
 		'cl_amber':
+			var c = _get_val(s, 'cliff', null)
+			if c is Dictionary:
+				c['amber_at'] = secs
 			if life is Dictionary:
 				life['resin'] = int(life.get('resin', 0)) + 1
 			_add_stocks(s, 2)
