@@ -1,7 +1,10 @@
 extends Node3D
 const Marsh = preload('res://src/Marsh.gd')
+const B = preload('res://src/BiomeRegistry.gd')
+const TerrainMesh = preload('res://src/TerrainMesh.gd')
 
 var built := false
+var _ground: TerrainMesh
 var _basin: MeshInstance3D
 var _vents: MultiMeshInstance3D
 var _pitchers: MultiMeshInstance3D
@@ -12,6 +15,10 @@ var _vent_mat: StandardMaterial3D
 var FALLBACK_VENTS: Array[Vector2] = Marsh.GAS_VENTS
 var FALLBACK_PITCHERS: Array[Vector2] = Marsh.PITCHERS
 var FALLBACK_ISLANDS: Array[Vector2] = Marsh.ISLANDS
+
+func surface_at(x: float, z: float) -> float:
+	if _ground == null: return NAN
+	return _ground.surface_at(x, z)
 
 func _mat(col: Color, alpha: float = 1.0, rough: float = 0.85, glow: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -28,6 +35,8 @@ func _mat(col: Color, alpha: float = 1.0, rough: float = 0.85, glow: float = 0.0
 func build(_land: Variant) -> void:
 	if built: return
 	built = true
+	_ground = TerrainMesh.new(B.rect_of('marsh'), 3.0, [], [], Color('43523a'), Color('5f6e49'))
+	for fn: Callable in _ground.steps(self, 12): fn.call()
 
 	# Muddy basin mesh (x: 115..165, z: 29.5..95)
 	var bmesh := BoxMesh.new()

@@ -1,12 +1,19 @@
 extends Node3D
+const B = preload('res://src/BiomeRegistry.gd')
+const TerrainMesh = preload('res://src/TerrainMesh.gd')
 
 var built := false
+var _ground: TerrainMesh
 var _shelves: MultiMeshInstance3D
 var _amber: MultiMeshInstance3D
 var _lookout: MeshInstance3D
 var _wind: MultiMeshInstance3D
 
 const LOOKOUT := Vector2(-142.0, -68.0)
+
+func surface_at(x: float, z: float) -> float:
+	if _ground == null: return NAN
+	return _ground.surface_at(x, z)
 
 func _mat(col: Color, alpha: float = 1.0, rough: float = 0.78, glow: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -23,6 +30,8 @@ func _mat(col: Color, alpha: float = 1.0, rough: float = 0.78, glow: float = 0.0
 func build(_land: Variant) -> void:
 	if built: return
 	built = true
+	_ground = TerrainMesh.new(B.rect_of('cliff'), 3.0, [], [], Color('7a6659'), Color('b59d84'))
+	for fn: Callable in _ground.steps(self, 12): fn.call()
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7741

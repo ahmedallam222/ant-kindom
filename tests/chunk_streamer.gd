@@ -50,7 +50,7 @@ func _init() -> void:
 	check(st.stats().active == 3 and st.stats().builds == 4 and st.stats().evictions >= 1, 'marsh view streams and evicts oldest LRU view')
 
 	# Cliff builds and evicts oldest (desert)
-	s.p = Vector2(-130, -50)
+	s.p = Vector2(-145, -70)
 	st.sync(s, 3.8)
 	check(st.stats().active == 3 and st.stats().builds == 5 and st.stats().evictions >= 2, 'cliff view streams and evicts oldest LRU view')
 

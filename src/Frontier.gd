@@ -26,6 +26,15 @@ var glimmer:ShaderMaterial
 var highlight:OmniLight3D
 var player_scent:MeshInstance3D
 var cinema:=false
+# Rooms built ahead, a few steps per frame, while the ant walks toward their gate: z -> steps.
+const PREFETCH:=9.0
+const BUDGET_MS:=3.0
+var preparing:Dictionary={}
+var prepared:Dictionary={}
+var forced_steps:=0
+var last_ms:=0.0
+# Called with each room once it is prepared (Main warms its shaders before the ant arrives).
+var ready_hook:Callable=Callable()
 
 func build(v:Variant,deep:Variant)->void:
 	ground=v
@@ -107,6 +116,7 @@ func trim(max_rooms:int)->void:
 		evictions+=1
 
 func discard_hidden()->void:
+	discard_prepared()
 	trim(0 if current==0 else 1)
 
 func get_room(z:int)->Node3D:
@@ -114,9 +124,22 @@ func get_room(z:int)->Node3D:
 	recent.append(z)
 	if not rooms.has(z):
 		builds+=1
-		var view:Node3D=VIEWS[z].new()
-		add_child(view)
-		view.build(ground)
+		var view:Node3D
+		if preparing.has(z) or prepared.has(z):
+			# Prepared on the way to the gate: only what is left (usually nothing) runs now.
+			view=(preparing[z] if preparing.has(z) else prepared[z]).view
+			if preparing.has(z):
+				var job:Dictionary=preparing[z]
+				while job.i<job.steps.size():
+					(job.steps[job.i] as Callable).call()
+					job.i+=1
+					forced_steps+=1
+				preparing.erase(z)
+			prepared.erase(z)
+		else:
+			view=VIEWS[z].new()
+			add_child(view)
+			view.build(ground)
 		rooms[z]=view
 		var c:=Node3D.new()
 		view.add_child(c)
@@ -135,6 +158,50 @@ func get_room(z:int)->Node3D:
 		ground.grade(env,cinema)
 		skies[z]=env
 	return rooms[z]
+
+# Start (or continue) building the room behind the nearest gate within PREFETCH metres,
+# spending at most BUDGET_MS per frame. A room the ant walks away from is dropped again.
+func prepare(s:Variant)->void:
+	var t0:=Time.get_ticks_usec()
+	var want:=-1
+	if not s.inside and not s.lake.riding:
+		for g:Array in A.GATES.get(A.gate_zone(s),[]):
+			if g[2] in VIEWS and not rooms.has(g[2]) and s.at(g[1],PREFETCH):
+				want=g[2]
+				break
+	for z:int in preparing.keys()+prepared.keys():
+		if z!=want and not s.at(_gate_to(s,z),PREFETCH*1.6):
+			var job:Dictionary=preparing[z] if preparing.has(z) else prepared[z]
+			job.view.queue_free()
+			preparing.erase(z)
+			prepared.erase(z)
+	if want>=0 and not prepared.has(want):
+		if not preparing.has(want):
+			var view:Node3D=VIEWS[want].new()
+			view.visible=false
+			add_child(view)
+			preparing[want]={'view':view,'steps':view.build_steps(ground),'i':0}
+		var job:Dictionary=preparing[want]
+		var deadline:=t0+int(BUDGET_MS*1000.0)
+		while job.i<job.steps.size():
+			(job.steps[job.i] as Callable).call()
+			job.i+=1
+			if Time.get_ticks_usec()>=deadline: break
+		if job.i>=job.steps.size():
+			preparing.erase(want)
+			prepared[want]=job
+			if ready_hook.is_valid(): ready_hook.call(job.view)
+	last_ms=(Time.get_ticks_usec()-t0)*.001
+
+func _gate_to(s:Variant,z:int)->Vector2:
+	for g:Array in A.GATES.get(A.gate_zone(s),[]):
+		if g[2]==z: return g[1]
+	return Vector2.INF
+
+func discard_prepared()->void:
+	for job:Dictionary in preparing.values()+prepared.values(): job.view.queue_free()
+	preparing.clear()
+	prepared.clear()
 
 func cinematic(on:bool)->void:
 	cinema=on
@@ -221,6 +288,7 @@ func sync(s:Variant,t:float,cam:Camera3D,ui:Variant)->void:
 		current=z
 		if z!=0: get_room(z).visible=true
 		trim(cap)
+	prepare(s)
 	film.visible=not s.low_fx
 	if film.visible:
 		film.material.set_shader_parameter('tone',Vector3(.96,1.01,1.04) if s.deep else Vector3(1.015,1.0,.99))

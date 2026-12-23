@@ -1,4 +1,8 @@
-# 0.8.0-dev.2 | 08B · 21 ديسمبر 2026
+# 0.10.2-dev.p0 | P0 · 23 ديسمبر 2026
+
+- **نقل انتقائي لإصلاحات PR #2 عبر المناطق الخمس المتصلة (`river`, `desert`, `forest`, `marsh`, `cliff`) + خارطة الطريق + CI:** توحيد ارتفاع التضاريس (`TerrainMesh` / `BiomeRegistry.height`) وإغلاق شقوق `WildView` (`terrain_seams` **62/62**، أسوأ غوص `0.000 m`)، أولوية البوابات في `World.gd` (`gates` **88/88**)، تحميل تدريجي `ChunkStreamer` + `Warmup` + تهدئة حفظ `SAVE_GAP := 0.5` (`frame_budget` **14/14**، `chunk_streamer` **8/8**)، تحسين `DirectorView`، إضافة `.github/workflows/godot-ci.yml`، توحيد الإصدار `0.10.2-dev.p0 (102)` بين `project.godot` و`export_presets.cfg`، واعتماد `ROADMAP.md` و`NEXT_TASK.md`. اجتاز التحقق: **58/58** اختبار headless، `hud_check` (`TOTAL fails=0`)، `border_touch` (`Touch failures: 0`)، وترحيل الحفظ القديم (`legacy` PASS). اختبار الهاتف الفعلي وعوائق Google Play ما زالت مفتوحة.
+
+## 0.8.0-dev.2 | 08B · 21 ديسمبر 2026
 
 - **إصلاحات تدقيق S0–S5:** إصلاح تزامن المطر والطوف (`River.gd`/`RiverView.gd`) مع إنزال آمن عند الشلال، إضافة مهل 30 ثانية ومفاتيح اكتشاف مرة واحدة (`BiomeInteract`/`Forest`/`Marsh`/`Cliff`)، تحسين تنعيم الحدود المشتركة (`BiomeRegistry`) ومنطقة سكون فخ الرمل (`Desert`)، تقييد `human_seen` بالقرب والتنقل السريع أثناء الركوب/السباحة (`Quests`)، رفع `cam.far` إلى `260`، تأكيد مزدوج لمسح الفتحات، نغمة `bell` وإعادة تشغيل `Ambient.resume()`، ضبط زر `tab_colony` ومساحة الأمان (`Hud.gd`)، وترحيل `Save.fill_missing()`. اجتاز التحقق: 55/55 اختبار headless، `hud_check` (0 fails)، `border_touch` (0 fails)، وترحيل `07G` و`08B` و`S5` (`PASS`).
 - رسولة دورية، مهلة انتظار وعودة، مساران من العش وذاكرة للقرار. ماء محدود وطريق يتغير بعد المطر.

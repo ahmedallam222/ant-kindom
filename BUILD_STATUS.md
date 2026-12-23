@@ -1,3 +1,27 @@
+## P0 · نقل PR #2، CI، وتوحيد الإصدارات | 2026-12-23
+
+- **الإصدار الموحّد:** `0.10.2-dev.p0` (`version/code=102`, `org.antkingdom.living.previews5`, `Ant Kingdom: A Living World`).
+- **التحقق الكامل (Godot 4.4.1):**
+  - `--import`: 0 أخطاء.
+  - **58/58** اختبار headless ناجح (`gates` 88/88، `terrain_seams` 62/62، `frame_budget` 14/14، `chunk_streamer` 8/8، `campaign` 499/499).
+  - X11 (`gl_compatibility`, `960×540`): `hud_check` (`TOTAL fails=0`)، `border_touch` (`Touch failures: 0`).
+  - ترحيل الحفظ القديم (`make_legacy.gd` -> `legacy.gd`): `PASS`.
+- **مفتوح قبل النشر:** اختبار هاتف Android فعلي، محاذاة ELF 16KB (`0x4000`) في `lib/arm64-v8a/*.so`، رفع `targetSdkVersion` مع Gradle وفق متطلبات Google Play، تفعيل `screen/edge_to_edge=true`، وإضافة موارد الأيقونة التكيفية/themed icon.
+
+---
+
+## مراجعة خط الأساس بعد تدقيق 23 ديسمبر 2026
+
+- **رأس `main` وقت المراجعة:** `d24f57799647c83a965e235249cc7bffe8aa28e5`.
+- **آخر نتيجة شاملة موثقة قبل هذا الرأس:** `753ffae6a5d87f435f0501109d8bffecba1410f0`، وفيها 55/55 اختبار Headless ناجحًا مع فحوص الواجهة واللمس الاصطناعي وترحيل الحفظ.
+- يحتوي `d24f577` على دفعة تدقيق لاحقة مست ملفات `AGENTS.md`, `BUILD_STATUS.md`, `README.md`, `docs/RUNBOOK.md` وعدة أنظمة واختبارات. لا تُنسب نتيجة 55/55 إلى `d24f577` قبل إعادة تشغيل RUNBOOK عليه.
+- ما زالت عوائق Android المسجلة بحاجة إلى إغلاق: محاذاة المكتبات الأصلية 16KB، إعداد Target SDK وفق متطلبات Google Play السارية، تفعيل/اختبار edge-to-edge، إعداد Gradle والقوالب، مورد الأيقونة التكيفية، وتوحيد إصدار ومعرّف حزمة المعاينة بين `export_presets.cfg` و`project.godot` وREADME وBUILD_STATUS.
+- اختبار الهاتف الحقيقي (اللمس، التعليق والاستئناف، الإغلاق القسري، الحرارة، الذاكرة، وFPS) غير مثبت في السجل المتاح.
+
+**الحالة:** P0 مفتوحة — يلزم إعادة التحقق على رأس `main` الحالي قبل وصف النسخة بأنها مستقرة.
+
+---
+
 # S0–S5 · العالم المفتوح، المهام، والفيرومونات | 2026-12-22
 
 الفرع `main`، الدفعة `753ffae`، Godot 4.4.1 stable، GL Compatibility. [دليل التشغيل](docs/RUNBOOK.md) · [الخطة](ROADMAP.md) · [السجل](CHANGELOG.md).

@@ -17,6 +17,8 @@ var director_view:=preload('res://src/DirectorView.gd').new()
 var chunk_streamer:=preload('res://src/ChunkStreamer.gd').new()
 var ecology_view:=preload('res://src/EcologyView.gd').new()
 var pheromone_view:=preload('res://src/PheromoneView.gd').new()
+var warmup:=preload('res://src/Warmup.gd').new()
+const SAVE_GAP:=0.5
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
 var reeds:=Reeds.new()
@@ -36,7 +38,7 @@ var save_retry:=0.0
 var reset_arm_key:=''
 var reset_arm_ms:=-100000
 var preview:=0.0
-var ground_fn:=Callable(W,'height')
+var ground_fn:=Callable(self,'ground_y')
 var suspended:=false
 var sounds:Dictionary={}
 var player:=AudioStreamPlayer.new()
@@ -79,6 +81,9 @@ func _ready() -> void:
 	ocean.build(land,depth_view)
 	add_child(frontier)
 	frontier.build(land,depth_view)
+	add_child(warmup)
+	chunk_streamer.ready_hook=warmup.collect
+	if 'ready_hook' in frontier: frontier.ready_hook=warmup.collect
 	cam.fov=57
 	cam.near=0.075
 	cam.far=260.0
@@ -585,6 +590,16 @@ func obstructed(q:Vector2) -> bool:
 			return q.y< -12.0 or (q.x>20 and q.y<7.0)
 	return false
 
+func ground_y(q:Vector2) -> float:
+	var h:float=W.height(q)
+	if wild_view!=null and wild_view.has_method('surface_at'):
+		var wh:float=wild_view.call('surface_at',q.x,q.y)
+		if not is_nan(wh) and wh>h: h=wh
+	if chunk_streamer!=null:
+		var ch:float=chunk_streamer.surface_at(q)
+		if not is_nan(ch) and ch>h: h=ch
+	return h
+
 func _physics_process(dt:float) -> void:
 	if suspended or ui.mode!='play': return
 	if not s.away.is_empty(): s.begin_play(int(Time.get_unix_time_from_system()))
@@ -613,13 +628,14 @@ func _physics_process(dt:float) -> void:
 		s.audio_event=''
 	if save_retry>0.0: save_retry=maxf(0.0,save_retry-dt)
 	elapsed+=dt
-	if (elapsed>12 or s.dirty) and save_retry<=0.0: persist()
+	if (elapsed>12 or (s.dirty and elapsed>=SAVE_GAP)) and save_retry<=0.0: persist()
 
 func _process(dt:float) -> void:
 	ambience.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)
 	if suspended or ui.mode=='book': return
 	preview+=dt
 	update_scene(dt)
+	warmup.step(cam)
 	hud_timer+=dt
 	if hud_timer>0.04:
 		ui.queue_redraw()

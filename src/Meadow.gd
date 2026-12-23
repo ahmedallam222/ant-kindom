@@ -1081,6 +1081,7 @@ func _build_ground() -> void:
 	pm.material = _gnd_mat
 	var mi := MeshInstance3D.new()
 	mi.name = "MeadowGround"
+	mi.add_to_group("terrain")
 	mi.mesh = pm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)

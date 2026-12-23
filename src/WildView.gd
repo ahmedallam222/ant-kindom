@@ -3,6 +3,11 @@ extends Node3D
 # API: build(seed_number:int) once, sync(s,t) every frame. Chunked batched ArrayMeshes, 3 shared materials + 2 additive.
 
 const Wilds=preload('res://src/Wilds.gd')
+const Biomes=preload('res://src/BiomeRegistry.gd')
+# Where this mesh overlaps a streamed biome it follows the shared ground a little lower, so the
+# biome's own ground wins the depth test and the ant (on Biomes.height) is never under either.
+const BIOME_SINK:float=0.12
+const SKIRT:float=8.0
 
 const X_E:float=-35.5
 const REG_X0:float=-155.0
@@ -244,6 +249,7 @@ func build(seed_number:int)->void:
 			gi.mesh=gm
 			gi.material_override=_ground_mat
 			gi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			gi.add_to_group('terrain')
 			add_child(gi)
 			_scatter_chunk(ci,cj)
 	_build_outer()
@@ -279,6 +285,8 @@ func _mk_materials()->void:
 
 # ---------------------------------------------------------------- terrain
 func _hgt(x:float,z:float)->float:
+	var shared:=_biome_hgt(x,z)
+	if not is_nan(shared): return shared
 	var qx:float=clampf(x,REG_X0,X_E)
 	var qz:float=clampf(z,-REG_Z,REG_Z)
 	var h:float=maxf(Wilds.height(Vector2(qx,qz)),0.03)
@@ -290,6 +298,20 @@ func _hgt(x:float,z:float)->float:
 		var nn:float=_hn.get_noise_2d(x*0.02,z*0.02)*0.5+0.5
 		h+=(smoothstep(0.0,14.0,d)*(1.0+nn)+smoothstep(10.0,90.0,d)*(9.0+8.0*nn))*seam
 	return h
+
+# NAN outside the forest. Inside it (and in a skirt just past its outer-world edges, so the coarse
+# outer ring cannot lean a hill over the forest edge) the shared biome ground.
+func _biome_hgt(x:float,z:float)->float:
+	var q:=Vector2(x,z)
+	for r:Rect2 in [Biomes.FOREST_RECT,Biomes.CLIFF_RECT]:
+		if r.has_point(q): return Biomes.height(q)-BIOME_SINK
+	for r:Rect2 in [Biomes.FOREST_RECT,Biomes.CLIFF_RECT]:
+		if r.grow(SKIRT).has_point(q):
+			if r==Biomes.CLIFF_RECT and z>r.end.y: continue
+			if x>=REG_X0 and absf(z)<=REG_Z and x<X_E: return NAN
+			var c:=Vector2(clampf(x,r.position.x,r.end.x-0.001),clampf(z,r.position.y,r.end.y-0.001))
+			return Biomes.height(c)-BIOME_SINK
+	return NAN
 
 func _cache_heights()->void:
 	_hg.resize((NX+1)*(NZ+1))
@@ -311,6 +333,25 @@ func _gh(x:float,z:float)->float:
 	var h01:float=_hg[i*s+j+1]
 	var h11:float=_hg[(i+1)*s+j+1]
 	return lerpf(lerpf(h00,h01,b),lerpf(h10,h11,b),a)
+
+# Height of the drawn ground triangle at (x,z) (same a/cc/b + b/cc/d split as _ground_chunk), or
+# NAN outside the fine grid. Main keeps the ant on top of this where a cell bulges above the formula.
+func surface_at(x:float,z:float)->float:
+	if not _built or _hg.is_empty(): return NAN
+	var fi:float=(X_E-x)/CELL
+	var fj:float=(z-Z0)/CELL
+	if fi<0.0 or fj<0.0 or fi>float(NX) or fj>float(NZ): return NAN
+	var i:int=mini(int(fi),NX-1)
+	var j:int=mini(int(fj),NZ-1)
+	var u:float=fi-i
+	var v:float=fj-j
+	var s:int=NZ+1
+	var a:float=_hg[i*s+j]
+	var b:float=_hg[(i+1)*s+j]
+	var c:float=_hg[i*s+j+1]
+	var d:float=_hg[(i+1)*s+j+1]
+	if u+v<=1.0: return a+u*(b-a)+v*(c-a)
+	return d+(1.0-u)*(c-d)+(1.0-v)*(b-d)
 
 func _bio(x:float,z:float)->Vector4:
 	var wx:float=x+_bn.get_noise_2d(x*0.03,z*0.03)*14.0
@@ -471,6 +512,7 @@ func _build_outer()->void:
 	mi.mesh=m
 	mi.material_override=_ground_mat
 	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.add_to_group('terrain')
 	add_child(mi)
 
 # ---------------------------------------------------------------- paths

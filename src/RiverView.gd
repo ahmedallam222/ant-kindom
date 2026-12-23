@@ -1,6 +1,9 @@
 extends Node3D
+const B = preload('res://src/BiomeRegistry.gd')
+const TerrainMesh = preload('res://src/TerrainMesh.gd')
 
 var built := false
+var _ground: TerrainMesh
 var _water: MeshInstance3D
 var _foam: MeshInstance3D
 var _pebbles: MultiMeshInstance3D
@@ -11,6 +14,10 @@ var _water_mat: StandardMaterial3D
 
 const RAFT_START := Vector2(84.0, 0.0)
 const WATERFALL := Vector2(148.0, 0.0)
+
+func surface_at(x: float, z: float) -> float:
+	if _ground == null: return NAN
+	return _ground.surface_at(x, z)
 
 func _channel_z(x: float) -> float:
 	return sin(x * 0.055) * 8.0
@@ -30,6 +37,8 @@ func _mat(col: Color, alpha: float = 1.0, rough: float = 0.72, glow: float = 0.0
 func build(_land: Variant) -> void:
 	if built: return
 	built = true
+	_ground = TerrainMesh.new(B.rect_of('river'), 3.0, [], [], Color('597a54'), Color('858074'))
+	for fn: Callable in _ground.steps(self, 12): fn.call()
 
 	# River water ribbon ArrayMesh following sin(x*0.055)*8.0
 	var st := SurfaceTool.new()
