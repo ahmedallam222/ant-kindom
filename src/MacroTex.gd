@@ -117,11 +117,12 @@ static func _from_files(kind: String) -> Dictionary:
 		nrm = _load_tex(TEX_DIR + 'chitin_normal.png')
 		if nrm == null:
 			return {}
-		alb = _load_tex(TEX_DIR + 'soil_albedo.png')
+		alb = _procedural('chitin').albedo
 	if alb == null or nrm == null:
 		return {}
 	var rgh := Image.create(8, 8, false, Image.FORMAT_RGBA8)
 	rgh.fill(Color(0.86, 0.86, 0.86, 1.0))
+	rgh.generate_mipmaps()
 	return {
 		'albedo': alb,
 		'normal': nrm,

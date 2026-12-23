@@ -220,7 +220,7 @@ func sync(s: Variant, t: float) -> void:
 			_rain.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(origin.x + ox, oy, origin.y + oz)))
 	_flood.visible = float(wx.flood) >= 0.18
 	_flood.position = _ground(WorldEvents.POOL) + Vector3(0, 0.02 + float(wx.flood) * 0.28, 0)
-	_flood.scale = Vector3.ONE * (0.85 + float(wx.flood) * 0.95)
+	_flood.scale = Vector3.ONE * (maxf(3.45, 2.6 + float(wx.flood) * 2.4) / 11.0)
 	Look.water_material().set_shader_parameter('flood', float(wx.flood))
 	Look.water_material().set_shader_parameter('rain', 1.0 if raining else 0.0)
 	_raft.visible = bool(wx.raft)

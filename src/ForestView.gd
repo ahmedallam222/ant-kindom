@@ -12,7 +12,7 @@ var _mushrooms: MultiMeshInstance3D
 var _mush_mat: StandardMaterial3D
 var _resin: MultiMeshInstance3D
 var _wolf: Node3D
-var _trunk_pts: Array[Vector3] = []
+var _combat_clear := false
 
 func _mat(col: Color, alpha: float = 1.0, rough: float = 0.78, glow: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -61,13 +61,11 @@ func _build_props() -> void:
 	tmesh.height = 14.0
 	tmesh.radial_segments = 10
 	tmm.mesh = tmesh
-	_trunk_pts.clear()
 	for i in tmm.instance_count:
 		var x := rng.randf_range(-108.0, 72.0)
 		var z := rng.randf_range(-98.0, -34.0)
 		var sc := rng.randf_range(0.75, 1.45)
 		tmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sc, sc, sc)), Vector3(x, _ground(x, z) + 6.2 * sc, z)))
-		_trunk_pts.append(Vector3(x, 2.4 * sc, z))
 	_trunks = MultiMeshInstance3D.new()
 	_trunks.multimesh = tmm
 	_trunks.material_override = Look.pbr_material('bark')
@@ -149,16 +147,15 @@ func _build_props() -> void:
 	add_child(_wolf)
 
 func set_combat_clear(on: bool) -> void:
+	_combat_clear = on
 	if _trunks != null:
 		_trunks.visible = not on
 	if _bridge != null:
 		_bridge.visible = not on
 
 func trunk_blockers() -> Array:
-	var out: Array = []
-	for p: Vector3 in _trunk_pts:
-		out.append({'kind': 'cyl', 'c': Vector2(p.x, p.z), 'r': 1.7, 'h': p.y * 2.4})
-	return out
+	# CamSolve already owns the seed-6311 trunk volumes, and drops them while combat_clear is set.
+	return []
 
 func sync(s: Variant, t: float) -> void:
 	if not built or s == null or _wolf == null: return

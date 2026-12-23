@@ -58,7 +58,10 @@ func go() -> void:
 		var ground: float = game.ground_y(Vector2(cam.x, cam.z))
 		check(cam.y >= ground + 0.32, String(row[0]) + ': camera stays above terrain')
 		check(cam.distance_to(hero) > 0.8, String(row[0]) + ': camera is not inside the hero')
-		check(CamSolve.los_clear(hero + Vector3.UP * 0.26, cam, Callable(game, 'ground_y')), String(row[0]) + ': camera line of sight stays clear of landmark volumes')
+		var extra: Array = []
+		if game.chunk_streamer != null and game.chunk_streamer.has_method('camera_blockers'):
+			extra = game.chunk_streamer.camera_blockers()
+		check(CamSolve.los_clear(hero + Vector3.UP * 0.26, cam, Callable(game, 'ground_y'), extra), String(row[0]) + ': camera line of sight stays clear of landmark volumes')
 		if String(row[0]) in ['mantis', 'frog']:
 			var boss_p: Vector2 = Bosses.MANTIS_HOME if String(row[0]) == 'mantis' else Bosses.FROG_HOME
 			var boss_v := Vector3(boss_p.x, game.ground_y(boss_p) + 0.4, boss_p.y)

@@ -186,6 +186,7 @@ func daisy(s:B,x:float,z:float,h:float,pal:Array) -> void:
 
 func mkstatic() -> void:
 	var s:=B.new()
+	var f:=B.new()
 	s.fan(Vector3(54,.02,0),14.3,Color('1d5f66'),Color('2f4a30'),Vector2.ZERO,0,0,48)
 	s.ring(Vector3(54,0,0),13.8,16.8,.036,.03,Color('2e2015'),Color('6b5834'))
 	s.ring(Vector3(54,0,0),4.5,5.9,.19,.035,Color('6fae42'),Color('c8b27a'),40)
@@ -193,7 +194,7 @@ func mkstatic() -> void:
 	for i in 40:
 		var a:=R(0,TAU);var rr:=R(.8,4.3);var x:=54+cos(a)*rr;var z:=sin(a)*rr
 		s.blob(Vector3(x,.19,z),Vector3(R(.4,1),.06,R(.4,1)),CL('3f7a2f','5a9a3a'),CL('8cc050','b8dc60'),Vector2.ZERO,5)
-		if rr>2.8 and ok(x,z): tuft(s,x,z,R(.5,.9),2,.19)
+		if rr>2.8 and ok(x,z): tuft(f,x,z,R(.5,.9),2,.19)
 		if i%4==0 and rr>2.2 and ok(x,z): daisy(s,x,z,R(.7,1.2),['ffe14a','ffffff','ff9ac8']);s.blob(Vector3(x,.2,z+.3),Vector3(.12,.08,.1),Color('8a8478'),Color('c0b8a0'),Vector2.ZERO,5)
 	for i in 16:
 		var a:=TAU*i/16.0;if absf(angle_difference(a,-PI/2))<.35: continue
@@ -211,17 +212,17 @@ func mkstatic() -> void:
 	for i in 44:
 		var a:=R(0,TAU);var rr:=R(13.5,15.6);var x:=54+cos(a)*rr;var z:=sin(a)*rr
 		if not ok(x,z): continue
-		if i%3==0: cattail(s,x,z,R(3.5,6.0))
-		else: tuft(s,x,z,R(2.0,3.8),5)
+		if i%3==0: cattail(f,x,z,R(3.5,6.0))
+		else: tuft(f,x,z,R(2.0,3.8),5)
 	for i in 70:
 		var x:=R(34,78);var z:=R(-30,30)
 		var rr:=Vector2(x-54,z).length()
 		if rr<14.6 or not ok(x,z): continue
 		var e:=1.0 if (x>71 or absf(z)>22) else 0.0
 		var h:=lerpf(1.2,3.0,clampf((rr-15)/25.0,0,1))+e*R(1.5,3.5)
-		tuft(s,x,z,h,5)
+		tuft(f,x,z,h,5)
 		if i%3==0:
-			for k in 3: s.strip(Vector3(x,0,z),R(0,TAU),R(.8,1.1),-.9,R(2.5,4),.35,Color('1f5a22'),Color('5fb040'),Vector2.ZERO,Vector2(1,0),4,1,.15)
+			for k in 3: f.strip(Vector3(x,0,z),R(0,TAU),R(.8,1.1),-.9,R(2.5,4),.35,Color('1f5a22'),Color('5fb040'),Vector2.ZERO,Vector2(1,0),4,1,.15)
 	for i in 70:
 		var x:=R(35,77);var z:=R(-29,29)
 		if Vector2(x-54,z).length()>15.5 and ok(x,z): daisy(s,x,z,R(1.2,3.0),['ffe14a','ffffff','ff7ab0','b08aff','ff9a40','8ac8ff'])
@@ -252,17 +253,18 @@ func mkstatic() -> void:
 		var z:=R(-43,43)
 		if x<79 and absf(z)<30: continue
 		var h:=R(5.5,17.0)
-		s.blob(Vector3(x,0,z),Vector3(R(2.5,5.0),h*.36,R(2.5,6.0)),Color('163339'),CL('356341','508139'),Vector2.ZERO,6)
+		f.blob(Vector3(x,0,z),Vector3(R(2.5,5.0),h*.36,R(2.5,6.0)),Color('163339'),CL('356341','508139'),Vector2.ZERO,6)
 		for k in 7:
-			s.strip(Vector3(x,0,z),R(0,TAU),R(1.2,1.68),R(-.6,-.2),h*R(.75,1.4),R(.49,1.2),Color('143d39'),CL('579858','acbb51'),Vector2.ZERO,Vector2(1,.03),5,0)
-		if i%3==0: cattail(s,x,z,h)
+			f.strip(Vector3(x,0,z),R(0,TAU),R(1.2,1.68),R(-.6,-.2),h*R(.75,1.4),R(.49,1.2),Color('143d39'),CL('579858','acbb51'),Vector2.ZERO,Vector2(1,.03),5,0)
+		if i%3==0: cattail(f,x,z,h)
 	for i in 230:
 		var a:=R(0,TAU);var rr:=R(14.1,16.72);var x:=54+cos(a)*rr;var z:=sin(a)*rr
 		var sc:=R(.06,.34)
 		s.blob(Vector3(x,.037,z),Vector3(sc,sc*.43,sc*.72),Color('44342d'),CL('766242','ac8f64'),Vector2.ZERO,4)
-		if i%8==0 and ok(x,z): tuft(s,x,z,R(.25,.9),4)
+		if i%8==0 and ok(x,z): tuft(f,x,z,R(.25,.9),4)
 	smat=sm(STATIC_SH)
-	foliage=mi(self,s.mesh(),smat)
+	mi(self,s.mesh(),smat)
+	foliage=mi(self,f.mesh(),smat)
 	var b:=B.new()
 	var bc:=CL('6a4a2c','86603a')
 	for i in 6:

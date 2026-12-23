@@ -123,7 +123,6 @@ func build(_land: Variant) -> void:
 		mat.albedo_color = colors[i]
 		mat.roughness = 0.48
 		var wood_maps: Dictionary = MacroTex.maps('wood')
-		mat.albedo_texture = wood_maps.albedo
 		mat.normal_enabled = true
 		mat.normal_texture = wood_maps.normal
 		mat.uv1_triplanar = true

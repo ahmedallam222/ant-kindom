@@ -167,7 +167,7 @@ void fragment() {
 	float mossamt = clamp(mossy * 0.35 + cover * 0.55, 0.0, 1.0) * (1.0 - opn);
 	col = mix(col, grass_tex * vec3(0.92, 1.06, 0.80), mossamt * 0.78);
 	float crumb = 0.5;
-	float spk = 0.0;
+	float spk = smoothstep(0.78, 0.96, n5.r) * (1.0 - opn);
 	float litter = smoothstep(0.82, 0.95, n3.g);
 	col = mix(col, straw * (0.75 + 0.25 * n2.r), litter * 0.18 * (1.0 - cover));
 	float crack = smoothstep(0.92, 0.99, n2.g);
@@ -220,11 +220,10 @@ void fragment() {
 	}
 	col = mix(col, col*.42 + vec3(.018, .024, .03), pool*.85);
 	g = mix(g, rip, pool);
-	vec3 nw = normalize(vec3(-g.x, 1.0, -g.y));
-	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	vec3 ntex = mix(texture(soil_normal, wpos.xz * 0.36).xyz, texture(grass_normal, wpos.xz * 0.42).xyz, cover);
-	NORMAL_MAP = ntex;
-	NORMAL_MAP_DEPTH = 0.72;
+	vec2 nxy = (ntex.xy * 2.0 - 1.0) * 0.55;
+	vec3 nw = normalize(vec3(-g.x + nxy.x, 1.0, -g.y + nxy.y));
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ALBEDO = pow(clamp(col, 0.0, 1.0), vec3(1.12));
 	ROUGHNESS = mix(mix(0.96, 0.8, spk) - opn * 0.08 - damp*.44, .04, pool);
 	SPECULAR = mix(.25+.32*damp, .6, pool);
