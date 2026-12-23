@@ -1,4 +1,8 @@
-# 0.10.2-dev.p0 | P0 · 23 ديسمبر 2026
+# 0.10.3-dev.p0 | P0-08 (جزئي) · 23 ديسمبر 2026
+
+- إضافة الأيقونات التكيفية والأحادية اللون (`assets/icon_{bg,fg,mono}.svg`) وتفعيل `screen/edge_to_edge=true` في `export_presets.cfg`، ورفع الإصدار الموحّد إلى `0.10.3-dev.p0 (103)`. فُحصت حزمة `ant-kingdom-p0-08.apk` (`unzip -tq`, `zipalign -c 4`, `apksigner verify`). تبقى محاذاة ELF `16KB` و`API 36`/Gradle واختبار الهاتف الفعلي مفتوحة.
+
+## 0.10.2-dev.p0 | P0 · 23 ديسمبر 2026
 
 - **نقل انتقائي لإصلاحات PR #2 عبر المناطق الخمس المتصلة (`river`, `desert`, `forest`, `marsh`, `cliff`) + خارطة الطريق + CI:** توحيد ارتفاع التضاريس (`TerrainMesh` / `BiomeRegistry.height`) وإغلاق شقوق `WildView` (`terrain_seams` **62/62**، أسوأ غوص `0.000 m`)، أولوية البوابات في `World.gd` (`gates` **88/88**)، تحميل تدريجي `ChunkStreamer` + `Warmup` + تهدئة حفظ `SAVE_GAP := 0.5` (`frame_budget` **14/14**، `chunk_streamer` **8/8**)، تحسين `DirectorView`، إضافة `.github/workflows/godot-ci.yml`، توحيد الإصدار `0.10.2-dev.p0 (102)` بين `project.godot` و`export_presets.cfg`، واعتماد `ROADMAP.md` و`NEXT_TASK.md`. اجتاز التحقق: **58/58** اختبار headless، `hud_check` (`TOTAL fails=0`)، `border_touch` (`Touch failures: 0`)، وترحيل الحفظ القديم (`legacy` PASS). اختبار الهاتف الفعلي وعوائق Google Play ما زالت مفتوحة.
 

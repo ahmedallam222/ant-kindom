@@ -1,3 +1,12 @@
+## P0-08 (جزئي محليًا) · الأيقونات التكيفية وEdge-to-Edge | 2026-12-23
+
+- **الإصدار الموحّد:** `0.10.3-dev.p0` (`version/code=103`, `org.antkingdom.living.previews5`).
+- **المنجز:** إضافة `assets/icon_bg.svg` و`assets/icon_fg.svg` و`assets/icon_mono.svg` وربطها كأيقونات تكيفية/أحادية اللون في `export_presets.cfg` مع تفعيل `screen/edge_to_edge=true`.
+- **فحص APK (`ant-kingdom-p0-08.apk`):** `IMPORT_CLEAN`، `unzip -tq` OK، `zipalign -c 4` OK، `apksigner verify` OK، وتضمين `icon_background/foreground/monochrome.png` عبر كل الكثافات (`mdpi`–`xxxhdpi`). SHA-256: `7044c356a6e42aabe0e39ede8478226136fcfee24400d30debafa51c806590f6`.
+- **مؤجل (`VM-deferred`):** ترقية قوالب Godot لمحاذاة ELF `16KB` (`0x4000` بدل `0x1000`) ورفع `targetSdkVersion` إلى `API 36` عبر بناء Gradle (وتحذير `themed_icon.xml` الخاص بتصدير Godot 4.4.1 دون Gradle)، واختبار الهاتف الفعلي (`P0-10`). التالي: `P1-01`.
+
+---
+
 ## P0 · نقل PR #2، CI، وتوحيد الإصدارات | 2026-12-23
 
 - **الإصدار الموحّد:** `0.10.2-dev.p0` (`version/code=102`, `org.antkingdom.living.previews5`, `Ant Kingdom: A Living World`).

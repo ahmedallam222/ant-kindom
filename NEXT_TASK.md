@@ -1,18 +1,20 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
 **Current phase:** P0 — Stabilization  
-**Current baseline:** `main` (`0.10.2-dev.p0`, `code=102`, 58/58 headless PASS)  
+**Current baseline:** `main` (`0.10.3-dev.p0`, `code=103`, 58/58 headless PASS, CI run `51299461061` green)  
 **Engine recorded by project:** Godot 4.4.1 stable / GL Compatibility  
-**Owner approval required for:** merging PRs, changing save schema, changing renderer/engine, signing or publishing a release.
+**Owner approval required for:** publishing a store release / signing with release keystore, breaking save schema, or changing engine.
 
 > هذا الملف يحدد المهمة التالية فقط. لا يعتبر أي بند منجزًا دون commit ونتيجة اختبار أو دليل مناسب. راجع [ROADMAP.md](ROADMAP.md) لخلفية المنتج ومراحل التطوير.
 
-## Current task — P0-08: Android 16KB / Target SDK / Gradle / Adaptive Icon
+## Current task — P1-01: First-5-Minutes Vertical Slice & Tactile Game Feel
 
 **Status**  
-- **مكتمل مع أدلة التحقق:** `P0-01..P0-07` و`P0-09` (نقل PR #2 عبر المناطق الخمس المتصلة، `gates` 88/88، `terrain_seams` 62/62، `frame_budget` 14/14، `chunk_streamer` 8/8، `58/58` headless، `hud_check` 0 fails، `border_touch` 0 fails، `legacy` PASS، إضافة `.github/workflows/godot-ci.yml`، وتوحيد `0.10.2-dev.p0` بين `project.godot` و`export_presets.cfg`).
-- **مفتوح:** `P0-08` (قوالب Android بمحاذاة ELF 16KB، رفع `targetSdkVersion` مع Gradle، تفعيل `screen/edge_to_edge=true`، وأيقونة تكيفية/themed icon)، `P0-10` (اختبار هاتف Android فعلي)، و`P0-11` (بوابة إغلاق P0).
-- **ملاحظة:** يمكن بدء تحضير تصميم `P1` فور مراجعة المالك لاستثناءات P0 المفتوحة.
+- **مكتمل مع أدلة التحقق:** `P0-01..P0-07` و`P0-09` (`39ad3a4`: `58/58` headless، `gates` 88/88، `terrain_seams` 62/62، `frame_budget` 14/14، `chunk_streamer` 8/8، `hud_check` 0 fails، `border_touch` 0 fails، `legacy` PASS، CI أخضر `51299461061`)، وجزء `P0-08` المتاح محليًا (تفعيل `screen/edge_to_edge=true` + أيقونات تكيفية/أحادية اللون `assets/icon_{bg,fg,mono}.svg`).
+- **مؤجل لخارج البيئة (`VM-deferred` — لا يوقف التقدم التلقائي):**
+  - باقي `P0-08`: ترقية قوالب Godot لمحاذاة ELF `16KB` (`0x4000` بدل `0x1000` الحالية) ورفع `targetSdkVersion` إلى `API 36` عبر بناء Gradle.
+  - `P0-10`: اختبار هاتف Android فعلي (اللمس، الإيقاف/الاستئناف، الحرارة، الذاكرة، `30/60 FPS`).
+- **المهمة التالية فورًا (`P1-01`):** تحويل أول 5 دقائق في الحديقة لتجربة ممتعة وملموسة ومفهومة بلا شرح طويل — اهتزاز هاتف خفيف (`haptics`) و`hitstop` وجسيمات عند العض/التفادي/الالتقاط/سقوط الخطوة العملاقة، توجيه بصري داخل العالم نحو إنقاذ نوفا، وتقليل ضجيج الأزرار الجانبية حتى يكتشف اللاعب الحاجة لها.
 
 **Scope**
 
