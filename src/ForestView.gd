@@ -50,7 +50,8 @@ func build_steps(_land: Variant) -> Array[Callable]:
 	out.append(_build_props)
 	for i in 5:
 		out.append(_build_mushroom.bind(i))
-	out.append(_build_glb_extras)
+	for i in 4:
+		out.append(_build_glb_extra.bind(i))
 	return out
 
 func _build_props() -> void:
@@ -164,13 +165,13 @@ func _build_mushroom(i: int) -> void:
 	add_child(cluster)
 	_glow_node(cluster, 0.18)
 
-func _build_glb_extras() -> void:
+func _build_glb_extra(i: int) -> void:
 	var extras := [['pinecone', Vector2(-30.0, -64.0)], ['mossy_rock', Vector2(-8.0, -48.0)], ['twig_arch', Vector2(4.0, -60.0)], ['acorn', Vector2(-50.0, -72.0)]]
-	for row in extras:
-		var prop: Node3D = Models.instantiate(String(row[0]), 1.5)
-		var q: Vector2 = row[1]
-		prop.position = Vector3(q.x, _ground(q.x, q.y), q.y)
-		add_child(prop)
+	var row: Array = extras[i]
+	var prop: Node3D = Models.instantiate(String(row[0]), 1.5)
+	var q: Vector2 = row[1]
+	prop.position = Vector3(q.x, _ground(q.x, q.y), q.y)
+	add_child(prop)
 
 func set_combat_clear(on: bool) -> void:
 	if _trunks != null:
