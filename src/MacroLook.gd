@@ -13,6 +13,7 @@ static var _dew: ShaderMaterial
 static var _shaft: ShaderMaterial
 static var _wind: ShaderMaterial
 static var _fx := 1
+static var _wet := 0.0
 
 static func preset(fx: int) -> Dictionary:
 	var q := clampi(fx, 0, 2)
@@ -66,6 +67,7 @@ static func apply_quality(fx: int) -> void:
 		_dew.set_shader_parameter('glistening', 1.0 if p.dew else 0.35)
 	if _terrain != null:
 		_sync_terrain()
+	set_wet(_wet)
 
 static func pbr_material(kind: String, fx: int = -1) -> ShaderMaterial:
 	var q := _fx if fx < 0 else clampi(fx, 0, 2)
@@ -114,8 +116,7 @@ static func _sync_terrain() -> void:
 	_terrain.set_shader_parameter('use_normal', 1.0 if p.normals else 0.0)
 	_terrain.set_shader_parameter('use_rough', 1.0 if p.roughness_maps else 0.0)
 	_terrain.set_shader_parameter('biome_blend', 1.0 if _fx > 0 else 0.0)
-	var wet: Variant = src.get_shader_parameter('wet')
-	_terrain.set_shader_parameter('wet', 0.0 if wet == null else float(wet))
+	_terrain.set_shader_parameter('wet', _wet)
 
 static func terrain_material() -> ShaderMaterial:
 	if _terrain != null:
@@ -163,11 +164,11 @@ static func shaders_ok() -> bool:
 	return Tex.ready()
 
 static func set_wet(v: float) -> void:
-	var wet := clampf(v, 0.0, 1.0)
+	_wet = clampf(v, 0.0, 1.0)
 	for kind in Tex.KINDS:
-		pbr_material(kind).set_shader_parameter('wet', wet)
+		pbr_material(kind).set_shader_parameter('wet', _wet)
 	if _terrain != null:
-		_terrain.set_shader_parameter('wet', wet)
+		_terrain.set_shader_parameter('wet', _wet)
 
 static func set_night(night: float, rain: float) -> void:
 	water_material().set_shader_parameter('night', clampf(night, 0.0, 1.0))
