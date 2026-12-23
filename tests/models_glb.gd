@@ -85,9 +85,9 @@ func go() -> void:
 	check(game.phase4_view._mantis.scale.x > 2.0, 'orchid mantis keeps its studio scale after sync')
 	check(game.living_view._spider.scale.x > 1.4, 'jumping spider keeps its studio scale after sync')
 	var eco_snail: Node3D = game.ecosystem_view.find_child('Eco_snail_0', true, false) as Node3D
-	check(eco_snail != null and eco_snail.visible and is_equal_approx(eco_snail.scale.x, 0.9), 'ecosystem snail keeps its studio scale after sync')
+	check(eco_snail != null and eco_snail.is_visible_in_tree() and is_equal_approx(eco_snail.scale.x, 0.9), 'ecosystem snail keeps its studio scale after sync')
 	var eco_pill: Node3D = game.ecosystem_view.find_child('Eco_pill_bug_0', true, false) as Node3D
-	check(eco_pill != null and eco_pill.visible and is_equal_approx(eco_pill.scale.x, 0.85), 'ecosystem pill bug keeps its studio scale after sync')
+	check(eco_pill != null and eco_pill.is_visible_in_tree() and is_equal_approx(eco_pill.scale.x, 0.85), 'ecosystem pill bug keeps its studio scale after sync')
 	var queen := Critter.new()
 	root.add_child(queen)
 	queen.setup('queen')
