@@ -51,11 +51,17 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.has('squad'): data.data['squad']=Model.SquadMod.make()
 	if not data.data.has('landmarks'): data.data['landmarks']=Model.LandmarkMod.make()
 	if not data.data.has('vertical'): data.data['vertical']=Model.VertMod.make()
+	if not data.data.has('expedition'): data.data['expedition']=Model.ExpMod.make()
+	if not data.data.has('mutations'): data.data['mutations']=Model.MutMod.make()
+	if not data.data.has('colony_rooms'): data.data['colony_rooms']=Model.RoomMod.make()
 	if data.data.life is Dictionary: Model.fill_missing(data.data.life,Model.LifeMod.make())
 	if data.data.get('ecology') is Dictionary: Model.EcoLifeMod.ensure(data.data.ecology)
 	if data.data.get('squad') is Dictionary: Model.fill_missing(data.data.squad,Model.SquadMod.make())
 	if data.data.get('landmarks') is Dictionary: Model.LandmarkMod.ensure(data.data.landmarks)
 	if data.data.get('vertical') is Dictionary: Model.VertMod.ensure(data.data.vertical)
+	if data.data.get('expedition') is Dictionary: Model.ExpMod.ensure(data.data.expedition)
+	if data.data.get('mutations') is Dictionary: Model.MutMod.ensure(data.data.mutations)
+	if data.data.get('colony_rooms') is Dictionary: Model.RoomMod.ensure(data.data.colony_rooms)
 	for k in Model.SAVE_FIELDS:
 		if not data.data.has(k): return {}
 	if not data.data.den is Dictionary or not data.data.lake is Dictionary: return {}
@@ -105,6 +111,9 @@ func read_one(path:String) -> Dictionary:
 	if not Model.Pher.valid(data.data.pheromones): return {}
 	if not Model.QuestMod.valid(data.data.quests): return {}
 	if not Model.SquadMod.valid(data.data.squad): return {}
+	if not Model.ExpMod.valid(data.data.expedition): return {}
+	if not Model.MutMod.valid(data.data.mutations): return {}
+	if not Model.RoomMod.valid(data.data.colony_rooms): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

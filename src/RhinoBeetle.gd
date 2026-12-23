@@ -133,7 +133,10 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 				var roll := float(s.get('roll', 0.0) if s is Dictionary else s.get('roll'))
 				if roll <= 0.0:
 					var hp := float(s.get('hp', 100.0) if s is Dictionary else s.get('hp'))
-					hp = maxf(1.0, hp - 18.0)
+					var floor_hp := 1.0
+					if s is Object and s.has_method('hp_floor'):
+						floor_hp = float(s.hp_floor())
+					hp = maxf(floor_hp, hp - 18.0)
 					if s is Dictionary:
 						s['hp'] = hp
 					else:

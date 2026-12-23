@@ -213,6 +213,7 @@ static func predator(s:Variant,dt:float,live:bool) -> void:
 					s.injury=2.4
 					s.say('bitten','web')
 					if s.hp<=0:
+						if s.has_method('note_faint'): s.note_faint()
 						s.drop()
 						s.p=d.last_safe
 						s.hp=100

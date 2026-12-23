@@ -286,6 +286,7 @@ static func hurt(s:Variant,y:Dictionary,amount:float,key:String) -> void:
 	if s.hp<=0.0: faint(s,y)
 
 static func faint(s:Variant,y:Dictionary) -> void:
+	if s.has_method('note_faint'): s.note_faint()
 	s.drop()
 	y.rides=false
 	y.grip=false

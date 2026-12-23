@@ -1,6 +1,6 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
-**Current phase:** Phase 2 on the working branch; next is Phase 3  
+**Current phase:** Phase 3 on the working branch; next is Phase 4  
 **Engine:** Godot 4.4.1 stable / GL Compatibility  
 **Owner approval required for:** store publishing, breaking save schema, or changing engine.
 
@@ -22,12 +22,18 @@
 - عمودية: تسلق جذع، جسر ورقة، مجثم، وفتحة نفق سطح↔كهف.
 - schema 3 والمناطق الخمس محفوظة.
 
-## Current task — Phase 3: Expeditions, Mutations & Underground Colony
+## Completed — Phase 3: Expeditions, Mutations & Underground Colony
 
-**الهدف:** بعثات مخاطرة/مكافأة، طفرات تغيّر أسلوب اللعب، وغرف عش تحت الأرض لها حالة قابلة للحفظ.
+- بعثات مخاطرة/مكافأة: مضاعف البعد والليل، غنيمة غير مودعة، إيداع في العش أو مخفر إمداد، وفقدان جزئي عند الإغماء.
+- طفرات ملموسة: فكان ساحقان، غدة حمض النمل، مخالب التسلق، وطوائف حارس/كشاف/ممرض.
+- غرف عش تحت الأرض: مزرعة فطر، حظيرة منّ، حضانة، وثكنة، مع نبضات عاملات وإنتاج قابل للحفظ.
+- schema 3 محفوظ مع افتراضات `expedition` و`mutations` و`colony_rooms`.
+
+## Current task — Phase 4: Bosses, Territory Wars & Major Events
+
+**الهدف:** مواجهات زعماء مقروءة، حرب أقاليم بتكلفة حقيقية، وطقس/أحداث بشرية تغيّر المسارات.
 
 **خارج النطاق الآن**
-- زعماء المرحلة 4 وحرب الأقاليم.
 - حزمة المتجر النهائية (Phase 5).
 - اختبار الهاتف الحقيقي يبقى بوابة جهاز منفصلة.
 

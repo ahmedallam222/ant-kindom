@@ -185,7 +185,10 @@ static func _resolve_pounce(s: Variant, eco: Dictionary, here: Vector2, live: bo
 		return
 	if hit:
 		var dmg := 14.0 * float(_night(s).get('aggression', 1.0))
-		hp = maxf(1.0, hp - dmg)
+		var floor_hp := 1.0
+		if s is Object and s.has_method('hp_floor'):
+			floor_hp = float(s.hp_floor())
+		hp = maxf(floor_hp, hp - dmg)
 		if s is Dictionary:
 			s['hp'] = hp
 		else:

@@ -111,6 +111,7 @@ static func frog_step(s:Variant,dt:float,away:bool) -> void:
 					l.miss=0
 					s.say('frog_hit','water')
 					if s.hp<=0:
+						if s.has_method('note_faint'): s.note_faint()
 						s.drop()
 						s.p=COVER
 						s.hp=100

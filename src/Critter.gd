@@ -63,6 +63,9 @@ var _glint_size: Array[float] = []
 var _eyes: Array[MeshInstance3D] = []
 var _eye_base: Array[Vector3] = []
 var _hero: bool = false
+var _look_mandibles: int = 0
+var _look_claws: int = 0
+var _look_acid: int = 0
 
 var _is_spider: bool = false
 var _sc: float = 1.0
@@ -432,6 +435,15 @@ static func _cfg(k: String) -> Dictionary:
 
 # ---------------------------------------------------------------- public API
 
+func apply_look(mandibles: int, claws: int, acid: int) -> void:
+	_look_mandibles = clampi(mandibles, 0, 3)
+	_look_claws = clampi(claws, 0, 3)
+	_look_acid = clampi(acid, 0, 3)
+	if _hero and _look_claws > 0:
+		scale = Vector3.ONE * (1.0 + 0.03 * float(_look_claws))
+	elif _hero:
+		scale = Vector3.ONE
+
 func setup(p_kind: String) -> void:
 	_clear()
 	kind = p_kind if KINDS.has(p_kind) else "worker"
@@ -602,6 +614,10 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	var open_v: float = lerpf(o_idle, _hold_open, cw) + chomp * _chomp_amp
 	_mand_r.rotation.y = -open_v
 	_mand_l.rotation.y = open_v
+	if _hero and _mand_l != null and _mand_r != null:
+		var ms: float = 1.0 + 0.22 * float(_look_mandibles)
+		_mand_l.scale = Vector3.ONE * ms
+		_mand_r.scale = Vector3.ONE * ms
 
 	# --- gaster / abdomen
 	var gp: float = sin(_phase * TAU * 2.0 + 1.0) * 0.03 * kk + sin(tt * 1.7) * 0.03 * (1.0 - kk) - 0.14 * cw
@@ -611,6 +627,8 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	_gaster.rotation = Vector3(gp, gy, 0.0)
 	var br: float = sin(tt * 2.6) * 0.02
 	_gaster.scale = Vector3(1.0 + br, 1.0 + br, 1.0 - br * 0.6)
+	if _hero and _look_acid > 0:
+		_gaster.scale *= 1.0 + 0.05 * float(_look_acid)
 
 	# --- feelers
 	if foot_mode:

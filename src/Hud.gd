@@ -88,6 +88,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/S5Words.gd').TXT)
 		_words.merge(preload('res://content/P1Words.gd').TXT)
 		_words.merge(preload('res://content/P2Words.gd').TXT)
+		_words.merge(preload('res://content/P3Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -315,6 +316,7 @@ func _input(e:InputEvent) -> void:
 			KEY_1: command.emit('attack')
 			KEY_2: command.emit('carry')
 			KEY_3: command.emit('rally')
+			KEY_4: command.emit('acid')
 			KEY_X: local('ending_ok')
 			KEY_ESCAPE,KEY_M: command.emit('book')
 			KEY_ENTER: command.emit('slot0' if mode=='title' else 'back')
@@ -583,6 +585,29 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO,size),Color('031414aa'))
 		var jw:=minf(1030.0,size.x-24.0)
 		rect(mid,Vector2(jw,622),DARK,42)
+		if book_tab=='p3':
+			label('journal',text('tab_p3')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
+			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
+			var haul_n:=0
+			var bank_n:=0
+			if s.expedition is Dictionary:
+				for lk:String in W.ExpMod.LOOT:
+					haul_n+=int(s.expedition.get('haul',{}).get(lk,0))
+					bank_n+=int(s.expedition.get('banked',{}).get(lk,0))
+			label('p3_haul',text('ex_haul')+' '+str(haul_n)+'  ·  '+text('p3_banked')+' '+str(bank_n),mid+Vector2(0,-205),520,18,JADE)
+			pill('mu_mandibles',text('mu_mandibles')+' '+str(int(s.mutations.get('mandibles',0))),mid+Vector2(-230,-145),280,int(s.mutations.get('mandibles',0))>0)
+			pill('mu_acid',text('mu_acid')+' '+str(int(s.mutations.get('acid',0))),mid+Vector2(-230,-81),280,int(s.mutations.get('acid',0))>0)
+			pill('mu_claws',text('mu_claws')+' '+str(int(s.mutations.get('claws',0))),mid+Vector2(-230,-17),280,int(s.mutations.get('claws',0))>0)
+			pill('mu_guard',text('mu_guard')+' '+str(int(s.mutations.get('caste_guard',0))),mid+Vector2(-230,47),280,int(s.mutations.get('caste_guard',0))>0)
+			pill('mu_scout',text('mu_scout')+' '+str(int(s.mutations.get('caste_scout',0))),mid+Vector2(-230,111),280,int(s.mutations.get('caste_scout',0))>0)
+			pill('mu_medic',text('mu_medic')+' '+str(int(s.mutations.get('caste_medic',0))),mid+Vector2(-230,175),280,int(s.mutations.get('caste_medic',0))>0)
+			pill('ru_fungus',text('cr_fungus')+' '+str(int(s.colony_rooms.get('fungus',0))),mid+Vector2(230,-145),280,int(s.colony_rooms.get('fungus',0))>0)
+			pill('ru_aphid',text('cr_aphid')+' '+str(int(s.colony_rooms.get('aphid',0))),mid+Vector2(230,-81),280,int(s.colony_rooms.get('aphid',0))>0)
+			pill('ru_brood',text('cr_brood')+' '+str(int(s.colony_rooms.get('brood',0))),mid+Vector2(230,-17),280,int(s.colony_rooms.get('brood',0))>0)
+			pill('ru_barracks',text('cr_barracks')+' '+str(int(s.colony_rooms.get('barracks',0))),mid+Vector2(230,47),280,int(s.colony_rooms.get('barracks',0))>0)
+			pill('ru_collect',text('cr_collect'),mid+Vector2(230,111),280)
+			pill('back',text('wait'),mid+Vector2(325,246),280,true)
+			return
 		if book_tab=='colony':
 			label('journal',text('tab_colony')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
 			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
@@ -625,6 +650,7 @@ func _draw() -> void:
 			return
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(63,-255),424,27,GOLD)
 		pill('tab_colony',text('tab_colony'),mid+Vector2(jw*0.5-88.0,-172),130)
+		pill('tab_p3',text('tab_p3'),mid+Vector2(jw*0.5-88.0,-108),130)
 		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-253),180)
 		draw_map(mid+Vector2(-264,-12))
 		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-250),137)
@@ -710,6 +736,16 @@ func _draw() -> void:
 			pill('attack',text('btn_attack'),safe+Vector2(62,128),96,String(s.squad.get('order',''))=='attack')
 			pill('carry',text('btn_carry'),safe+Vector2(160,128),96,String(s.squad.get('order',''))=='carry')
 			pill('rally',text('btn_rally'),safe+Vector2(258,128),96,String(s.squad.get('order',''))=='rally')
+			if int(s.mutations.get('acid',0))>0:
+				pill('acid',text('btn_acid'),safe+Vector2(356,128),88,float(s.mutations.get('acid_cd',0.0))<=0.0)
+			var haul_now:=0
+			if s.expedition is Dictionary:
+				for lk2:String in W.ExpMod.LOOT:
+					haul_now+=int(s.expedition.get('haul',{}).get(lk2,0))
+			if haul_now>0:
+				label('ex_haul',text('ex_haul')+' '+str(haul_now)+' ×'+str(snappedf(float(s.expedition.get('last_mult',1.0)),0.1)),safe+Vector2(160,198),240,15,GOLD)
+			if W.ExpMod.can_deploy(s):
+				pill('outpost',text('ex_deploy'),safe+Vector2(356,174),150)
 			if String(s.squad.get('target_kind',''))!='':
 				label('squad_tgt',text('btn_'+String(s.squad.order))+' · '+str(s.squad.target_kind),safe+Vector2(160,174),220,16,GOLD)
 			if int(s.life.get('resin',0))>0 or float(s.life.get('torch',0.0))>0.0:

@@ -103,4 +103,7 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 		var hp := float(_get_val(s, 'hp', -1.0))
 		if hp >= 0.0:
 			var scale := float(ni.get('aggression', 1.0))
-			_set_val(s, 'hp', maxf(1.0, hp - dmg * (1.0 if challenge == 1 else 1.5) * scale * dt))
+			var floor_hp := 1.0
+			if s is Object and s.has_method('hp_floor'):
+				floor_hp = float(s.hp_floor())
+			_set_val(s, 'hp', maxf(floor_hp, hp - dmg * (1.0 if challenge == 1 else 1.5) * scale * dt))

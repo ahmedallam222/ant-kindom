@@ -1,4 +1,13 @@
-# دليل التغطية | Phase 2 ثم أرشيف
+# دليل التغطية | Phase 3 ثم أرشيف
+
+## Phase 3 · 23 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| بعثة مخاطرة/مكافأة، إيداع، مخفر إمداد، فقدان جزئي | `src/Expedition.gd` | `tests/expedition.gd` | مغطى headless |
+| طفرات الفك/الحمض/المخالب وطوائف السرب | `src/Mutations.gd` | `tests/mutations.gd` | مغطى headless |
+| غرف العش والإنتاج ونبضات العاملات | `src/ColonyRooms.gd` `src/ColonyView.gd` | `tests/colony_rooms.gd` | مغطى headless |
+| توافق schema 3 | `Save.gd` مفاتيح `expedition` و`mutations` و`colony_rooms` | `legacy.gd` | يُعاد مع RUNBOOK |
 
 ## Phase 2 · 23 ديسمبر 2026
 

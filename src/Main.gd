@@ -21,6 +21,7 @@ var living_view:=preload('res://src/LivingView.gd').new()
 var landmark_view:=preload('res://src/LandmarkView.gd').new()
 var vertical_view:=preload('res://src/VerticalView.gd').new()
 var atmosphere_view:=preload('res://src/AtmosphereView.gd').new()
+var colony_view:=preload('res://src/ColonyView.gd').new()
 var warmup:=preload('res://src/Warmup.gd').new()
 const Look=preload('res://src/MacroLook.gd')
 const SAVE_GAP:=0.5
@@ -80,6 +81,8 @@ func _ready() -> void:
 	vertical_view.build(land)
 	land.field.add_child(atmosphere_view)
 	atmosphere_view.build(land)
+	add_child(colony_view)
+	colony_view.build(land)
 	warmup.collect(landmark_view)
 	warmup.collect(vertical_view)
 	warmup.collect(atmosphere_view)
@@ -323,7 +326,19 @@ func command(k:String) -> void:
 			s.set('challenge',(cur+1)%3)
 			s.dirty=true
 		if k=='tab_colony': ui.book_tab='colony'
+		if k=='tab_p3': ui.book_tab='p3'
 		if k=='tab_journal': ui.book_tab='journal'
+		if k.begins_with('mu_'):
+			var kind:=k.substr(3)
+			if kind=='guard' or kind=='scout' or kind=='medic' or kind in W.MutMod.MUTATIONS:
+				W.MutMod.unlock(s,kind)
+				s.dirty=true
+		if k.begins_with('ru_'):
+			if k=='ru_collect':
+				W.RoomMod.collect_food(s)
+			else:
+				W.RoomMod.upgrade(s,k.substr(3))
+			s.dirty=true
 		if k=='spec_next':
 			var specs:=W.LifeMod.SPECS
 			var idx:=specs.find(String(s.life.get('spec','')))
@@ -370,6 +385,13 @@ func command(k:String) -> void:
 			'rally':
 				if outdoors:
 					s.squad_rally()
+			'acid':
+				if outdoors:
+					s.acid_spray()
+			'outpost':
+				if outdoors:
+					W.ExpMod.deploy_outpost(s)
+					s.dirty=true
 			'scent':
 				# Retired player-facing scent drawing; keep the command as a no-op for old HUD taps.
 				pass
@@ -461,6 +483,7 @@ func update_scene(dt:float) -> void:
 			atmosphere_view.sync(s,preview)
 			fruit_view.sync(s,preview)
 			hunt_view.sync(s,preview)
+	colony_view.sync(s,preview)
 	if s.deep or diving:
 		land.nest.visible=false
 		land.field.visible=false
@@ -472,6 +495,7 @@ func update_scene(dt:float) -> void:
 	var t:=s.seconds
 	actor('hero','player',s.p,s.inside,s.face,s.velocity.length(),s.cargo in ['crumb','sugar'],maxf(0,s.bite*2.1))
 	var hero:Critter=actors.hero
+	hero.apply_look(int(s.mutations.get('mandibles',0)),int(s.mutations.get('claws',0)),int(s.mutations.get('acid',0)))
 	if not hero.has_node('Seed'):
 		var seed_mesh:=land.orb(hero,Vector3(0,0.32,-0.66),Vector3(0.36,0.31,0.54),'f8b346',0.13)
 		seed_mesh.name='Seed'
