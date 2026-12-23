@@ -580,7 +580,7 @@ func reflect(s:W,dt:float) -> void:
 		sky.adjustment_saturation=1.06
 		sky.ambient_light_color=Color('8ea4d8')
 	else:
-		sky.adjustment_contrast=1.02
+		sky.adjustment_contrast=1.07 if int(s.fx)==2 else 1.02
 	sun.light_color=base_sun
 	sun.rotation_degrees.x=-lerpf(13.0,46.0,warm)
 	if night_fill!=null:

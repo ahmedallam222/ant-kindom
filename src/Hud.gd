@@ -404,8 +404,8 @@ func draw_map(map_center:Vector2) -> void:
 		cells=s.atlas.tracks.get(zone,s.atlas.tracks.get(str(zone),{}))
 		name_key=String(A.NAMES[zone])
 	else:
-		unit=1.61
-		anchor=map_center+Vector2(62,0)
+		unit=1.28
+		anchor=map_center-Vector2(4.0,-2.0)*unit
 		name_key='wx_map'
 		cells=s.surface_trail
 		cell_size=3.0
@@ -441,7 +441,8 @@ func draw_map(map_center:Vector2) -> void:
 		if s.territory is Dictionary:
 			for sid:String in W.TerrMod.SECTORS:
 				var home:Vector2=W.TerrMod.home_of(sid)
-				if s.p.distance_to(home)>28.0 and String(s.territory.get('sectors',{}).get(sid,{}).get('owner','wild'))=='wild':
+				var owner:=String(s.territory.get('sectors',{}).get(sid,{}).get('owner','contested'))
+				if s.p.distance_to(home)>28.0 and owner!='player':
 					continue
 				var hat:Vector2=anchor+home*unit
 				if absf(hat.x-map_center.x)>200.0 or absf(hat.y-map_center.y)>168.0: continue

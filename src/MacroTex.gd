@@ -117,7 +117,7 @@ static func _from_files(kind: String) -> Dictionary:
 		nrm = _load_tex(TEX_DIR + 'chitin_normal.png')
 		if nrm == null:
 			return {}
-		alb = _procedural('chitin').albedo
+		alb = _chitin_albedo()
 	if alb == null or nrm == null:
 		return {}
 	var rgh := Image.create(8, 8, false, Image.FORMAT_RGBA8)
@@ -131,6 +131,19 @@ static func _from_files(kind: String) -> Dictionary:
 		'size': SIZE,
 		'from_file': true,
 	}
+
+static func _chitin_albedo() -> Texture2D:
+	var alb := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	for y in SIZE:
+		for x in SIZE:
+			var u := float(x) / float(SIZE)
+			var v := float(y) / float(SIZE)
+			var plates := absf(sin(u * 18.0 * PI) * sin(v * 18.0 * PI))
+			var h := plates * 0.55 + _fbm(u * 20.0, v * 20.0, 71) * 0.45
+			var col := Color(0.18, 0.08, 0.04).lerp(Color(0.55, 0.28, 0.10), h)
+			alb.set_pixel(x, y, Color(col.r, col.g, col.b, 1.0))
+	alb.generate_mipmaps()
+	return ImageTexture.create_from_image(alb)
 
 static func _procedural(kind: String) -> Dictionary:
 	var alb := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)

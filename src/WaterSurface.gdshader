@@ -41,7 +41,8 @@ void fragment() {
 			rim = smoothstep(0.72, 0.98, length(c));
 		}
 		float r = length(wpos.xz - vec2(9.0, 9.0));
-		float pond = smoothstep(2.4, 3.4, r) * (1.0 - smoothstep(3.2 + flood * 5.2, 4.2 + flood * 5.5, r));
+		float reach = max(3.45, 2.6 + flood * 2.4);
+		float pond = smoothstep(reach - 0.9, reach - 0.2, r) * (1.0 - smoothstep(reach - 0.05, reach + 0.25, r));
 		edge = max(rim * 0.85, pond) * foam;
 		edge = max(edge, fres * 0.28 * foam);
 		edge += abs(ripple) * 0.08 * foam;
