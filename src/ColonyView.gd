@@ -97,7 +97,7 @@ func sync(s: Variant, preview: float) -> void:
 	var fx := int(s.fx) if s.get('fx') != null else 1
 	if fx < 0:
 		fx = 0 if bool(s.get('low_fx')) else 1
-	var haul_n := int(Look.preset(fx).hauler_count)
+	var haul_n := Look.hauler_count(fx)
 	_haulers.visible = inside and not deep and zone == 0 and int(rooms.get('fungus', 0)) > 0 and haul_n > 0
 	if _haulers.multimesh != null:
 		_haulers.multimesh.visible_instance_count = haul_n if _haulers.visible else 0

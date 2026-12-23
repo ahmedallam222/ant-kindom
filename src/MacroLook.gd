@@ -35,11 +35,17 @@ static func preset(fx: int) -> Dictionary:
 		'shadow_distance': 16.0 if q == 0 else (27.0 if q == 1 else 36.0),
 		'foliage_distance': 9.0 if q == 0 else (18.0 if q == 1 else 25.0),
 		'actor_cull': 14.0 if q == 0 else (20.0 if q == 1 else 25.0),
-		'particle_cap': 8 if q == 0 else (18 if q == 1 else 36),
 		'streamer_cap': 1 if q == 0 else 3,
 		'shadows': q >= 1,
 		'scaling_3d': 0.73 if q == 0 else 1.0,
 	}
+
+static func hauler_count(fx: int) -> int:
+	var q := clampi(fx, 0, 2)
+	return 3 if q == 0 else (6 if q == 1 else 8)
+
+static func streamer_cap(fx: int) -> int:
+	return 1 if clampi(fx, 0, 2) <= 0 else 3
 
 static func apply_quality(fx: int) -> void:
 	_fx = clampi(fx, 0, 2)

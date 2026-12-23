@@ -89,6 +89,14 @@ func _ready() -> void:
 	colony_view.build(land)
 	land.field.add_child(phase4_view)
 	phase4_view.build(land)
+	land.field.add_child(fruit_view)
+	fruit_view.build(land)
+	land.field.add_child(hunt_view)
+	hunt_view.build(land)
+	land.field.add_child(reeds)
+	reeds.build(land)
+	land.field.add_child(root_view)
+	root_view.build(land)
 	warmup.collect(phase4_view)
 	warmup.collect(landmark_view)
 	warmup.collect(vertical_view)
@@ -103,15 +111,10 @@ func _ready() -> void:
 	warmup.collect(hunt_view)
 	warmup.collect(fruit_view)
 	warmup.collect(wild_view)
+	warmup.collect(wild_life)
+	warmup.collect(reeds)
+	warmup.collect(root_view)
 	warmup.collect(land)
-	land.field.add_child(fruit_view)
-	fruit_view.build(land)
-	land.field.add_child(hunt_view)
-	hunt_view.build(land)
-	land.field.add_child(reeds)
-	reeds.build(land)
-	land.field.add_child(root_view)
-	root_view.build(land)
 	add_child(depth_view)
 	depth_view.build(land)
 	add_child(ocean)
@@ -734,10 +737,12 @@ func _physics_process(dt:float) -> void:
 func _govern_quality(dt:float) -> void:
 	if s==null or not bool(s.dyn_quality) or ui.mode!='play': return
 	_dyn_cool=maxf(0.0,_dyn_cool-dt)
-	if dt>0.020:
+	var cap:=30 if int(s.fps_cap)==30 else 60
+	var budget:=1.0/float(cap)
+	if dt>budget*1.18:
 		_dyn_slow+=1
 		_dyn_fast=0
-	elif dt<0.0145:
+	elif dt<budget*0.92:
 		_dyn_fast+=1
 		_dyn_slow=0
 	if _dyn_cool>0.0: return

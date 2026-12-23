@@ -7,6 +7,7 @@ const DesertView = preload('res://src/DesertView.gd')
 const ForestView = preload('res://src/ForestView.gd')
 const MarshView = preload('res://src/MarshView.gd')
 const CliffView = preload('res://src/CliffView.gd')
+const Look = preload('res://src/MacroLook.gd')
 const IDS: Array[String] = ['river', 'desert', 'forest', 'marsh', 'cliff']
 const PREFETCH := 18.0
 const NEED := 6.0
@@ -92,7 +93,7 @@ func sync(s: Variant, t: float) -> void:
 	var fx := int(s.fx) if s.get('fx') != null else (0 if bool(s.low_fx) else 1)
 	if fx < 0:
 		fx = 0 if bool(s.low_fx) else 1
-	_max_cap = 1 if fx <= 0 or bool(s.low_fx) else 3
+	_max_cap = Look.streamer_cap(fx) if not bool(s.low_fx) else 1
 	var outdoors := not bool(s.inside) and not bool(s.deep) and int(s.zone) == 0
 	if not outdoors:
 		for id: String in _views:

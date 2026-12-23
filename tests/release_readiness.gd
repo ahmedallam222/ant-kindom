@@ -124,7 +124,7 @@ func go() -> void:
 
 	s.p = Bosses.MANTIS_HOME
 	Bosses.step(s, 0.2, true)
-	check(String(s.bosses.engaged) in ['', 'mantis'], 'Phase 4 mantis arena stays readable')
+	check(String(s.bosses.engaged) == 'mantis', 'Phase 4 mantis arena starts an encounter')
 	Bosses.reset_encounter(s, 'retreat')
 	check(String(s.bosses.engaged) == '', 'boss retreat reset clears engagement')
 	s.p = Territory.home_of('forest_watch')
@@ -133,11 +133,11 @@ func go() -> void:
 		Territory.on_squad_order(s)
 	Territory.step(s, 0.2, true)
 	check(Territory.valid(s.territory), 'Phase 4 territory stays valid after capture pressure')
-	if String(s.territory.sectors.forest_watch.owner) == 'player':
-		s.territory.sectors.forest_watch.raid_t = 0.05
-		s.p = Vector2(0, 18)
-		Territory.step(s, 0.1, true)
-		check(int(s.territory.raids) >= 1, 'counter-raid still resolves after leaving the sector')
+	check(String(s.territory.sectors.forest_watch.owner) == 'player', 'forest_watch capture succeeds before the counter-raid check')
+	s.territory.sectors.forest_watch.raid_t = 0.05
+	s.p = Vector2(0, 18)
+	Territory.step(s, 0.1, true)
+	check(int(s.territory.raids) >= 1, 'counter-raid still resolves after leaving the sector')
 	Wx.force_weather(s, 'rainstorm_flood')
 	s.p = Wx.POOL
 	Wx.step(s, 0.2, true)
