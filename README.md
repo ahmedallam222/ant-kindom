@@ -1,66 +1,173 @@
-# Ant Kingdom: A Living World | مملكة النمل: عالم حي
+<div align="center">
 
-[خطة التطوير وآخر نقطة استكمال | Roadmap](ROADMAP.md) · [نتائج البناء](BUILD_STATUS.md)
+# 🐜 Ant Kingdom — مملكة النمل
 
-## S0–S5 · العالم المفتوح المتصل | Connected Open World
+**A living, macro-scale 3D open-world ant adventure for Android, built with Godot.**<br/>
+**مغامرة عالم مفتوح ثلاثية الأبعاد بمنظور النملة — عالم حي يتنفس من حولك.**
 
-خمس مناطق متصلة بلا بوابات حول الحديقة والبراري والبحيرة: النهر (`river`)، الصحراء (`desert`)، الغابة (`forest`)، المستنقع (`marsh`)، والجرف الصخري (`cliff`). المرحلة 1 تضيف تحكم سرب باللمس. المرحلة 2 ترفع الخامات والمعالم البشرية والعمودية. المرحلة 3 تضيف بعثات المخاطرة والطفرات وغرف العش. المرحلة 4 تضيف الزعماء وحرب الأقاليم والطقس والأحداث الكبرى. المرحلة 5 تضبط أداء 60 إطار وامتثال التصدير لإصدار `1.0.0`. دفعة V2.1 (`2.0.0-dev.1`) تصلح الكاميرا والحمولة والدفتر والخامات والماء والليل. دفعة V2.2 (`2.0.0-dev.2`) تستبدل المجسمات الأولية بنماذج Blender glTF. دفعة V2.3 (`2.0.0`) تجعل العالم حيًا كثيفًا بمغامرات المعالم والحملة والأحداث غير المتوقعة. معرّف Android: `org.antkingdom.living.previews5`.
+[![Godot](https://img.shields.io/badge/Godot-4.4%20%2F%204.6-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
+[![Android](https://img.shields.io/badge/Android-ARM64%20·%20API%2024–36-3DDC84?logo=android&logoColor=white)](https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.0-apk/ant-kingdom-2.0.0-arm64.apk)
+[![Version](https://img.shields.io/badge/version-2.0.0-F2A33A)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/tests-78%2F78%20passing-2EA44F?logo=githubactions&logoColor=white)](.github/workflows/godot-ci.yml)
+[![Blender](https://img.shields.io/badge/Blender-glTF%202.0%20PBR-F5792A?logo=blender&logoColor=white)](scripts/blender_models/)
+[![Languages](https://img.shields.io/badge/UI-Arabic%20RTL%20%2B%20English-8A63D2)](content/)
 
-Five seamless biomes surround the garden, wilds, and lagoon: `river`, `desert`, `forest`, `marsh`, and `cliff`. Phase 1 adds touch squad orders. Phase 2 adds PBR materials, human landmarks, and vertical routes. Phase 3 adds risk-reward expeditions, mutations, and underground colony rooms. Phase 4 adds boss encounters, territory wars, weather floods, and human macro events. Phase 5 polishes 60fps budgets and store-facing Android export for `1.0.0`. Milestone V2.1 (`2.0.0-dev.1`) fixes outdoor camera occlusion, carried cargo, Book layout, tiling PBR ground, animated flood/pond water, and readable night lighting. Milestone V2.2 (`2.0.0-dev.2`) replaces primitive landmark, ant, creature, and prop meshes with Blender-authored glTF models. Milestone V2.3 (`2.0.0`) fills the sculpted world with living creatures, landmark adventures, a colony campaign, and surprise events. Android ID: `org.antkingdom.living.previews5`.
+<img src="docs/screenshots/02_open_world_garden.png" alt="Ant Kingdom open-world garden at ant scale" width="100%"/>
 
-## 08B · رسولة الورقة | The folded leaf
+<sub>The open-world garden: forage, fight and explore a backyard that is a whole continent to a single ant.</sub>
 
-من مخرج العش، لف حول البركة من الشرق وامشِ شمالًا حتى البسكويت. اتجه شمال شرق قليلًا للورقة الخضراء. لو لقيت آثارًا حمراء انتظر رجوع الرسولة. جرّب فتحتين مختلفتين لرؤية أثر القرارين:
+</div>
 
-1. بفك فارغ، رافق صاحبة الخيط الأبيض. تريّث لو سبقتها، واتبعها غربًا ثم اختم الهدنة عند الحجر. بعد الاتفاق تتناوب القافلتان، وقد ينكسر العهد بالسرقة.
-2. احمل فتاتًا من قرب نقطة البداية، أو سكرًا أو فطرًا. أكّد تمويل الخزان عند الرسولة. ارجع بعد المطر وشاهد الناقلات تأخذ ماء الورقة بدلًا من مزاحمة قافلتك. التمويل يُغلق خيار المرافقة في الفتحة نفسها، ولا يمنع التفاوض العادي مع الحمر.
+---
 
-Find the white silk just northeast of the biscuit. Follow its bearer to the council stone and seal a truce, or spend one ration with two taps to fund a permanent rain collector. Watch the next red route after rain. The choice belongs to this save slot. [Run and test](docs/RUNBOOK.md).
+## 📲 Download Android APK (v2.0.0)
 
-## رحلات سابقة
+<p align="center">
+  <a href="https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.0-apk/ant-kingdom-2.0.0-arm64.apk"><b>⬇️ Download ant-kingdom-2.0.0-arm64.apk</b></a>
+</p>
 
-تسلّق الساق غرب العش، وراقب حركة الأرجل وانحناء النباتات. جرّب السباحة والعبّارة في المطر، وارجع للضفة بعد الغوص.
+| | |
+|---|---|
+| **Version** | `2.0.0` (version code `210`) |
+| **Size** | 30.5 MB |
+| **Architecture** | ARM64-v8a |
+| **Android** | 7.0+ (API 24) · targets API 36 |
+| **Native libs** | 16 KB ELF page-aligned (`zipalign -P 16` verified) |
+| **Signing** | Signed debug APK (APK Signature Scheme v2/v3) |
+| **Package** | `org.antkingdom.living.previews5` · fully offline, no Internet permission |
 
-Walk the slope, circle the branch and cross the lagoon in rain. Remote room views are released without resetting progress.
+> Install: open the link on your phone, then allow “Install unknown apps” for your browser when Android asks.
 
+---
 
-خلال المطر غرب الحديقة، راقب ثمرة حمراء تهتز فوقك. خذ اللب لنوفا أو احمل بذرة وازرعها في القشرة. ارجع بعد المطر التالي لتشرب من الورقة لو اتصبت. نسخة Android التجريبية مستقلة وتبدأ بحفظ جديد.
+## 🖼️ Gameplay Screenshots
 
-Watch the shaking red fruit west of the garden during rain. Take its pulp to Nova, or carry a seed to plant a healing cup. Come back after the next rain. The debug preview has independent save slots.
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/01_nest_sanctuary.png" alt="Nest sanctuary" width="100%"/> | <img src="docs/screenshots/03_landmark_honey_jar.png" alt="Honey jar landmark" width="100%"/> |
+| **Underground Nest Sanctuary** — the colony's glowing home, storerooms and queen chamber. | **Honey Jar · Wasp Raid** — defend a spilled jar of nectar from raiding wasps. |
+| <img src="docs/screenshots/04_landmark_wristwatch.png" alt="Wristwatch landmark" width="100%"/> | <img src="docs/screenshots/06_landmark_toy_blocks.png" alt="Toy blocks landmark" width="100%"/> |
+| **Giant Wristwatch Gear** — climb a lost watch and turn its gear in the Violet Valley. | **Toy Blocks · Scout Rescue** — find a lost scout among towering toy blocks. |
+| <img src="docs/screenshots/07_ecosystem_creatures.png" alt="Ecosystem creatures" width="100%"/> | <img src="docs/screenshots/12_boss_encounter.png" alt="Boss encounter" width="100%"/> |
+| **Living Ecosystem** — worker trails, ladybugs and wildlife acting on their own. | **Boss Encounter** — read the telegraph ring and dodge the strike. |
+| <img src="docs/screenshots/10_book_campaign_ui.png" alt="Campaign book" width="100%"/> | <img src="docs/screenshots/11_book_world_map.png" alt="World map book" width="100%"/> |
+| **Colony Campaign** — six chapters and repeating daily bounties in the Book. | **World Map** — discovered biomes, landmarks and pins in the journal. |
 
+---
 
-لو اتأخرت على الشبكة، اتبع الحرير المقطوع لحد نوفا. أطعمها أو امشِ معها للممرضة عند باب الجحر.
+## ✨ Highlights & World Features
 
-If the web is torn, look for Nova toward the sugar cap. Feed her or walk her to the nurse at the nest door.
+- 🌍 **Seamless open-world biomes**: Garden, Forest, Desert, Swamp, Violet Valley and the Underground Nest, streamed in chunks with no loading gates.
+- 🐞 **Living ecosystem AI** (`src/Ecosystem.gd`): foraging worker trails, ladybugs, snails, pill bugs, caterpillars, jumping spiders, wasps, earthworms and fireflies. Each one has its own behaviour and reacts to you and to the others.
+- 🏛️ **4 interactive multi-stage landmark adventures**, each with a permanent colony bonus:
+  - **Honey Jar · Wasp Raid** → nectar
+  - **Giant Wristwatch · Gear** → speed
+  - **Bottle Cap · Wave Gauntlet** → swarm attack
+  - **Toy Blocks · Scout Rescue** → swarm size / defence
+- 📖 **6-chapter colony campaign** (Forage → Landmarks → Mutate → Territory → Bosses → Survive) plus **repeating daily bounties**.
+- ⚡ **Unexpected dynamic world events**: Picnic Drop, Bird-Shadow Swoop (run for cover), Sunshower / Earthworm Rush, Rival Red-Ant Ambush on your cargo.
+- 👑 **Boss encounters**: the camouflaged **Orchid Mantis** and the **Pond Frog**, both with readable strike telegraphs.
+- 🌐 **Native Arabic (RTL) and English** bilingual UI, switchable at any time from the journal.
 
-ابحث عن الحلقة الذهبية غرب مخرج العش. تسلّق بالعصا لأعلى ولفّ حول الغصن بالحركة الجانبية.
+---
 
-Follow the amber dots west of the nest. Push up to climb. Move sideways to circle the branch. Tap Let go to land with your cargo.
+## 🎨 3D Art & Technical Architecture
 
-شرق مزرعة الفطر، احفر 3 مرات. احمل بذرتين بالتتابع للدعامات، واحفر مصرفًا قرب الجدار لتأمين طريق العش في المطر.
+| Area | Details |
+|---|---|
+| **3D models** | 25 sculpted Blender glTF 2.0 `.glb` models (landmarks, ants, creatures, props), built by `scripts/blender_models/build_all_models.py` → `assets/models/` |
+| **Materials** | 15 seamless PBR texture maps (albedo + normal) in `assets/textures/`, generated by `scripts/gen_pbr_textures.py` |
+| **Camera** | Collision-aware third-person camera (`src/CamSolve.gd`) that never clips into stems, rocks or landmarks |
+| **Rendering** | Mobile-tuned GL Compatibility renderer, ETC2/ASTC textures, frame-budgeted chunk streaming |
+| **Saves** | Save schema v3, two rotating slots, automatic migration from legacy schema 1/2 saves |
+| **Quality** | 78 headless Godot test suites in CI (`.github/workflows/godot-ci.yml`) |
 
-Dig three times at the east wall of the fungus farm. Brace it with two seeds, then dig the drain nearby for a dry route to the nest.
+---
 
-بعد مهمة توتة الغرب، دور على حديقة المطر شرق البركة أو استقبل خبرها من الكشافة عند باب الجحر.
+## 🎮 Controls
 
-After biting or hauling the western berry, visit the rain garden east of the pond or meet a returning scout at the nest.
+| Action | Touch | Keyboard |
+|---|---|---|
+| Move | Drag left side (virtual stick) | `W` `A` `S` `D` |
+| Turn camera | Drag right side | `←` `→` |
+| Run | Hold **Run** | `Shift` |
+| Use / interact | Context button | `E` |
+| Bite | **Bite** | `Space` |
+| Sense trails | **Sense** | `Q` |
+| Squad: attack / carry / rally / acid | Squad buttons | `1` `2` `3` `4` |
+| Swim | **Swim** | `V` |
+| Dive down / rise | Hold **Down** / **Up** | `R` / `T` |
+| Sneak (underground) | **Sneak** | `C` |
+| Call scout companion | **Scout** | `F` |
+| Zoom | **Zoom** | `Z` |
+| Journal / map / campaign | **Book** | `M` or `Esc` |
 
-لو وصلت بعد نفاد البسكويت، رافق الكشافة على أثر الفتات أو قدّم طعامًا للحمر. افتح الخريطة لو سبقتها.
+---
 
-Arrived after the last biscuit? Escort the scout along the crumbs or offer food at the red nest. Check the map if you outrun her. The 0.6 APK predates this feature.
+## 🗂️ Repository Structure
 
-لعبة استكشاف ثلاثية الأبعاد تعمل دون إنترنت. ابدأ من الجحر: يمين نقطة البداية ملكة تستطيع تخصيص حصتين من المخزن لبيضة. المخرج المضيء يقود للحديقة. اتجه جنوب غرب الجحر لتجد باب البيت، أو شرقًا إلى البحيرة. استشعر الآثار قرب البوابات وافتح الدفتر لتثبيت علامة في المنطقة الحالية.
+```text
+ant-kindom/
+├── Main.tscn / project.godot   # Entry scene and Godot project (GL Compatibility)
+├── src/                        # Game code: World, Ecosystem, Landmarks, Campaign, WorldEvents, Bosses, CamSolve, Hud…
+├── content/                    # Arabic / English strings
+├── assets/
+│   ├── models/                 # 25 Blender .glb models (ants, creatures, landmarks, props)
+│   └── textures/               # PBR albedo + normal maps
+├── scripts/
+│   ├── blender_models/         # Blender Python model builders
+│   ├── gen_pbr_textures.py     # PBR texture generator
+│   └── build_android_apk.sh    # ARM64 APK export + verification
+├── tests/                      # Headless Godot test suites (78 in CI)
+├── docs/                       # Runbook, coverage, licences, screenshots
+└── .github/workflows/          # Godot CI
+```
 
-عند حافة البحيرة اضغط «اسبح» ثم «اغطس». اضغط مطولًا على «اصعد» أو «انزل». تنفّس عند الفقاعات. اضغط على علامة مكتشفة في الدفتر لتوجيه السونار. اتبع غناء الصدفة إلى قوس الخندق، وارجع بفطر البحر من الأنفاق.
+---
 
-At the lagoon edge, tap Swim (V), then Dive (E). Hold R to descend or T to ascend. Tap a discovered point on the chart to direct sonar. Feed the trapped fry for a chance of air support. The trench arch leads underground. West of the garden, watch for the mantis strike circle and shelter beneath turquoise leaves.
+## 🛠️ Development, Tests & Android Build
 
-من باب الجحر فعّل الاستشعار واتبع الأثر الذهبي غربًا. اقضم التوتة وحدك أو ارجع وأرسل عاملتين. في البراري ستجد خنفساء عالقة وبستانًا تتغير حالته مع المطر.
+### Run locally
 
-Head west from the nest with Sense enabled. Follow the gold trail and decide whether to bite the berry or bring two workers. Find the trapped beetle or attune both seals to open a permanent shortcut.
+```bash
+git clone https://github.com/ahmedallam222/ant-kindom.git
+cd ant-kindom
+godot --path .            # Godot 4.4.1 stable (also exports with 4.6)
+```
 
-Open `project.godot` in Godot 4.4.1 stable (GL Compatibility). Choose Arabic or English and a free save slot. Drag left to move and right to turn. Tap the context action to interact; left-handed controls, sound, language and low FX are in the journal. Keyboard: WASD, Shift, E, Q, Space, Z, M, C (stealth underground), F (scout), X (dismiss milestone).
+### Run the automated test suite (78/78)
 
-The surface connects garden and lagoon. The cave, house, yard and street have separate coordinates. Three road milestones allow continued play. `handoff/` is an excluded historical snapshot. Keep both rotating saves. The standalone Android preview uses `org.antkingdom.living.preview08b`; it does not import other app IDs. A physical device test is outstanding.
+```bash
+export XDG_DATA_HOME="$(mktemp -d)" GODOT_SILENCE_ROOT_WARNING=1
+godot --headless --path . --import
+for t in $(grep -oP '(?<=TESTS=")[^"]+' .github/workflows/godot-ci.yml); do
+  echo "== $t"; godot --headless --path . --script "res://tests/$t.gd" || exit 1
+done
+```
 
-[Developer handoff](AGENTS.md) · [Build and coverage](BUILD_STATUS.md) · [Engine checks](docs/Test-results-08B.txt) · [Licenses](LICENSES.md)
+See [docs/RUNBOOK.md](docs/RUNBOOK.md) for the visual and legacy-save checks.
+
+### Regenerate the Blender models
+
+```bash
+blender --background --python scripts/blender_models/build_all_models.py
+```
+
+### Export the Android ARM64 APK
+
+```bash
+# Requires Godot export templates, Android SDK (build-tools 35+) and JDK 17
+GODOT=/path/to/godot scripts/build_android_apk.sh build/ant-kingdom-2.0.0-arm64.apk
+```
+
+The script exports the debug-signed APK, then checks it with `apksigner`, `zipalign -P 16`, `aapt2` badging and the 16 KB ELF alignment.
+
+---
+
+<div align="center">
+
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Build status](BUILD_STATUS.md) · [Developer guide](AGENTS.md) · [Licenses](LICENSES.md)
+
+<sub>Made with Godot, Blender and a lot of tiny legs. 🐜</sub>
+
+</div>
