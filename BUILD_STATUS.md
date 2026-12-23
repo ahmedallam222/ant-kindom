@@ -1,3 +1,20 @@
+## Phase 4 · زعماء وحروب أقاليم وأحداث كبرى | 2026-12-23
+
+- **الفرع:** `cursor/phase4-bosses-territory-3603` من `main` (`bc51aa3`).
+- **الدفعة المختبرة:** `8027a037f313e79c26fe88310a4ce05048b74c61`.
+- **الإصدار:** `0.14.0-dev.p4` (`version/code=140`).
+- **المنجز:** زعيما السرعوف السحلبي وضفدع البركة (`Bosses`)، حرب أقاليم حية (`Territory`)، ودورة طقس/فيضان مع طوف نمل وأحداث خرطوم وجزّازة (`WorldEvents`/`Phase4View`).
+- **التحقق (Godot 4.4.1):**
+  - `--import`: بلا `SCRIPT ERROR` / `ERROR:`.
+  - **73/73** اختبار headless ناجح (70 السابقة + `bosses` `territory_wars` `world_events`).
+  - X11 (`gl_compatibility`, `960×540`): `hud_check` (`TOTAL fails=0`)، `border_touch` (`Touch failures: 0`).
+  - ترحيل الحفظ القديم (`make_legacy.gd` → `legacy.gd`): `PASS`.
+- **التوافق:** schema 3 كما هو؛ `bosses` و`territory` و`world_events` تُملأ افتراضيًا عند التحميل.
+- **ما لم يُختبر هنا:** هاتف Android فعلي، حرارة الجهاز، 30/60 FPS على ARM64، وبناء APK جديد.
+- **التالي:** Phase 5 — تحسين 60fps والامتثال والنشر.
+
+---
+
 ## Phase 3 · بعثات وطفرات ومستعمرة تحت الأرض | 2026-12-23
 
 - **الفرع:** `cursor/phase3-expeditions-mutations-4fce` من `main` (`138bddd`).

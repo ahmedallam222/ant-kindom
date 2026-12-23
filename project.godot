@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="Ant Kingdom: A Living World"
-config/version="0.13.0-dev.p3"
+config/version="0.14.0-dev.p4"
 config/icon="res://assets/lotus.svg"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
