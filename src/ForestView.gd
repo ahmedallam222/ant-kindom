@@ -2,6 +2,7 @@ extends Node3D
 const Night = preload('res://src/NightCycle.gd')
 const B = preload('res://src/BiomeRegistry.gd')
 const Terrain = preload('res://src/TerrainMesh.gd')
+const Look = preload('res://src/MacroLook.gd')
 
 var built := false
 var ground: Terrain
@@ -66,7 +67,7 @@ func _build_props() -> void:
 		tmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sc, sc, sc)), Vector3(x, _ground(x, z) + 6.2 * sc, z)))
 	_trunks = MultiMeshInstance3D.new()
 	_trunks.multimesh = tmm
-	_trunks.material_override = _mat(Color('47593b'), 1.0, 0.92)
+	_trunks.material_override = Look.pbr_material('bark')
 	add_child(_trunks)
 
 	# Fallen-log canopy bridge

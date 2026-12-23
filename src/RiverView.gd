@@ -1,6 +1,7 @@
 extends Node3D
 const B = preload('res://src/BiomeRegistry.gd')
 const TerrainMesh = preload('res://src/TerrainMesh.gd')
+const Look = preload('res://src/MacroLook.gd')
 
 var built := false
 var _ground: TerrainMesh
@@ -64,7 +65,7 @@ func build(_land: Variant) -> void:
 	_water_mat = _mat(Color('2d8ea8'), 0.82, 0.14)
 	_water = MeshInstance3D.new()
 	_water.mesh = st.commit()
-	_water.material_override = _water_mat
+	_water.material_override = Look.water_material()
 	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_water)
 

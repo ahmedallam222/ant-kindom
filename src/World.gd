@@ -30,6 +30,8 @@ const SpiderMod=preload('res://src/JumpingSpider.gd')
 const RhinoMod=preload('res://src/RhinoBeetle.gd')
 const HerdMod=preload('res://src/AphidHerd.gd')
 const ChainMod=preload('res://src/FoodChain.gd')
+const LandmarkMod=preload('res://src/Landmarks.gd')
+const VertMod=preload('res://src/Vertical.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
@@ -46,6 +48,8 @@ var ecology:Dictionary=EcoLifeMod.make()
 var pheromones:Dictionary=Pher.make()
 var quests:Dictionary=QuestMod.make()
 var squad:Dictionary=SquadMod.make()
+var landmarks:Dictionary=LandmarkMod.make()
+var vertical:Dictionary=VertMod.make()
 var muted:=false
 var lefty:=false
 const Brains=preload('res://src/Brains.gd')
@@ -78,7 +82,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -158,12 +162,17 @@ func depth() -> float:
 	return 0.38
 
 static func height(q:Vector2) -> float:
-	if Biomes.in_expanded(q): return Biomes.height(q)
-	if q.x< -35.5: return A.Wild.height(q)
-	if q.x< -34.5: return .03*(-34.5-q.x)
-	if q.x>36: return L.level(q)
-	var bridge:float=3.8*clampf((10.0-q.y)/9.0,0,1)*clampf((q.y+19.0)/9.0,0,1)*clampf((2.7-absf(q.x+9.0))/1.4,0,1)
-	return maxf(bridge,0.92*clampf((4.4-q.distance_to(CAP))/1.5,0,1))
+	var h:float=0.0
+	if Biomes.in_expanded(q): h=Biomes.height(q)
+	elif q.x< -35.5: h=A.Wild.height(q)
+	elif q.x< -34.5: h=.03*(-34.5-q.x)
+	elif q.x>36: h=L.level(q)
+	else:
+		var bridge:float=3.8*clampf((10.0-q.y)/9.0,0,1)*clampf((q.y+19.0)/9.0,0,1)*clampf((2.7-absf(q.x+9.0))/1.4,0,1)
+		h=maxf(bridge,0.92*clampf((4.4-q.distance_to(CAP))/1.5,0,1))
+	var extra:float=VertMod.walk_height(q)
+	if not is_nan(extra): h=maxf(h,extra)
+	return h
 
 func at(q:Vector2, radius:float=REACH) -> bool:
 	return p.distance_squared_to(q)<radius*radius
@@ -182,6 +191,8 @@ func item_index() -> int:
 func action() -> String:
 	var grip:=A.Climb.action(self)
 	if grip!='': return grip
+	var vert_key:=VertMod.action(self)
+	if vert_key!='': return vert_key
 	var marine:=A.Sea.act_key(self)
 	if marine!='': return marine
 	var branch:=Tunnel.action(self)
@@ -219,6 +230,8 @@ func action() -> String:
 		if wild_action!='': return wild_action
 		var bio_action:=BioAct.action(self)
 		if bio_action!='': return bio_action
+		var lm_action:=LandmarkMod.action(self)
+		if lm_action!='': return lm_action
 		if at(HOME,1.9): return 'enter'
 		if cargo=='seed' and at(WEB,5.5) and nova in ['crossing','caught']: return 'lure'
 		if at(ANCHOR) and nova in ['caught','crossing'] and cargo=='': return 'cut'
@@ -300,6 +313,12 @@ func interact() -> void:
 	audio_event='pop'
 	if a.begins_with('rc_'):
 		A.Climb.act(self,a)
+		return
+	if a.begins_with('vt_'):
+		VertMod.act(self,a)
+		return
+	if a.begins_with('lm_'):
+		LandmarkMod.act(self,a)
 		return
 	if a.begins_with('rv_') or a.begins_with('ds_') or a.begins_with('fr_') or a.begins_with('ms_') or a.begins_with('cl_'):
 		BioAct.act(self,a)
@@ -559,7 +578,7 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	velocity=velocity.move_toward(input.limit_length()*speed,dt*52.0)
 	var q:=p+velocity*dt
 	if not flying and zone==0 and not inside and not deep:
-		if bio_now=='river' and RiverMod.in_water(p,rain()) and not RiverMod.on_stone(p) and not bool(river.get('riding',false)):
+		if bio_now=='river' and RiverMod.in_water(p,rain()) and not RiverMod.on_stone(p) and not VertMod.on_bridge(p) and not bool(river.get('riding',false)):
 			q+=RiverMod.flow_vec(p,rain())*dt
 		if bio_now=='desert':
 			q+=DesertMod.trap_pull(p)*dt
@@ -579,6 +598,8 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	elif not inside: q=Biomes.clamp_world(p,q)
 	else: q=q.clamp(-bounds,bounds)
 	if not inside:
+		if LandmarkMod.watch_blocks(p,q,seconds):
+			q=p
 		if not flying and q.x>=38.0 and q.x<=77.0 and absf(q.y)<=29.5 and not L.land(q,lake.bridge):
 			if L.land(Vector2(p.x,q.y),lake.bridge): q.x=p.x
 			elif L.land(Vector2(q.x,p.y),lake.bridge): q.y=p.y
@@ -603,6 +624,11 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 		# On the bark the rest of the world runs exactly as if the player were away.
 		A.Climb.move(self,dt,input)
 		advance_absent(dt)
+		return
+	if VertMod.climb_on(self):
+		VertMod.climb_move(self,dt,input)
+		advance_absent(dt)
+		VertMod.step(self,dt,true)
 		return
 	A.Sea.step(self,dt,false)
 	walk(dt,input,sprint)
@@ -632,6 +658,8 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	Pher.step(self,dt,live)
 	SquadMod.step(self,dt,live)
 	QuestMod.step(self,dt,live)
+	LandmarkMod.step(self,dt,live)
+	VertMod.step(self,dt,live)
 	LifeMod.step(life,dt,rain())
 	if A.Climb.on(self): LifeMod.gain_skill(life,'climb',dt*0.5)
 	if atlas.sea.active or atlas.sea.swim: LifeMod.gain_skill(life,'swim',dt*0.5)
@@ -754,6 +782,8 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	Pher.step(self,dt,false)
 	SquadMod.step(self,dt,false)
 	QuestMod.step(self,dt,false)
+	LandmarkMod.step(self,dt,false)
+	VertMod.step(self,dt,false)
 	LifeMod.step(life,dt,rain())
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
@@ -845,6 +875,10 @@ func repair() -> void:
 	fill_missing(street,A.Street.make())
 	if not squad is Dictionary: squad=SquadMod.make()
 	fill_missing(squad,SquadMod.make())
+	if not landmarks is Dictionary: landmarks=LandmarkMod.make()
+	LandmarkMod.ensure(landmarks)
+	if not vertical is Dictionary: vertical=VertMod.make()
+	VertMod.ensure(vertical)
 	if ecology is Dictionary: EcoLifeMod.ensure(ecology)
 	if zone!=0:
 		deep=false

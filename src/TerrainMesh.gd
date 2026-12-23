@@ -10,7 +10,8 @@ const B = preload('res://src/BiomeRegistry.gd')
 # plane wins the depth test instead of flickering.
 const SINK := 0.01
 const GROUP := 'terrain'
-static var _shared_mat: StandardMaterial3D
+const Look = preload('res://src/MacroLook.gd')
+static var _shared_mat: Material
 
 var rect: Rect2
 var xs: PackedFloat32Array
@@ -20,13 +21,10 @@ var skip: Callable
 var low: Color
 var high: Color
 
-# One opaque vertex-colour material for every biome ground: a single shader variant to compile
-# (and to warm up), whatever biome is streamed in first.
-static func material() -> StandardMaterial3D:
-	if _shared_mat == null:
-		_shared_mat = StandardMaterial3D.new()
-		_shared_mat.vertex_color_use_as_albedo = true
-		_shared_mat.roughness = 0.9
+# One shared PBR soil material for every biome ground: a single shader variant to compile
+# (and to warm up), whatever biome is streamed in first. Vertex colour still tints albedo.
+static func material() -> Material:
+	_shared_mat = Look.terrain_material()
 	return _shared_mat
 
 # Grid lines from a to b, never coarser than cell, passing exactly through every break
@@ -84,6 +82,7 @@ func _band(parent: Node3D, j0: int, j1: int) -> void:
 	var vs := PackedVector3Array()
 	var ns := PackedVector3Array()
 	var cs := PackedColorArray()
+	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	for r in range(j0, j1 + 1):
 		var rd := maxi(r - 1, 0)
@@ -97,6 +96,7 @@ func _band(parent: Node3D, j0: int, j1: int) -> void:
 			ns.append(n)
 			var k := clampf(h / 1.2, 0.0, 1.0) * 0.7 + 0.3 * (0.5 + 0.5 * sin(xs[i] * 0.31 + zs[r] * 0.17))
 			cs.append(low.lerp(high, k))
+			uvs.append(Vector2(xs[i], zs[r]) * 0.18)
 	for r in range(j1 - j0):
 		for i in nx - 1:
 			if skip.is_valid() and skip.call(Vector2((xs[i] + xs[i + 1]) * 0.5, (zs[j0 + r] + zs[j0 + r + 1]) * 0.5)):
@@ -111,6 +111,7 @@ func _band(parent: Node3D, j0: int, j1: int) -> void:
 	arr[Mesh.ARRAY_VERTEX] = vs
 	arr[Mesh.ARRAY_NORMAL] = ns
 	arr[Mesh.ARRAY_COLOR] = cs
+	arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_INDEX] = idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)

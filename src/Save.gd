@@ -49,9 +49,13 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.has('pheromones'): data.data['pheromones']=Model.Pher.make()
 	if not data.data.has('quests'): data.data['quests']=Model.QuestMod.make()
 	if not data.data.has('squad'): data.data['squad']=Model.SquadMod.make()
+	if not data.data.has('landmarks'): data.data['landmarks']=Model.LandmarkMod.make()
+	if not data.data.has('vertical'): data.data['vertical']=Model.VertMod.make()
 	if data.data.life is Dictionary: Model.fill_missing(data.data.life,Model.LifeMod.make())
 	if data.data.get('ecology') is Dictionary: Model.EcoLifeMod.ensure(data.data.ecology)
 	if data.data.get('squad') is Dictionary: Model.fill_missing(data.data.squad,Model.SquadMod.make())
+	if data.data.get('landmarks') is Dictionary: Model.LandmarkMod.ensure(data.data.landmarks)
+	if data.data.get('vertical') is Dictionary: Model.VertMod.ensure(data.data.vertical)
 	for k in Model.SAVE_FIELDS:
 		if not data.data.has(k): return {}
 	if not data.data.den is Dictionary or not data.data.lake is Dictionary: return {}

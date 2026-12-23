@@ -1,0 +1,115 @@
+extends RefCounted
+# Quality-aware GL Compatibility materials for Phase 2 macro-world graphics.
+const Tex = preload('res://src/MacroTex.gd')
+const PBR_SHADER = preload('res://src/PbrSurface.gdshader')
+const WATER_SHADER = preload('res://src/WaterSurface.gdshader')
+const DEW_SHADER = preload('res://src/DewDrop.gdshader')
+const SHAFT_SHADER = preload('res://src/SunShaft.gdshader')
+const WIND_SHADER = preload('res://src/WindFoliage.gdshader')
+static var _pbr: Dictionary = {}
+static var _water: ShaderMaterial
+static var _dew: ShaderMaterial
+static var _shaft: ShaderMaterial
+static var _wind: ShaderMaterial
+static var _fx := 1
+
+static func preset(fx: int) -> Dictionary:
+	var q := clampi(fx, 0, 2)
+	return {
+		'fx': q,
+		'name': ['low', 'balanced', 'cinematic'][q],
+		'pbr': q >= 1,
+		'normals': q >= 1,
+		'roughness_maps': q >= 2,
+		'wind': q >= 1,
+		'water_anim': q >= 1,
+		'dew': q >= 1,
+		'shafts': q >= 2,
+		'moon_contrast': true,
+		'multimesh_budget': 24 if q == 0 else (64 if q == 1 else 96),
+		'dew_count': 0 if q == 0 else (18 if q == 1 else 36),
+		'shaft_count': 0 if q < 2 else 6,
+	}
+
+static func apply_quality(fx: int) -> void:
+	_fx = clampi(fx, 0, 2)
+	var p := preset(_fx)
+	for kind in Tex.KINDS:
+		var m := pbr_material(kind, _fx)
+		m.set_shader_parameter('use_maps', 1.0 if p.pbr else 0.0)
+		m.set_shader_parameter('use_normal', 1.0 if p.normals else 0.0)
+		m.set_shader_parameter('use_rough', 1.0 if p.roughness_maps else 0.0)
+	if _water != null:
+		_water.set_shader_parameter('cheap', 0.0 if p.water_anim else 1.0)
+	if _wind != null:
+		_wind.set_shader_parameter('cheap', 0.0 if p.wind else 1.0)
+		_wind.set_shader_parameter('wind_strength', 1.0 if p.wind else 0.0)
+	if _dew != null:
+		_dew.set_shader_parameter('glistening', 1.0 if p.dew else 0.35)
+
+static func pbr_material(kind: String, fx: int = -1) -> ShaderMaterial:
+	var q := _fx if fx < 0 else clampi(fx, 0, 2)
+	var key := kind + str(q)
+	if _pbr.has(key):
+		return _pbr[key]
+	var maps: Dictionary = Tex.maps(kind)
+	var m := ShaderMaterial.new()
+	m.shader = PBR_SHADER
+	m.set_shader_parameter('albedo_map', maps.albedo)
+	m.set_shader_parameter('normal_map', maps.normal)
+	m.set_shader_parameter('rough_map', maps.rough)
+	var p := preset(q)
+	m.set_shader_parameter('use_maps', 1.0 if p.pbr else 0.0)
+	m.set_shader_parameter('use_normal', 1.0 if p.normals else 0.0)
+	m.set_shader_parameter('use_rough', 1.0 if p.roughness_maps else 0.0)
+	m.set_shader_parameter('vertex_tint', 1.0 if kind == 'soil' else 0.0)
+	m.set_shader_parameter('uv_scale', 0.22 if kind == 'soil' else 0.35)
+	_pbr[key] = m
+	return m
+
+static func terrain_material() -> ShaderMaterial:
+	return pbr_material('soil', _fx)
+
+static func water_material() -> ShaderMaterial:
+	if _water == null:
+		_water = ShaderMaterial.new()
+		_water.shader = WATER_SHADER
+		_water.set_shader_parameter('cheap', 0.0 if preset(_fx).water_anim else 1.0)
+	return _water
+
+static func dew_material() -> ShaderMaterial:
+	if _dew == null:
+		_dew = ShaderMaterial.new()
+		_dew.shader = DEW_SHADER
+	return _dew
+
+static func shaft_material() -> ShaderMaterial:
+	if _shaft == null:
+		_shaft = ShaderMaterial.new()
+		_shaft.shader = SHAFT_SHADER
+	return _shaft
+
+static func wind_material() -> ShaderMaterial:
+	if _wind == null:
+		_wind = ShaderMaterial.new()
+		_wind.shader = WIND_SHADER
+	return _wind
+
+static func shaders_ok() -> bool:
+	for sh in [PBR_SHADER, WATER_SHADER, DEW_SHADER, SHAFT_SHADER, WIND_SHADER]:
+		if sh == null:
+			return false
+		var code := String(sh.code)
+		if not code.contains('shader_type spatial'):
+			return false
+	return Tex.ready()
+
+static func set_wet(v: float) -> void:
+	for kind in Tex.KINDS:
+		pbr_material(kind).set_shader_parameter('wet', clampf(v, 0.0, 1.0))
+
+static func set_night(night: float, rain: float) -> void:
+	water_material().set_shader_parameter('night', clampf(night, 0.0, 1.0))
+	water_material().set_shader_parameter('rain', clampf(rain, 0.0, 1.0))
+	dew_material().set_shader_parameter('night', clampf(night, 0.0, 1.0))
+	shaft_material().set_shader_parameter('night', clampf(night, 0.0, 1.0))

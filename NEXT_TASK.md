@@ -1,6 +1,6 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
-**Current phase:** Phase 1 complete on the working branch; next is Phase 2  
+**Current phase:** Phase 2 on the working branch; next is Phase 3  
 **Engine:** Godot 4.4.1 stable / GL Compatibility  
 **Owner approval required for:** store publishing, breaking save schema, or changing engine.
 
@@ -15,25 +15,21 @@
 - الليل يغيّر العدوان والغنائم والإشارات البصرية.
 - schema 3 محفوظ مع `fill_missing` للحقول الجديدة.
 
-## Current task — Phase 2: Macro-World 3D Graphics Leap
+## Completed — Phase 2: Macro-World 3D Graphics Leap
 
-**الهدف:** رفع قراءة العالم المفتوح بصريًا على مسار GL Compatibility دون كسر الحركة أو الحفظ.
+- خامات PBR إجرائية وشيدرز GL Compatibility للتربة/اللحاء/الماء/الندى/أشعة الشمس.
+- أربعة معالم بشرية: برطمان العسل، ساعة اليد، ساحة غطاء الزجاجة، قلعة المكعبات.
+- عمودية: تسلق جذع، جسر ورقة، مجثم، وفتحة نفق سطح↔كهف.
+- schema 3 والمناطق الخمس محفوظة.
 
-**النطاق**
-- خامات وماتيريال/شيدرز مضغوطة مناسبة لأندرويد.
-- معالم بشرية بمقياس النملة.
-- عمودية أوضح للحواف والتسلق.
-- الإبقاء على المناطق الخمس وschema 3.
+## Current task — Phase 3: Expeditions, Mutations & Underground Colony
+
+**الهدف:** بعثات مخاطرة/مكافأة، طفرات تغيّر أسلوب اللعب، وغرف عش تحت الأرض لها حالة قابلة للحفظ.
 
 **خارج النطاق الآن**
 - زعماء المرحلة 4 وحرب الأقاليم.
 - حزمة المتجر النهائية (Phase 5).
 - اختبار الهاتف الحقيقي يبقى بوابة جهاز منفصلة.
-
-**القبول**
-- لا انحدار في اختبارات headless الحالية.
-- لقطات/مشاهد تثبت المعالم والعمودية على GL Compatibility.
-- تحديث `BUILD_STATUS.md` بعد التحقق.
 
 ## Deferred device / store gates
 

@@ -1,3 +1,20 @@
+## Phase 2 · قفزة الرسوم والعالم العمودي | 2026-12-23
+
+- **الفرع:** `cursor/phase2-graphics-vertical-5ef0` من `main` (`f3823b8`).
+- **الدفعة المختبرة:** `bf53bf42ad4bd4b8af8c00aa86fdbd73c7115fd9`.
+- **الإصدار:** `0.12.0-dev.p2` (`version/code=120`).
+- **المنجز:** خرائط PBR إجرائية وشيدرز GL Compatibility (`MacroTex`/`MacroLook`)، ماء متموّج، ندى قابل للهز، أشعة شمس/قمر حسب الجودة، أربعة معالم بشرية (`Landmarks`)، تسلق جذع وجسر ورقة ومجثم وفتحة نفق (`Vertical`).
+- **التحقق (Godot 4.4.1):**
+  - `--import`: بلا `SCRIPT ERROR` / `ERROR:`.
+  - **67/67** اختبار headless ناجح (64 السابقة + `landmarks` `vertical` `macro_look`).
+  - X11/`xvfb` (`gl_compatibility`, `960×540`): `hud_check` (`TOTAL fails=0`)، `border_touch` (`Touch failures: 0`).
+  - ترحيل الحفظ القديم (`make_legacy.gd` → `legacy.gd`): `PASS`.
+- **التوافق:** schema 3 كما هو؛ `landmarks` و`vertical` تُملأ افتراضيًا عند التحميل.
+- **ما لم يُختبر هنا:** هاتف Android فعلي، حرارة الجهاز، 30/60 FPS على ARM64، بناء APK جديد، ولقطات المعالم اليدوية خارج اختبارات headless.
+- **التالي:** Phase 3 — بعثات وطفرات ومستعمرة تحت الأرض.
+
+---
+
 ## Phase 1 · تحكم السرب والكائنات الحية | 2026-12-23
 
 - **الفرع:** `cursor/phase1-squad-ecosystem-b19d` من `main`.

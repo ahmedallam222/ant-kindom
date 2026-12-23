@@ -1,0 +1,234 @@
+extends RefCounted
+# Four human-scale landmarks across the open-world biomes.
+const Night = preload('res://src/NightCycle.gd')
+const IDS: Array[String] = ['honey', 'watch', 'cap', 'toy']
+const HONEY := Vector2(-12.0, 78.0)
+const WATCH := Vector2(42.0, -72.0)
+const CAP := Vector2(148.0, 72.0)
+const TOY := Vector2(-132.0, -82.0)
+const DISCOVER := 9.0
+const REACH := 3.6
+const WATCH_TREASURE := Vector2(42.0, -69.4)
+const HONEY_POOL := 4.2
+
+static func site(id: String) -> Vector2:
+	match id:
+		'honey':
+			return HONEY
+		'watch':
+			return WATCH
+		'cap':
+			return CAP
+		'toy':
+			return TOY
+	return Vector2.ZERO
+
+static func make() -> Dictionary:
+	return {
+		'honey_taken': false,
+		'watch_taken': false,
+		'cap_taken': false,
+		'toy_taken': false,
+		'honey_hot': 0.0,
+		'watch_angle': 0.0,
+		'seen_honey': false,
+		'seen_watch': false,
+		'seen_cap': false,
+		'seen_toy': false,
+	}
+
+static func valid(d: Variant) -> bool:
+	if not d is Dictionary:
+		return false
+	if not d.has_all(make().keys()):
+		return false
+	for k in ['honey_taken', 'watch_taken', 'cap_taken', 'toy_taken', 'seen_honey', 'seen_watch', 'seen_cap', 'seen_toy']:
+		if not d[k] is bool:
+			return false
+	if not d.honey_hot is float or not is_finite(d.honey_hot) or d.honey_hot < 0.0:
+		return false
+	if not d.watch_angle is float or not is_finite(d.watch_angle):
+		return false
+	return true
+
+static func ensure(d: Dictionary) -> void:
+	var fresh := make()
+	for k in fresh:
+		if not d.has(k):
+			d[k] = fresh[k]
+
+static func _get_val(s: Variant, key: String, fallback: Variant) -> Variant:
+	if s is Dictionary:
+		return s[key] if s.has(key) else fallback
+	var v = s.get(key)
+	return v if v != null else fallback
+
+static func _set_val(s: Variant, key: String, val: Variant) -> void:
+	if s is Dictionary:
+		s[key] = val
+	else:
+		s.set(key, val)
+
+static func _outdoors(s: Variant) -> bool:
+	if s == null:
+		return false
+	if int(_get_val(s, 'zone', 0)) != 0:
+		return false
+	if bool(_get_val(s, 'inside', false)) or bool(_get_val(s, 'deep', false)):
+		return false
+	return _get_val(s, 'p', null) is Vector2
+
+static func _blob(s: Variant) -> Dictionary:
+	var d = _get_val(s, 'landmarks', null)
+	if not d is Dictionary:
+		d = make()
+		_set_val(s, 'landmarks', d)
+	ensure(d)
+	return d
+
+static func hand_angle(seconds: float) -> float:
+	return fposmod(maxf(0.0, seconds) * 0.85, TAU)
+
+static func watch_open(seconds: float) -> bool:
+	# Treasure corridor faces +Z (north). Hands block when they cover that heading.
+	var a := hand_angle(seconds)
+	var toward := absf(angle_difference(a, 0.0))
+	var toward_opp := absf(angle_difference(a, PI))
+	return toward > 0.72 and toward_opp > 0.72
+
+static func in_honey_pool(q: Vector2) -> bool:
+	return q.distance_to(HONEY) <= HONEY_POOL
+
+static func discover(s: Variant) -> void:
+	if not _outdoors(s):
+		return
+	var p: Vector2 = _get_val(s, 'p', Vector2.ZERO)
+	var d := _blob(s)
+	for id in IDS:
+		if p.distance_to(site(id)) <= DISCOVER:
+			var key := 'seen_' + id
+			if not bool(d.get(key, false)):
+				d[key] = true
+				_set_val(s, 'landmarks', d)
+				if s is Object and s.has_method('fact'):
+					s.fact('lm_' + id)
+				_set_val(s, 'dirty', true)
+
+static func action(s: Variant) -> String:
+	if not _outdoors(s):
+		return ''
+	var p: Vector2 = _get_val(s, 'p', Vector2.ZERO)
+	var cargo := String(_get_val(s, 'cargo', ''))
+	var d := _blob(s)
+	var secs := float(_get_val(s, 'seconds', 0.0))
+	if p.distance_to(HONEY) <= REACH and cargo == '' and not bool(d.honey_taken):
+		return 'lm_honey'
+	if p.distance_to(WATCH_TREASURE) <= 2.2 and cargo == '' and not bool(d.watch_taken) and watch_open(secs):
+		return 'lm_watch'
+	if p.distance_to(CAP) <= REACH and cargo == '' and not bool(d.cap_taken):
+		return 'lm_cap'
+	if p.distance_to(TOY) <= REACH + 0.6 and cargo == '' and not bool(d.toy_taken):
+		return 'lm_toy'
+	return ''
+
+static func _add_stocks(s: Variant, n: int) -> void:
+	var st = _get_val(s, 'stocks', 0)
+	if st is int:
+		_set_val(s, 'stocks', int(st) + n)
+	elif st is Dictionary:
+		st['crumb'] = int(st.get('crumb', 0)) + n
+
+static func act(s: Variant, key: String) -> bool:
+	if not _outdoors(s):
+		return false
+	var d := _blob(s)
+	var secs := float(_get_val(s, 'seconds', 0.0))
+	var ni := Night.info(secs, int(_get_val(s, 'challenge', 1)))
+	var loot := float(ni.get('loot_mult', 1.0))
+	match key:
+		'lm_honey':
+			if bool(d.honey_taken) or String(_get_val(s, 'cargo', '')) != '':
+				return false
+			d.honey_taken = true
+			_set_val(s, 'cargo', 'nectar')
+			_add_stocks(s, int(round(2.0 * loot)))
+			if s is Object and s.has_method('say'):
+				s.say('lm_honey_got', 'pop')
+			_set_val(s, 'dirty', true)
+			return true
+		'lm_watch':
+			if bool(d.watch_taken) or not watch_open(secs) or String(_get_val(s, 'cargo', '')) != '':
+				return false
+			d.watch_taken = true
+			_set_val(s, 'cargo', 'nectar')
+			_add_stocks(s, int(round(3.0 * loot)))
+			if s is Object and s.has_method('say'):
+				s.say('lm_watch_got', 'chime')
+			_set_val(s, 'dirty', true)
+			return true
+		'lm_cap':
+			if bool(d.cap_taken) or String(_get_val(s, 'cargo', '')) != '':
+				return false
+			d.cap_taken = true
+			_set_val(s, 'cargo', 'pearl')
+			_add_stocks(s, 1)
+			if s is Object and s.has_method('say'):
+				s.say('lm_cap_got', 'pop')
+			_set_val(s, 'dirty', true)
+			return true
+		'lm_toy':
+			if bool(d.toy_taken) or String(_get_val(s, 'cargo', '')) != '':
+				return false
+			d.toy_taken = true
+			_set_val(s, 'cargo', 'sugar')
+			_add_stocks(s, int(round(2.0 * loot)))
+			if s is Object and s.has_method('fact'):
+				s.fact('lm_toy_vista')
+			if s is Object and s.has_method('say'):
+				s.say('lm_toy_got', 'chime')
+			_set_val(s, 'dirty', true)
+			return true
+	return false
+
+static func watch_blocks(from: Vector2, to: Vector2, seconds: float) -> bool:
+	if watch_open(seconds):
+		return false
+	# Closed hands block the short corridor between the watch body and the treasure.
+	var mid := WATCH.lerp(WATCH_TREASURE, 0.55)
+	return from.distance_to(mid) <= 2.6 or to.distance_to(mid) <= 2.4
+
+static func step(s: Variant, dt: float, live: bool) -> void:
+	if s == null or dt <= 0.0:
+		return
+	var d := _blob(s)
+	var secs := float(_get_val(s, 'seconds', 0.0))
+	d.watch_angle = hand_angle(secs)
+	var p: Vector2 = _get_val(s, 'p', Vector2.ZERO)
+	if live and _outdoors(s) and in_honey_pool(p):
+		d.honey_hot = minf(1.0, float(d.honey_hot) + dt * 0.55)
+	else:
+		d.honey_hot = maxf(0.0, float(d.honey_hot) - dt * 0.25)
+	_set_val(s, 'landmarks', d)
+	if not live or not _outdoors(s):
+		return
+	discover(s)
+	# Gold-rush hotspot: pull wasp and red patrol toward the honey while the player is near.
+	if in_honey_pool(p) or p.distance_to(HONEY) <= DISCOVER:
+		var eco = _get_val(s, 'ecology', null)
+		if eco is Dictionary:
+			var wx := float(eco.get('wasp_x', 0.0))
+			var wz := float(eco.get('wasp_z', -18.0))
+			var wasp := Vector2(wx, wz).move_toward(HONEY, dt * 18.0)
+			eco['wasp_x'] = wasp.x
+			eco['wasp_z'] = wasp.y
+			var rx := float(eco.get('red_x', 24.0))
+			var rz := float(eco.get('red_z', -12.0))
+			var red := Vector2(rx, rz).move_toward(HONEY + Vector2(1.4, -0.8), dt * 14.0)
+			eco['red_x'] = red.x
+			eco['red_z'] = red.y
+			_set_val(s, 'ecology', eco)
+	if live and in_honey_pool(p) and float(d.honey_hot) > 0.45:
+		var roll := float(_get_val(s, 'roll', 0.0))
+		if roll <= 0.0:
+			var hp := float(_get_val(s, 'hp', 100.0))
+			_set_val(s, 'hp', maxf(1.0, hp - dt * 4.5 * float(d.honey_hot)))

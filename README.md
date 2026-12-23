@@ -4,9 +4,9 @@
 
 ## S0–S5 · العالم المفتوح المتصل | Connected Open World
 
-خمس مناطق متصلة بلا بوابات حول الحديقة والبراري والبحيرة: النهر (`river`)، الصحراء (`desert`)، الغابة (`forest`)، المستنقع (`marsh`)، والجرف الصخري (`cliff`). المرحلة 1 تضيف تحكم سرب باللمس (هجوم/حمل/تجمّع)، عنكبوتًا قافزًا، خنفساء قرنبية، قطعان منّ تفاعلية، سلسلة غذائية بين الدبور ودورية الحمر، وليلًا أخطر وأغنى. آخر معاينة Android مستقلة: `org.antkingdom.living.previews5`.
+خمس مناطق متصلة بلا بوابات حول الحديقة والبراري والبحيرة: النهر (`river`)، الصحراء (`desert`)، الغابة (`forest`)، المستنقع (`marsh`)، والجرف الصخري (`cliff`). المرحلة 1 تضيف تحكم سرب باللمس. المرحلة 2 ترفع الخامات والمعالم البشرية والعمودية. آخر معاينة Android مستقلة: `org.antkingdom.living.previews5`.
 
-Five seamless biomes surround the garden, wilds, and lagoon: `river`, `desert`, `forest`, `marsh`, and `cliff`. Phase 1 adds touch squad orders (Attack / Carry / Rally), a jumping spider, a rhinoceros beetle, interactive aphid herds, wasp-versus-red-patrol food-chain fights, and riskier, richer nights. Latest preview APK ID: `org.antkingdom.living.previews5`.
+Five seamless biomes surround the garden, wilds, and lagoon: `river`, `desert`, `forest`, `marsh`, and `cliff`. Phase 1 adds touch squad orders. Phase 2 adds PBR materials, human landmarks, and vertical routes. Latest preview APK ID: `org.antkingdom.living.previews5`.
 
 ## 08B · رسولة الورقة | The folded leaf
 
