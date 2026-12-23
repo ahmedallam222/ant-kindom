@@ -11,11 +11,13 @@ func check(ok: bool, msg: String) -> void:
 		failures += 1
 		push_error('FAIL: ' + msg)
 func _initialize() -> void:
-	check(Tex.ready(), 'procedural PBR maps generate for soil, bark, foliage, stone, chitin')
+	check(Tex.ready(), 'PBR maps load for soil, bark, foliage, stone, chitin, grass, sand, mud, wood')
+	check(Tex.files_present(), 'committed tiling texture PNGs exist under assets/textures')
 	for kind in Tex.KINDS:
 		var m: Dictionary = Tex.maps(kind)
 		check(m.albedo is Texture2D and m.normal is Texture2D and m.rough is Texture2D, kind + ' maps are textures')
 		check(int(m.size) == Tex.SIZE, kind + ' map size is mobile-friendly')
+		check(bool(m.get('from_file', false)), kind + ' prefers committed tiling PNG maps')
 	check(Look.shaders_ok(), 'GL Compatibility spatial shaders load')
 	for fx in [0, 1, 2]:
 		var p: Dictionary = Look.preset(fx)

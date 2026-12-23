@@ -124,6 +124,18 @@ func sync(s: Variant, t: float) -> void:
 			v.call('sync', s, t)
 	last_ms = (Time.get_ticks_usec() - t0) * 0.001
 
+func set_combat_clear(on: bool) -> void:
+	if _views.has('forest') and is_instance_valid(_views['forest']) and _views['forest'].has_method('set_combat_clear'):
+		_views['forest'].call('set_combat_clear', on)
+
+func camera_blockers() -> Array:
+	var out: Array = []
+	if _views.has('forest') and not _pending.has('forest'):
+		var fv: Node = _views['forest']
+		if fv != null and fv.has_method('trunk_blockers'):
+			out.append_array(fv.call('trunk_blockers'))
+	return out
+
 func surface_at(q: Vector2) -> float:
 	var best := NAN
 	for id: String in _views:

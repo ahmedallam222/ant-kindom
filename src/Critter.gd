@@ -1061,7 +1061,7 @@ func _mi(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, size: Vector3)
 	return m
 
 func _add_glint(parent: Node3D, pos: Vector3, size: float) -> void:
-	var g: MeshInstance3D = _mi(parent, _sph(2), _mat_unshaded("glint", Color(1.0, 1.0, 1.0)), pos, Vector3.ONE * size)
+	var g: MeshInstance3D = _mi(parent, _sph(2), _mat_unshaded("glint", Color(0.92, 0.88, 0.74)), pos, Vector3.ONE * size)
 	_glints.append(g)
 	_glint_size.append(size)
 
@@ -1198,8 +1198,8 @@ func _build_ant(c: Dictionary) -> void:
 		var ev: Vector3 = Vector3(0.07, 0.08, 0.09) * es
 		_eyes.append(_mi(_head, sph_m, m_eye, Vector3(sx * 0.096, 0.035, -0.045), ev))
 		_eye_base.append(ev)
-		_add_glint(_head, Vector3(sx * 0.116, 0.056, -0.069), 0.03 * es)
-		_add_glint(_head, Vector3(sx * 0.085, 0.01, -0.1), 0.014 * es)
+		_add_glint(_head, Vector3(sx * 0.116, 0.056, -0.069), 0.012 * es)
+		_add_glint(_head, Vector3(sx * 0.085, 0.01, -0.1), 0.007 * es)
 		if _hero:
 			_mi(_head, sph_m, m_mand, Vector3(sx * 0.1, 0.034, -0.025), ev * 1.16)
 		var mp: Node3D = _make_mandible(_head, sx, Vector3(sx * 0.05, -0.05, -0.105), m_mand, c["mand_s"])
@@ -1219,18 +1219,16 @@ func _build_ant(c: Dictionary) -> void:
 	# cargo: white sugar crystal held in the mandibles
 	_cargo = Node3D.new()
 	_cargo.name = "Cargo"
-	_cargo.position = Vector3(0.0, -0.045, -0.26)
+	_cargo.position = Vector3(0.0, -0.02, -0.34)
 	_head.add_child(_cargo)
-	var m_cr: Material = _mat("crystal", Color(0.97, 0.98, 1.0), 0.1, 0.4, 0.5)
+	var m_cr: Material = _mat("crystal", Color(0.86, 0.72, 0.42), 0.42, 0.08, 0.12)
 	var cm: ArrayMesh = _crystal()
-	var c1: MeshInstance3D = _mi(_cargo, cm, m_cr, Vector3.ZERO, Vector3(0.09, 0.2, 0.09))
+	var c1: MeshInstance3D = _mi(_cargo, cm, m_cr, Vector3.ZERO, Vector3(0.055, 0.11, 0.07))
 	c1.rotation = Vector3(-1.15, 0.0, 0.2)
-	var c2: MeshInstance3D = _mi(_cargo, cm, m_cr, Vector3(0.03, 0.02, 0.01), Vector3(0.06, 0.12, 0.06))
+	var c2: MeshInstance3D = _mi(_cargo, cm, m_cr, Vector3(0.018, 0.012, 0.008), Vector3(0.036, 0.07, 0.04))
 	c2.rotation = Vector3(-0.6, 0.5, -0.7)
-	var c3: MeshInstance3D = _mi(_cargo, cm, m_cr, Vector3(-0.03, 0.01, 0.02), Vector3(0.05, 0.1, 0.05))
+	var c3: MeshInstance3D = _mi(_cargo, cm, m_cr, Vector3(-0.016, 0.008, 0.01), Vector3(0.03, 0.06, 0.034))
 	c3.rotation = Vector3(-1.5, -0.4, 0.9)
-	_add_glint(_cargo, Vector3(0.01, 0.045, -0.03), 0.026)
-	_add_glint(_cargo, Vector3(-0.03, 0.02, 0.03), 0.018)
 	_cargo.visible = false
 
 	# thorax

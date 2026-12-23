@@ -1,6 +1,6 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
-**Current phase:** All 5 phases complete for `1.0.0`  
+**Current phase:** V2.1 studio visual fixes on `2.0.0-dev.1`  
 **Engine:** Godot 4.4.1 stable / GL Compatibility  
 **Owner approval required for:** store publishing, breaking save schema, or changing engine.
 
@@ -43,6 +43,12 @@
 - الإصدار `1.0.0` (`version/code=150`)، ARM64، immersive/edge-to-edge، `min_sdk=24`، `target_sdk=36`، وإذن `VIBRATE`.
 - `scripts/build_android_apk.sh` يصدّر ويفحص الحزمة عندما تتوفر أدوات Android.
 - schema 3 كما هو.
+
+## Completed — V2.1: Studio visual, camera, UI, water, and foliage fixes
+
+- كاميرا خارجية مع حل تصادم/انسداد، حمولة لا تغطي النملة، دفتر بلا تداخل، خامات PBR حقيقية، ماء فيضان وبركة، وليل مقروء.
+- اختبارات `camera_clear` و`studio_v21` و`hud_check` لتداخل أزرار الدفتر.
+- schema 3 محفوظ. الإصدار `2.0.0-dev.1` (`version/code=201`).
 
 ## Current task — Device and store-template gates
 

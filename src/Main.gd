@@ -25,6 +25,7 @@ var colony_view:=preload('res://src/ColonyView.gd').new()
 var phase4_view:=preload('res://src/Phase4View.gd').new()
 var warmup:=preload('res://src/Warmup.gd').new()
 const Look=preload('res://src/MacroLook.gd')
+const CamSolve=preload('res://src/CamSolve.gd')
 const SAVE_GAP:=0.5
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
@@ -246,6 +247,9 @@ func quality() -> void:
 	Look.apply_quality(s.fx if s.fx>=0 else (0 if s.low_fx else 1))
 	land.sun.shadow_enabled=bool(pset.shadows)
 	land.sun.directional_shadow_max_distance=float(pset.shadow_distance)
+	land.sun.directional_shadow_fade_start=0.38
+	land.sun.shadow_bias=0.04
+	land.sun.shadow_normal_bias=1.15
 	land.sun.shadow_blur=1.6 if cinema else 2.2
 	RenderingServer.directional_shadow_atlas_set_size(2048 if cinema else 1024,true)
 	get_viewport().msaa_3d=Viewport.MSAA_DISABLED if s.fx<=0 else (Viewport.MSAA_4X if cinema else Viewport.MSAA_2X)
@@ -517,6 +521,10 @@ func update_scene(dt:float) -> void:
 			council_view.sync(s,preview)
 			director_view.sync(s,preview)
 			chunk_streamer.sync(s,preview)
+			var boss_fight:bool=s.bosses is Dictionary and String(s.bosses.get('engaged',''))!=''
+			chunk_streamer.set_combat_clear(boss_fight and String(s.bosses.get('engaged',''))=='mantis')
+			if reeds!=null and reeds.lake!=null and reeds.lake.foliage!=null:
+				reeds.lake.foliage.visible=not (boss_fight and String(s.bosses.get('engaged',''))=='frog')
 			ecology_view.sync(s,preview)
 			pheromone_view.sync(s,preview)
 			living_view.sync(s,preview)
@@ -541,25 +549,25 @@ func update_scene(dt:float) -> void:
 	var muts:Dictionary=s.mutations if s.mutations is Dictionary else {}
 	hero.apply_look(int(muts.get('mandibles',0)),int(muts.get('claws',0)),int(muts.get('acid',0)))
 	if not hero.has_node('Seed'):
-		var seed_mesh:=land.orb(hero,Vector3(0,0.32,-0.66),Vector3(0.36,0.31,0.54),'f8b346',0.13)
+		var seed_mesh:=land.orb(hero,Vector3(0,0.30,-0.78),Vector3(0.16,0.14,0.24),'c9842a',0.08)
 		seed_mesh.name='Seed'
 	hero.get_node('Seed').visible=s.cargo=='seed'
 	if not hero.has_node('Pearl'):
-		var pearl:=land.orb(hero,Vector3(0,0.34,-0.61),Vector3.ONE*0.45,'ffd277',0.75)
+		var pearl:=land.orb(hero,Vector3(0,0.31,-0.76),Vector3.ONE*0.18,'e8c15a',0.35)
 		pearl.name='Pearl'
 	hero.get_node('Pearl').visible=s.cargo=='pearl'
 	if not hero.has_node('Fungus'):
-		var mush:=land.orb(hero,Vector3(0,0.37,-0.62),Vector3(.56,.32,.52),'60ffe0',0.62)
+		var mush:=land.orb(hero,Vector3(0,0.32,-0.76),Vector3(.22,.14,.20),'3ecfba',0.28)
 		mush.name='Fungus'
 	hero.get_node('Fungus').visible=s.cargo=='fungus'
 	if not hero.has_node('Leaf'):
-		var leaf:=land.orb(hero,Vector3(0,.58,-.67),Vector3(.82,.06,1.26),'86b946',.1)
+		var leaf:=land.orb(hero,Vector3(0,.36,-.78),Vector3(.34,.04,.52),'6a9a38',.06)
 		leaf.name='Leaf'
-		leaf.rotation.x=.56
-		land.rod(leaf,Vector3(0,.5,-.44),Vector3(0,.5,.52),.019,'cce46a')
-		var brood:=land.orb(hero,Vector3(0,.39,-.63),Vector3(.65,.36,.36),'ffeab8',.32)
+		leaf.rotation.x=.42
+		land.rod(leaf,Vector3(0,.22,-.28),Vector3(0,.22,.28),.012,'b7d45a')
+		var brood:=land.orb(hero,Vector3(0,.33,-.76),Vector3(.24,.16,.18),'e8d2a0',.12)
 		brood.name='Brood'
-		for i in [-1,1]: land.orb(brood,Vector3(.31*i,.05,0),Vector3(.54,.83,.87),'fff3d9',.16)
+		for i in [-1,1]: land.orb(brood,Vector3(.12*i,.02,0),Vector3(.16,.18,.18),'f0e2c0',.08)
 	hero.get_node('Leaf').visible=s.cargo=='leaf'
 	hero.get_node('Brood').visible=s.cargo=='brood'
 	if hero._shadow!=null: hero._shadow.visible=not diving and not s.atlas.sea.swim
@@ -627,6 +635,9 @@ func update_scene(dt:float) -> void:
 	center=last_focus
 	var height_angle:=maxf(0.68,pitch) if s.inside else (maxf(0.54,pitch) if s.lake.riding else pitch)
 	var dist:=4.15 if s.inside else ((6.6 if s.hunt>0 or s.lake.phase in ['warn','strike'] else 5.2)*ui.zoom)
+	if s.zone==0 and not s.inside and not s.deep and s.bosses is Dictionary and String(s.bosses.get('engaged',''))!='':
+		height_angle=maxf(height_angle,0.78)
+		dist=maxf(dist,6.2*ui.zoom)
 	if s.zone!=0:
 		dist=5.2*ui.zoom
 		height_angle=maxf(.35,pitch)
@@ -659,14 +670,39 @@ func update_scene(dt:float) -> void:
 		for i in range(1,9):
 			var a:=float(i)/8.0
 			var sample:=center.lerp(desired,a)
-			var obstacle:=W.height(Vector2(sample.x,sample.z))
+			var obstacle:=ground_y(Vector2(sample.x,sample.z))
 			if sample.y<obstacle+0.24: desired.y+=(obstacle+0.24-sample.y)/a
 		if not W.A.Climb.on(s): desired=root_view.ground_camera(center,desired)
+		var extra:Array=[]
+		if chunk_streamer!=null and chunk_streamer.has_method('camera_blockers'):
+			extra=chunk_streamer.camera_blockers()
+		var boss_at:=Vector3(INF,INF,INF)
+		if s.bosses is Dictionary and String(s.bosses.get('engaged',''))!='':
+			var engaged:=String(s.bosses.engaged)
+			var b:Dictionary=s.bosses.get(engaged,{})
+			if b is Dictionary:
+				var bq:=Vector2(float(b.get('x',0.0)),float(b.get('z',0.0)))
+				boss_at=Vector3(bq.x,ground_y(bq)+0.45,bq.y)
+		desired=CamSolve.solve(center,desired,Callable(self,'ground_y'),extra,boss_at)
+		if is_finite(boss_at.x):
+			desired.y=maxf(desired.y,ground_y(Vector2(desired.x,desired.z))+4.8)
+			desired.y=maxf(desired.y,center.y+4.2)
 	if s.director is Dictionary and String(s.director.get('phase',''))=='active' and String(s.director.get('event','')) in ['giant_step','lawn_mower']:
 		desired+=Vector3(sin(preview*47.0),cos(preview*53.0)*0.6,sin(preview*41.0))*0.14
-	cam.position=desired
+	if cam.position.length()<0.05 or cam.position.distance_to(desired)>6.5:
+		cam.position=desired
+	else:
+		cam.position=cam.position.lerp(desired,1.0-exp(-14.0*maxf(dt,0.001)))
+	if s.zone==0 and not s.inside and not s.deep:
+		cam.position.y=maxf(cam.position.y,ground_y(Vector2(cam.position.x,cam.position.z))+0.38)
 	var target:=center+Vector3(0,0.02+attention*1.48,-0.84).rotated(Vector3.UP,yaw)
-	if Vector2(target.x-desired.x,target.z-desired.z).length()<0.12: target.z-=0.17
+	if s.bosses is Dictionary and String(s.bosses.get('engaged',''))!='':
+		var engaged2:=String(s.bosses.engaged)
+		var b2:Dictionary=s.bosses.get(engaged2,{})
+		if b2 is Dictionary:
+			var bq2:=Vector2(float(b2.get('x',0.0)),float(b2.get('z',0.0)))
+			target=target.lerp(Vector3(bq2.x,ground_y(bq2)+0.55,bq2.y),0.38)
+	if Vector2(target.x-cam.position.x,target.z-cam.position.z).length()<0.12: target.z-=0.17
 	cam.look_at(target)
 	root_view.sync(s,preview,dt,cam,hero,self)
 
@@ -767,6 +803,8 @@ func _process(dt:float) -> void:
 	preview+=dt
 	update_scene(dt)
 	warmup.step(cam)
+	if s.inside and warmup.pending()>0:
+		warmup.step(cam)
 	hud_timer+=dt
 	if hud_timer>0.04:
 		ui.queue_redraw()

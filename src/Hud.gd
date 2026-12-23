@@ -371,7 +371,15 @@ func sea_map(mid:Vector2)->void:
 	draw_line(me,me+Vector2.UP.rotated(-bearing)*16,Color.WHITE,2,true)
 	if s.pin.has('sea'): draw_circle(origin+Vector2(s.pin.sea)*2.8,5,Color('ff8469'))
 	label('maptitle',text('sea_chart'),mid-Vector2(0,165),380,17,JADE)
-	pill('pin',text('unpin' if s.pin.has('sea') else 'pin'),size*.5+Vector2(-395,-250),164)
+	pill('pin',text('unpin' if s.pin.has('sea') else 'pin'),size*.5+Vector2(-395,-266),164)
+
+func _map_blob(center:Vector2,rx:float,rz:float,color:Color,wobble:float) -> void:
+	var pts:=PackedVector2Array()
+	for i in 20:
+		var a:=TAU*float(i)/20.0
+		var r:=1.0+0.11*sin(a*3.0+wobble)+0.06*cos(a*5.0-wobble)
+		pts.append(center+Vector2(cos(a)*rx*r,sin(a)*rz*r))
+	draw_colored_polygon(pts,color)
 
 func draw_map(map_center:Vector2) -> void:
 	if s.atlas.sea.active:
@@ -400,9 +408,31 @@ func draw_map(map_center:Vector2) -> void:
 		cell_size=3.0
 	rect(map_center,Vector2(416,354),Color('21453c'))
 	if not s.deep and zone==0:
-		for row:Array in [[Rect2(-155,-65,36,130),'513e65'],[Rect2(-119,-65,83.5,50),'225968'],[Rect2(-119,18,83.5,47),'675134'],[Rect2(-119,-15,83.5,33),'315b48'],[Rect2(-35.5,-29.5,112.5,59),'40684c']]:
-			var box:Rect2=row[0]
-			draw_rect(Rect2(anchor+box.position*unit,box.size*unit),Color(row[1]))
+		_map_blob(anchor+Vector2(-137,0)*unit,18*unit,62*unit,Color('513e65'),0.4)
+		_map_blob(anchor+Vector2(-77,-40)*unit,40*unit,24*unit,Color('225968'),1.1)
+		_map_blob(anchor+Vector2(-77,41)*unit,40*unit,22*unit,Color('675134'),1.7)
+		_map_blob(anchor+Vector2(-77,1)*unit,40*unit,16*unit,Color('315b48'),2.2)
+		_map_blob(anchor+Vector2(20,0)*unit,54*unit,28*unit,Color('40684c'),0.8)
+		_map_blob(anchor+Vector2(116,0)*unit,36*unit,50*unit,Color('3d6d78'),2.6)
+		_map_blob(anchor+Vector2(40,70)*unit,70*unit,36*unit,Color('c2a15a'),0.3)
+		_map_blob(anchor+Vector2(-20,-68)*unit,88*unit,34*unit,Color('2f5a38'),1.4)
+		_map_blob(anchor+Vector2(140,62)*unit,24*unit,30*unit,Color('3a5a48'),2.0)
+		_map_blob(anchor+Vector2(-140,-62)*unit,24*unit,30*unit,Color('6a6a62'),0.9)
+		draw_circle(anchor+W.HOME*unit,7,Color('d8c48a'))
+		draw_circle(anchor+W.HOME*unit,3,INK)
+		for lid:String in ['honey','watch','cap','toy']:
+			var lp:Vector2=W.LandmarkMod.site(lid)
+			draw_rect(Rect2(anchor+lp*unit-Vector2(4,4),Vector2(8,8)),GOLD)
+		if s.bosses is Dictionary:
+			for bid:String in ['mantis','frog']:
+				var bd:Dictionary=s.bosses.get(bid,{})
+				if bd is Dictionary:
+					var bp:=Vector2(float(bd.get('x',0.0)),float(bd.get('z',0.0)))
+					draw_arc(anchor+bp*unit,9,0,TAU,18,Color('ff8c78'),2,true)
+		if s.territory is Dictionary:
+			for sid:String in W.TerrMod.SECTORS:
+				var home:Vector2=W.TerrMod.home_of(sid)
+				draw_arc(anchor+home*unit,7,0,TAU,16,Color('c45a3a'),1.5,true)
 		for i in range(1,A.Wild.POINTS.size()):
 			if not s.atlas.wild.seen.has(i): continue
 			var pos:Vector2=anchor+A.Wild.POINTS[i]*unit
@@ -496,7 +526,7 @@ func draw_map(map_center:Vector2) -> void:
 		draw_line(pos,pos+Vector2(0,-22),Color('ff928b'),4)
 		draw_circle(pos+Vector2(0,-22),6,Color('ff928b'))
 	label('maptitle',text(name_key),map_center+Vector2(0,-166),380,17,Color('9cf5ca'))
-	if not s.inside: pill('pin',text('unpin' if s.pin.has(layer) else 'pin'),size*0.5+Vector2(-395,-250),164)
+	if not s.inside: pill('pin',text('unpin' if s.pin.has(layer) else 'pin'),size*0.5+Vector2(-395,-266),164)
 
 func draw_progress(mid:Vector2) -> void:
 	var y:=mid.y-141.0
@@ -517,7 +547,7 @@ func draw_progress(mid:Vector2) -> void:
 		rect(pt,Vector2(280,36),GOLD if armed else Color('26483f'),18)
 		label('replay',text('replay_sure' if armed else 'replay'),pt,268,16 if armed else 19,INK if armed else GOLD)
 	else:
-		label('prog',text('p_regions')+'  '+str(regions_seen())+'/6     '+text('p_roads')+'  '+str(n)+'/3',Vector2(mid.x+345,y),280,17,JADE)
+		label('prog',text('p_regions')+'  '+str(regions_seen())+'/6     '+text('p_roads')+'  '+str(n)+'/3',Vector2(mid.x+230,mid.y-168),250,16,JADE)
 
 func draw_ending(el:int) -> void:
 	var a:=minf(1.0,el/400.0)*clampf((ENDING_MS-el)/900.0,0.0,1.0)
@@ -586,95 +616,95 @@ func _draw() -> void:
 	if mode=='book':
 		draw_rect(Rect2(Vector2.ZERO,size),Color('031414aa'))
 		var jw:=minf(1030.0,size.x-24.0)
-		rect(mid,Vector2(jw,622),DARK,42)
+		rect(mid,Vector2(jw,668),DARK,42)
 		if book_tab=='p3':
-			label('journal',text('tab_p3')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
-			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
+			label('journal',text('tab_p3')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)
+			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-266),160,true)
 			var banked:Dictionary=s.expedition.get('banked',{}) if s.expedition is Dictionary else {}
 			label('p3_haul',text('golden_nectar')+' '+str(int(banked.get('golden_nectar',0)))+'  ·  '+text('rare_chitin')+' '+str(int(banked.get('rare_chitin',0)))+'  ·  '+text('spider_silk')+' '+str(int(banked.get('spider_silk',0)))+'  ·  '+text('royal_jelly')+' '+str(int(banked.get('royal_jelly',0))),mid+Vector2(0,-205),720,16,JADE)
-			pill('mu_mandibles',text('mu_mandibles')+' '+str(int(s.mutations.get('mandibles',0))),mid+Vector2(-230,-145),280,int(s.mutations.get('mandibles',0))>0)
-			pill('mu_acid',text('mu_acid')+' '+str(int(s.mutations.get('acid',0))),mid+Vector2(-230,-81),280,int(s.mutations.get('acid',0))>0)
-			pill('mu_claws',text('mu_claws')+' '+str(int(s.mutations.get('claws',0))),mid+Vector2(-230,-17),280,int(s.mutations.get('claws',0))>0)
-			pill('mu_guard',text('mu_guard')+' '+str(int(s.mutations.get('caste_guard',0))),mid+Vector2(-230,47),280,int(s.mutations.get('caste_guard',0))>0)
-			pill('mu_scout',text('mu_scout')+' '+str(int(s.mutations.get('caste_scout',0))),mid+Vector2(-230,111),280,int(s.mutations.get('caste_scout',0))>0)
-			pill('mu_medic',text('mu_medic')+' '+str(int(s.mutations.get('caste_medic',0))),mid+Vector2(-230,175),280,int(s.mutations.get('caste_medic',0))>0)
-			pill('ru_fungus',text('cr_fungus')+' '+str(int(s.colony_rooms.get('fungus',0))),mid+Vector2(230,-145),280,int(s.colony_rooms.get('fungus',0))>0)
-			pill('ru_aphid',text('cr_aphid')+' '+str(int(s.colony_rooms.get('aphid',0))),mid+Vector2(230,-81),280,int(s.colony_rooms.get('aphid',0))>0)
-			pill('ru_brood',text('cr_brood')+' '+str(int(s.colony_rooms.get('brood',0))),mid+Vector2(230,-17),280,int(s.colony_rooms.get('brood',0))>0)
-			pill('ru_barracks',text('cr_barracks')+' '+str(int(s.colony_rooms.get('barracks',0))),mid+Vector2(230,47),280,int(s.colony_rooms.get('barracks',0))>0)
-			pill('ru_collect',text('cr_collect'),mid+Vector2(230,111),280)
-			pill('back',text('wait'),mid+Vector2(325,246),280,true)
+			pill('mu_mandibles',text('mu_mandibles')+' '+str(int(s.mutations.get('mandibles',0))),mid+Vector2(-230,-148),280,int(s.mutations.get('mandibles',0))>0)
+			pill('mu_acid',text('mu_acid')+' '+str(int(s.mutations.get('acid',0))),mid+Vector2(-230,-80),280,int(s.mutations.get('acid',0))>0)
+			pill('mu_claws',text('mu_claws')+' '+str(int(s.mutations.get('claws',0))),mid+Vector2(-230,-12),280,int(s.mutations.get('claws',0))>0)
+			pill('mu_guard',text('mu_guard')+' '+str(int(s.mutations.get('caste_guard',0))),mid+Vector2(-230,56),280,int(s.mutations.get('caste_guard',0))>0)
+			pill('mu_scout',text('mu_scout')+' '+str(int(s.mutations.get('caste_scout',0))),mid+Vector2(-230,124),280,int(s.mutations.get('caste_scout',0))>0)
+			pill('mu_medic',text('mu_medic')+' '+str(int(s.mutations.get('caste_medic',0))),mid+Vector2(-230,192),280,int(s.mutations.get('caste_medic',0))>0)
+			pill('ru_fungus',text('cr_fungus')+' '+str(int(s.colony_rooms.get('fungus',0))),mid+Vector2(230,-148),280,int(s.colony_rooms.get('fungus',0))>0)
+			pill('ru_aphid',text('cr_aphid')+' '+str(int(s.colony_rooms.get('aphid',0))),mid+Vector2(230,-80),280,int(s.colony_rooms.get('aphid',0))>0)
+			pill('ru_brood',text('cr_brood')+' '+str(int(s.colony_rooms.get('brood',0))),mid+Vector2(230,-12),280,int(s.colony_rooms.get('brood',0))>0)
+			pill('ru_barracks',text('cr_barracks')+' '+str(int(s.colony_rooms.get('barracks',0))),mid+Vector2(230,56),280,int(s.colony_rooms.get('barracks',0))>0)
+			pill('ru_collect',text('cr_collect'),mid+Vector2(230,124),280)
+			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
 		if book_tab=='p4':
-			label('journal',text('tab_p4')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
-			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
+			label('journal',text('tab_p4')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)
+			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-266),160,true)
 			var bosses:Dictionary=s.bosses if s.bosses is Dictionary else {}
 			var mantis:Dictionary=bosses.get('mantis',{})
 			var frog:Dictionary=bosses.get('frog',{})
-			label('p4_b',text('p4_bosses'),mid+Vector2(-300,-200),220,18,GOLD)
-			label('p4_m',text('boss_mantis')+'  ·  '+(text('p4_down') if bool(mantis.get('defeated',false)) else text('p4_alive'))+'  ·  '+str(ceili(float(mantis.get('hp',0.0)))),mid+Vector2(-40,-200),420,16,JADE)
-			label('p4_f',text('boss_frog')+'  ·  '+(text('p4_down') if bool(frog.get('defeated',false)) else text('p4_alive'))+'  ·  '+str(ceili(float(frog.get('hp',0.0)))),mid+Vector2(-40,-168),420,16,JADE)
-			label('p4_s',text('p4_sectors'),mid+Vector2(-300,-128),220,18,GOLD)
+			label('p4_b',text('p4_bosses'),mid+Vector2(0,-214),420,18,GOLD)
+			label('p4_m',text('boss_mantis')+'  ·  '+(text('p4_down') if bool(mantis.get('defeated',false)) else text('p4_alive'))+'  ·  '+str(ceili(float(mantis.get('hp',0.0)))),mid+Vector2(0,-182),640,16,JADE)
+			label('p4_f',text('boss_frog')+'  ·  '+(text('p4_down') if bool(frog.get('defeated',false)) else text('p4_alive'))+'  ·  '+str(ceili(float(frog.get('hp',0.0)))),mid+Vector2(0,-154),640,16,JADE)
+			label('p4_s',text('p4_sectors'),mid+Vector2(0,-120),420,18,GOLD)
 			var rows:Array=W.TerrMod.summary(s)
 			for i in rows.size():
 				var row:Dictionary=rows[i]
 				var line:String=text('sec_'+String(row.id))+'  '+text('own_'+String(row.owner))+'  '+str(ceili(float(row.influence)*100.0))+'%'
-				label('p4_sec'+str(i),line,mid+Vector2(-40,-128+26*i),460,15,CREAM)
+				label('p4_sec'+str(i),line,mid+Vector2(0,-90+28*i),640,15,CREAM)
 			var wx:Dictionary=s.world_events if s.world_events is Dictionary else {}
 			var wk:String='wx_flood' if String(wx.get('weather',''))=='rainstorm_flood' else ('wx_overcast' if String(wx.get('weather',''))=='overcast' else 'wx_clear')
-			label('p4_e',text('p4_events')+'  ·  '+text(wk)+(('  ·  '+text('wx_raft')) if bool(wx.get('raft',false)) else ''),mid+Vector2(-40,48),520,16,GOLD)
+			label('p4_e',text('p4_events')+'  ·  '+text(wk)+(('  ·  '+text('wx_raft')) if bool(wx.get('raft',false)) else ''),mid+Vector2(0,92),640,16,GOLD)
 			if String(wx.get('warn',''))!='':
-				label('p4_w',text(String(wx.warn)),mid+Vector2(-40,80),520,16,Color('ff8c78'))
-			pill('back',text('wait'),mid+Vector2(325,246),280,true)
+				label('p4_w',text(String(wx.warn)),mid+Vector2(0,120),640,16,Color('ff8c78'))
+			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
 		if book_tab=='colony':
-			label('journal',text('tab_colony')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
-			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
+			label('journal',text('tab_colony')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)
+			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-266),160,true)
 			var sk:Dictionary=s.life.get('skills',{})
 			var spec_k:=String(s.life.get('spec',''))
 			var sk_txt:='%s %d  ·  %s %d  ·  %s %d  ·  %s %d'%[text('sk_climb'),int(sk.get('climb',0)),text('sk_swim'),int(sk.get('swim',0)),text('sk_combat'),int(sk.get('combat',0)),text('sk_diplomacy'),int(sk.get('diplomacy',0))]
 			label('c_skills',sk_txt,mid+Vector2(-150,-185),560,18,JADE)
-			pill('spec_next',text('lf_spec')+': '+(text('spec_'+spec_k) if spec_k!='' else '-'),mid+Vector2(290,-185),260)
+			pill('spec_next',text('lf_spec')+': '+(text('spec_'+spec_k) if spec_k!='' else '-'),mid+Vector2(290,-198),260)
 			var aph_txt:='%s %d  ·  %s %d  ·  %s %d  ·  %s %d'%[text('lf_aphids'),int(s.life.get('aphids',0)),text('lf_honeydew'),int(s.life.get('honeydew',0)),text('lf_resin'),int(s.life.get('resin',0)),text('lf_gen'),int(s.life.get('generation',1))]
-			label('c_life',aph_txt,mid+Vector2(-150,-118),560,18,CREAM)
-			pill('collect_dew',text('lf_collect'),mid+Vector2(230,-118),150)
-			pill('add_aphid',text('lf_add_aphid'),mid+Vector2(395,-118),150)
-			pill('torch',text('lf_torch')+' '+str(int(s.life.get('torch',0))),mid+Vector2(-280,-48),190,float(s.life.get('torch',0))>0.0)
-			pill('found_daughter',text('lf_daughter'),mid+Vector2(-60,-48),210,bool(s.life.get('daughter_colony',false)))
+			label('c_life',aph_txt,mid+Vector2(-150,-132),560,18,CREAM)
+			pill('collect_dew',text('lf_collect'),mid+Vector2(230,-132),150)
+			pill('add_aphid',text('lf_add_aphid'),mid+Vector2(395,-132),150)
+			pill('torch',text('lf_torch')+' '+str(int(s.life.get('torch',0))),mid+Vector2(-280,-64),190,float(s.life.get('torch',0))>0.0)
+			pill('found_daughter',text('lf_daughter'),mid+Vector2(-60,-64),210,bool(s.life.get('daughter_colony',false)))
 			if bool(s.life.get('fly_mount',false)):
-				pill('fly',text('lf_flying'),mid+Vector2(170,-48),180,bool(s.life.get('flying',false)))
-			label('c_wpt',text('wp_title'),mid+Vector2(-370,22),200,17,GOLD)
+				pill('fly',text('lf_flying'),mid+Vector2(170,-64),180,bool(s.life.get('flying',false)))
+			label('c_wpt',text('wp_title'),mid+Vector2(-370,4),200,17,GOLD)
 			var wps:Dictionary=s.quests.get('wps',{})
 			var wx:=0
 			for wid:String in W.QuestMod.WAYPOINTS:
 				if not bool(wps.get(wid,false)): continue
-				pill('wp_'+wid,text('wp_'+wid),mid+Vector2(-350+145*(wx%5),78+58*int(wx/5)),132)
+				pill('wp_'+wid,text('wp_'+wid),mid+Vector2(-350+145*(wx%5),58+68*int(wx/5)),132)
 				wx+=1
 			var cat:Array=W.QuestMod.catalog()
 			var active_q:=String(s.quests.get('active',''))
 			var done_q:Dictionary=s.quests.get('done',{})
 			var claimed_q:Dictionary=s.quests.get('claimed',{})
-			label('c_qt',text('q_title'),mid+Vector2(290,22),220,17,GOLD)
-			for i in mini(4,cat.size()):
+			label('c_qt',text('q_title'),mid+Vector2(290,4),220,17,GOLD)
+			for i in mini(3,cat.size()):
 				var qd:Dictionary=cat[i]
 				var qid:String=String(qd.id)
 				var is_done:bool=bool(done_q.get(qid,false))
 				var is_claimed:bool=bool(claimed_q.get(qid,false))
 				if is_done and not is_claimed:
-					pill('qt_'+qid,text(qid)+' ✓',mid+Vector2(205,72+52*i),205,qid==active_q)
-					pill('qc_'+qid,text('q_claim'),mid+Vector2(372,72+52*i),112,true)
+					pill('qt_'+qid,text(qid)+' ✓',mid+Vector2(205,52+68*i),205,qid==active_q)
+					pill('qc_'+qid,text('q_claim'),mid+Vector2(372,52+68*i),112,true)
 				else:
-					pill('qt_'+qid,text(qid)+(' ✓' if is_done else ''),mid+Vector2(260,72+52*i),300,qid==active_q)
-			pill('back',text('wait'),mid+Vector2(325,246),280,true)
+					pill('qt_'+qid,text(qid)+(' ✓' if is_done else ''),mid+Vector2(260,52+68*i),300,qid==active_q)
+			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
-		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(63,-255),424,27,GOLD)
-		pill('tab_colony',text('tab_colony'),mid+Vector2(jw*0.5-88.0,-172),130)
-		pill('tab_p3',text('tab_p3'),mid+Vector2(jw*0.5-88.0,-108),130)
-		pill('tab_p4',text('tab_p4'),mid+Vector2(jw*0.5-88.0,-44),130)
-		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-253),180)
+		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)
+		pill('tab_colony',text('tab_colony'),mid+Vector2(jw*0.5-88.0,-188),130)
+		pill('tab_p3',text('tab_p3'),mid+Vector2(jw*0.5-88.0,-124),130)
+		pill('tab_p4',text('tab_p4'),mid+Vector2(jw*0.5-88.0,-60),130)
+		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-266),180)
 		draw_map(mid+Vector2(-264,-12))
-		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-250),137)
-		label('mapkey',text('sea_mapkey' if s.atlas.sea.active else 'mask'),mid+Vector2(-264,187),440,19,JADE)
+		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-266),137)
+		label('mapkey',text('sea_mapkey' if s.atlas.sea.active else 'mask'),mid+Vector2(-264,176),440,19,JADE)
 		var n:int=s.known.size()
 		page=clampi(page,0,maxi(0,ceili(n/5.0)-1))
 		var notes:Array=s.known.slice(maxi(0,n-5*(page+1)),n-5*page)
@@ -682,27 +712,27 @@ func _draw() -> void:
 		if notes.is_empty(): notes.append('empty')
 		for i in notes.size():
 			var t:=text(notes[i])
-			var px:=mini(21,floori(20*520/maxf(1,F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x)))
-			label('log'+str(i),t,mid+Vector2(215,-109+48*i),543,maxi(14,px))
+			var px:=mini(18,floori(18*300/maxf(1,F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x)))
+			label('log'+str(i),t,mid+Vector2(230,-68+34*i),250,maxi(13,px),CREAM,true,32)
 		if n>5:
-			if page>0: pill('newer',text('next'),mid+Vector2(380,154),144)
-			if n>5*(page+1): pill('older',text('prev'),mid+Vector2(80,154),144)
-			label('pages',str(page+1)+' / '+str(ceili(n/5.0)),mid+Vector2(230,154),118,19,JADE)
+			if page>0: pill('newer',text('next'),mid+Vector2(248,118),120)
+			if n>5*(page+1): pill('older',text('prev'),mid+Vector2(48,118),120)
+			label('pages',str(page+1)+' / '+str(ceili(n/5.0)),mid+Vector2(148,118),90,17,JADE)
 		var info:=text('records')+'  ·  '+str(n)
 		if not s.recap.is_empty(): info=str(snappedf(s.recap.seconds/60.0,.1))+' '+text('recap')+'    /    '+text('stock')+'  +'+str(s.recap.sugar)
-		label('summary',info,mid+Vector2(216,-172),520,22,JADE)
+		label('summary',info,mid+Vector2(230,-214),250,18,JADE)
 		draw_progress(mid)
 		var ch_idx:=clampi(int(s.get('challenge')) if s.get('challenge')!=null else 1,0,2)
 		var ch_key:String=['calm','balanced','harsh'][ch_idx]
 		var ch_lbl:String=text(ch_key)
 		if ch_lbl==ch_key: ch_lbl=(['هادئ','متوازن','قاسٍ'] if s.lang=='ar' else ['Calm','Balanced','Harsh'])[ch_idx]
-		pill('fps',text('fps_30' if int(s.fps_cap)==30 else 'fps_60'),mid+Vector2(168,198),120,int(s.fps_cap)==60)
-		pill('dynq',text('dynq_on' if bool(s.dyn_quality) else 'dynq_off'),mid+Vector2(310,198),150,bool(s.dyn_quality))
-		pill('menu',text('menu'),mid+Vector2(-405,246),145)
-		pill('switch','English' if s.lang=='ar' else 'العربية',mid+Vector2(-245,246),150)
-		pill('quality',text(['light','detail','cinema'][clampi(s.fx,0,2)]),mid+Vector2(-75,246),165)
-		pill('challenge',ch_lbl,mid+Vector2(95,246),150)
-		pill('back',text('wait'),mid+Vector2(325,246),280,true)
+		pill('fps',text('fps_30' if int(s.fps_cap)==30 else 'fps_60'),mid+Vector2(48,206),120,int(s.fps_cap)==60)
+		pill('dynq',text('dynq_on' if bool(s.dyn_quality) else 'dynq_off'),mid+Vector2(198,206),150,bool(s.dyn_quality))
+		pill('menu',text('menu'),mid+Vector2(-405,278),145)
+		pill('switch','English' if s.lang=='ar' else 'العربية',mid+Vector2(-245,278),150)
+		pill('quality',text(['light','detail','cinema'][clampi(s.fx,0,2)]),mid+Vector2(-75,278),165)
+		pill('challenge',ch_lbl,mid+Vector2(95,278),150)
+		pill('back',text('wait'),mid+Vector2(325,278),280,true)
 		return
 	var zone:=zone_now()
 	var status:=safe+Vector2(142,36)

@@ -1,4 +1,14 @@
-# دليل التغطية | Phase 5 ثم أرشيف
+# دليل التغطية | V2.1 ثم أرشيف
+
+## V2.1 · 23 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| كاميرا السطح والتصادم مع المعالم والزعماء | `src/CamSolve.gd` `src/Main.gd` | `tests/camera_clear.gd` | مغطى headless |
+| حمولة الفك وخامات PBR وماء الفيضان وميزانية العشب | `src/Critter.gd` `src/MacroTex.gd` `assets/textures/` `src/Phase4View.gd` `src/Meadow.gd` | `tests/studio_v21.gd` | مغطى headless |
+| دفتر بلا تداخل أزرار عند 1280×720 و1080×2400 | `src/Hud.gd` | `tests/hud_check.gd` | مغطى X11 |
+| بيانات الإصدار 2.0.0-dev.1 / 201 | `project.godot` `export_presets.cfg` | `tests/release_readiness.gd` | مغطى headless |
+| توافق schema 3 | `Save.gd` | `legacy.gd` | يُعاد مع RUNBOOK |
 
 ## Phase 5 · 23 ديسمبر 2026
 
@@ -19,8 +29,6 @@
 | الطقس والفيضان وطوف النمل وأحداث الخرطوم/الجزّازة | `src/WorldEvents.gd` | `tests/world_events.gd` | مغطى headless |
 | عرض الزعماء والقطاعات والمطر والطوف | `src/Phase4View.gd` | — | عرض فقط؛ غير مغطى headless |
 | توافق schema 3 | `Save.gd` مفاتيح `bosses` و`territory` و`world_events` | `legacy.gd` | يُعاد مع RUNBOOK |
-
-## Phase 3 · 23 ديسمبر 2026
 
 ## Phase 3 · 23 ديسمبر 2026
 

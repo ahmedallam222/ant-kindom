@@ -107,6 +107,7 @@ var wmat:ShaderMaterial
 var branch:MeshInstance3D
 var ferry:MeshInstance3D
 var water:MeshInstance3D
+var foliage:MeshInstance3D
 var fr:Node3D
 var body:Node3D
 var lids:Array[MeshInstance3D]=[]
@@ -261,7 +262,7 @@ func mkstatic() -> void:
 		s.blob(Vector3(x,.037,z),Vector3(sc,sc*.43,sc*.72),Color('44342d'),CL('766242','ac8f64'),Vector2.ZERO,4)
 		if i%8==0 and ok(x,z): tuft(s,x,z,R(.25,.9),4)
 	smat=sm(STATIC_SH)
-	mi(self,s.mesh(),smat)
+	foliage=mi(self,s.mesh(),smat)
 	var b:=B.new()
 	var bc:=CL('6a4a2c','86603a')
 	for i in 6:
