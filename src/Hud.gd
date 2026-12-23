@@ -89,6 +89,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/P1Words.gd').TXT)
 		_words.merge(preload('res://content/P2Words.gd').TXT)
 		_words.merge(preload('res://content/P3Words.gd').TXT)
+		_words.merge(preload('res://content/P4Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -603,6 +604,28 @@ func _draw() -> void:
 			pill('ru_collect',text('cr_collect'),mid+Vector2(230,111),280)
 			pill('back',text('wait'),mid+Vector2(325,246),280,true)
 			return
+		if book_tab=='p4':
+			label('journal',text('tab_p4')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
+			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
+			var bosses:Dictionary=s.bosses if s.bosses is Dictionary else {}
+			var mantis:Dictionary=bosses.get('mantis',{})
+			var frog:Dictionary=bosses.get('frog',{})
+			label('p4_b',text('p4_bosses'),mid+Vector2(-300,-200),220,18,GOLD)
+			label('p4_m',text('boss_mantis')+'  ·  '+(text('p4_down') if bool(mantis.get('defeated',false)) else text('p4_alive'))+'  ·  '+str(ceili(float(mantis.get('hp',0.0)))),mid+Vector2(-40,-200),420,16,JADE)
+			label('p4_f',text('boss_frog')+'  ·  '+(text('p4_down') if bool(frog.get('defeated',false)) else text('p4_alive'))+'  ·  '+str(ceili(float(frog.get('hp',0.0)))),mid+Vector2(-40,-168),420,16,JADE)
+			label('p4_s',text('p4_sectors'),mid+Vector2(-300,-128),220,18,GOLD)
+			var rows:Array=W.TerrMod.summary(s)
+			for i in rows.size():
+				var row:Dictionary=rows[i]
+				var line:String=text('sec_'+String(row.id))+'  '+text('own_'+String(row.owner))+'  '+str(ceili(float(row.influence)*100.0))+'%'
+				label('p4_sec'+str(i),line,mid+Vector2(-40,-128+26*i),460,15,CREAM)
+			var wx:Dictionary=s.world_events if s.world_events is Dictionary else {}
+			var wk:String='wx_flood' if String(wx.get('weather',''))=='rainstorm_flood' else ('wx_overcast' if String(wx.get('weather',''))=='overcast' else 'wx_clear')
+			label('p4_e',text('p4_events')+'  ·  '+text(wk)+(('  ·  '+text('wx_raft')) if bool(wx.get('raft',false)) else ''),mid+Vector2(-40,48),520,16,GOLD)
+			if String(wx.get('warn',''))!='':
+				label('p4_w',text(String(wx.warn)),mid+Vector2(-40,80),520,16,Color('ff8c78'))
+			pill('back',text('wait'),mid+Vector2(325,246),280,true)
+			return
 		if book_tab=='colony':
 			label('journal',text('tab_colony')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
 			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
@@ -646,6 +669,7 @@ func _draw() -> void:
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(63,-255),424,27,GOLD)
 		pill('tab_colony',text('tab_colony'),mid+Vector2(jw*0.5-88.0,-172),130)
 		pill('tab_p3',text('tab_p3'),mid+Vector2(jw*0.5-88.0,-108),130)
+		pill('tab_p4',text('tab_p4'),mid+Vector2(jw*0.5-88.0,-44),130)
 		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-253),180)
 		draw_map(mid+Vector2(-264,-12))
 		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-250),137)
@@ -694,6 +718,27 @@ func _draw() -> void:
 			var evk:String='ev_'+String(dv.get('event',''))
 			var st_k:String='ev_warn' if String(dv.get('phase'))=='telegraph' else 'ev_active'
 			label('dir_ev',text(st_k)+': '+text(evk),Vector2(mid.x,safe.y+96),340,16,Color('ff8c78') if st_k=='ev_active' else GOLD)
+		var bh:Dictionary=W.BossMod.hud(s)
+		if bool(bh.get('on',false)):
+			var dir_busy:bool=dv is Dictionary and String(dv.get('phase','idle')) in ['telegraph','active']
+			var boss_y:=safe.y+(128.0 if dir_busy else 78.0)
+			rect(Vector2(mid.x,boss_y),Vector2(280,46),Color('09221ecc'),18)
+			label('boss_nm',text(String(bh.name_key)),Vector2(mid.x,boss_y-10),250,15,GOLD)
+			var ratio:=clampf(float(bh.hp)/maxf(1.0,float(bh.max_hp)),0.0,1.0)
+			draw_line(Vector2(mid.x-110,boss_y+10),Vector2(mid.x+110,boss_y+10),Color('ffffff43'),6,true)
+			draw_line(Vector2(mid.x-110,boss_y+10),Vector2(mid.x-110+220.0*ratio,boss_y+10),Color('ff8c78'),6,true)
+			var cue:String=text('ph_'+String(bh.phase))
+			if bool(bh.get('enraged',false)): cue+=' · '+text('boss_enraged')
+			if bool(bh.get('weak',false)): cue+=' · '+text('boss_weak')
+			label('boss_ph',cue,Vector2(mid.x,boss_y+24),260,13,JADE)
+		var wxh:Variant=s.get('world_events')
+		if wxh is Dictionary:
+			if bool(wxh.get('raft',false)):
+				label('raft_cue',text('wx_raft'),safe+Vector2(160,220),220,15,JADE)
+			elif String(wxh.get('weather',''))=='rainstorm_flood':
+				label('wx_cue',text('wx_flood'),safe+Vector2(160,220),220,15,GOLD)
+			if String(wxh.get('warn',''))!='':
+				label('wx_warn',text(String(wxh.warn)),Vector2(mid.x,safe.y+118),320,15,Color('ff8c78'))
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	if not s.inside:
 		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)

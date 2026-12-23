@@ -1,4 +1,16 @@
-# دليل التغطية | Phase 3 ثم أرشيف
+# دليل التغطية | Phase 4 ثم أرشيف
+
+## Phase 4 · 23 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| زعيما السرعوف السحلبي وضفدع البركة | `src/Bosses.gd` | `tests/bosses.gd` | مغطى headless |
+| حرب الأقاليم والدوريات والقوافل والغارات | `src/Territory.gd` | `tests/territory_wars.gd` | مغطى headless |
+| الطقس والفيضان وطوف النمل وأحداث الخرطوم/الجزّازة | `src/WorldEvents.gd` | `tests/world_events.gd` | مغطى headless |
+| عرض الزعماء والقطاعات والمطر والطوف | `src/Phase4View.gd` | — | عرض فقط؛ غير مغطى headless |
+| توافق schema 3 | `Save.gd` مفاتيح `bosses` و`territory` و`world_events` | `legacy.gd` | يُعاد مع RUNBOOK |
+
+## Phase 3 · 23 ديسمبر 2026
 
 ## Phase 3 · 23 ديسمبر 2026
 

@@ -4,9 +4,9 @@
 
 ## S0–S5 · العالم المفتوح المتصل | Connected Open World
 
-خمس مناطق متصلة بلا بوابات حول الحديقة والبراري والبحيرة: النهر (`river`)، الصحراء (`desert`)، الغابة (`forest`)، المستنقع (`marsh`)، والجرف الصخري (`cliff`). المرحلة 1 تضيف تحكم سرب باللمس. المرحلة 2 ترفع الخامات والمعالم البشرية والعمودية. المرحلة 3 تضيف بعثات المخاطرة والطفرات وغرف العش. آخر معاينة Android مستقلة: `org.antkingdom.living.previews5`.
+خمس مناطق متصلة بلا بوابات حول الحديقة والبراري والبحيرة: النهر (`river`)، الصحراء (`desert`)، الغابة (`forest`)، المستنقع (`marsh`)، والجرف الصخري (`cliff`). المرحلة 1 تضيف تحكم سرب باللمس. المرحلة 2 ترفع الخامات والمعالم البشرية والعمودية. المرحلة 3 تضيف بعثات المخاطرة والطفرات وغرف العش. المرحلة 4 تضيف الزعماء وحرب الأقاليم والطقس والأحداث الكبرى. آخر معاينة Android مستقلة: `org.antkingdom.living.previews5`.
 
-Five seamless biomes surround the garden, wilds, and lagoon: `river`, `desert`, `forest`, `marsh`, and `cliff`. Phase 1 adds touch squad orders. Phase 2 adds PBR materials, human landmarks, and vertical routes. Phase 3 adds risk-reward expeditions, mutations, and underground colony rooms. Latest preview APK ID: `org.antkingdom.living.previews5`.
+Five seamless biomes surround the garden, wilds, and lagoon: `river`, `desert`, `forest`, `marsh`, and `cliff`. Phase 1 adds touch squad orders. Phase 2 adds PBR materials, human landmarks, and vertical routes. Phase 3 adds risk-reward expeditions, mutations, and underground colony rooms. Phase 4 adds boss encounters, territory wars, weather floods, and human macro events. Latest preview APK ID: `org.antkingdom.living.previews5`.
 
 ## 08B · رسولة الورقة | The folded leaf
 

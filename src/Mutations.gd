@@ -3,6 +3,7 @@ extends RefCounted
 const Expedition = preload('res://src/Expedition.gd')
 const Night = preload('res://src/NightCycle.gd')
 const JumpingSpider = preload('res://src/JumpingSpider.gd')
+const Bosses = preload('res://src/Bosses.gd')
 const MUTATIONS := ['mandibles', 'acid', 'claws']
 const CASTES := ['guard', 'scout', 'medic']
 const MAX_RANK := 3
@@ -185,6 +186,8 @@ static func spray(s: Variant) -> Dictionary:
 		var challenge := clampi(int(_get_val(s, 'challenge', 1)), 0, 2)
 		loot_mult = float(Night.info(secs, challenge).get('loot_mult', 1.0))
 		hit = _hit_ecology(eco, p, face, aim, reach, dmg, loot_mult)
+		if hit == '':
+			hit = _hit_bosses(s, p, face, aim, reach, dmg)
 		if hit != '':
 			d['acid_dot'] = ACID_DOT
 			d['acid_target'] = hit
@@ -243,6 +246,28 @@ static func _hit_ecology(eco: Dictionary, p: Vector2, face: Vector2, aim: Vector
 				eco[hp_key] = maxf(0.0, float(eco.get(hp_key, 0.0)) - dmg)
 	return best
 
+static func _hit_bosses(s: Variant, p: Vector2, face: Vector2, aim: Vector2, reach: float, dmg: float) -> String:
+	var blob_b = _get_val(s, 'bosses', {})
+	if not blob_b is Dictionary:
+		return ''
+	Bosses.ensure(blob_b)
+	var best := ''
+	var best_d := reach + 0.8
+	for which: String in ['mantis', 'frog']:
+		var b: Dictionary = blob_b.get(which, {})
+		if bool(b.get('defeated', false)):
+			continue
+		var q := Bosses.pos_of(b)
+		if not _in_spray(p, face, q, reach):
+			continue
+		var dist := minf(p.distance_to(q), aim.distance_to(q))
+		if dist <= best_d:
+			best_d = dist
+			best = which
+	if best != '':
+		Bosses.apply_acid(s, best, dmg)
+	return best
+
 static func step(s: Variant, dt: float, live: bool) -> void:
 	if s == null or dt <= 0.0 or not is_finite(dt):
 		return
@@ -269,6 +294,8 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 					eco['centipede_hp'] = maxf(0.0, float(eco.centipede_hp) - tick)
 				'rhino':
 					eco['rh_hp'] = maxf(0.0, float(eco.rh_hp) - tick * 0.7)
+				'mantis', 'frog':
+					Bosses.apply_acid(s, String(d.acid_target), tick)
 			_set_val(s, 'ecology', eco)
 		if float(d.acid_dot) <= 0.0:
 			d['acid_target'] = ''

@@ -1,6 +1,6 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
-**Current phase:** Phase 3 on the working branch; next is Phase 4  
+**Current phase:** Phase 4 on the working branch; next is Phase 5  
 **Engine:** Godot 4.4.1 stable / GL Compatibility  
 **Owner approval required for:** store publishing, breaking save schema, or changing engine.
 
@@ -29,13 +29,19 @@
 - غرف عش تحت الأرض: مزرعة فطر، حظيرة منّ، حضانة، وثكنة، مع نبضات عاملات وإنتاج قابل للحفظ.
 - schema 3 محفوظ مع افتراضات `expedition` و`mutations` و`colony_rooms`.
 
-## Current task — Phase 4: Bosses, Territory Wars & Major Events
+## Completed — Phase 4: Bosses, Territory Wars & Major Events
 
-**الهدف:** مواجهات زعماء مقروءة، حرب أقاليم بتكلفة حقيقية، وطقس/أحداث بشرية تغيّر المسارات.
+- السرعوف السحلبي وضفدع البركة بأطوار مقروءة، نافذة ضعف، طور هائج، وإعادة ضبط عند الانسحاب أو الإغماء.
+- حرب أقاليم حية: قطاعات متنازع عليها، دوريات وقوافل وغارات مضادة، واستيلاء بأوامر الهجوم/التجمّع.
+- دورة طقس وفيضان مع طوف نمل حي، وأحداث خرطوم/جزّازة متأخرة الإشارة بلا قتل فوري.
+- schema 3 محفوظ مع افتراضات `bosses` و`territory` و`world_events`.
+
+## Current task — Phase 5: Android 60fps, Compliance & Final APK
+
+**الهدف:** ميزانية إطار بعد قياس حقيقي، امتثال المتجر، وحزمة APK/AAB النهائية.
 
 **خارج النطاق الآن**
-- حزمة المتجر النهائية (Phase 5).
-- اختبار الهاتف الحقيقي يبقى بوابة جهاز منفصلة.
+- اختبار الهاتف الحقيقي يبقى بوابة جهاز منفصلة حتى تتوفر أجهزة القياس.
 
 ## Deferred device / store gates
 
