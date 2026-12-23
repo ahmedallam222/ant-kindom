@@ -131,10 +131,21 @@ static func _player(s: Variant) -> Vector2:
 	var p = _get_val(s, 'p', Vector2.ZERO)
 	return p if p is Vector2 else Vector2.ZERO
 
+static func _sea_busy(s: Variant) -> bool:
+	var atlas = _get_val(s, 'atlas', {})
+	if not atlas is Dictionary:
+		return false
+	var sea = atlas.get('sea', {})
+	if not sea is Dictionary:
+		return false
+	return bool(sea.get('active', false)) or bool(sea.get('swim', false))
+
 static func _outdoors(s: Variant) -> bool:
 	if int(_get_val(s, 'zone', 0)) != 0:
 		return false
 	if bool(_get_val(s, 'inside', false)) or bool(_get_val(s, 'deep', false)):
+		return false
+	if _sea_busy(s):
 		return false
 	return true
 
@@ -300,18 +311,26 @@ static func resupply(s: Variant) -> bool:
 
 static func on_faint(s: Variant) -> int:
 	var d := blob(s)
+	var total := haul_total(d)
+	if total <= 0:
+		return 0
+	var lost_budget := int(ceil(float(total) * LOSS_FRACTION))
+	if total > 1:
+		lost_budget = mini(lost_budget, total - 1)
+	lost_budget = clampi(lost_budget, 0, total)
 	var lost := 0
-	for k: String in LOOT:
-		var n := int(d.haul.get(k, 0))
-		if n <= 0:
-			continue
-		var drop_n := int(ceil(float(n) * LOSS_FRACTION))
-		drop_n = clampi(drop_n, 0, n)
-		# Never wipe the whole haul if the player still held more than one unit of progress.
-		if drop_n >= n and n > 1:
-			drop_n = n - 1
-		d.haul[k] = n - drop_n
-		lost += drop_n
+	while lost < lost_budget:
+		var best_k := ''
+		var best_n := 0
+		for k: String in LOOT:
+			var n := int(d.haul.get(k, 0))
+			if n > best_n:
+				best_n = n
+				best_k = k
+		if best_k == '':
+			break
+		d.haul[best_k] = best_n - 1
+		lost += 1
 	if lost > 0:
 		d['forfeit_count'] = int(d.forfeit_count) + 1
 		d['active'] = haul_total(d) > 0

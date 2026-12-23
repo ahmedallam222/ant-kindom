@@ -71,6 +71,9 @@ func _initialize() -> void:
 	check(lost > 0 and lost < haul_before, 'faint forfeits a portion, never the whole haul')
 	check(E.haul_total(s.expedition) == haul_before - lost, 'remainder stays with the player')
 	check(E.haul_total(s.expedition) > 0, 'progress is never soft-locked to zero from a mixed haul')
+	s.expedition.haul = {'golden_nectar': 1, 'rare_chitin': 1, 'spider_silk': 0, 'royal_jelly': 0}
+	var split_lost := E.on_faint(s)
+	check(split_lost == 1 and E.haul_total(s.expedition) == 1, 'split one-unit kinds still keep one haul unit')
 
 	E.step(s, 1.0, true)
 	check(E.valid(s.expedition), 'Expedition valid after loop')

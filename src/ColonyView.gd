@@ -106,7 +106,11 @@ func sync(s: Variant, preview: float) -> void:
 			_haulers.multimesh.set_instance_transform(i, xf)
 	var exp: Dictionary = s.get('expedition') if s.get('expedition') is Dictionary else {}
 	var posts: Array = exp.get('outposts', []) if exp.get('outposts') is Array else []
-	var outdoors := zone == 0 and not inside and not deep
+	var sea_busy := false
+	var atlas = s.get('atlas')
+	if atlas is Dictionary and atlas.get('sea') is Dictionary:
+		sea_busy = bool(atlas.sea.get('active', false)) or bool(atlas.sea.get('swim', false))
+	var outdoors := zone == 0 and not inside and not deep and not sea_busy
 	for i in _outposts.size():
 		var post := _outposts[i]
 		if outdoors and i < posts.size() and posts[i] is Dictionary:

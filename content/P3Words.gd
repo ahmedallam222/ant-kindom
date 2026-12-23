@@ -3,7 +3,7 @@ extends RefCounted
 const TXT := {
 	'tab_p3': ['الطفرات', 'Mutations'],
 	'ex_bank': ['أودِع الغنيمة', 'Bank haul'],
-	'ex_deploy': ['ابنِ مخفر إمداد', 'Build outpost'],
+	'ex_deploy': ['مخفر', 'Outpost'],
 	'ex_resupply': ['تزوّد من المخفر', 'Resupply'],
 	'ex_banked': ['أودعت غنيمة البعثة في العش.', 'Expedition haul banked at the nest.'],
 	'ex_outpost_up': ['مخفر إمداد ميداني جاهز.', 'Field supply outpost ready.'],

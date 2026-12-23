@@ -1,6 +1,8 @@
 extends RefCounted
 # Tangible mutations and squad castes funded by banked expedition loot.
 const Expedition = preload('res://src/Expedition.gd')
+const Night = preload('res://src/NightCycle.gd')
+const JumpingSpider = preload('res://src/JumpingSpider.gd')
 const MUTATIONS := ['mandibles', 'acid', 'claws']
 const CASTES := ['guard', 'scout', 'medic']
 const MAX_RANK := 3
@@ -156,11 +158,16 @@ static func spray(s: Variant) -> Dictionary:
 		return {'ok': false, 'reason': 'cooldown'}
 	if bool(_get_val(s, 'inside', false)) or bool(_get_val(s, 'deep', false)):
 		return {'ok': false, 'reason': 'indoors'}
-	var p: Vector2 = _get_val(s, 'p', Vector2.ZERO)
-	var face: Vector2 = _get_val(s, 'face', Vector2.UP)
-	if not (p is Vector2):
-		p = Vector2.ZERO
-	if not (face is Vector2) or face.length_squared() < 0.01:
+	var atlas = _get_val(s, 'atlas', {})
+	if atlas is Dictionary:
+		var sea = atlas.get('sea', {})
+		if sea is Dictionary and (bool(sea.get('active', false)) or bool(sea.get('swim', false))):
+			return {'ok': false, 'reason': 'sea'}
+	var raw_p = _get_val(s, 'p', Vector2.ZERO)
+	var raw_face = _get_val(s, 'face', Vector2.UP)
+	var p: Vector2 = raw_p if raw_p is Vector2 else Vector2.ZERO
+	var face: Vector2 = raw_face if raw_face is Vector2 else Vector2.UP
+	if face.length_squared() < 0.01:
 		face = Vector2.UP
 	face = face.normalized()
 	var reach := ACID_RANGE + 0.35 * float(d.acid)
@@ -173,7 +180,11 @@ static func spray(s: Variant) -> Dictionary:
 	var hit := ''
 	var dmg := ACID_DMG + 3.0 * float(d.acid)
 	if eco is Dictionary:
-		hit = _hit_ecology(eco, p, aim, reach, dmg)
+		var loot_mult := 1.0
+		var secs := float(_get_val(s, 'seconds', 0.0))
+		var challenge := clampi(int(_get_val(s, 'challenge', 1)), 0, 2)
+		loot_mult = float(Night.info(secs, challenge).get('loot_mult', 1.0))
+		hit = _hit_ecology(eco, p, face, aim, reach, dmg, loot_mult)
 		if hit != '':
 			d['acid_dot'] = ACID_DOT
 			d['acid_target'] = hit
@@ -184,7 +195,29 @@ static func spray(s: Variant) -> Dictionary:
 		s.say('mu_acid_spray', 'pop')
 	return {'ok': true, 'hit': hit, 'damage': dmg, 'aim': aim}
 
-static func _hit_ecology(eco: Dictionary, p: Vector2, aim: Vector2, reach: float, dmg: float) -> String:
+static func _ensure_hp(eco: Dictionary) -> void:
+	if not eco.has('wasp_hp'):
+		eco['wasp_hp'] = 22.0
+	if not eco.has('centipede_hp'):
+		eco['centipede_hp'] = 28.0
+	if not eco.has('rh_hp'):
+		eco['rh_hp'] = 48.0
+	if not eco.has('js_hp'):
+		eco['js_hp'] = 36.0
+
+static func _in_spray(p: Vector2, face: Vector2, q: Vector2, reach: float) -> bool:
+	var to := q - p
+	var dist := to.length()
+	if dist <= 1.15:
+		return true
+	if dist > reach + 0.8:
+		return false
+	if face.length_squared() < 0.01:
+		return false
+	return face.normalized().dot(to / dist) >= 0.35
+
+static func _hit_ecology(eco: Dictionary, p: Vector2, face: Vector2, aim: Vector2, reach: float, dmg: float, loot_mult: float) -> String:
+	_ensure_hp(eco)
 	var cands: Array = [
 		['spider', Vector2(float(eco.get('js_x', -52.0)), float(eco.get('js_z', -36.0))), 'js_hp', 'js_active'],
 		['wasp', Vector2(float(eco.get('wasp_x', 0.0)), float(eco.get('wasp_z', -18.0))), 'wasp_hp', ''],
@@ -197,18 +230,17 @@ static func _hit_ecology(eco: Dictionary, p: Vector2, aim: Vector2, reach: float
 		if String(c[3]) != '' and not bool(eco.get(String(c[3]), true)):
 			continue
 		var q: Vector2 = c[1]
+		if not _in_spray(p, face, q, reach):
+			continue
 		var dist := minf(p.distance_to(q), aim.distance_to(q))
 		if dist <= best_d:
 			best_d = dist
 			best = String(c[0])
-			var hp_key := String(c[2])
-			if eco.has(hp_key):
-				eco[hp_key] = maxf(0.0, float(eco[hp_key]) - dmg)
-				if hp_key == 'js_hp' and float(eco.js_hp) <= 0.0:
-					eco['js_active'] = false
-					eco['js_loot'] = true
-					eco['js_loot_x'] = q.x
-					eco['js_loot_z'] = q.y
+			if best == 'spider':
+				JumpingSpider.hurt(eco, dmg, loot_mult)
+			else:
+				var hp_key := String(c[2])
+				eco[hp_key] = maxf(0.0, float(eco.get(hp_key, 0.0)) - dmg)
 	return best
 
 static func step(s: Variant, dt: float, live: bool) -> void:
@@ -222,20 +254,21 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		d['acid_dot'] = maxf(0.0, dot - dt)
 		var eco = _get_val(s, 'ecology', {})
 		if eco is Dictionary:
+			_ensure_hp(eco)
 			var tick := (3.0 + float(d.acid)) * dt
+			var loot_mult := 1.0
+			var secs := float(_get_val(s, 'seconds', 0.0))
+			var challenge := clampi(int(_get_val(s, 'challenge', 1)), 0, 2)
+			loot_mult = float(Night.info(secs, challenge).get('loot_mult', 1.0))
 			match String(d.acid_target):
 				'spider':
-					if eco.has('js_hp'):
-						eco['js_hp'] = maxf(0.0, float(eco.js_hp) - tick)
+					JumpingSpider.hurt(eco, tick, loot_mult)
 				'wasp':
-					if eco.has('wasp_hp'):
-						eco['wasp_hp'] = maxf(0.0, float(eco.wasp_hp) - tick)
+					eco['wasp_hp'] = maxf(0.0, float(eco.wasp_hp) - tick)
 				'centipede':
-					if eco.has('centipede_hp'):
-						eco['centipede_hp'] = maxf(0.0, float(eco.centipede_hp) - tick)
+					eco['centipede_hp'] = maxf(0.0, float(eco.centipede_hp) - tick)
 				'rhino':
-					if eco.has('rh_hp'):
-						eco['rh_hp'] = maxf(0.0, float(eco.rh_hp) - tick * 0.7)
+					eco['rh_hp'] = maxf(0.0, float(eco.rh_hp) - tick * 0.7)
 			_set_val(s, 'ecology', eco)
 		if float(d.acid_dot) <= 0.0:
 			d['acid_target'] = ''

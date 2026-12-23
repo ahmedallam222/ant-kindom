@@ -126,10 +126,9 @@ static func climb_move(s: Variant, dt: float, input: Vector2) -> void:
 		return
 	var up := -input.y
 	var climb_k := 1.0
-	if s is Object:
-		var mut = s.get('mutations')
-		if mut is Dictionary:
-			climb_k = 1.0 + 0.24 * float(mut.get('claws', 0))
+	var mut = _get_val(s, 'mutations', {})
+	if mut is Dictionary:
+		climb_k = 1.0 + 0.24 * float(mut.get('claws', 0))
 	d.t = clampf(float(d.t) + up * dt * 0.42 * climb_k, 0.0, 1.0)
 	_set_val(s, 'p', TRUNK)
 	_set_val(s, 'velocity', Vector2.ZERO)

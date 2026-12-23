@@ -41,7 +41,7 @@ func _initialize() -> void:
 	check(float(s.colony_rooms.raid_ready) > 0.0, 'barracks accumulate raid readiness')
 
 	s.p = Vector2(-3, 1)
-	check(s.action() == 'cr_collect' or int(s.colony_rooms.food) + int(s.colony_rooms.honeydew) > 0, 'store can collect room yield')
+	check(s.action() == 'cr_collect', 'store can collect room yield')
 	var stocks0 := s.stocks
 	var got := R.collect_food(s)
 	check(got > 0 and s.stocks == stocks0 + got, 'collecting room yield banks colony food')

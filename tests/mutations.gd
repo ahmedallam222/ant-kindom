@@ -40,8 +40,10 @@ func _initialize() -> void:
 	check(float(s.mutations.acid_cd) > 0.0, 'acid spray starts cooldown')
 	check(String(spray.hit) == 'spider' or float(s.ecology.js_hp) < 36.0, 'acid spray hits a nearby foe')
 	check(not bool(M.spray(s).ok), 'acid spray respects cooldown')
+	check(float(s.mutations.acid_dot) > 0.0, 'acid applies a damage-over-time timer')
+	var hp_after_spray := float(s.ecology.js_hp)
 	M.step(s, 0.5, true)
-	check(float(s.mutations.acid_dot) > 0.0 or float(s.ecology.js_hp) < 36.0, 'acid applies damage over time or debuff')
+	check(float(s.ecology.js_hp) < hp_after_spray, 'acid DoT continues to damage the sprayed foe')
 
 	check(M.unlock(s, 'claws') and int(s.mutations.claws) == 1, 'climber claws unlock')
 	check(M.climb_mult(s) > 1.2, 'claws speed vertical climbing')
@@ -56,8 +58,10 @@ func _initialize() -> void:
 	M.step(s, 1.0, true)
 	check(s.hp > 70.0, 'medic ants gradually heal the player')
 
+	s.mutations.acid_cd = 0.0
+	s.mutations.spray_t = 0.0
 	s.acid_spray()
-	check(float(s.mutations.spray_t) >= 0.0, 'World.acid_spray is wired')
+	check(float(s.mutations.spray_t) > 0.0, 'World.acid_spray is wired')
 
 	check(M.valid(s.mutations), 'Mutations valid after unlocks')
 	var blob := var_to_bytes(s.mutations)

@@ -194,13 +194,12 @@ static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
 	for row in scored:
 		out.append(int(row[1]))
 		var cap := BASE_ASSIST
-		if s is Object:
-			var rooms = s.get('colony_rooms')
-			if rooms is Dictionary:
-				cap += int(rooms.get('brood', 0))
-			var mut = s.get('mutations')
-			if mut is Dictionary:
-				cap += int(mut.get('caste_guard', 0))
+		var rooms = s.get('colony_rooms') if s is Object else (s.get('colony_rooms', {}) if s is Dictionary else {})
+		if rooms is Dictionary:
+			cap += int(rooms.get('brood', 0))
+		var mut = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
+		if mut is Dictionary:
+			cap += int(mut.get('caste_guard', 0))
 		cap = clampi(cap, BASE_ASSIST, ASSIST_MAX)
 		if out.size() >= cap:
 			break
@@ -253,10 +252,9 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		dest = Vector2(float(d.target_x), float(d.target_z))
 		limit = 14.0
 		speed = 3.0
-		if s is Object:
-			var muts = s.get('mutations')
-			if muts is Dictionary:
-				speed *= 1.0 + 0.22 * float(muts.get('caste_scout', 0))
+		var muts = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
+		if muts is Dictionary:
+			speed *= 1.0 + 0.22 * float(muts.get('caste_scout', 0))
 	elif order == 'rally':
 		dest = Vector2(float(d.target_x), float(d.target_z))
 		limit = RALLY_RANGE
@@ -291,13 +289,12 @@ static func _assist_attack(s: Variant, dest: Vector2, dt: float) -> void:
 		return
 	var kind := String(_state(s).get('target_kind', ''))
 	var dmg := float(helpers) * 3.2 * dt
-	if s is Object:
-		var muts = s.get('mutations')
-		if muts is Dictionary:
-			dmg += float(helpers) * 1.1 * float(muts.get('caste_guard', 0)) * dt
-		var rooms = s.get('colony_rooms')
-		if rooms is Dictionary:
-			dmg += 1.4 * float(rooms.get('barracks', 0)) * dt
+	var muts = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
+	if muts is Dictionary:
+		dmg += float(helpers) * 1.1 * float(muts.get('caste_guard', 0)) * dt
+	var rooms = s.get('colony_rooms') if s is Object else (s.get('colony_rooms', {}) if s is Dictionary else {})
+	if rooms is Dictionary:
+		dmg += 1.4 * float(rooms.get('barracks', 0)) * dt
 	if kind == 'spider' and eco.has('js_hp'):
 		eco['js_hp'] = maxf(0.0, float(eco.js_hp) - dmg)
 	elif kind == 'wasp' and eco.has('wasp_hp'):

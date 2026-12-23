@@ -374,7 +374,7 @@ func command(k:String) -> void:
 			persist()
 			show_title()
 	else:
-		var outdoors:=s.zone==0 and not s.inside and not s.deep
+		var outdoors:bool=s.zone==0 and not s.inside and not s.deep and not bool(s.atlas.sea.active) and not bool(s.atlas.sea.swim)
 		match k:
 			'attack':
 				if outdoors:

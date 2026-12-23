@@ -193,7 +193,7 @@ static func step(s: Variant, dt: float, rain: bool) -> void:
 	# Visible haul loop: workers shuttle forage into fungus stores.
 	if int(d.fungus) > 0:
 		d['haul_progress'] = float(d.haul_progress) + dt * labor * (0.55 + 0.2 * float(d.fungus))
-		if float(d.haul_progress) >= 8.0:
+		while float(d.haul_progress) >= 8.0:
 			d['haul_progress'] = float(d.haul_progress) - 8.0
 			d['tended'] = int(d.tended) + 1
 			var stocks := int(_get_val(s, 'stocks', 0))

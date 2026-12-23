@@ -588,13 +588,8 @@ func _draw() -> void:
 		if book_tab=='p3':
 			label('journal',text('tab_p3')+'   /   '+s.ant_name,mid+Vector2(0,-255),424,27,GOLD)
 			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-253),160,true)
-			var haul_n:=0
-			var bank_n:=0
-			if s.expedition is Dictionary:
-				for lk:String in W.ExpMod.LOOT:
-					haul_n+=int(s.expedition.get('haul',{}).get(lk,0))
-					bank_n+=int(s.expedition.get('banked',{}).get(lk,0))
-			label('p3_haul',text('ex_haul')+' '+str(haul_n)+'  ·  '+text('p3_banked')+' '+str(bank_n),mid+Vector2(0,-205),520,18,JADE)
+			var banked:Dictionary=s.expedition.get('banked',{}) if s.expedition is Dictionary else {}
+			label('p3_haul',text('golden_nectar')+' '+str(int(banked.get('golden_nectar',0)))+'  ·  '+text('rare_chitin')+' '+str(int(banked.get('rare_chitin',0)))+'  ·  '+text('spider_silk')+' '+str(int(banked.get('spider_silk',0)))+'  ·  '+text('royal_jelly')+' '+str(int(banked.get('royal_jelly',0))),mid+Vector2(0,-205),720,16,JADE)
 			pill('mu_mandibles',text('mu_mandibles')+' '+str(int(s.mutations.get('mandibles',0))),mid+Vector2(-230,-145),280,int(s.mutations.get('mandibles',0))>0)
 			pill('mu_acid',text('mu_acid')+' '+str(int(s.mutations.get('acid',0))),mid+Vector2(-230,-81),280,int(s.mutations.get('acid',0))>0)
 			pill('mu_claws',text('mu_claws')+' '+str(int(s.mutations.get('claws',0))),mid+Vector2(-230,-17),280,int(s.mutations.get('claws',0))>0)
