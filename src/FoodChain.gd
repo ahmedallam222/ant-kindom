@@ -178,7 +178,10 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 		eco['centipede_z'] = cent.y
 		if live and cent.distance_to(p) <= 2.8:
 			var hp := float(s.get('hp', 100.0) if s is Dictionary else s.get('hp'))
-			hp = maxf(1.0, hp - 2.5 * aggro * dt * (1.0 if challenge == 1 else 1.5))
+			var floor_hp := 1.0
+			if s is Object and s.has_method('hp_floor'):
+				floor_hp = float(s.hp_floor())
+			hp = maxf(floor_hp, hp - 2.5 * aggro * dt * (1.0 if challenge == 1 else 1.5))
 			if s is Dictionary:
 				s['hp'] = hp
 			else:

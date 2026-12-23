@@ -32,6 +32,9 @@ const HerdMod=preload('res://src/AphidHerd.gd')
 const ChainMod=preload('res://src/FoodChain.gd')
 const LandmarkMod=preload('res://src/Landmarks.gd')
 const VertMod=preload('res://src/Vertical.gd')
+const ExpMod=preload('res://src/Expedition.gd')
+const MutMod=preload('res://src/Mutations.gd')
+const RoomMod=preload('res://src/ColonyRooms.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
@@ -50,6 +53,9 @@ var quests:Dictionary=QuestMod.make()
 var squad:Dictionary=SquadMod.make()
 var landmarks:Dictionary=LandmarkMod.make()
 var vertical:Dictionary=VertMod.make()
+var expedition:Dictionary=ExpMod.make()
+var mutations:Dictionary=MutMod.make()
+var colony_rooms:Dictionary=RoomMod.make()
 var muted:=false
 var lefty:=false
 const Brains=preload('res://src/Brains.gd')
@@ -82,7 +88,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -211,6 +217,10 @@ func action() -> String:
 		if at(EXIT,1.9): return 'exit'
 		if at(STORE,2) and cargo!='' and cargo not in ['seed','pearl']: return 'deliver'
 		if A.Council.action(self)=='cv_supply': return 'cv_supply'
+		var room_key:=RoomMod.action(self)
+		if room_key!='': return room_key
+		var nest_bank:=ExpMod.action(self)
+		if nest_bank!='': return nest_bank
 	else:
 		if at(CRYSTAL,2.3) and known.has('cave'): return 'down_west'
 		if at(D.LAKE,1.95): return 'down_east'
@@ -262,6 +272,9 @@ func action() -> String:
 	if cargo!='': return 'drop'
 	var idx := item_index()
 	if idx>=0: return 'pick_'+str(items[idx].kind)
+	if not inside:
+		var exp_key:=ExpMod.action(self)
+		if exp_key!='': return exp_key
 	return 'look'
 
 func drop() -> void:
@@ -359,6 +372,12 @@ func interact() -> void:
 	if a in ['ah_tend','ah_harvest','rh_feed','fc_lure','fc_spoils','js_loot']:
 		_phase1_act(a)
 		return
+	if a.begins_with('ex_'):
+		ExpMod.act(self,a)
+		return
+	if a.begins_with('cr_'):
+		RoomMod.act(self,a)
+		return
 	if a=='st_discard':
 		A.Street.act(self,a)
 		return
@@ -381,6 +400,7 @@ func interact() -> void:
 			p=EXIT+Vector2(0,1)
 			face=Vector2.DOWN
 			say('nest')
+			ExpMod.bank(self)
 		'deliver':
 			stocks+=1
 			if cargo=='fungus':
@@ -393,9 +413,12 @@ func interact() -> void:
 				trail=true
 				fact('route')
 			else: say('stored')
+			ExpMod.grant_forage(self,cargo)
 			cargo=''
+			ExpMod.bank(self)
 		'pick_seed','pick_crumb','pick_sugar','pick_pearl','pick_fungus':
 			cargo=items.pop_at(item_index()).kind
+			ExpMod.grant_forage(self,cargo)
 			say('loaded')
 		'drop': drop()
 		'lure':
@@ -455,11 +478,13 @@ func _phase1_act(a:String) -> void:
 		'fc_spoils':
 			var n:=ChainMod.collect_spoils(self,ecology)
 			if n>0:
+				ExpMod.grant_forage(self,'crumb')
 				SquadMod.juice(self,'pickup',0.12)
 		'js_loot':
 			var kind:=SpiderMod.collect_loot(self,ecology)
 			if kind!='' and cargo=='':
 				cargo='pearl' if kind=='pearl' else 'silk'
+				ExpMod.grant_forage(self,'silk' if kind!='pearl' else 'pearl')
 				say('js_loot','pop')
 				SquadMod.juice(self,'pickup',0.12)
 
@@ -485,6 +510,16 @@ func squad_rally() -> void:
 	Fight.rally(self)
 	SquadMod.order_rally(self)
 	dirty=true
+
+func acid_spray() -> void:
+	MutMod.spray(self)
+	dirty=true
+
+func note_faint() -> void:
+	ExpMod.on_faint(self)
+
+func hp_floor() -> float:
+	return 0.0 if ExpMod.haul_total(expedition)>0 else 1.0
 
 func chomp() -> void:
 	if atlas.sea.active or atlas.sea.swim: return
@@ -526,7 +561,7 @@ func _phase1_chomp() -> bool:
 	var js:=Vector2(float(ecology.get('js_x',-52.0)),float(ecology.get('js_z',-36.0)))
 	if bool(ecology.get('js_active',false)) and at(js,1.8):
 		var strike:Dictionary=Fight.tactical_strike(self,roll>0.0) if String(ecology.get('js_state',''))=='recover' or roll>0.0 else Fight.fast_strike(self)
-		var dmg:=float(strike.get('damage',8.0))
+		var dmg:=float(strike.get('damage',8.0))*MutMod.bite_mult(self)
 		if String(ecology.get('js_state',''))=='recover':
 			dmg*=1.6
 		SpiderMod.hurt(ecology,dmg,loot_mult)
@@ -536,14 +571,19 @@ func _phase1_chomp() -> bool:
 		return true
 	var rh:=Vector2(float(ecology.get('rh_x',18.0)),float(ecology.get('rh_z',52.0)))
 	if at(rh,2.1):
-		RhinoMod.provoke(self,ecology)
-		say('rh_telegraph','web')
+		if MutMod.armor_break(self)>0.0:
+			var brk:=9.0*MutMod.bite_mult(self)*(1.0+MutMod.armor_break(self))
+			ecology['rh_hp']=maxf(0.0,float(ecology.get('rh_hp',48.0))-brk)
+			say('mu_mandibles','pop')
+		else:
+			RhinoMod.provoke(self,ecology)
+			say('rh_telegraph','web')
 		SquadMod.juice(self,'hit',0.1)
 		return true
 	var wasp:=Vector2(float(ecology.get('wasp_x',0.0)),float(ecology.get('wasp_z',-18.0)))
 	if at(wasp,2.0):
 		Fight.fast_strike(self)
-		ecology['wasp_hp']=maxf(0.0,float(ecology.get('wasp_hp',22.0))-9.0)
+		ecology['wasp_hp']=maxf(0.0,float(ecology.get('wasp_hp',22.0))-9.0*MutMod.bite_mult(self))
 		SquadMod.juice(self,'hit',0.12)
 		return true
 	return false
@@ -554,7 +594,7 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 		return
 	if input.length_squared()>0.01: face=input.normalized()
 	if sprint and not held and energy>=18 and input.length()>0.1:
-		roll=0.19
+		roll=0.19+MutMod.dodge_bonus(self)
 		energy-=18
 	held=sprint
 	roll=maxf(0,roll-dt)
@@ -562,7 +602,7 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	if run:
 		energy=maxf(0,energy-12*dt)
 		stamina_delay=0.8
-	elif stamina_delay<=0: energy=minf(100,energy+8*dt)
+	elif stamina_delay<=0: energy=minf(100,energy+(8.0+MutMod.stamina_bonus(self))*dt*RoomMod.recovery_mult(self))
 	stamina_delay-=dt
 	var speed:float=10.0 if roll>0 else (RUN if run else WALK)
 	if cargo!='': speed*=0.78
@@ -661,6 +701,16 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	LandmarkMod.step(self,dt,live)
 	VertMod.step(self,dt,live)
 	LifeMod.step(life,dt,rain())
+	ExpMod.step(self,dt,live)
+	MutMod.step(self,dt,live)
+	RoomMod.step(self,dt,rain())
+	if live and hp<=0.0:
+		note_faint()
+		drop()
+		p=HOME
+		hp=100.0
+		say('ex_down','bell')
+		dirty=true
 	if A.Climb.on(self): LifeMod.gain_skill(life,'climb',dt*0.5)
 	if atlas.sea.active or atlas.sea.swim: LifeMod.gain_skill(life,'swim',dt*0.5)
 	if zone!=0 and hp<=0.0: faint_room()
@@ -721,6 +771,7 @@ func wildlife(dt:float) -> void:
 		injury=1.7
 		say('danger','web')
 		if hp<=0:
+			note_faint()
 			drop()
 			p=HOME
 			hp=100
@@ -785,6 +836,9 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	LandmarkMod.step(self,dt,false)
 	VertMod.step(self,dt,false)
 	LifeMod.step(life,dt,rain())
+	ExpMod.step(self,dt,false)
+	MutMod.step(self,dt,false)
+	RoomMod.step(self,dt,rain())
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
 func atlas_idle(dt:float) -> void:
@@ -813,6 +867,7 @@ func settle_room() -> void:
 	p=A.travel(self,p)
 
 func faint_room() -> void:
+	note_faint()
 	drop()
 	yard.rides=false
 	yard.grip=false
@@ -879,6 +934,12 @@ func repair() -> void:
 	LandmarkMod.ensure(landmarks)
 	if not vertical is Dictionary: vertical=VertMod.make()
 	VertMod.ensure(vertical)
+	if not expedition is Dictionary: expedition=ExpMod.make()
+	ExpMod.ensure(expedition)
+	if not mutations is Dictionary: mutations=MutMod.make()
+	MutMod.ensure(mutations)
+	if not colony_rooms is Dictionary: colony_rooms=RoomMod.make()
+	RoomMod.ensure(colony_rooms)
 	if ecology is Dictionary: EcoLifeMod.ensure(ecology)
 	if zone!=0:
 		deep=false

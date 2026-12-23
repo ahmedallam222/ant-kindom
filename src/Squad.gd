@@ -2,7 +2,8 @@ extends RefCounted
 # Intuitive mobile squad orders: Attack / Carry / Rally, plus automatic follow and assist.
 # Workers stay data dictionaries; this module never draws pheromone lines for the player.
 const ORDERS := ['follow', 'attack', 'carry', 'rally']
-const ASSIST_MAX := 4
+const ASSIST_MAX := 8
+const BASE_ASSIST := 4
 const FOLLOW_RANGE := 11.0
 const ATTACK_RANGE := 2.4
 const CARRY_RANGE := 2.2
@@ -192,7 +193,15 @@ static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
 	var out: Array = []
 	for row in scored:
 		out.append(int(row[1]))
-		if out.size() >= ASSIST_MAX:
+		var cap := BASE_ASSIST
+		var rooms = s.get('colony_rooms') if s is Object else (s.get('colony_rooms', {}) if s is Dictionary else {})
+		if rooms is Dictionary:
+			cap += int(rooms.get('brood', 0))
+		var mut = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
+		if mut is Dictionary:
+			cap += int(mut.get('caste_guard', 0))
+		cap = clampi(cap, BASE_ASSIST, ASSIST_MAX)
+		if out.size() >= cap:
 			break
 	return out
 static func _move_worker(w: Dictionary, dest: Vector2, dt: float, speed: float) -> void:
@@ -243,6 +252,9 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		dest = Vector2(float(d.target_x), float(d.target_z))
 		limit = 14.0
 		speed = 3.0
+		var muts = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
+		if muts is Dictionary:
+			speed *= 1.0 + 0.22 * float(muts.get('caste_scout', 0))
 	elif order == 'rally':
 		dest = Vector2(float(d.target_x), float(d.target_z))
 		limit = RALLY_RANGE
@@ -277,6 +289,12 @@ static func _assist_attack(s: Variant, dest: Vector2, dt: float) -> void:
 		return
 	var kind := String(_state(s).get('target_kind', ''))
 	var dmg := float(helpers) * 3.2 * dt
+	var muts = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
+	if muts is Dictionary:
+		dmg += float(helpers) * 1.1 * float(muts.get('caste_guard', 0)) * dt
+	var rooms = s.get('colony_rooms') if s is Object else (s.get('colony_rooms', {}) if s is Dictionary else {})
+	if rooms is Dictionary:
+		dmg += 1.4 * float(rooms.get('barracks', 0)) * dt
 	if kind == 'spider' and eco.has('js_hp'):
 		eco['js_hp'] = maxf(0.0, float(eco.js_hp) - dmg)
 	elif kind == 'wasp' and eco.has('wasp_hp'):

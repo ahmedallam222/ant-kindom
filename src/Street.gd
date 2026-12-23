@@ -101,6 +101,7 @@ static func hurt(s:Variant,amount:float) -> void:
 	s.dirty=true
 	s.say('st_hit','web')
 	if s.hp<=0.0:
+		if s.has_method('note_faint'): s.note_faint()
 		if s.cargo in ['leaf','brood']: s.cargo=''
 		else: s.drop()
 		s.p=SAFE

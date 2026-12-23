@@ -185,6 +185,7 @@ static func _tick(s:Variant,h:Dictionary,dt:float,live:bool) -> void:
 		if s.hp<=0.0: faint(s)
 
 static func faint(s:Variant) -> void:
+	if s.has_method('note_faint'): s.note_faint()
 	s.drop()
 	s.p=SAFE
 	s.hp=100.0
