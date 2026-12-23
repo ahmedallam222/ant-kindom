@@ -38,6 +38,10 @@ func _initialize() -> void:
 	check(int(s.colony_rooms.food) > food0, 'fungus farm converts forage into food on tick')
 	check(int(s.colony_rooms.honeydew) > dew0, 'aphid ranch produces honeydew on tick')
 	check(int(s.colony_rooms.tended) > 0, 'worker haul ticks advance')
+	s.stocks = 0
+	s.colony_rooms.haul_progress = 20.0
+	R.step(s, 0.1, false)
+	check(float(s.colony_rooms.haul_progress) >= 8.0, 'empty stocks keep queued haul progress')
 	check(float(s.colony_rooms.raid_ready) > 0.0, 'barracks accumulate raid readiness')
 
 	s.p = Vector2(-3, 1)
