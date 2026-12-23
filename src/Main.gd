@@ -52,6 +52,9 @@ var player:=AudioStreamPlayer.new()
 var valid:=false
 var hud_timer:=0.0
 var last_focus:=Vector3.ZERO
+var _dyn_slow:=0
+var _dyn_fast:=0
+var _dyn_cool:=0.0
 
 func _ready() -> void:
 	get_tree().auto_accept_quit=false
@@ -90,6 +93,17 @@ func _ready() -> void:
 	warmup.collect(landmark_view)
 	warmup.collect(vertical_view)
 	warmup.collect(atmosphere_view)
+	warmup.collect(living_view)
+	warmup.collect(colony_view)
+	warmup.collect(ecology_view)
+	warmup.collect(pheromone_view)
+	warmup.collect(director_view)
+	warmup.collect(eco_view)
+	warmup.collect(council_view)
+	warmup.collect(hunt_view)
+	warmup.collect(fruit_view)
+	warmup.collect(wild_view)
+	warmup.collect(land)
 	land.field.add_child(fruit_view)
 	fruit_view.build(land)
 	land.field.add_child(hunt_view)
@@ -124,6 +138,7 @@ func _ready() -> void:
 	player.volume_db=-12
 	for k:String in ['pop','web','bell','chime','water','croak','echo_sfx']: sounds[k]=sound(k)
 	show_title()
+	quality()
 	valid=true
 
 func sound(k:String) -> AudioStreamWAV:
@@ -219,18 +234,22 @@ static func device_tier() -> int:
 	return 1
 
 func quality() -> void:
+	if s==null: return
 	if s.fx<0: s.fx=0 if s.low_fx else device_tier()
 	elif s.low_fx: s.fx=0
 	elif s.fx==0: s.fx=1
 	var cinema:=s.fx==2
+	var pset:Dictionary=Look.preset(s.fx)
 	Look.apply_quality(s.fx if s.fx>=0 else (0 if s.low_fx else 1))
-	land.sun.shadow_enabled=not s.low_fx
-	land.sun.directional_shadow_max_distance=36.0 if cinema else 27.0
+	land.sun.shadow_enabled=bool(pset.shadows)
+	land.sun.directional_shadow_max_distance=float(pset.shadow_distance)
 	land.sun.shadow_blur=1.6 if cinema else 2.2
 	RenderingServer.directional_shadow_atlas_set_size(2048 if cinema else 1024,true)
-	get_viewport().msaa_3d=Viewport.MSAA_DISABLED if s.low_fx else (Viewport.MSAA_4X if cinema else Viewport.MSAA_2X)
-	get_viewport().scaling_3d_scale=0.73 if s.low_fx else 1.0
-	Engine.max_fps=30 if s.low_fx else 60
+	get_viewport().msaa_3d=Viewport.MSAA_DISABLED if s.fx<=0 else (Viewport.MSAA_4X if cinema else Viewport.MSAA_2X)
+	get_viewport().scaling_3d_scale=float(pset.scaling_3d)
+	var cap:=int(s.fps_cap)
+	if cap!=30 and cap!=60: cap=60
+	Engine.max_fps=cap
 	land.cinematic(cinema)
 
 func persist(live:bool=true) -> void:
@@ -257,17 +276,21 @@ func cancel_pending()->void:
 		if s.notice in ['cv_warning','ev_cost']: s.ttl=0.0
 
 func _notification(what:int) -> void:
-	if not valid: return
+	if not valid or s==null: return
 	if what==NOTIFICATION_OS_MEMORY_WARNING:
 		frontier.discard_hidden()
 		chunk_streamer.discard_hidden()
-		if not s.atlas.sea.active: ocean.discard_hidden()
+		if s.atlas is Dictionary and s.atlas.get('sea') is Dictionary and not bool(s.atlas.sea.get('active',false)): ocean.discard_hidden()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		ambience.halt()
 		if not suspended: persist()
 		get_tree().quit()
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
 		if ui.mode=='title': get_tree().quit()
+		elif ui.mode=='book' and ui.book_tab!='journal':
+			ui.book_tab='journal'
+			ui.queue_redraw()
+		elif ui.mode=='book': command('back')
 		else: command('book')
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
 		if not suspended:
@@ -280,7 +303,7 @@ func _notification(what:int) -> void:
 			suspended=true
 	if what==NOTIFICATION_APPLICATION_FOCUS_IN or what==NOTIFICATION_APPLICATION_RESUMED:
 		if suspended:
-			if save!=null:
+			if save!=null and s!=null:
 				s.resume_at(int(Time.get_unix_time_from_system()))
 				persist(false)
 				ui.mode='book'
@@ -325,6 +348,13 @@ func command(k:String) -> void:
 			s.fx=(s.fx+2)%3
 			s.low_fx=s.fx==0
 			quality()
+		if k=='fps':
+			s.fps_cap=30 if int(s.fps_cap)!=30 else 60
+			quality()
+			s.dirty=true
+		if k=='dynq':
+			s.dyn_quality=not bool(s.dyn_quality)
+			s.dirty=true
 		if k=='challenge':
 			var cur:=int(s.get('challenge')) if s.get('challenge')!=null else 1
 			s.set('challenge',(cur+1)%3)
@@ -336,8 +366,9 @@ func command(k:String) -> void:
 		if k.begins_with('mu_'):
 			var kind:=k.substr(3)
 			if kind=='guard' or kind=='scout' or kind=='medic' or kind in W.MutMod.MUTATIONS:
-				W.MutMod.unlock(s,kind)
-				s.dirty=true
+				if s.mutations is Dictionary:
+					W.MutMod.unlock(s,kind)
+					s.dirty=true
 		if k.begins_with('ru_'):
 			if k=='ru_collect':
 				W.RoomMod.collect_food(s)
@@ -448,9 +479,12 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 		a.setup(kind)
 		actors[id]=a
 	var c:Critter=actors[id]
-	c.visible=((s.zone==0 and not s.deep) or id=='hero') and indoor==s.inside and q.distance_squared_to(s.p)<625
+	var fx_now:=s.fx if s.fx>=0 else (0 if s.low_fx else 1)
+	var pset:Dictionary=Look.preset(fx_now)
+	var cull:=float(pset.actor_cull)
+	c.visible=((s.zone==0 and not s.deep) or id=='hero') and indoor==s.inside and q.distance_squared_to(s.p)<cull*cull
 	if not c.visible: return
-	if s.low_fx and id!='hero' and q.distance_to(s.p)>9 and Engine.get_process_frames()%3!=0: return
+	if (s.low_fx or fx_now<=0) and id!='hero' and q.distance_squared_to(s.p)>float(pset.foliage_distance)*float(pset.foliage_distance) and Engine.get_process_frames()%3!=0: return
 	var pos:=Vector3(q.x,0,q.y) if indoor or s.deep or s.zone!=0 else land.xyz(q)
 	if id=='hero' and s.zone==5 and s.yard.rides:
 		pos.y=W.A.Yard.can_height(s.yard)+0.12
@@ -501,7 +535,8 @@ func update_scene(dt:float) -> void:
 	var t:=s.seconds
 	actor('hero','player',s.p,s.inside,s.face,s.velocity.length(),s.cargo in ['crumb','sugar'],maxf(0,s.bite*2.1))
 	var hero:Critter=actors.hero
-	hero.apply_look(int(s.mutations.get('mandibles',0)),int(s.mutations.get('claws',0)),int(s.mutations.get('acid',0)))
+	var muts:Dictionary=s.mutations if s.mutations is Dictionary else {}
+	hero.apply_look(int(muts.get('mandibles',0)),int(muts.get('claws',0)),int(muts.get('acid',0)))
 	if not hero.has_node('Seed'):
 		var seed_mesh:=land.orb(hero,Vector3(0,0.32,-0.66),Vector3(0.36,0.31,0.54),'f8b346',0.13)
 		seed_mesh.name='Seed'
@@ -660,7 +695,7 @@ func ground_y(q:Vector2) -> float:
 	return h
 
 func _physics_process(dt:float) -> void:
-	if suspended or ui.mode!='play': return
+	if s==null or suspended or ui.mode!='play': return
 	if not s.away.is_empty(): s.begin_play(int(Time.get_unix_time_from_system()))
 	var move:=Vector2(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
 	if ui.stick.length()>0.03: move=ui.stick
@@ -696,9 +731,34 @@ func _physics_process(dt:float) -> void:
 	elapsed+=dt
 	if (elapsed>12 or (s.dirty and elapsed>=SAVE_GAP)) and save_retry<=0.0: persist()
 
+func _govern_quality(dt:float) -> void:
+	if s==null or not bool(s.dyn_quality) or ui.mode!='play': return
+	_dyn_cool=maxf(0.0,_dyn_cool-dt)
+	if dt>0.020:
+		_dyn_slow+=1
+		_dyn_fast=0
+	elif dt<0.0145:
+		_dyn_fast+=1
+		_dyn_slow=0
+	if _dyn_cool>0.0: return
+	if _dyn_slow>=36 and s.fx>0:
+		s.fx-=1
+		s.low_fx=s.fx==0
+		quality()
+		_dyn_cool=3.5
+		_dyn_slow=0
+	elif _dyn_fast>=150 and s.fx<2:
+		s.fx+=1
+		s.low_fx=false
+		quality()
+		_dyn_cool=5.0
+		_dyn_fast=0
+
 func _process(dt:float) -> void:
+	if s==null: return
 	ambience.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)
 	if suspended or ui.mode=='book': return
+	_govern_quality(dt)
 	preview+=dt
 	update_scene(dt)
 	warmup.step(cam)

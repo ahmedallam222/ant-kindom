@@ -29,6 +29,16 @@ static func preset(fx: int) -> Dictionary:
 		'multimesh_budget': 24 if q == 0 else (64 if q == 1 else 96),
 		'dew_count': 0 if q == 0 else (18 if q == 1 else 36),
 		'shaft_count': 0 if q < 2 else 6,
+		'rain_cap': 12 if q == 0 else (28 if q == 1 else 48),
+		'firefly_count': 6 if q == 0 else (12 if q == 1 else 18),
+		'hauler_count': 3 if q == 0 else (6 if q == 1 else 8),
+		'shadow_distance': 16.0 if q == 0 else (27.0 if q == 1 else 36.0),
+		'foliage_distance': 9.0 if q == 0 else (18.0 if q == 1 else 25.0),
+		'actor_cull': 14.0 if q == 0 else (20.0 if q == 1 else 25.0),
+		'particle_cap': 8 if q == 0 else (18 if q == 1 else 36),
+		'streamer_cap': 1 if q == 0 else 3,
+		'shadows': q >= 1,
+		'scaling_3d': 0.73 if q == 0 else 1.0,
 	}
 
 static func apply_quality(fx: int) -> void:

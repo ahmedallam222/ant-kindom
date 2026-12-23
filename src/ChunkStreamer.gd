@@ -89,7 +89,10 @@ func _drop(id: String) -> void:
 func sync(s: Variant, t: float) -> void:
 	if s == null: return
 	var t0 := Time.get_ticks_usec()
-	_max_cap = 1 if bool(s.low_fx) else 3
+	var fx := int(s.fx) if s.get('fx') != null else (0 if bool(s.low_fx) else 1)
+	if fx < 0:
+		fx = 0 if bool(s.low_fx) else 1
+	_max_cap = 1 if fx <= 0 or bool(s.low_fx) else 3
 	var outdoors := not bool(s.inside) and not bool(s.deep) and int(s.zone) == 0
 	if not outdoors:
 		for id: String in _views:

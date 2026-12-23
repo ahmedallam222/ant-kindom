@@ -78,7 +78,8 @@ static func _player(s: Variant) -> Vector2:
 	return p if p is Vector2 else Vector2.ZERO
 
 static func flooding(s: Variant) -> bool:
-	return String(blob(s).weather) == 'rainstorm_flood' and float(blob(s).flood) >= 0.35
+	var d := blob(s)
+	return String(d.weather) == 'rainstorm_flood' and float(d.flood) >= 0.35
 
 static func raft_on(s: Variant) -> bool:
 	return bool(blob(s).raft)
@@ -86,7 +87,8 @@ static func raft_on(s: Variant) -> bool:
 static func in_basin(q: Vector2, flood: float) -> bool:
 	if flood < 0.2:
 		return false
-	if q.distance_to(POOL) <= 2.6 + flood * 2.4:
+	var reach := 2.6 + flood * 2.4
+	if q.distance_squared_to(POOL) <= reach * reach:
 		return true
 	if River.in_water(q, true) and flood >= 0.35:
 		return true
@@ -129,7 +131,7 @@ static func _link_raft(s: Variant, d: Dictionary) -> void:
 	if workers is Array:
 		var i := 0
 		for w in workers:
-			if not w is Dictionary:
+			if not w is Dictionary or not w.get('at') is Vector2:
 				continue
 			var ang := float(i) * 0.9
 			w['at'] = p + Vector2(cos(ang), sin(ang)) * 0.55
@@ -158,7 +160,7 @@ static func _human_cues(s: Variant, d: Dictionary, live: bool, dt: float) -> voi
 		return
 	var origin := Vector2(float(dir.get('x', 0.0)), float(dir.get('z', 0.0)))
 	var p := _player(s)
-	var away := origin.direction_to(p) if p.distance_to(origin) > 0.05 else Vector2.RIGHT
+	var away := origin.direction_to(p) if p.distance_squared_to(origin) > 0.0025 else Vector2.RIGHT
 	if ev == 'hose_spray' or ev == 'spray_cloud':
 		d['hose_x'] = away.x
 		d['hose_z'] = away.y
@@ -171,7 +173,8 @@ static func _human_cues(s: Variant, d: Dictionary, live: bool, dt: float) -> voi
 	if not live or phase != 'active':
 		return
 	var radius := float(dir.get('radius', 4.0))
-	if p.distance_to(origin) <= radius + 0.4:
+	var reach := radius + 0.4
+	if p.distance_squared_to(origin) <= reach * reach:
 		# Push nearby creatures and knock a cache loose. Player damage stays with WorldDirector,
 		# and a standing ant is never relocated so older garden walks keep their positions.
 		var eco = _get_val(s, 'ecology', {})
@@ -193,7 +196,7 @@ static func collect_cache(s: Variant) -> bool:
 	if not bool(d.cache):
 		return false
 	var p := _player(s)
-	if p.distance_to(Vector2(float(d.cache_x), float(d.cache_z))) > 1.8:
+	if p.distance_squared_to(Vector2(float(d.cache_x), float(d.cache_z))) > 1.8 * 1.8:
 		return false
 	d['cache'] = false
 	_set_val(s, 'world_events', d)
@@ -202,7 +205,7 @@ static func collect_cache(s: Variant) -> bool:
 
 static func action(s: Variant) -> String:
 	var d := blob(s)
-	if bool(d.cache) and _player(s).distance_to(Vector2(float(d.cache_x), float(d.cache_z))) <= 1.8:
+	if bool(d.cache) and _player(s).distance_squared_to(Vector2(float(d.cache_x), float(d.cache_z))) <= 1.8 * 1.8:
 		return 'wx_cache'
 	return ''
 

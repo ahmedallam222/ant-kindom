@@ -1,5 +1,7 @@
 extends Node3D
 # View-only meshes for jumping spider, rhino beetle, aphid herds, red patrol, spoils, fireflies, and hit juice.
+const Night = preload('res://src/NightCycle.gd')
+const Look = preload('res://src/MacroLook.gd')
 var built := false
 var _land: Variant = null
 var _spider: Node3D
@@ -207,18 +209,25 @@ func sync(s: Variant, t: float) -> void:
 			h.visible = false
 		return
 	var e: Dictionary = e_var
+	var origin: Vector2 = s.p if s.get('p') is Vector2 else Vector2.ZERO
+	var fx := int(s.fx) if s.get('fx') != null else 1
+	if fx < 0:
+		fx = 0 if bool(s.get('low_fx')) else 1
+	var pset := Look.preset(fx)
+	var cull2 := float(pset.actor_cull) * float(pset.actor_cull)
 	var js_on := bool(e.get('js_active', false))
-	_spider.visible = js_on
-	if js_on:
-		var jx := float(e.get('js_x', 0.0))
-		var jz := float(e.get('js_z', 0.0))
+	var jx := float(e.get('js_x', 0.0))
+	var jz := float(e.get('js_z', 0.0))
+	_spider.visible = js_on and origin.distance_squared_to(Vector2(jx, jz)) <= cull2
+	if _spider.visible:
 		var crouch := String(e.get('js_state', '')) == 'crouch_telegraph'
 		_spider.position = Vector3(jx, _ground_y(Vector2(jx, jz), 0.12) + (0.02 if crouch else 0.1 + 0.04 * sin(t * 8.0)), jz)
 		_spider.scale = Vector3(1.15, 0.62, 1.15) if crouch else Vector3.ONE
 	var rx := float(e.get('rh_x', 18.0))
 	var rz := float(e.get('rh_z', 52.0))
-	_rhino.visible = true
-	_rhino.position = Vector3(rx, _ground_y(Vector2(rx, rz), 0.18), rz)
+	_rhino.visible = origin.distance_squared_to(Vector2(rx, rz)) <= cull2
+	if _rhino.visible:
+		_rhino.position = Vector3(rx, _ground_y(Vector2(rx, rz), 0.18), rz)
 	var charging := String(e.get('rh_state', '')) in ['telegraph', 'charge']
 	_rhino.rotation_degrees.x = 12.0 if charging else 0.0
 	var herds = e.get('herds', [])
@@ -228,18 +237,22 @@ func sync(s: Variant, t: float) -> void:
 			var h: Dictionary = herds[i]
 			var hx := float(h.get('x', 0.0))
 			var hz := float(h.get('z', 0.0))
+			_herds[i].visible = origin.distance_squared_to(Vector2(hx, hz)) <= cull2
+			if not _herds[i].visible:
+				continue
 			_herds[i].position = Vector3(hx, _ground_y(Vector2(hx, hz), 0.0), hz)
 			var shown := clampi(int(h.get('count', 0)), 0, 5)
 			for c in range(2, _herds[i].get_child_count()):
 				_herds[i].get_child(c).visible = (c - 2) < shown
-	_reds.visible = true
 	var redx := float(e.get('red_x', 24.0))
 	var redz := float(e.get('red_z', -12.0))
-	var ry := _ground_y(Vector2(redx, redz), 0.12)
-	for i in _reds.multimesh.instance_count:
-		var ox := float(i % 4 - 2) * 0.42
-		var oz := float(i / 4 - 1) * 0.42
-		_reds.multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(redx + ox, ry, redz + oz)))
+	_reds.visible = origin.distance_squared_to(Vector2(redx, redz)) <= cull2
+	if _reds.visible:
+		var ry := _ground_y(Vector2(redx, redz), 0.12)
+		for i in _reds.multimesh.instance_count:
+			var ox := float(i % 4 - 2) * 0.42
+			var oz := float(i / 4 - 1) * 0.42
+			_reds.multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(redx + ox, ry, redz + oz)))
 	_spoils.visible = bool(e.get('spoils', false))
 	if _spoils.visible:
 		var sx := float(e.get('spoils_x', 0.0))
@@ -250,15 +263,17 @@ func sync(s: Variant, t: float) -> void:
 		var lx := float(e.get('js_loot_x', 0.0))
 		var lz := float(e.get('js_loot_z', 0.0))
 		_loot.position = Vector3(lx, _ground_y(Vector2(lx, lz), 0.18), lz)
-	var Night = load('res://src/NightCycle.gd')
 	var ni: Dictionary = Night.info(float(s.seconds), int(s.challenge))
-	_flies.visible = bool(ni.get('firefly', false))
+	var fly_n := int(pset.firefly_count)
+	_flies.visible = bool(ni.get('firefly', false)) and fly_n > 0
+	if _flies.multimesh != null:
+		_flies.multimesh.visible_instance_count = fly_n if _flies.visible else 0
 	if _flies.visible:
-		for i in _flies.multimesh.instance_count:
-			var fx := 120.0 + sin(t * 0.7 + float(i)) * 18.0
+		for i in fly_n:
+			var ffx := 120.0 + sin(t * 0.7 + float(i)) * 18.0
 			var fz := 48.0 + cos(t * 0.55 + float(i) * 0.6) * 16.0
-			var fy := _ground_y(Vector2(fx, fz), 0.8) + 0.6 + 0.25 * sin(t * 2.0 + float(i))
-			_flies.multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(fx, fy, fz)))
+			var fy := _ground_y(Vector2(ffx, fz), 0.8) + 0.6 + 0.25 * sin(t * 2.0 + float(i))
+			_flies.multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(ffx, fy, fz)))
 	var squad = s.get('squad')
 	if squad is Dictionary and String(squad.get('juice', '')) != '' and float(squad.get('hitstop', 0.0)) > 0.0:
 		_juice.visible = true

@@ -36,6 +36,8 @@ func read_one(path:String) -> Dictionary:
 		data['from_schema']=data.schema
 		data.schema=3
 	if not data.data.has('fx'): data.data['fx']=-1
+	if not data.data.has('fps_cap'): data.data['fps_cap']=60
+	if not data.data.has('dyn_quality'): data.data['dyn_quality']=false
 	if not data.data.has('challenge'): data.data['challenge']=1
 	if not data.data.has('combat'): data.data['combat']=Model.Fight.make()
 	if not data.data.has('director'): data.data['director']=Model.Director.make()

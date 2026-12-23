@@ -1,4 +1,14 @@
-# دليل التغطية | Phase 4 ثم أرشيف
+# دليل التغطية | Phase 5 ثم أرشيف
+
+## Phase 5 · 23 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| ميزانية الجودة والسقوف والمسافات | `src/MacroLook.gd` `src/Main.gd` والعروض | `tests/macro_look.gd` `tests/release_readiness.gd` | مغطى headless |
+| سقف FPS والجودة الديناميكية | `src/Main.gd` `src/Hud.gd` | `tests/release_readiness.gd` | مغطى headless |
+| زر الرجوع والإيقاف/الاستئناف | `src/Main.gd` | `tests/release_readiness.gd` `tests/scene.gd` | مغطى headless |
+| بيانات الإصدار 1.0.0 / 150 وامتثال التصدير | `project.godot` `export_presets.cfg` `scripts/build_android_apk.sh` | `tests/release_readiness.gd` | مغطى headless |
+| توافق schema 3 | `Save.gd` `fps_cap` `dyn_quality` | `legacy.gd` | يُعاد مع RUNBOOK |
 
 ## Phase 4 · 23 ديسمبر 2026
 

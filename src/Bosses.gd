@@ -154,8 +154,12 @@ static func reset_encounter(s: Variant, reason: String = 'retreat') -> void:
 	var home := MANTIS_HOME if key == 'mantis' else FROG_HOME
 	var hp := MANTIS_HP if key == 'mantis' else FROG_HP
 	var phase := 'camouflage_ambush' if key == 'mantis' else 'idle'
+	if not d.get(key) is Dictionary:
+		d['engaged'] = ''
+		_set_val(s, 'bosses', d)
+		return
 	var b: Dictionary = d[key]
-	if bool(b.defeated):
+	if bool(b.get('defeated', false)):
 		d['engaged'] = ''
 		_set_val(s, 'bosses', d)
 		return
@@ -237,7 +241,7 @@ static func collect(s: Variant, which: String) -> String:
 	if not bool(b.loot):
 		return ''
 	var p := _player(s)
-	if p.distance_to(Vector2(float(b.loot_x), float(b.loot_z))) > 1.9:
+	if p.distance_squared_to(Vector2(float(b.loot_x), float(b.loot_z))) > 1.9 * 1.9:
 		return ''
 	b['loot'] = false
 	d[which] = b
@@ -249,9 +253,9 @@ static func collect(s: Variant, which: String) -> String:
 static func action(s: Variant) -> String:
 	var d := blob(s)
 	var p := _player(s)
-	if bool(d.mantis.loot) and p.distance_to(Vector2(float(d.mantis.loot_x), float(d.mantis.loot_z))) <= 1.9:
+	if bool(d.mantis.loot) and p.distance_squared_to(Vector2(float(d.mantis.loot_x), float(d.mantis.loot_z))) <= 1.9 * 1.9:
 		return 'bs_loot_mantis'
-	if bool(d.frog.loot) and p.distance_to(Vector2(float(d.frog.loot_x), float(d.frog.loot_z))) <= 1.9:
+	if bool(d.frog.loot) and p.distance_squared_to(Vector2(float(d.frog.loot_x), float(d.frog.loot_z))) <= 1.9 * 1.9:
 		return 'bs_loot_frog'
 	return ''
 
@@ -265,11 +269,11 @@ static func try_chomp(s: Variant) -> bool:
 	var d := blob(s)
 	var p := _player(s)
 	var bite := 8.0 * Mut.bite_mult(s)
-	if not bool(d.mantis.defeated) and p.distance_to(pos_of(d.mantis)) <= 2.15:
+	if not bool(d.mantis.defeated) and p.distance_squared_to(pos_of(d.mantis)) <= 2.15 * 2.15:
 		var weak := bool(d.mantis.weak) or String(d.mantis.phase) == 'exposed_thorax_window'
 		hurt(s, 'mantis', bite * (1.35 if weak else 1.0), weak)
 		return true
-	if not bool(d.frog.defeated) and p.distance_to(pos_of(d.frog)) <= 2.2:
+	if not bool(d.frog.defeated) and p.distance_squared_to(pos_of(d.frog)) <= 2.2 * 2.2:
 		var window := bool(d.frog.weak) or String(d.frog.phase) == 'recovery_window'
 		hurt(s, 'frog', bite * (1.4 if window else 0.85), window)
 		return true
@@ -287,13 +291,13 @@ static func _step_mantis(s: Variant, d: Dictionary, dt: float, live: bool) -> vo
 	var here := pos_of(b)
 	var home := MANTIS_HOME
 	b['timer'] = float(b.timer) + dt
-	var dist := p.distance_to(here)
-	var in_arena := p.distance_to(home) <= MANTIS_ARENA
+	var dist2 := p.distance_squared_to(here)
+	var in_arena := p.distance_squared_to(home) <= MANTIS_ARENA * MANTIS_ARENA
 	if live and String(d.engaged) == 'mantis' and (not in_arena or _hp(s) <= 1.0):
 		d['mantis'] = b
 		reset_encounter(s, 'faint' if _hp(s) <= 1.0 else 'retreat')
 		return
-	if live and in_arena and dist <= 8.5 and String(d.engaged) == '':
+	if live and in_arena and dist2 <= 8.5 * 8.5 and String(d.engaged) == '':
 		d['engaged'] = 'mantis'
 		_say(s, 'mt_warn')
 		_fact(s, 'boss_mantis')
@@ -303,7 +307,7 @@ static func _step_mantis(s: Variant, d: Dictionary, dt: float, live: bool) -> vo
 		'camouflage_ambush':
 			here = here.move_toward(home + Vector2(sin(float(b.timer) * 0.4) * 1.4, cos(float(b.timer) * 0.33) * 1.1), dt * 0.7)
 			b['weak'] = false
-			if live and String(d.engaged) == 'mantis' and dist <= 6.2:
+			if live and String(d.engaged) == 'mantis' and dist2 <= 6.2 * 6.2:
 				b['aim_x'] = p.x
 				b['aim_z'] = p.y
 				b['phase'] = 'dual_scythe_telegraph'
@@ -320,8 +324,8 @@ static func _step_mantis(s: Variant, d: Dictionary, dt: float, live: bool) -> vo
 		'leap_strike':
 			var aim := Vector2(float(b.aim_x), float(b.aim_z))
 			here = here.move_toward(aim, dt * (16.0 if enraged else 12.5))
-			if float(b.timer) >= (0.28 if enraged else 0.36) or here.distance_to(aim) <= 0.25:
-				if live and p.distance_to(here) <= 1.55 and _roll(s) <= 0.0:
+			if float(b.timer) >= (0.28 if enraged else 0.36) or here.distance_squared_to(aim) <= 0.0625:
+				if live and p.distance_squared_to(here) <= 1.55 * 1.55 and _roll(s) <= 0.0:
 					_hurt_player(s, 16.0 if enraged else 12.0)
 				b['phase'] = 'exposed_thorax_window'
 				b['timer'] = 0.0
@@ -356,13 +360,13 @@ static func _step_frog(s: Variant, d: Dictionary, dt: float, live: bool) -> void
 	var here := pos_of(b)
 	var home := FROG_HOME
 	b['timer'] = float(b.timer) + dt
-	var dist := p.distance_to(here)
-	var in_arena := p.distance_to(home) <= FROG_ARENA
+	var dist2 := p.distance_squared_to(here)
+	var in_arena := p.distance_squared_to(home) <= FROG_ARENA * FROG_ARENA
 	if live and String(d.engaged) == 'frog' and (not in_arena or _hp(s) <= 1.0):
 		d['frog'] = b
 		reset_encounter(s, 'faint' if _hp(s) <= 1.0 else 'retreat')
 		return
-	if live and in_arena and dist <= 8.0 and String(d.engaged) == '':
+	if live and in_arena and dist2 <= 8.0 * 8.0 and String(d.engaged) == '':
 		d['engaged'] = 'frog'
 		_say(s, 'fg_warn', 'croak')
 		_fact(s, 'boss_frog')
@@ -372,7 +376,7 @@ static func _step_frog(s: Variant, d: Dictionary, dt: float, live: bool) -> void
 		'idle':
 			here = here.move_toward(home + Vector2(sin(float(b.timer) * 0.35) * 1.6, cos(float(b.timer) * 0.28) * 1.2), dt * 0.8)
 			b['weak'] = false
-			if live and String(d.engaged) == 'frog' and dist <= 6.4:
+			if live and String(d.engaged) == 'frog' and dist2 <= 6.4 * 6.4:
 				b['phase'] = 'throat_swell_telegraph'
 				b['timer'] = 0.0
 				_say(s, 'fg_telegraph', 'croak')
@@ -386,7 +390,7 @@ static func _step_frog(s: Variant, d: Dictionary, dt: float, live: bool) -> void
 				_say(s, 'fg_tongue', 'croak')
 		'sticky_tongue_lash':
 			var aim := Vector2(float(b.aim_x), float(b.aim_z))
-			if live and float(b.timer) >= 0.12 and p.distance_to(aim) <= 1.45 and _roll(s) <= 0.0:
+			if live and float(b.timer) >= 0.12 and p.distance_squared_to(aim) <= 1.45 * 1.45 and _roll(s) <= 0.0:
 				_hurt_player(s, 11.0 if enraged else 8.0)
 				# Sticky tug toward the frog, never an instant kill.
 				var pulled := p.move_toward(here, 1.1)
@@ -401,7 +405,7 @@ static func _step_frog(s: Variant, d: Dictionary, dt: float, live: bool) -> void
 			var aim2 := Vector2(float(b.aim_x), float(b.aim_z))
 			here = here.move_toward(aim2, dt * (11.0 if enraged else 8.5))
 			if float(b.timer) >= (0.34 if enraged else 0.42):
-				if live and p.distance_to(here) <= 2.4 and _roll(s) <= 0.0:
+				if live and p.distance_squared_to(here) <= 2.4 * 2.4 and _roll(s) <= 0.0:
 					_hurt_player(s, 13.0 if enraged else 10.0)
 				b['phase'] = 'recovery_window'
 				b['timer'] = 0.0
@@ -434,4 +438,4 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 	_step_mantis(s, d, dt, live)
 	d = blob(s)
 	_step_frog(s, d, dt, live)
-	_set_val(s, 'bosses', blob(s))
+	_set_val(s, 'bosses', d)

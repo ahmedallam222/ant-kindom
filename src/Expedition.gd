@@ -279,7 +279,9 @@ static func deploy_outpost(s: Variant) -> bool:
 		return false
 	var p := _player(s)
 	for o in d.outposts:
-		if p.distance_to(Vector2(float(o.x), float(o.z))) < 6.0:
+		if not o is Dictionary:
+			continue
+		if p.distance_squared_to(Vector2(float(o.get('x', 0.0)), float(o.get('z', 0.0)))) < 36.0:
 			return false
 	_set_val(s, 'stocks', stocks - OUTPOST_COST)
 	d.outposts.append({'x': p.x, 'z': p.y, 'cd': 0.0})
@@ -366,7 +368,9 @@ static func can_deploy(s: Variant) -> bool:
 		return false
 	var p := _player(s)
 	for o in d.outposts:
-		if p.distance_to(Vector2(float(o.x), float(o.z))) < 6.0:
+		if not o is Dictionary:
+			continue
+		if p.distance_squared_to(Vector2(float(o.get('x', 0.0)), float(o.get('z', 0.0)))) < 36.0:
 			return false
 	return true
 
