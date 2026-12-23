@@ -32,6 +32,35 @@ static func _fbm(x: float, y: float, s: int) -> float:
 		a *= 0.5
 	return v
 
+static func _noise_wrap(x: float, y: float, s: int, period: int) -> float:
+	var x0 := int(floor(x))
+	var y0 := int(floor(y))
+	var fx := x - float(x0)
+	var fy := y - float(y0)
+	var x0m := posmod(x0, period)
+	var y0m := posmod(y0, period)
+	var x1m := posmod(x0 + 1, period)
+	var y1m := posmod(y0 + 1, period)
+	var a := _hash(x0m, y0m, s)
+	var b := _hash(x1m, y0m, s)
+	var c := _hash(x0m, y1m, s)
+	var d := _hash(x1m, y1m, s)
+	var ux := fx * fx * (3.0 - 2.0 * fx)
+	var uy := fy * fy * (3.0 - 2.0 * fy)
+	return lerpf(lerpf(a, b, ux), lerpf(c, d, ux), uy)
+
+static func _fbm_wrap(x: float, y: float, s: int, period: int) -> float:
+	var v := 0.0
+	var a := 0.5
+	var f := 1.0
+	var p := period
+	for i in 4:
+		v += a * _noise_wrap(x * f, y * f, s + i * 17, p)
+		f *= 2.0
+		p *= 2
+		a *= 0.5
+	return v
+
 static func _height(kind: String, x: float, y: float) -> float:
 	match kind:
 		'soil':
@@ -117,11 +146,12 @@ static func _from_files(kind: String) -> Dictionary:
 		nrm = _load_tex(TEX_DIR + 'chitin_normal.png')
 		if nrm == null:
 			return {}
-		alb = _load_tex(TEX_DIR + 'soil_albedo.png')
+		alb = _chitin_albedo()
 	if alb == null or nrm == null:
 		return {}
 	var rgh := Image.create(8, 8, false, Image.FORMAT_RGBA8)
 	rgh.fill(Color(0.86, 0.86, 0.86, 1.0))
+	rgh.generate_mipmaps()
 	return {
 		'albedo': alb,
 		'normal': nrm,
@@ -130,6 +160,19 @@ static func _from_files(kind: String) -> Dictionary:
 		'size': SIZE,
 		'from_file': true,
 	}
+
+static func _chitin_albedo() -> Texture2D:
+	var alb := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	for y in SIZE:
+		for x in SIZE:
+			var u := float(x) / float(SIZE)
+			var v := float(y) / float(SIZE)
+			var plates := absf(sin(u * 18.0 * PI) * sin(v * 18.0 * PI))
+			var h := plates * 0.55 + _fbm_wrap(u * 20.0, v * 20.0, 71, 20) * 0.45
+			var col := Color(0.18, 0.08, 0.04).lerp(Color(0.55, 0.28, 0.10), h)
+			alb.set_pixel(x, y, Color(col.r, col.g, col.b, 1.0))
+	alb.generate_mipmaps()
+	return ImageTexture.create_from_image(alb)
 
 static func _procedural(kind: String) -> Dictionary:
 	var alb := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)

@@ -25,6 +25,7 @@ var mode:='title'
 var bearing:=0.0
 var page:=0
 var book_tab:='journal'
+var quest_page:=0
 var slot_names:Array=[]
 var centers:Dictionary={}
 var fingers:Dictionary={}
@@ -228,6 +229,8 @@ func local(key:String) -> bool:
 		'ending_ok': dismiss_ending()
 		'replay': replay_goals()
 		'pin': toggle_pin()
+		'q_prev': quest_page=maxi(0,quest_page-1)
+		'q_next': quest_page+=1
 		_: return false
 	queue_redraw()
 	return true
@@ -401,38 +404,49 @@ func draw_map(map_center:Vector2) -> void:
 		cells=s.atlas.tracks.get(zone,s.atlas.tracks.get(str(zone),{}))
 		name_key=String(A.NAMES[zone])
 	else:
-		unit=1.61
-		anchor=map_center+Vector2(62,0)
+		unit=1.28
+		anchor=map_center-Vector2(4.0,-2.0)*unit
 		name_key='wx_map'
 		cells=s.surface_trail
 		cell_size=3.0
 	rect(map_center,Vector2(416,354),Color('21453c'))
 	if not s.deep and zone==0:
-		_map_blob(anchor+Vector2(-137,0)*unit,18*unit,62*unit,Color('513e65'),0.4)
-		_map_blob(anchor+Vector2(-77,-40)*unit,40*unit,24*unit,Color('225968'),1.1)
-		_map_blob(anchor+Vector2(-77,41)*unit,40*unit,22*unit,Color('675134'),1.7)
-		_map_blob(anchor+Vector2(-77,1)*unit,40*unit,16*unit,Color('315b48'),2.2)
-		_map_blob(anchor+Vector2(20,0)*unit,54*unit,28*unit,Color('40684c'),0.8)
-		_map_blob(anchor+Vector2(116,0)*unit,36*unit,50*unit,Color('3d6d78'),2.6)
-		_map_blob(anchor+Vector2(40,70)*unit,70*unit,36*unit,Color('c2a15a'),0.3)
-		_map_blob(anchor+Vector2(-20,-68)*unit,88*unit,34*unit,Color('2f5a38'),1.4)
-		_map_blob(anchor+Vector2(140,62)*unit,24*unit,30*unit,Color('3a5a48'),2.0)
-		_map_blob(anchor+Vector2(-140,-62)*unit,24*unit,30*unit,Color('6a6a62'),0.9)
+		_map_blob(map_center+Vector2(-150,8),22,78,Color('513e65'),0.4)
+		_map_blob(map_center+Vector2(-78,-52),52,28,Color('225968'),1.1)
+		_map_blob(map_center+Vector2(-78,54),52,26,Color('675134'),1.7)
+		_map_blob(map_center+Vector2(-78,4),50,20,Color('315b48'),2.2)
+		_map_blob(map_center+Vector2(18,6),62,34,Color('40684c'),0.8)
+		_map_blob(map_center+Vector2(118,4),42,58,Color('3d6d78'),2.6)
+		_map_blob(map_center+Vector2(36,86),78,40,Color('c2a15a'),0.3)
+		_map_blob(map_center+Vector2(-16,-86),96,38,Color('2f5a38'),1.4)
+		_map_blob(map_center+Vector2(148,78),28,34,Color('3a5a48'),2.0)
+		_map_blob(map_center+Vector2(-148,-78),28,34,Color('6a6a62'),0.9)
 		draw_circle(anchor+W.HOME*unit,7,Color('d8c48a'))
 		draw_circle(anchor+W.HOME*unit,3,INK)
+		var marks:Dictionary=s.landmarks if s.landmarks is Dictionary else {}
 		for lid:String in ['honey','watch','cap','toy']:
+			if not bool(marks.get('seen_'+lid,false)): continue
 			var lp:Vector2=W.LandmarkMod.site(lid)
-			draw_rect(Rect2(anchor+lp*unit-Vector2(4,4),Vector2(8,8)),GOLD)
+			var lat:Vector2=anchor+lp*unit
+			if absf(lat.x-map_center.x)>200.0 or absf(lat.y-map_center.y)>168.0: continue
+			draw_rect(Rect2(lat-Vector2(4,4),Vector2(8,8)),GOLD)
 		if s.bosses is Dictionary:
 			for bid:String in ['mantis','frog']:
 				var bd:Dictionary=s.bosses.get(bid,{})
-				if bd is Dictionary:
+				if bd is Dictionary and (bool(bd.get('defeated',false)) or String(s.bosses.get('engaged',''))==bid or s.p.distance_to(Vector2(float(bd.get('x',0.0)),float(bd.get('z',0.0))))<18.0):
 					var bp:=Vector2(float(bd.get('x',0.0)),float(bd.get('z',0.0)))
-					draw_arc(anchor+bp*unit,9,0,TAU,18,Color('ff8c78'),2,true)
+					var bat:Vector2=anchor+bp*unit
+					if absf(bat.x-map_center.x)>200.0 or absf(bat.y-map_center.y)>168.0: continue
+					draw_arc(bat,9,0,TAU,18,Color('ff8c78'),2,true)
 		if s.territory is Dictionary:
 			for sid:String in W.TerrMod.SECTORS:
 				var home:Vector2=W.TerrMod.home_of(sid)
-				draw_arc(anchor+home*unit,7,0,TAU,16,Color('c45a3a'),1.5,true)
+				var owner:=String(s.territory.get('sectors',{}).get(sid,{}).get('owner','contested'))
+				if s.p.distance_to(home)>28.0 and owner!='player':
+					continue
+				var hat:Vector2=anchor+home*unit
+				if absf(hat.x-map_center.x)>200.0 or absf(hat.y-map_center.y)>168.0: continue
+				draw_arc(hat,7,0,TAU,16,Color('c45a3a'),1.5,true)
 		for i in range(1,A.Wild.POINTS.size()):
 			if not s.atlas.wild.seen.has(i): continue
 			var pos:Vector2=anchor+A.Wild.POINTS[i]*unit
@@ -478,6 +492,8 @@ func draw_map(map_center:Vector2) -> void:
 	for k:String in landmarks:
 		if (k=='home' and zone==0 and not s.deep) or s.known.has(k):
 			var at:Vector2=anchor+Vector2(landmarks[k])*unit
+			if zone==0 and not s.deep and (absf(at.x-map_center.x)>200.0 or absf(at.y-map_center.y)>168.0):
+				continue
 			if k in ['home','d_shaft','d_west','d_east','lake_cave','echo']:
 				draw_circle(at,8,JADE)
 				draw_circle(at,4,INK)
@@ -542,7 +558,7 @@ func draw_progress(mid:Vector2) -> void:
 		draw_colored_polygon(pts,GOLD if i<n else Color('ffffff22'))
 	if n>=3:
 		var armed:=Time.get_ticks_msec()-replay_ms<=ARM_MS
-		var pt:=Vector2(mid.x+345,y)
+		var pt:=Vector2(mid.x+168,mid.y+142)
 		hit('replay',pt,Vector2(280,40))
 		rect(pt,Vector2(280,36),GOLD if armed else Color('26483f'),18)
 		label('replay',text('replay_sure' if armed else 'replay'),pt,268,16 if armed else 19,INK if armed else GOLD)
@@ -685,8 +701,12 @@ func _draw() -> void:
 			var done_q:Dictionary=s.quests.get('done',{})
 			var claimed_q:Dictionary=s.quests.get('claimed',{})
 			label('c_qt',text('q_title'),mid+Vector2(290,4),220,17,GOLD)
-			for i in mini(3,cat.size()):
-				var qd:Dictionary=cat[i]
+			var qpages:=maxi(1,ceili(cat.size()/3.0))
+			quest_page=clampi(quest_page,0,qpages-1)
+			for i in 3:
+				var qi:=quest_page*3+i
+				if qi>=cat.size(): break
+				var qd:Dictionary=cat[qi]
 				var qid:String=String(qd.id)
 				var is_done:bool=bool(done_q.get(qid,false))
 				var is_claimed:bool=bool(claimed_q.get(qid,false))
@@ -695,6 +715,9 @@ func _draw() -> void:
 					pill('qc_'+qid,text('q_claim'),mid+Vector2(372,52+68*i),112,true)
 				else:
 					pill('qt_'+qid,text(qid)+(' ✓' if is_done else ''),mid+Vector2(260,52+68*i),300,qid==active_q)
+			if qpages>1:
+				pill('q_prev',text('prev'),mid+Vector2(-280,200),110)
+				pill('q_next',text('next'),mid+Vector2(-150,200),110)
 			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)

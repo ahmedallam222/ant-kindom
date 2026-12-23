@@ -6,8 +6,17 @@ const Landmarks = preload('res://src/Landmarks.gd')
 const Vertical = preload('res://src/Vertical.gd')
 const Bosses = preload('res://src/Bosses.gd')
 const River = preload('res://src/River.gd')
+static var _blockers: Array = []
+static var _combat_blockers: Array = []
+static var combat_clear := false
 
 static func _cyl_hit(origin: Vector2, dir: Vector2, dist: float, center: Vector2, radius: float) -> float:
+	var entry := _cyl_entry(origin, dir, dist, center, radius)
+	if entry >= dist:
+		return dist
+	return minf(dist, maxf(0.42, entry - 0.22))
+
+static func _cyl_entry(origin: Vector2, dir: Vector2, dist: float, center: Vector2, radius: float) -> float:
 	var rel := center - origin
 	var along := dir.dot(rel)
 	if along <= 0.0 or along > dist + radius:
@@ -15,7 +24,12 @@ static func _cyl_hit(origin: Vector2, dir: Vector2, dist: float, center: Vector2
 	var gap := radius * radius - rel.length_squared() + along * along
 	if gap <= 0.0:
 		return dist
-	return minf(dist, maxf(0.42, along - sqrt(gap) - 0.22))
+	return maxf(0.0, along - sqrt(gap))
+
+static func _segment_y(focus: Vector3, dest: Vector3, along: float, dist: float) -> float:
+	if dist < 0.001:
+		return dest.y
+	return lerpf(focus.y, dest.y, clampf(along / dist, 0.0, 1.0))
 
 static func _aabb_hit(origin: Vector3, dest: Vector3, mn: Vector3, mx: Vector3) -> float:
 	var dir := dest - origin
@@ -45,6 +59,11 @@ static func _aabb_hit(origin: Vector3, dest: Vector3, mn: Vector3, mx: Vector3) 
 	return 1.0
 
 static func blockers() -> Array:
+	if combat_clear:
+		if not _combat_blockers.is_empty():
+			return _combat_blockers
+	elif not _blockers.is_empty():
+		return _blockers
 	var out: Array = []
 	out.append({'kind': 'cyl', 'c': Landmarks.HONEY, 'r': 3.4, 'h': 7.4})
 	out.append({'kind': 'cyl', 'c': Landmarks.WATCH, 'r': 4.8, 'h': 1.2})
@@ -59,15 +78,16 @@ static func blockers() -> Array:
 		out.append({'kind': 'cyl', 'c': Vector2(37.1, 3.7 + float(i) * 0.46), 'r': 1.8, 'h': 2.0})
 	for i in 4:
 		out.append({'kind': 'cyl', 'c': Vector2(11.0 + float(i) * 7.0, 16.0 - float(i) * 3.5), 'r': 1.5, 'h': 1.4})
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 6311
-	for i in 36:
-		var x := rng.randf_range(-108.0, 72.0)
-		var z := rng.randf_range(-98.0, -34.0)
-		var sc := rng.randf_range(0.75, 1.45)
-		out.append({'kind': 'cyl', 'c': Vector2(x, z), 'r': 2.5 * sc, 'h': 14.0 * sc})
-	for i in 12:
-		out.append({'kind': 'cyl', 'c': Vector2(-33.0 + float(i) * 3.0, -62.0), 'r': 3.15, 'h': 3.8})
+	if not combat_clear:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 6311
+		for i in 36:
+			var x := rng.randf_range(-108.0, 72.0)
+			var z := rng.randf_range(-98.0, -34.0)
+			var sc := rng.randf_range(0.75, 1.45)
+			out.append({'kind': 'cyl', 'c': Vector2(x, z), 'r': 2.5 * sc, 'h': 14.0 * sc})
+		for i in 12:
+			out.append({'kind': 'cyl', 'c': Vector2(-33.0 + float(i) * 3.0, -62.0), 'r': 3.15, 'h': 3.8})
 	var rr := RandomNumberGenerator.new()
 	rr.seed = 9101
 	for i in 64:
@@ -86,6 +106,10 @@ static func blockers() -> Array:
 	for off: Vector3 in boxes:
 		var c := Vector3(toy.x, 0.0, toy.y) + off
 		out.append({'kind': 'box', 'mn': c - Vector3(1.25, 1.15, 1.25), 'mx': c + Vector3(1.25, 1.15, 1.25)})
+	if combat_clear:
+		_combat_blockers = out
+	else:
+		_blockers = out
 	return out
 
 static func solve(focus: Vector3, desired: Vector3, height_fn: Callable, extra: Array = [], boss: Vector3 = Vector3(INF, INF, INF)) -> Vector3:
@@ -102,7 +126,16 @@ static func solve(focus: Vector3, desired: Vector3, height_fn: Callable, extra: 
 	vols.append_array(extra)
 	for vol in vols:
 		if String(vol.get('kind', '')) == 'cyl':
-			limit = _cyl_hit(origin, dir, limit, vol.c, float(vol.r))
+			var base := float(height_fn.call(vol.c))
+			var top := base + float(vol.get('h', 2.0))
+			var entry := _cyl_entry(origin, dir, dist, vol.c, float(vol.r))
+			if entry < dist and result.y < top + 0.08 and _segment_y(focus, result, entry, dist) <= top + 0.12:
+				if top <= focus.y + 2.2:
+					var t := entry / dist
+					if t > 0.08:
+						result.y = maxf(result.y, focus.y + (top + 0.32 - focus.y) / t)
+				else:
+					limit = minf(limit, _cyl_hit(origin, dir, limit, vol.c, float(vol.r)))
 		elif String(vol.get('kind', '')) == 'box':
 			var t := _aabb_hit(focus, result, vol.mn, vol.mx)
 			if t < 1.0:
@@ -137,6 +170,9 @@ static func solve(focus: Vector3, desired: Vector3, height_fn: Callable, extra: 
 		var c: Vector2 = vol.c
 		var r: float = float(vol.r)
 		var cam_q := Vector2(result.x, result.z)
+		var top := float(height_fn.call(c)) + float(vol.get('h', 2.0))
+		if result.y > top + 0.12:
+			continue
 		if cam_q.distance_to(c) < r + 0.15:
 			var push := cam_q - c
 			if push.length() < 0.05:
@@ -151,19 +187,24 @@ static func solve(focus: Vector3, desired: Vector3, height_fn: Callable, extra: 
 	return result
 
 static func los_clear(focus: Vector3, cam: Vector3, height_fn: Callable, extra: Array = []) -> bool:
-	var solved := solve(focus, cam, height_fn, extra)
-	if solved.y < float(height_fn.call(Vector2(solved.x, solved.z))) + 0.28:
+	if cam.y < float(height_fn.call(Vector2(cam.x, cam.z))) + 0.28:
 		return false
 	var origin := Vector2(focus.x, focus.z)
-	var ray := Vector2(solved.x, solved.z) - origin
+	var ray := Vector2(cam.x, cam.z) - origin
 	var dist := ray.length()
 	if dist < 0.05:
 		return true
 	var dir := ray / dist
 	for vol in blockers() + extra:
-		if String(vol.get('kind', '')) != 'cyl':
-			continue
-		var hit := _cyl_hit(origin, dir, dist, vol.c, float(vol.r))
-		if hit < dist - 0.05 and cam.y < float(height_fn.call(vol.c)) + float(vol.get('h', 2.0)) + 0.2:
-			return false
+		if String(vol.get('kind', '')) == 'cyl':
+			var top := float(height_fn.call(vol.c)) + float(vol.get('h', 2.0))
+			if cam.y >= top:
+				continue
+			var entry := _cyl_entry(origin, dir, dist, vol.c, float(vol.r))
+			if entry < dist - 0.05 and _segment_y(focus, cam, entry, dist) < top + 0.2:
+				return false
+		elif String(vol.get('kind', '')) == 'box':
+			var t := _aabb_hit(focus, cam, vol.mn, vol.mx)
+			if t < 0.98:
+				return false
 	return true

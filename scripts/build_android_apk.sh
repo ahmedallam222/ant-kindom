@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-godot}"
 OUT="${1:-}"
 if [[ -z "$OUT" ]]; then
-	OUT="$(mktemp -d)/ant-kingdom-1.0.0.apk"
+	OUT="$(mktemp -d)/ant-kingdom-2.0.0-dev.1.apk"
 fi
 mkdir -p "$(dirname "$OUT")"
 
@@ -49,8 +49,8 @@ if command -v aapt2 >/dev/null 2>&1; then
 	BADGING="$(aapt2 dump badging "$OUT")"
 	printf '%s\n' "$BADGING"
 	printf '%s\n' "$BADGING" | grep -Eq "^[[:space:]]*package: name='org\\.antkingdom\\.living\\.previews5'([[:space:]]|$)"
-	printf '%s\n' "$BADGING" | grep -Eq "versionCode='150'([[:space:]]|$)"
-	printf '%s\n' "$BADGING" | grep -Eq "versionName='1\\.0\\.0'([[:space:]]|$)"
+	printf '%s\n' "$BADGING" | grep -Eq "versionCode='201'([[:space:]]|$)"
+	printf '%s\n' "$BADGING" | grep -Eq "versionName='2\\.0\\.0-dev\\.1'([[:space:]]|$)"
 	printf '%s\n' "$BADGING" | grep -Eq "sdkVersion:'24'([[:space:]]|$)"
 	printf '%s\n' "$BADGING" | grep -Eq "targetSdkVersion:'36'([[:space:]]|$)"
 	printf '%s\n' "$BADGING" | grep -Eq "^[[:space:]]*native-code: 'arm64-v8a'[[:space:]]*$"

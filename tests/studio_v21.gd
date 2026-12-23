@@ -51,15 +51,17 @@ func go() -> void:
 	check(cargo != null, 'hero cargo node exists')
 	if cargo != null:
 		check(cargo.position.z <= -0.30, 'carried crumb sits forward of the mandibles')
+		for i in 12:
+			hero.pose(float(i) / 60.0, 0.0, true, 0.0)
 		var widest := 0.0
 		for child in cargo.get_children():
 			if child is MeshInstance3D:
-				var sc: Vector3 = (child as MeshInstance3D).scale
+				var sc: Vector3 = (child as MeshInstance3D).global_transform.basis.get_scale()
 				widest = maxf(widest, maxf(sc.x, maxf(sc.y, sc.z)))
-		check(widest <= 0.14, 'carried crumb stays mandible-sized (' + str(snappedf(widest, 0.001)) + ')')
+		check(widest >= 0.03 and widest <= 0.16, 'carried crumb stays mandible-sized (' + str(snappedf(widest, 0.001)) + ')')
 	check(game.land.meadow.triangle_count <= 35000, 'garden foliage stays within the Balanced triangle budget (' + str(game.land.meadow.triangle_count) + ')')
 	check(game.land.meadow.triangle_count >= 8000, 'garden foliage stays lush enough to read as a lawn')
-	check(game.land.sun.directional_shadow_fade_start <= 0.45, 'directional shadow fade starts early enough to avoid a hard cut')
+	check(game.land.sun.directional_shadow_fade_start >= 0.55 and game.land.sun.directional_shadow_fade_start < 0.85, 'directional shadow fade is gradual across the far shadow range')
 	check(game.land.sun.directional_shadow_max_distance >= 30.0, 'outdoor shadow distance covers the near desert without a hard cut')
 	check(game.land.basin != null and game.land.basin.mesh is CylinderMesh, 'garden pond uses a circular water surface')
 	s.world_events.weather = 'rainstorm_flood'

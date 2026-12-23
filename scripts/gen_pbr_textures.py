@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Generate compact seamless tiling PBR maps for Ant Kingdom (GL Compatibility)."""
+"""Generate compact seamless tiling PBR maps for Ant Kingdom (GL Compatibility).
+
+Reproduce from a clean checkout:
+  python3 -m pip install numpy pillow
+  python3 scripts/gen_pbr_textures.py
+The generated PNGs are committed under assets/textures/, so the game itself does not need Python.
+"""
 from __future__ import annotations
 
 import os

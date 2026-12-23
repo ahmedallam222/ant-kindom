@@ -7,11 +7,13 @@ const DEW_SHADER = preload('res://src/DewDrop.gdshader')
 const SHAFT_SHADER = preload('res://src/SunShaft.gdshader')
 const WIND_SHADER = preload('res://src/WindFoliage.gdshader')
 static var _pbr: Dictionary = {}
+static var _terrain: ShaderMaterial
 static var _water: ShaderMaterial
 static var _dew: ShaderMaterial
 static var _shaft: ShaderMaterial
 static var _wind: ShaderMaterial
 static var _fx := 1
+static var _wet := 0.0
 
 static func preset(fx: int) -> Dictionary:
 	var q := clampi(fx, 0, 2)
@@ -63,6 +65,9 @@ static func apply_quality(fx: int) -> void:
 		_wind.set_shader_parameter('wind_strength', 1.0 if p.wind else 0.0)
 	if _dew != null:
 		_dew.set_shader_parameter('glistening', 1.0 if p.dew else 0.35)
+	if _terrain != null:
+		_sync_terrain()
+	set_wet(_wet)
 
 static func pbr_material(kind: String, fx: int = -1) -> ShaderMaterial:
 	var q := _fx if fx < 0 else clampi(fx, 0, 2)
@@ -95,17 +100,38 @@ static func pbr_material(kind: String, fx: int = -1) -> ShaderMaterial:
 	_pbr[key] = m
 	return m
 
+static func _sync_terrain() -> void:
+	var src := pbr_material('soil', _fx)
+	var p := preset(_fx)
+	_terrain.set_shader_parameter('albedo_map', src.get_shader_parameter('albedo_map'))
+	_terrain.set_shader_parameter('normal_map', src.get_shader_parameter('normal_map'))
+	_terrain.set_shader_parameter('rough_map', src.get_shader_parameter('rough_map'))
+	_terrain.set_shader_parameter('grass_albedo', src.get_shader_parameter('grass_albedo'))
+	_terrain.set_shader_parameter('sand_albedo', src.get_shader_parameter('sand_albedo'))
+	_terrain.set_shader_parameter('mud_albedo', src.get_shader_parameter('mud_albedo'))
+	_terrain.set_shader_parameter('grass_normal', src.get_shader_parameter('grass_normal'))
+	_terrain.set_shader_parameter('sand_normal', src.get_shader_parameter('sand_normal'))
+	_terrain.set_shader_parameter('mud_normal', src.get_shader_parameter('mud_normal'))
+	_terrain.set_shader_parameter('use_maps', 1.0 if p.pbr else 0.0)
+	_terrain.set_shader_parameter('use_normal', 1.0 if p.normals else 0.0)
+	_terrain.set_shader_parameter('use_rough', 1.0 if p.roughness_maps else 0.0)
+	_terrain.set_shader_parameter('biome_blend', 1.0 if _fx > 0 else 0.0)
+	_terrain.set_shader_parameter('wet', _wet)
+
 static func terrain_material() -> ShaderMaterial:
-	var m := pbr_material('soil', _fx)
-	m.set_shader_parameter('biome_blend', 1.0)
-	return m
+	if _terrain != null:
+		return _terrain
+	var src := pbr_material('soil', _fx)
+	_terrain = src.duplicate() as ShaderMaterial
+	_sync_terrain()
+	return _terrain
 
 static func water_material() -> ShaderMaterial:
 	if _water == null:
 		_water = ShaderMaterial.new()
 		_water.shader = WATER_SHADER
 		_water.set_shader_parameter('cheap', 0.0 if preset(_fx).water_anim else 1.0)
-		_water.set_shader_parameter('foam', 0.45)
+		_water.set_shader_parameter('foam', 0.2 if _fx == 0 else 0.45)
 		_water.set_shader_parameter('deep_col', Color(0.03, 0.28, 0.38, 0.82))
 		_water.set_shader_parameter('shallow_col', Color(0.08, 0.48, 0.54, 0.70))
 	return _water
@@ -138,8 +164,11 @@ static func shaders_ok() -> bool:
 	return Tex.ready()
 
 static func set_wet(v: float) -> void:
+	_wet = clampf(v, 0.0, 1.0)
 	for kind in Tex.KINDS:
-		pbr_material(kind).set_shader_parameter('wet', clampf(v, 0.0, 1.0))
+		pbr_material(kind).set_shader_parameter('wet', _wet)
+	if _terrain != null:
+		_terrain.set_shader_parameter('wet', _wet)
 
 static func set_night(night: float, rain: float) -> void:
 	water_material().set_shader_parameter('night', clampf(night, 0.0, 1.0))

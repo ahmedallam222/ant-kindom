@@ -247,7 +247,7 @@ func quality() -> void:
 	Look.apply_quality(s.fx if s.fx>=0 else (0 if s.low_fx else 1))
 	land.sun.shadow_enabled=bool(pset.shadows)
 	land.sun.directional_shadow_max_distance=float(pset.shadow_distance)
-	land.sun.directional_shadow_fade_start=0.38
+	land.sun.directional_shadow_fade_start=0.62
 	land.sun.shadow_bias=0.04
 	land.sun.shadow_normal_bias=1.15
 	land.sun.shadow_blur=1.6 if cinema else 2.2
@@ -522,7 +522,9 @@ func update_scene(dt:float) -> void:
 			director_view.sync(s,preview)
 			chunk_streamer.sync(s,preview)
 			var boss_fight:bool=s.bosses is Dictionary and String(s.bosses.get('engaged',''))!=''
-			chunk_streamer.set_combat_clear(boss_fight and String(s.bosses.get('engaged',''))=='mantis')
+			var mantis_fight:bool=boss_fight and String(s.bosses.get('engaged',''))=='mantis'
+			chunk_streamer.set_combat_clear(mantis_fight)
+			CamSolve.combat_clear=mantis_fight
 			if reeds!=null and reeds.lake!=null and reeds.lake.foliage!=null:
 				reeds.lake.foliage.visible=not (boss_fight and String(s.bosses.get('engaged',''))=='frog')
 			ecology_view.sync(s,preview)
@@ -694,6 +696,11 @@ func update_scene(dt:float) -> void:
 	else:
 		cam.position=cam.position.lerp(desired,1.0-exp(-14.0*maxf(dt,0.001)))
 	if s.zone==0 and not s.inside and not s.deep:
+		var extra_now:Array=[]
+		if chunk_streamer!=null and chunk_streamer.has_method('camera_blockers'):
+			extra_now=chunk_streamer.camera_blockers()
+		if not CamSolve.los_clear(center,cam.position,Callable(self,'ground_y'),extra_now):
+			cam.position=desired
 		cam.position.y=maxf(cam.position.y,ground_y(Vector2(cam.position.x,cam.position.z))+0.38)
 	var target:=center+Vector3(0,0.02+attention*1.48,-0.84).rotated(Vector3.UP,yaw)
 	if s.bosses is Dictionary and String(s.bosses.get('engaged',''))!='':
