@@ -1,6 +1,7 @@
 ## Phase 1 · تحكم السرب والكائنات الحية | 2026-12-23
 
 - **الفرع:** `cursor/phase1-squad-ecosystem-b19d` من `main`.
+- **الدفعة المختبرة:** `8a8a38de76bfa89d38abe78f49bae248461a05c2`.
 - **الإصدار:** `0.11.0-dev.p1` (`version/code=110`).
 - **المنجز:** أزرار Attack/Carry/Rally مع مساعدة سرب تلقائية، إيقاف تحكم الفيرومون الظاهر، `JumpingSpider` و`RhinoBeetle` و`AphidHerd` و`FoodChain` وربط `NightCycle` بالعدوان والغنائم واليراعات. العرض في `LivingView.gd`.
 - **التحقق (Godot 4.4.1 headless):**
