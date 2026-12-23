@@ -152,13 +152,14 @@ func sync(s: Variant, t: float) -> void:
 	_spider.visible = js_on and origin.distance_squared_to(Vector2(jx, jz)) <= cull2
 	if _spider.visible:
 		var crouch := String(e.get('js_state', '')) == 'crouch_telegraph'
-		_spider.position = Vector3(jx, _ground_y(Vector2(jx, jz), 0.12) + (0.02 if crouch else 0.1 + 0.04 * sin(t * 8.0)), jz)
-		_spider.scale = Vector3(1.15, 0.62, 1.15) if crouch else Vector3.ONE
+		_spider.position = Vector3(jx, _ground_y(Vector2(jx, jz), 0.02) + (0.01 if crouch else 0.02 + 0.02 * sin(t * 8.0)), jz)
+		var pose := Vector3(1.15, 0.62, 1.15) if crouch else Vector3.ONE
+		_spider.scale = pose * 1.55
 	var rx := float(e.get('rh_x', 18.0))
 	var rz := float(e.get('rh_z', 52.0))
 	_rhino.visible = origin.distance_squared_to(Vector2(rx, rz)) <= cull2
 	if _rhino.visible:
-		_rhino.position = Vector3(rx, _ground_y(Vector2(rx, rz), 0.18), rz)
+		_rhino.position = Vector3(rx, _ground_y(Vector2(rx, rz), 0.02), rz)
 	var charging := String(e.get('rh_state', '')) in ['telegraph', 'charge']
 	_rhino.rotation_degrees.x = 12.0 if charging else 0.0
 	var herds = e.get('herds', [])

@@ -36,13 +36,15 @@ func go() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	await process_frame
-	game.play(1)
+	var fresh := W.new()
+	fresh.inside = false
+	fresh.deep = false
+	fresh.zone = 0
+	fresh.fx = 2
+	game.s = fresh
+	game.ui.s = fresh
 	game.ui.mode = 'play'
 	game.ui.visible = false
-	game.s.inside = false
-	game.s.deep = false
-	game.s.zone = 0
-	game.s.fx = 2
 	game.ui.zoom = 1.0
 	game.quality()
 

@@ -129,7 +129,8 @@ func build(_land: Variant) -> void:
 	for row in marsh_props:
 		var prop: Node3D = Models.instantiate(String(row[0]), 1.3)
 		var q: Vector2 = row[1]
-		prop.position = Vector3(q.x, 0.04, q.y)
+		var y := surface_at(q.x, q.y)
+		prop.position = Vector3(q.x, 0.04 if is_nan(y) else y, q.y)
 		add_child(prop)
 
 func sync(s: Variant, t: float) -> void:

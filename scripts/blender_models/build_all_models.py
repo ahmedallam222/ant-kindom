@@ -26,13 +26,28 @@ def main() -> None:
 	built += models_ants.build_all()
 	built += models_creatures.build_all()
 	built += models_props.build_all()
+	kept = {os.path.abspath(path) for path in built}
+	for dirpath, _dirs, files in os.walk(MODELS):
+		for name in files:
+			if not name.endswith(".glb"):
+				continue
+			path = os.path.abspath(os.path.join(dirpath, name))
+			if path not in kept:
+				os.remove(path)
+				print(f"REMOVED stale {os.path.relpath(path, MODELS)}")
 	total = 0
 	print("---- MODEL PACK ----")
-	for path in built:
+	shipped = []
+	for dirpath, _dirs, files in os.walk(MODELS):
+		for name in files:
+			if name.endswith(".glb"):
+				shipped.append(os.path.join(dirpath, name))
+	shipped.sort()
+	for path in shipped:
 		size = os.path.getsize(path)
 		total += size
 		print(f"{os.path.relpath(path, MODELS):40s} {size:8d} bytes")
-	print(f"TOTAL {len(built)} files, {total} bytes ({total / 1_000_000:.2f} MB)")
+	print(f"TOTAL {len(shipped)} files, {total} bytes ({total / 1_000_000:.2f} MB)")
 	if total > 5_000_000:
 		raise SystemExit("Model pack exceeds 5 MB mobile budget")
 

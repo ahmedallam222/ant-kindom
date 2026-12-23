@@ -100,10 +100,10 @@ func build(_land: Variant) -> void:
 	_wind.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_wind)
 	var cliff_props := [
-		['mossy_rock', Vector2(-138.0, -62.0)],
-		['pinecone', Vector2(-150.0, -54.0)],
-		['ladybug', Vector2(-130.0, -70.0)],
-		['twig_arch', Vector2(-146.0, -74.0)],
+		['mossy_rock', Vector2(-140.0, -47.0)],
+		['pinecone', Vector2(-162.0, -48.0)],
+		['ladybug', Vector2(-128.0, -47.0)],
+		['twig_arch', Vector2(-160.0, -64.0)],
 	]
 	for row in cliff_props:
 		var prop: Node3D = Models.instantiate(String(row[0]), 1.35)

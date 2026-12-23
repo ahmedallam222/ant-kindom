@@ -38,6 +38,10 @@ func go() -> void:
 
 	for id in Models.ids():
 		var node: Node3D = Models.instantiate(String(id))
+		if bool(node.get_meta('model_fallback', true)):
+			push_error('gallery fallback for ' + String(id))
+			quit(1)
+			return
 		root.add_child(node)
 		await process_frame
 		var aabb := _aabb(node)
