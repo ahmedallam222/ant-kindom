@@ -1,6 +1,7 @@
 extends Node3D
 # View-only nest rooms, field outposts, acid spray, and hauling worker markers.
 const Rooms = preload('res://src/ColonyRooms.gd')
+const Look = preload('res://src/MacroLook.gd')
 var built := false
 var _land: Variant = null
 var _rooms: Dictionary = {}
@@ -93,10 +94,16 @@ func sync(s: Variant, preview: float) -> void:
 			var q: Vector2 = Rooms.ROOM_POS[room]
 			node.position = Vector3(q.x, 0.16 + 0.05 * float(lv), q.y)
 			node.scale = Vector3.ONE * (0.85 + 0.12 * float(lv))
-	_haulers.visible = inside and not deep and zone == 0 and int(rooms.get('fungus', 0)) > 0
+	var fx := int(s.fx) if s.get('fx') != null else 1
+	if fx < 0:
+		fx = 0 if bool(s.get('low_fx')) else 1
+	var haul_n := Look.hauler_count(fx)
+	_haulers.visible = inside and not deep and zone == 0 and int(rooms.get('fungus', 0)) > 0 and haul_n > 0
+	if _haulers.multimesh != null:
+		_haulers.multimesh.visible_instance_count = haul_n if _haulers.visible else 0
 	if _haulers.visible:
 		var phase := float(rooms.get('worker_phase', preview))
-		for i in 8:
+		for i in haul_n:
 			var t := fposmod(phase + float(i) * 0.7, TAU)
 			var a: Vector2 = Rooms.ROOM_POS['fungus']
 			var b := Vector2(-3.0, 1.0)

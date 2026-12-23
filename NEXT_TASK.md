@@ -1,6 +1,6 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
-**Current phase:** Phase 4 on the working branch; next is Phase 5  
+**Current phase:** All 5 phases complete for `1.0.0`  
 **Engine:** Godot 4.4.1 stable / GL Compatibility  
 **Owner approval required for:** store publishing, breaking save schema, or changing engine.
 
@@ -36,18 +36,27 @@
 - دورة طقس وفيضان مع طوف نمل حي، وأحداث خرطوم/جزّازة متأخرة الإشارة بلا قتل فوري.
 - schema 3 محفوظ مع افتراضات `bosses` و`territory` و`world_events`.
 
-## Current task — Phase 5: Android 60fps, Compliance & Final APK
+## Completed — Phase 5: Android 60fps, Compliance & Release Readiness
 
-**الهدف:** ميزانية إطار بعد قياس حقيقي، امتثال المتجر، وحزمة APK/AAB النهائية.
+- ميزانية الجودة الثلاث تضبط MultiMesh والجسيمات والظلال والمسافات والشيدر، مع إحماء عند الإقلاع.
+- سقف 30/60 وجودة ديناميكية اختياريان في الدفتر. زر الرجوع يعالج التبويب ثم اللعب ثم العنوان.
+- الإصدار `1.0.0` (`version/code=150`)، ARM64، immersive/edge-to-edge، `min_sdk=24`، `target_sdk=36`، وإذن `VIBRATE`.
+- `scripts/build_android_apk.sh` يصدّر ويفحص الحزمة عندما تتوفر أدوات Android.
+- schema 3 كما هو.
+
+## Current task — Device and store-template gates
+
+**الهدف:** قياس هاتف Android فعلي، ثم بناء APK/AAB بقوالب 16KB قبل أي رفع للمتجر.
 
 **خارج النطاق الآن**
-- اختبار الهاتف الحقيقي يبقى بوابة جهاز منفصلة حتى تتوفر أجهزة القياس.
+- لا تغيّر schema 3.
+- لا ترفع مفتاح توقيع أو حزمة APK إلى الشجرة.
 
 ## Deferred device / store gates
 
 - اختبار هاتف Android فعلي (لمس، إيقاف/استئناف، حرارة، 30/60 FPS).
-- محاذاة ELF 16KB وبناء Gradle / target SDK حسب متطلبات المتجر السارية.
-- هذه البنود تُغلق في Phase 5 ما لم يظهر مانع تقني أبكر.
+- قوالب Godot بمحاذاة ELF 16KB (`0x4000`) وبناء Gradle عند توفر SDK المتجر.
+- توقيع المتجر يبقى لدى المالك.
 
 ## Handoff note
 

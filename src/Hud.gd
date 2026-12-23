@@ -90,6 +90,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/P2Words.gd').TXT)
 		_words.merge(preload('res://content/P3Words.gd').TXT)
 		_words.merge(preload('res://content/P4Words.gd').TXT)
+		_words.merge(preload('res://content/P5Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -695,6 +696,8 @@ func _draw() -> void:
 		var ch_key:String=['calm','balanced','harsh'][ch_idx]
 		var ch_lbl:String=text(ch_key)
 		if ch_lbl==ch_key: ch_lbl=(['هادئ','متوازن','قاسٍ'] if s.lang=='ar' else ['Calm','Balanced','Harsh'])[ch_idx]
+		pill('fps',text('fps_30' if int(s.fps_cap)==30 else 'fps_60'),mid+Vector2(168,198),120,int(s.fps_cap)==60)
+		pill('dynq',text('dynq_on' if bool(s.dyn_quality) else 'dynq_off'),mid+Vector2(310,198),150,bool(s.dyn_quality))
 		pill('menu',text('menu'),mid+Vector2(-405,246),145)
 		pill('switch','English' if s.lang=='ar' else 'العربية',mid+Vector2(-245,246),150)
 		pill('quality',text(['light','detail','cinema'][clampi(s.fx,0,2)]),mid+Vector2(-75,246),165)

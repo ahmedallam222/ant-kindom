@@ -1,3 +1,21 @@
+## Phase 5 · إصدار 1.0.0 وتحسين Android | 2026-12-23
+
+- **الفرع:** `cursor/phase5-android-release-8cb2` من `main` (`29cda4f`).
+- **الدفعة المختبرة:** `eba64e648351d5ed5a30cb94df7c8761a8bc4b41`.
+- **الإصدار:** `1.0.0` (`version/code=150`).
+- **المنجز:** ميزانية الجودة الثلاث للكثافة والظلال والجسيمات، إحماء شيدر أوسع، تحسينات مسافة/تخصيص في أنظمة المراحل 1–4، سقف FPS وجودة ديناميكية، معالجة زر الرجوع والإيقاف، تصدير Gradle مع `min_sdk=24` و`target_sdk=36`، و`scripts/build_android_apk.sh`.
+- **التحقق (Godot 4.4.1):**
+  - `--import`: بلا `SCRIPT ERROR` / `ERROR:`.
+  - **74/74** اختبار headless ناجح (73 السابقة + `release_readiness`).
+  - `frame_budget`: 14/14، إحماء 555 مادة.
+  - X11/`xvfb` (`gl_compatibility`, `960×540`): `hud_check` (`TOTAL fails=0`)، `border_touch` (`Touch failures: 0`).
+  - ترحيل الحفظ القديم (`make_legacy.gd` → `legacy.gd`): `PASS`.
+- **التوافق:** schema 3 كما هو؛ `fps_cap` و`dyn_quality` يُملآن افتراضيًا (`60` و`false`).
+- **ما لم يُغلق هنا:** هاتف Android فعلي، حرارة الجهاز، 30/60 FPS على ARM64، ومحاذاة ELF 16KB لأن قوالب Godot 4.4.1 الرسمية ما زالت 4KB. بناء APK في هذه البيئة يعتمد على توفر قوالب التصدير وأدوات SDK.
+- **التالي:** قياس الجهاز وقوالب المتجر قبل أي رفع.
+
+---
+
 ## Phase 4 · زعماء وحروب أقاليم وأحداث كبرى | 2026-12-23
 
 - **الفرع:** `cursor/phase4-bosses-territory-3603` من `main` (`bc51aa3`).

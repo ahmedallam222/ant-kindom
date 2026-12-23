@@ -3,6 +3,7 @@ extends Node3D
 const Bosses = preload('res://src/Bosses.gd')
 const Territory = preload('res://src/Territory.gd')
 const WorldEvents = preload('res://src/WorldEvents.gd')
+const Look = preload('res://src/MacroLook.gd')
 var built := false
 var _land: Variant = null
 var _mantis: Node3D
@@ -163,10 +164,19 @@ func sync(s: Variant, t: float) -> void:
 	Bosses.ensure(bosses)
 	var mantis: Dictionary = bosses.mantis
 	var frog: Dictionary = bosses.frog
-	_mantis.visible = not bool(mantis.defeated) or bool(mantis.loot)
-	_frog.visible = not bool(frog.defeated) or bool(frog.loot)
-	_mantis.position = _ground(Bosses.pos_of(mantis))
-	_frog.position = _ground(Bosses.pos_of(frog))
+	var origin: Vector2 = s.p if s.get('p') is Vector2 else Vector2.ZERO
+	var fx := int(s.fx) if s.get('fx') != null else 1
+	if fx < 0:
+		fx = 0 if bool(s.get('low_fx')) else 1
+	var pset := Look.preset(fx)
+	var cull := float(pset.actor_cull) + 12.0
+	var cull2 := cull * cull
+	_mantis.visible = (not bool(mantis.defeated) or bool(mantis.loot)) and origin.distance_squared_to(Bosses.pos_of(mantis)) <= cull2
+	_frog.visible = (not bool(frog.defeated) or bool(frog.loot)) and origin.distance_squared_to(Bosses.pos_of(frog)) <= cull2
+	if _mantis.visible:
+		_mantis.position = _ground(Bosses.pos_of(mantis))
+	if _frog.visible:
+		_frog.position = _ground(Bosses.pos_of(frog))
 	var camo := String(mantis.phase) == 'camouflage_ambush'
 	_mantis.scale = Vector3.ONE * (0.82 if camo else 1.0)
 	var throat: MeshInstance3D = _frog.get_node_or_null('Throat')
@@ -194,10 +204,12 @@ func sync(s: Variant, t: float) -> void:
 	var wx: Dictionary = s.world_events if s.get('world_events') is Dictionary else WorldEvents.make()
 	WorldEvents.ensure(wx)
 	var raining := String(wx.weather) in ['overcast', 'rainstorm_flood']
-	_rain.visible = raining
+	var rain_n := int(pset.rain_cap)
+	_rain.visible = raining and rain_n > 0
+	if _rain.multimesh != null:
+		_rain.multimesh.visible_instance_count = rain_n if raining else 0
 	if raining:
-		var origin: Vector2 = s.p
-		for i in WorldEvents.RAIN_CAP:
+		for i in rain_n:
 			var ox := fmod(float(i) * 1.7 + t * 3.0, 16.0) - 8.0
 			var oz := fmod(float(i) * 2.3 + t * 1.4, 16.0) - 8.0
 			var oy := 3.2 - fmod(t * 6.0 + float(i) * 0.37, 3.2)

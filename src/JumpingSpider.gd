@@ -132,13 +132,13 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 				t = float(s.get('seconds'))
 			var dest := HOME + Vector2(sin(t * 0.21) * 7.5, cos(t * 0.17) * 5.5)
 			here = here.move_toward(dest, dt * (1.6 if nocturnal else 1.25))
-			if live and p.distance_to(here) <= stalk_r:
+			if live and p.distance_squared_to(here) <= stalk_r * stalk_r:
 				_set_state(eco, 'stalk', 0.0)
 		'stalk':
 			here = here.move_toward(p, dt * (2.4 * aggro))
-			if not live or p.distance_to(here) > stalk_r + 2.0:
+			if not live or p.distance_squared_to(here) > (stalk_r + 2.0) * (stalk_r + 2.0):
 				_set_state(eco, 'patrol', 0.0)
-			elif p.distance_to(here) <= crouch_r:
+			elif p.distance_squared_to(here) <= crouch_r * crouch_r:
 				eco['js_aim_x'] = p.x
 				eco['js_aim_z'] = p.y
 				_set_state(eco, 'crouch_telegraph', 0.0)
@@ -150,13 +150,13 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 		'pounce':
 			var aim := Vector2(float(eco.js_aim_x), float(eco.js_aim_z))
 			here = here.move_toward(aim, dt * 14.0)
-			if float(eco.js_timer) >= 0.32 or here.distance_to(aim) <= 0.2:
+			if float(eco.js_timer) >= 0.32 or here.distance_squared_to(aim) <= 0.04:
 				_resolve_pounce(s, eco, here, live)
 				_set_state(eco, 'recover', 0.0)
 		'recover':
 			here = here.move_toward(HOME, dt * 1.1)
 			if float(eco.js_timer) >= 1.15:
-				_set_state(eco, 'stalk' if live and p.distance_to(here) <= stalk_r else 'patrol', 0.0)
+				_set_state(eco, 'stalk' if live and p.distance_squared_to(here) <= stalk_r * stalk_r else 'patrol', 0.0)
 		_:
 			_set_state(eco, 'patrol', 0.0)
 	eco['js_x'] = here.x
@@ -173,7 +173,7 @@ static func _resolve_pounce(s: Variant, eco: Dictionary, here: Vector2, live: bo
 	else:
 		roll = float(s.get('roll'))
 		hp = float(s.get('hp'))
-	var hit := p.distance_to(here) <= 1.35
+	var hit := p.distance_squared_to(here) <= 1.35 * 1.35
 	if hit and roll > 0.0:
 		# Dodge-and-punish: a roll during the pounce opens a recover window.
 		_set_state(eco, 'recover', 0.0)

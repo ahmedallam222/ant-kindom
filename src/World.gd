@@ -41,6 +41,8 @@ const WxMod=preload('res://src/WorldEvents.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
+var fps_cap:=60 # 30 or 60; Settings toggle
+var dyn_quality:=false # optional thermal/FPS governor
 var challenge:=1 # 0 calm, 1 balanced, 2 harsh
 var combat:Dictionary=Fight.make()
 var director:Dictionary=Director.make()
@@ -94,7 +96,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -977,6 +979,8 @@ func repair() -> void:
 	if not world_events is Dictionary: world_events=WxMod.make()
 	WxMod.ensure(world_events)
 	if ecology is Dictionary: EcoLifeMod.ensure(ecology)
+	if fps_cap != 30 and fps_cap != 60: fps_cap = 60
+	dyn_quality = bool(dyn_quality)
 	if zone!=0:
 		deep=false
 		inside=false

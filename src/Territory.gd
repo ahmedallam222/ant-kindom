@@ -143,11 +143,11 @@ static func home_of(id: String) -> Vector2:
 static func sector_at(s: Variant, q: Vector2 = Vector2.INF) -> String:
 	var p := q if q != Vector2.INF else _player(s)
 	var best := ''
-	var best_d := RADIUS
+	var best_d2 := RADIUS * RADIUS
 	for id: String in SECTORS:
-		var dist := p.distance_to(home_of(id))
-		if dist <= best_d:
-			best_d = dist
+		var dist2 := p.distance_squared_to(home_of(id))
+		if dist2 <= best_d2:
+			best_d2 = dist2
 			best = id
 	return best
 
@@ -223,17 +223,20 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 	d['contest_t'] = maxf(0.0, float(d.get('contest_t', 0.0)) - dt)
 	var secs := float(_get_val(s, 'seconds', 0.0))
 	var p := _player(s)
-	for id: String in SECTORS:
+	for i in SECTORS.size():
+		var id: String = SECTORS[i]
+		if not d.sectors.get(id) is Dictionary:
+			continue
 		var sec: Dictionary = d.sectors[id]
 		var home := home_of(id)
-		sec['patrol_x'] = home.x + sin(secs * 0.31 + float(SECTORS.find(id))) * 3.4
-		sec['patrol_z'] = home.y + cos(secs * 0.27 + float(SECTORS.find(id))) * 2.8
+		sec['patrol_x'] = home.x + sin(secs * 0.31 + float(i)) * 3.4
+		sec['patrol_z'] = home.y + cos(secs * 0.27 + float(i)) * 2.8
 		sec['convoy_t'] = float(sec.convoy_t) + dt
 		var loop := fposmod(float(sec.convoy_t), 18.0) / 18.0
 		sec['convoy_x'] = home.x + lerpf(-4.5, 4.5, loop)
 		sec['convoy_z'] = home.y + sin(loop * TAU) * 1.8
 		# Patrols only bite after an explicit Attack/Rally, never from auto-assist.
-		if live and float(d.get('contest_t', 0.0)) > 0.0 and p.distance_to(Vector2(float(sec.patrol_x), float(sec.patrol_z))) <= 1.7:
+		if live and float(d.get('contest_t', 0.0)) > 0.0 and p.distance_squared_to(Vector2(float(sec.patrol_x), float(sec.patrol_z))) <= 1.7 * 1.7:
 			if String(sec.owner) != 'player':
 				var hp := float(_get_val(s, 'hp', 100.0))
 				var floor_hp := 1.0
@@ -244,7 +247,7 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 			sec['raid_t'] = maxf(0.0, float(sec.raid_t) - dt)
 			if float(sec.raid_t) <= 0.0 and String(sec.owner) == 'player':
 				# Counter-raid: reds push influence back unless the player holds the sector.
-				var hold := live and p.distance_to(home) <= RADIUS
+				var hold := live and p.distance_squared_to(home) <= RADIUS * RADIUS
 				sec['influence'] = clampf(float(sec.influence) - (0.08 if hold else 0.22), 0.0, 1.0)
 				d['raids'] = int(d.raids) + 1
 				if live:

@@ -87,30 +87,34 @@ static func _owned_elsewhere(s: Variant, i: int) -> bool:
 				if c is Dictionary and int(c.get('id', -1)) == i:
 					return true
 	return false
+static func _consider_threat(best: Dictionary, p: Vector2, kind: String, x: float, z: float) -> void:
+	var d2 := p.distance_squared_to(Vector2(x, z))
+	if d2 < float(best.d2):
+		best['kind'] = kind
+		best['x'] = x
+		best['z'] = z
+		best['d2'] = d2
+		best['dist'] = sqrt(d2)
+
 static func nearest_threat(s: Variant) -> Dictionary:
 	var p := _player(s)
 	var eco := _eco(s)
-	var best := {'kind': '', 'x': 0.0, 'z': 0.0, 'dist': 99.0}
-	var cands: Array = []
+	var best := {'kind': '', 'x': 0.0, 'z': 0.0, 'dist': 99.0, 'd2': 9801.0}
 	if bool(eco.get('js_active', false)):
-		cands.append(['spider', float(eco.get('js_x', 0.0)), float(eco.get('js_z', 0.0))])
-	cands.append(['wasp', float(eco.get('wasp_x', 0.0)), float(eco.get('wasp_z', 0.0))])
+		_consider_threat(best, p, 'spider', float(eco.get('js_x', 0.0)), float(eco.get('js_z', 0.0)))
+	_consider_threat(best, p, 'wasp', float(eco.get('wasp_x', 0.0)), float(eco.get('wasp_z', 0.0)))
 	if bool(eco.get('centipede_active', false)):
-		cands.append(['centipede', float(eco.get('centipede_x', 0.0)), float(eco.get('centipede_z', 0.0))])
+		_consider_threat(best, p, 'centipede', float(eco.get('centipede_x', 0.0)), float(eco.get('centipede_z', 0.0)))
 	if bool(eco.get('army_active', false)):
-		cands.append(['army', float(eco.get('army_x', 0.0)), float(eco.get('army_z', 0.0))])
+		_consider_threat(best, p, 'army', float(eco.get('army_x', 0.0)), float(eco.get('army_z', 0.0)))
 	if String(eco.get('rh_state', '')) == 'charge':
-		cands.append(['rhino', float(eco.get('rh_x', 0.0)), float(eco.get('rh_z', 0.0))])
+		_consider_threat(best, p, 'rhino', float(eco.get('rh_x', 0.0)), float(eco.get('rh_z', 0.0)))
 	if bool(eco.get('red_alert', false)):
-		cands.append(['red', float(eco.get('red_x', 0.0)), float(eco.get('red_z', 0.0))])
-	for c in cands:
-		var dist := p.distance_to(Vector2(float(c[1]), float(c[2])))
-		if dist < float(best.dist):
-			best = {'kind': String(c[0]), 'x': float(c[1]), 'z': float(c[2]), 'dist': dist}
+		_consider_threat(best, p, 'red', float(eco.get('red_x', 0.0)), float(eco.get('red_z', 0.0)))
 	return best
 static func nearest_loot(s: Variant) -> Dictionary:
 	var p := _player(s)
-	var best := {'kind': '', 'x': 0.0, 'z': 0.0, 'dist': 99.0, 'index': -1}
+	var best := {'kind': '', 'x': 0.0, 'z': 0.0, 'dist': 99.0, 'd2': 9801.0, 'index': -1}
 	var items = s.get('items') if not (s is Dictionary) else s.get('items', [])
 	if items is Array:
 		for i in items.size():
@@ -122,20 +126,20 @@ static func nearest_loot(s: Variant) -> Dictionary:
 			var at = it.get('at', Vector2.ZERO)
 			if not (at is Vector2):
 				continue
-			var dist: float = p.distance_to(at)
-			if dist < float(best.dist):
-				best = {'kind': String(it.get('kind', 'loot')), 'x': at.x, 'z': at.y, 'dist': dist, 'index': i}
+			var d2: float = p.distance_squared_to(at)
+			if d2 < float(best.d2):
+				best = {'kind': String(it.get('kind', 'loot')), 'x': at.x, 'z': at.y, 'dist': sqrt(d2), 'd2': d2, 'index': i}
 	var eco := _eco(s)
 	if bool(eco.get('spoils', false)):
 		var sp := Vector2(float(eco.get('spoils_x', 0.0)), float(eco.get('spoils_z', 0.0)))
-		var sd := p.distance_to(sp)
-		if sd < float(best.dist):
-			best = {'kind': 'spoils', 'x': sp.x, 'z': sp.y, 'dist': sd, 'index': -1}
+		var sd2 := p.distance_squared_to(sp)
+		if sd2 < float(best.d2):
+			best = {'kind': 'spoils', 'x': sp.x, 'z': sp.y, 'dist': sqrt(sd2), 'd2': sd2, 'index': -1}
 	if bool(eco.get('js_loot', false)):
 		var lp := Vector2(float(eco.get('js_loot_x', 0.0)), float(eco.get('js_loot_z', 0.0)))
-		var ld := p.distance_to(lp)
-		if ld < float(best.dist):
-			best = {'kind': 'silk', 'x': lp.x, 'z': lp.y, 'dist': ld, 'index': -1}
+		var ld2 := p.distance_squared_to(lp)
+		if ld2 < float(best.d2):
+			best = {'kind': 'silk', 'x': lp.x, 'z': lp.y, 'dist': sqrt(ld2), 'd2': ld2, 'index': -1}
 	return best
 static func _set_target(d: Dictionary, kind: String, x: float, z: float) -> void:
 	d['target_kind'] = kind
@@ -173,9 +177,25 @@ static func order_rally(s: Variant) -> Dictionary:
 	_set_target(d, 'rally', p.x, p.y)
 	juice(s, 'rally', 0.14)
 	return d
+static func _assist_cap(s: Variant) -> int:
+	var cap := BASE_ASSIST
+	var rooms = s.get('colony_rooms') if s is Object else (s.get('colony_rooms', {}) if s is Dictionary else {})
+	if rooms is Dictionary:
+		cap += int(rooms.get('brood', 0))
+	var mut = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
+	if mut is Dictionary:
+		cap += int(mut.get('caste_guard', 0))
+	return clampi(cap, BASE_ASSIST, ASSIST_MAX)
+
 static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
 	var workers := _workers(s)
-	var scored: Array = []
+	var cap := _assist_cap(s)
+	var limit2 := limit * limit
+	var best_d: Array = []
+	var best_i: Array = []
+	best_d.resize(cap)
+	best_i.resize(cap)
+	var filled := 0
 	for i in workers.size():
 		var w = workers[i]
 		if not w is Dictionary or not w.has('at') or not (w.at is Vector2):
@@ -186,23 +206,29 @@ static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
 			continue
 		if _owned_elsewhere(s, i):
 			continue
-		var dist: float = (w.at as Vector2).distance_to(dest)
-		if dist <= limit:
-			scored.append([dist, i])
-	scored.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+		var d2: float = (w.at as Vector2).distance_squared_to(dest)
+		if d2 > limit2:
+			continue
+		if filled < cap:
+			var slot := filled
+			filled += 1
+			while slot > 0 and d2 < float(best_d[slot - 1]):
+				best_d[slot] = best_d[slot - 1]
+				best_i[slot] = best_i[slot - 1]
+				slot -= 1
+			best_d[slot] = d2
+			best_i[slot] = i
+		elif d2 < float(best_d[cap - 1]):
+			var slot2 := cap - 1
+			while slot2 > 0 and d2 < float(best_d[slot2 - 1]):
+				best_d[slot2] = best_d[slot2 - 1]
+				best_i[slot2] = best_i[slot2 - 1]
+				slot2 -= 1
+			best_d[slot2] = d2
+			best_i[slot2] = i
 	var out: Array = []
-	for row in scored:
-		out.append(int(row[1]))
-		var cap := BASE_ASSIST
-		var rooms = s.get('colony_rooms') if s is Object else (s.get('colony_rooms', {}) if s is Dictionary else {})
-		if rooms is Dictionary:
-			cap += int(rooms.get('brood', 0))
-		var mut = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
-		if mut is Dictionary:
-			cap += int(mut.get('caste_guard', 0))
-		cap = clampi(cap, BASE_ASSIST, ASSIST_MAX)
-		if out.size() >= cap:
-			break
+	for k in filled:
+		out.append(int(best_i[k]))
 	return out
 static func _move_worker(w: Dictionary, dest: Vector2, dt: float, speed: float) -> void:
 	var pos: Vector2 = w.at
@@ -283,7 +309,7 @@ static func _assist_attack(s: Variant, dest: Vector2, dt: float) -> void:
 	var workers := _workers(s)
 	var helpers := 0
 	for w in workers:
-		if w is Dictionary and bool(w.get('squad', false)) and (w.at as Vector2).distance_to(dest) <= ATTACK_RANGE:
+		if w is Dictionary and bool(w.get('squad', false)) and (w.at as Vector2).distance_squared_to(dest) <= ATTACK_RANGE * ATTACK_RANGE:
 			helpers += 1
 	if helpers <= 0:
 		return
@@ -308,13 +334,13 @@ static func _assist_carry(s: Variant, dest: Vector2) -> void:
 	var workers := _workers(s)
 	var ready := false
 	for w in workers:
-		if w is Dictionary and bool(w.get('squad', false)) and (w.at as Vector2).distance_to(dest) <= CARRY_RANGE:
+		if w is Dictionary and bool(w.get('squad', false)) and (w.at as Vector2).distance_squared_to(dest) <= CARRY_RANGE * CARRY_RANGE:
 			ready = true
 			break
 	if not ready:
 		return
 	var p := _player(s)
-	if p.distance_to(dest) > 3.8:
+	if p.distance_squared_to(dest) > 3.8 * 3.8:
 		return
 	if s is Dictionary:
 		return
@@ -322,7 +348,7 @@ static func _assist_carry(s: Variant, dest: Vector2) -> void:
 	var items = s.get('items')
 	if items is Array:
 		for it in items:
-			if it is Dictionary and it.get('at') is Vector2 and (it.at as Vector2).distance_to(dest) <= 0.4:
+			if it is Dictionary and it.get('at') is Vector2 and (it.at as Vector2).distance_squared_to(dest) <= 0.16:
 				it['at'] = p + (it.at - p).limit_length(1.2)
 				juice(s, 'pickup', 0.1)
 				return

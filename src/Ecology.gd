@@ -93,11 +93,11 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 	var pv: Vector2 = p
 	var dmg := 0.0
 	var wasp_now := Vector2(float(eco.wasp_x), float(eco.wasp_z))
-	if pv.distance_to(wasp_now) <= 2.5 or pv.distance_to(wasp_before) <= 2.5:
+	if pv.distance_squared_to(wasp_now) <= 6.25 or pv.distance_squared_to(wasp_before) <= 6.25:
 		dmg += 1.5
-	if bool(eco.centipede_active) and pv.distance_to(Vector2(float(eco.centipede_x), float(eco.centipede_z))) <= 2.8:
+	if bool(eco.centipede_active) and pv.distance_squared_to(Vector2(float(eco.centipede_x), float(eco.centipede_z))) <= 7.84:
 		dmg += 2.5
-	if bool(eco.army_active) and pv.distance_to(Vector2(float(eco.army_x), float(eco.army_z))) <= 3.0:
+	if bool(eco.army_active) and pv.distance_squared_to(Vector2(float(eco.army_x), float(eco.army_z))) <= 9.0:
 		dmg += 2.0
 	if dmg > 0.0:
 		var hp := float(_get_val(s, 'hp', -1.0))
