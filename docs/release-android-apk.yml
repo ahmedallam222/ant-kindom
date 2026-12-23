@@ -1,0 +1,168 @@
+# Ready-to-copy GitHub Actions workflow for Ant Kingdom Android ARM64 releases.
+#
+# Copy this file on GitHub web to:
+#   .github/workflows/release-android-apk.yml
+#
+# That enables automatic GitHub Releases with a verified signed APK.
+# This template lives under docs/ because the current GitHub App cannot push
+# files into .github/workflows/.
+#
+# Default signing uses an ephemeral debug keystore generated in the runner.
+# For Play Store uploads, replace the keystore step with repository secrets
+# (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+# ANDROID_KEY_PASSWORD) and keep the private key out of git.
+
+name: Release Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.6.3-stable
+      GODOT_SILENCE_ROOT_WARNING: "1"
+      APK_NAME: ant-kingdom-1.0.0-arm64.apk
+      ANDROID_BUILD_TOOLS: 36.0.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build-tools
+        run: |
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;${ANDROID_BUILD_TOOLS}"
+          echo "$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} and export templates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates"
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q -o /tmp/godot.zip -d "$RUNNER_TEMP/godot"
+          mv "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          chmod +x "$RUNNER_TEMP/godot/godot"
+          curl -fsSL -o /tmp/templates.tpz \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          TMP_TEMPLATES="$(mktemp -d)"
+          unzip -q -o /tmp/templates.tpz -d "$TMP_TEMPLATES"
+          rm -rf "$HOME/.local/share/godot/export_templates/4.6.3.stable"
+          mv "$TMP_TEMPLATES/templates" "$HOME/.local/share/godot/export_templates/4.6.3.stable"
+          "$RUNNER_TEMP/godot/godot" --version
+
+      - name: Create ephemeral debug keystore
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/debug.keystore"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storetype JKS \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+          echo "KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
+
+      - name: Write Godot Android editor settings
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.6.tres" << EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/debug_keystore = "${KEYSTORE}"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Prepare non-Gradle export copy
+        run: |
+          set -euo pipefail
+          EXPORT_DIR="$RUNNER_TEMP/ant-kingdom-export"
+          rm -rf "$EXPORT_DIR"
+          mkdir -p "$EXPORT_DIR"
+          tar -C "$GITHUB_WORKSPACE" --exclude='.git' --exclude='.godot' -cf - . | tar -C "$EXPORT_DIR" -xf -
+          python3 - << PY
+          from pathlib import Path
+          p = Path("$EXPORT_DIR/export_presets.cfg")
+          lines = []
+          for line in p.read_text().splitlines():
+              if line.startswith("gradle_build/min_sdk=") or line.startswith("gradle_build/target_sdk="):
+                  continue
+              if line.startswith("gradle_build/use_gradle_build="):
+                  lines.append("gradle_build/use_gradle_build=false")
+                  continue
+              lines.append(line)
+          joined = "\n".join(lines) + "\n"
+          if "keystore/release=" not in joined:
+              out = []
+              inserted = False
+              for line in joined.splitlines():
+                  out.append(line)
+                  if line.startswith("package/signed=") and not inserted:
+                      out.append('keystore/release="${KEYSTORE}"')
+                      out.append('keystore/release_user="androiddebugkey"')
+                      out.append('keystore/release_password="android"')
+                      inserted = True
+              joined = "\n".join(out) + "\n"
+          p.write_text(joined)
+          PY
+          echo "EXPORT_DIR=$EXPORT_DIR" >> "$GITHUB_ENV"
+
+      - name: Import and export release APK
+        run: |
+          set -euo pipefail
+          GODOT="$RUNNER_TEMP/godot/godot"
+          "$GODOT" --headless --path "$EXPORT_DIR" --import
+          "$GODOT" --headless --path "$EXPORT_DIR" --export-release "Android" "$GITHUB_WORKSPACE/$APK_NAME"
+          test -s "$GITHUB_WORKSPACE/$APK_NAME"
+          rm -f "$GITHUB_WORKSPACE/${APK_NAME}.idsig"
+
+      - name: Verify APK
+        run: |
+          set -euo pipefail
+          APK="$GITHUB_WORKSPACE/$APK_NAME"
+          ls -lh "$APK"
+          sha256sum "$APK"
+          unzip -tq "$APK"
+          apksigner verify --verbose "$APK"
+          zipalign -c -P 16 4 "$APK"
+          BADGING="$(aapt2 dump badging "$APK")"
+          printf '%s\n' "$BADGING"
+          printf '%s\n' "$BADGING" | grep -Eq "versionCode='150'([[:space:]]|$)"
+          printf '%s\n' "$BADGING" | grep -Eq "versionName='1\\.0\\.0'([[:space:]]|$)"
+          printf '%s\n' "$BADGING" | grep -Eq "targetSdkVersion:'36'([[:space:]]|$)"
+          printf '%s\n' "$BADGING" | grep -Eq "^[[:space:]]*native-code: 'arm64-v8a'[[:space:]]*$"
+          if printf '%s\n' "$BADGING" | grep -q "uses-permission: name='android.permission.INTERNET'"; then
+            echo "INTERNET permission must stay off" >&2
+            exit 1
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('apk-{0}', github.sha) }}
+          name: Ant Kingdom 1.0.0 ARM64
+          files: ${{ env.APK_NAME }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
