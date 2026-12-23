@@ -1,6 +1,7 @@
 extends RefCounted
 # Structured 10-quest tracker, one-time rewards, and 7 fast-travel waypoints.
 const LifeMod = preload('res://src/ColonyLife.gd')
+const Camp = preload('res://src/Campaign.gd')
 const WAYPOINTS := {
 	'home': Vector2(0.0, 18.0),
 	'lagoon': Vector2(40.0, 0.0),
@@ -32,6 +33,7 @@ static func make() -> Dictionary:
 		'wps': {'home': true},
 		'night_sec': 0.0,
 		'human_seen': 0,
+		'campaign': Camp.make(),
 	}
 static func valid(d: Variant) -> bool:
 	if not d is Dictionary or not d.has_all(make().keys()):
@@ -139,6 +141,8 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		var qid := String(item.id)
 		if bool(checks.get(qid, false)):
 			qd.done[qid] = true
+	Camp.ensure_quests(qd)
+	Camp.step(s, dt, live)
 static func travel(s: Variant, wp_id: String) -> bool:
 	if s == null or not WAYPOINTS.has(wp_id):
 		return false

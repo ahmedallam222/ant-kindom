@@ -91,6 +91,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/P3Words.gd').TXT)
 		_words.merge(preload('res://content/P4Words.gd').TXT)
 		_words.merge(preload('res://content/P5Words.gd').TXT)
+		_words.merge(preload('res://content/P23Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -657,6 +658,29 @@ func _draw() -> void:
 				label('p4_w',text(String(wx.warn)),mid+Vector2(0,120),640,16,Color('ff8c78'))
 			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
+		if book_tab=='campaign':
+			label('journal',text('camp_title')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)
+			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-266),160,true)
+			var camp:Dictionary=W.CampMod.blob(s)
+			label('camp_ch',text(String(camp.get('chapter','ch_forage'))),mid+Vector2(0,-210),640,18,JADE)
+			var yi:=0
+			var claim_ch:=''
+			for ch in W.CampMod.CHAPTERS:
+				var cid:String=String(ch.id)
+				var done_c:bool=bool(camp.done.get(cid,false))
+				var claimed_c:bool=bool(camp.claimed.get(cid,false))
+				var line:String=text(String(ch.title_key))+(' ✓' if done_c else '')
+				label('camp_l'+str(yi),line,mid+Vector2(-80,-160+42*yi),420,16,CREAM)
+				if done_c and not claimed_c and claim_ch=='':
+					claim_ch=cid
+				yi+=1
+			if claim_ch!='':
+				pill('chc_'+claim_ch,text('camp_claim'),mid+Vector2(280,200),140,true)
+			label('camp_b',text('camp_bounty')+'  ·  '+text(String(camp.get('bounty','b_worm'))),mid+Vector2(-40,110),420,16,GOLD)
+			if bool(camp.get('bounty_done',false)) and not bool(camp.get('bounty_claimed',false)):
+				pill('bounty_claim',text('camp_claim'),mid+Vector2(280,110),140,true)
+			pill('back',text('wait'),mid+Vector2(325,278),280,true)
+			return
 		if book_tab=='colony':
 			label('journal',text('tab_colony')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)
 			pill('tab_journal',text('tab_journal'),mid+Vector2(-380,-266),160,true)
@@ -701,6 +725,7 @@ func _draw() -> void:
 		pill('tab_colony',text('tab_colony'),mid+Vector2(jw*0.5-88.0,-188),130)
 		pill('tab_p3',text('tab_p3'),mid+Vector2(jw*0.5-88.0,-124),130)
 		pill('tab_p4',text('tab_p4'),mid+Vector2(jw*0.5-88.0,-60),130)
+		pill('tab_campaign',text('tab_campaign'),mid+Vector2(jw*0.5-88.0,4),130)
 		pill('mute',text('muted' if s.muted else 'sound'),mid+Vector2(397,-266),180)
 		draw_map(mid+Vector2(-264,-12))
 		pill('hand',text('lefty' if s.lefty else 'righty'),mid+Vector2(-233,-266),137)
@@ -772,6 +797,10 @@ func _draw() -> void:
 				label('wx_cue',text('wx_flood'),safe+Vector2(160,220),220,15,GOLD)
 			if String(wxh.get('warn',''))!='':
 				label('wx_warn',text(String(wxh.warn)),Vector2(mid.x,safe.y+118),320,15,Color('ff8c78'))
+		if zone==0 and not s.inside and not s.deep:
+			var obj:String=W.CampMod.objective_line(s)
+			if obj!='':
+				label('obj_pill',text('obj_pill')+' · '+text(obj),Vector2(mid.x,safe.y+52),360,14,GOLD)
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	if not s.inside:
 		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)

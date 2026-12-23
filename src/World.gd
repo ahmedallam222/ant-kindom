@@ -38,6 +38,8 @@ const RoomMod=preload('res://src/ColonyRooms.gd')
 const BossMod=preload('res://src/Bosses.gd')
 const TerrMod=preload('res://src/Territory.gd')
 const WxMod=preload('res://src/WorldEvents.gd')
+const EcoSys=preload('res://src/Ecosystem.gd')
+const CampMod=preload('res://src/Campaign.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
@@ -64,6 +66,7 @@ var colony_rooms:Dictionary=RoomMod.make()
 var bosses:Dictionary=BossMod.make()
 var territory:Dictionary=TerrMod.make()
 var world_events:Dictionary=WxMod.make()
+var ecosystem:Dictionary=EcoSys.make()
 var muted:=false
 var lefty:=false
 const Brains=preload('res://src/Brains.gd')
@@ -96,7 +99,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','ecosystem','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -281,6 +284,8 @@ func action() -> String:
 		if boss_loot!='': return boss_loot
 		var cache_key:=WxMod.action(self)
 		if cache_key!='': return cache_key
+		var eco_key:=EcoSys.action(self)
+		if eco_key!='': return eco_key
 	if cargo!='': return 'drop'
 	var idx := item_index()
 	if idx>=0: return 'pick_'+str(items[idx].kind)
@@ -395,6 +400,14 @@ func interact() -> void:
 		return
 	if a=='wx_cache':
 		WxMod.collect_cache(self)
+		return
+	if a=='we_picnic':
+		WxMod.collect_picnic(self)
+		return
+	if a.begins_with('es_'):
+		EcoSys.act(self,a)
+		if a=='es_worm':
+			CampMod.note(self,'worm')
 		return
 	if a=='st_discard':
 		A.Street.act(self,a)
@@ -576,6 +589,10 @@ func chomp() -> void:
 		taken+=1
 		cargo='crumb'
 		say('loaded')
+	elif LandmarkMod.bite(self):
+		SquadMod.juice(self,'hit',0.12)
+	elif EcoSys.bite(self):
+		SquadMod.juice(self,'hit',0.1)
 
 func _phase1_chomp() -> bool:
 	EcoLifeMod.ensure(ecology)
@@ -632,6 +649,7 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	if zone==0 and not inside and not deep:
 		speed*=TerrMod.haul_mult(self) if cargo!='' else 1.0
 		if WxMod.raft_on(self): speed*=0.86
+		speed*=LandmarkMod.haste_mult(self)
 	if deep and den.sneak and not sprint: speed=1.38
 	var flying:bool=zone==0 and not inside and not deep and bool(life.get('flying',false))
 	var bio_now:String=Biomes.biome_at(p) if zone==0 and not inside and not deep else ''
@@ -733,6 +751,8 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	BossMod.step(self,dt,live)
 	TerrMod.step(self,dt,live)
 	WxMod.step(self,dt,live)
+	EcoSys.step(self,dt,live)
+	CampMod.step(self,dt,live)
 	if live and hp<=0.0:
 		note_faint()
 		drop()
@@ -871,6 +891,8 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	BossMod.step(self,dt,false)
 	TerrMod.step(self,dt,false)
 	WxMod.step(self,dt,false)
+	EcoSys.step(self,dt,false)
+	CampMod.step(self,dt,false)
 
 # Off-screen rooms keep their own clocks while the player is elsewhere or away; they never hurt or grant facts.
 func atlas_idle(dt:float) -> void:
@@ -978,6 +1000,9 @@ func repair() -> void:
 	TerrMod.ensure(territory)
 	if not world_events is Dictionary: world_events=WxMod.make()
 	WxMod.ensure(world_events)
+	if not ecosystem is Dictionary: ecosystem=EcoSys.make()
+	EcoSys.ensure(ecosystem)
+	if quests is Dictionary: CampMod.ensure_quests(quests)
 	if ecology is Dictionary: EcoLifeMod.ensure(ecology)
 	if fps_cap != 30 and fps_cap != 60: fps_cap = 60
 	dyn_quality = bool(dyn_quality)

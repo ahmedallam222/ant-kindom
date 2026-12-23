@@ -165,7 +165,7 @@ func check_book_overlaps() -> void:
 		root.size=res
 		ui.size=Vector2(res)
 		await process_frame
-		for tab in ['journal','colony','p3','p4']:
+		for tab in ['journal','colony','p3','p4','campaign']:
 			ui.book_tab=tab
 			ui.queue_redraw()
 			await process_frame
