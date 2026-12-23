@@ -53,8 +53,10 @@ func build(land: Variant) -> void:
 func sync(s: Variant, t: float) -> void:
 	if not built or s == null: return
 	var outdoors := not bool(s.inside) and not bool(s.deep) and int(s.zone) == 0
+	var sensing := bool(s.get('sense')) if not (s is Dictionary) else bool(s.get('sense', false))
 	var pd_var: Variant = s.get('pheromones')
-	if not outdoors or not (pd_var is Dictionary):
+	# Player-facing scent drawing is retired; pips appear only while the ant is sensing.
+	if not outdoors or not sensing or not (pd_var is Dictionary):
 		_pips.multimesh.visible_instance_count = 0
 		return
 	var nodes_var: Variant = pd_var.get('nodes', [])

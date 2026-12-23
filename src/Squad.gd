@@ -1,0 +1,310 @@
+extends RefCounted
+# Intuitive mobile squad orders: Attack / Carry / Rally, plus automatic follow and assist.
+# Workers stay data dictionaries; this module never draws pheromone lines for the player.
+const ORDERS := ['follow', 'attack', 'carry', 'rally']
+const ASSIST_MAX := 4
+const FOLLOW_RANGE := 11.0
+const ATTACK_RANGE := 2.4
+const CARRY_RANGE := 2.2
+const RALLY_RANGE := 16.0
+const HITSTOP := 0.09
+static func make() -> Dictionary:
+	return {
+		'order': 'follow',
+		'target_kind': '',
+		'target_x': 0.0,
+		'target_z': 0.0,
+		'assist': 0,
+		'hitstop': 0.0,
+		'haptic': 0.0,
+		'juice': '',
+		'order_age': 0.0,
+	}
+static func valid(d: Variant) -> bool:
+	if not d is Dictionary or not d.has_all(make().keys()):
+		return false
+	if not d.order is String or d.order not in ORDERS:
+		return false
+	if not d.target_kind is String or not d.juice is String:
+		return false
+	if not d.assist is int or d.assist < 0 or d.assist > ASSIST_MAX:
+		return false
+	for k: String in ['target_x', 'target_z', 'hitstop', 'haptic', 'order_age']:
+		if not d[k] is float or not is_finite(d[k]) or d[k] < 0.0 and k != 'target_x' and k != 'target_z':
+			return false
+	if d.hitstop > 0.25 or d.haptic > 0.4:
+		return false
+	return true
+static func _state(s: Variant) -> Dictionary:
+	if s == null:
+		return make()
+	if s is Dictionary:
+		if s.has('squad') and s['squad'] is Dictionary:
+			return s['squad']
+		return s
+	var q = s.get('squad')
+	if q is Dictionary:
+		return q
+	return make()
+static func _player(s: Variant) -> Vector2:
+	if s is Dictionary:
+		var p = s.get('p', Vector2.ZERO)
+		return p if p is Vector2 else Vector2.ZERO
+	var p2 = s.get('p')
+	return p2 if p2 is Vector2 else Vector2.ZERO
+static func _workers(s: Variant) -> Array:
+	if s is Dictionary:
+		var w = s.get('workers', [])
+		return w if w is Array else []
+	var w2 = s.get('workers')
+	return w2 if w2 is Array else []
+static func _eco(s: Variant) -> Dictionary:
+	if s is Dictionary:
+		var e = s.get('ecology', {})
+		return e if e is Dictionary else {}
+	var e2 = s.get('ecology')
+	return e2 if e2 is Dictionary else {}
+static func juice(s: Variant, kind: String, haptic: float = 0.12) -> void:
+	var d := _state(s)
+	d['juice'] = kind
+	d['hitstop'] = HITSTOP if kind in ['hit', 'punish', 'pickup'] else 0.05
+	d['haptic'] = clampf(haptic, 0.04, 0.28)
+static func _clear_squad_flags(workers: Array) -> void:
+	for w in workers:
+		if w is Dictionary:
+			w['squad'] = false
+static func _owned_elsewhere(s: Variant, i: int) -> bool:
+	if s is Dictionary:
+		return false
+	if s.has_method('get'):
+		var atlas = s.get('atlas')
+		if atlas is Dictionary:
+			var team = atlas.get('team', {})
+			if team is Dictionary and i in team.get('members', []):
+				return true
+			for c in atlas.get('eco', {}).get('crew', []):
+				if c is Dictionary and int(c.get('id', -1)) == i:
+					return true
+	return false
+static func nearest_threat(s: Variant) -> Dictionary:
+	var p := _player(s)
+	var eco := _eco(s)
+	var best := {'kind': '', 'x': 0.0, 'z': 0.0, 'dist': 99.0}
+	var cands: Array = []
+	if bool(eco.get('js_active', false)):
+		cands.append(['spider', float(eco.get('js_x', 0.0)), float(eco.get('js_z', 0.0))])
+	cands.append(['wasp', float(eco.get('wasp_x', 0.0)), float(eco.get('wasp_z', 0.0))])
+	if bool(eco.get('centipede_active', false)):
+		cands.append(['centipede', float(eco.get('centipede_x', 0.0)), float(eco.get('centipede_z', 0.0))])
+	if bool(eco.get('army_active', false)):
+		cands.append(['army', float(eco.get('army_x', 0.0)), float(eco.get('army_z', 0.0))])
+	if String(eco.get('rh_state', '')) == 'charge':
+		cands.append(['rhino', float(eco.get('rh_x', 0.0)), float(eco.get('rh_z', 0.0))])
+	if bool(eco.get('red_alert', false)):
+		cands.append(['red', float(eco.get('red_x', 0.0)), float(eco.get('red_z', 0.0))])
+	for c in cands:
+		var dist := p.distance_to(Vector2(float(c[1]), float(c[2])))
+		if dist < float(best.dist):
+			best = {'kind': String(c[0]), 'x': float(c[1]), 'z': float(c[2]), 'dist': dist}
+	return best
+static func nearest_loot(s: Variant) -> Dictionary:
+	var p := _player(s)
+	var best := {'kind': '', 'x': 0.0, 'z': 0.0, 'dist': 99.0, 'index': -1}
+	var items = s.get('items') if not (s is Dictionary) else s.get('items', [])
+	if items is Array:
+		for i in items.size():
+			var it = items[i]
+			if not it is Dictionary:
+				continue
+			if bool(it.get('inside', false)) or bool(it.get('deep', false)) or int(it.get('zone', 0)) != 0:
+				continue
+			var at = it.get('at', Vector2.ZERO)
+			if not (at is Vector2):
+				continue
+			var dist: float = p.distance_to(at)
+			if dist < float(best.dist):
+				best = {'kind': String(it.get('kind', 'loot')), 'x': at.x, 'z': at.y, 'dist': dist, 'index': i}
+	var eco := _eco(s)
+	if bool(eco.get('spoils', false)):
+		var sp := Vector2(float(eco.get('spoils_x', 0.0)), float(eco.get('spoils_z', 0.0)))
+		var sd := p.distance_to(sp)
+		if sd < float(best.dist):
+			best = {'kind': 'spoils', 'x': sp.x, 'z': sp.y, 'dist': sd, 'index': -1}
+	if bool(eco.get('js_loot', false)):
+		var lp := Vector2(float(eco.get('js_loot_x', 0.0)), float(eco.get('js_loot_z', 0.0)))
+		var ld := p.distance_to(lp)
+		if ld < float(best.dist):
+			best = {'kind': 'silk', 'x': lp.x, 'z': lp.y, 'dist': ld, 'index': -1}
+	return best
+static func _set_target(d: Dictionary, kind: String, x: float, z: float) -> void:
+	d['target_kind'] = kind
+	d['target_x'] = x
+	d['target_z'] = z
+static func order_attack(s: Variant) -> Dictionary:
+	var d := _state(s)
+	var threat := nearest_threat(s)
+	d['order'] = 'attack'
+	d['order_age'] = 0.0
+	if String(threat.kind) != '' and float(threat.dist) <= 14.0:
+		_set_target(d, String(threat.kind), float(threat.x), float(threat.z))
+	else:
+		var p := _player(s)
+		_set_target(d, 'front', p.x, p.y)
+	juice(s, 'order', 0.08)
+	return d
+static func order_carry(s: Variant) -> Dictionary:
+	var d := _state(s)
+	var loot := nearest_loot(s)
+	d['order'] = 'carry'
+	d['order_age'] = 0.0
+	if String(loot.kind) != '' and float(loot.dist) <= 14.0:
+		_set_target(d, String(loot.kind), float(loot.x), float(loot.z))
+	else:
+		var p := _player(s)
+		_set_target(d, 'carry', p.x, p.y)
+	juice(s, 'order', 0.07)
+	return d
+static func order_rally(s: Variant) -> Dictionary:
+	var d := _state(s)
+	var p := _player(s)
+	d['order'] = 'rally'
+	d['order_age'] = 0.0
+	_set_target(d, 'rally', p.x, p.y)
+	juice(s, 'rally', 0.14)
+	return d
+static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
+	var workers := _workers(s)
+	var scored: Array = []
+	for i in workers.size():
+		var w = workers[i]
+		if not w is Dictionary or not w.has('at') or not (w.at is Vector2):
+			continue
+		if bool(w.get('load', false)):
+			continue
+		if String(w.get('mission', '')) in ['haul', 'team', 'eco']:
+			continue
+		if _owned_elsewhere(s, i):
+			continue
+		var dist: float = (w.at as Vector2).distance_to(dest)
+		if dist <= limit:
+			scored.append([dist, i])
+	scored.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	var out: Array = []
+	for row in scored:
+		out.append(int(row[1]))
+		if out.size() >= ASSIST_MAX:
+			break
+	return out
+static func _move_worker(w: Dictionary, dest: Vector2, dt: float, speed: float) -> void:
+	var pos: Vector2 = w.at
+	w['at'] = pos.move_toward(dest, speed * dt)
+static func auto_assist(s: Variant) -> int:
+	# Nearby idle workers peel off to help if a threat or loot is already close.
+	var d := _state(s)
+	if String(d.get('order', 'follow')) != 'follow':
+		return int(d.get('assist', 0))
+	var threat := nearest_threat(s)
+	if String(threat.kind) != '' and float(threat.dist) <= 5.5:
+		d['order'] = 'attack'
+		_set_target(d, String(threat.kind), float(threat.x), float(threat.z))
+		return 0
+	var loot := nearest_loot(s)
+	var cargo = s.get('cargo') if not (s is Dictionary) else s.get('cargo', '')
+	if String(cargo) == '' and String(loot.kind) != '' and float(loot.dist) <= 3.4:
+		d['order'] = 'carry'
+		_set_target(d, String(loot.kind), float(loot.x), float(loot.z))
+	return int(d.get('assist', 0))
+static func step(s: Variant, dt: float, live: bool) -> void:
+	if s == null or dt <= 0.0 or not is_finite(dt):
+		return
+	var d := _state(s)
+	d['hitstop'] = maxf(0.0, float(d.get('hitstop', 0.0)) - dt)
+	d['haptic'] = maxf(0.0, float(d.get('haptic', 0.0)) - dt)
+	d['order_age'] = float(d.get('order_age', 0.0)) + dt
+	if float(d.order_age) > 8.0 and String(d.order) != 'follow':
+		d['order'] = 'follow'
+		d['target_kind'] = ''
+	var workers := _workers(s)
+	_clear_squad_flags(workers)
+	if not live:
+		d['assist'] = 0
+		return
+	auto_assist(s)
+	var p := _player(s)
+	var order := String(d.get('order', 'follow'))
+	var dest := p
+	var limit := FOLLOW_RANGE
+	var speed := 2.6
+	if order == 'attack':
+		dest = Vector2(float(d.target_x), float(d.target_z))
+		limit = 14.0
+		speed = 3.4
+	elif order == 'carry':
+		dest = Vector2(float(d.target_x), float(d.target_z))
+		limit = 14.0
+		speed = 3.0
+	elif order == 'rally':
+		dest = Vector2(float(d.target_x), float(d.target_z))
+		limit = RALLY_RANGE
+		speed = 3.6
+	else:
+		dest = p
+		limit = 4.2
+		speed = 2.2
+	var ids := _pick_assist(s, dest if order != 'follow' else p, limit)
+	d['assist'] = ids.size()
+	for i in ids:
+		var w: Dictionary = workers[i]
+		# Only committed orders take a worker off the sugar brain; follow stays advisory.
+		w['squad'] = order != 'follow'
+		var hold := dest
+		if order == 'follow':
+			var slot := float(i % 4) * 0.7
+			hold = p + Vector2(cos(slot), sin(slot)) * 1.35
+		_move_worker(w, hold, dt, speed)
+	if order == 'attack' and String(d.target_kind) != '':
+		_assist_attack(s, dest, dt)
+	elif order == 'carry':
+		_assist_carry(s, dest)
+static func _assist_attack(s: Variant, dest: Vector2, dt: float) -> void:
+	var eco := _eco(s)
+	var workers := _workers(s)
+	var helpers := 0
+	for w in workers:
+		if w is Dictionary and bool(w.get('squad', false)) and (w.at as Vector2).distance_to(dest) <= ATTACK_RANGE:
+			helpers += 1
+	if helpers <= 0:
+		return
+	var kind := String(_state(s).get('target_kind', ''))
+	var dmg := float(helpers) * 3.2 * dt
+	if kind == 'spider' and eco.has('js_hp'):
+		eco['js_hp'] = maxf(0.0, float(eco.js_hp) - dmg)
+	elif kind == 'wasp' and eco.has('wasp_hp'):
+		eco['wasp_hp'] = maxf(0.0, float(eco.wasp_hp) - dmg * 0.8)
+	elif kind == 'centipede' and eco.has('centipede_hp'):
+		eco['centipede_hp'] = maxf(0.0, float(eco.centipede_hp) - dmg)
+static func _assist_carry(s: Variant, dest: Vector2) -> void:
+	var cargo = s.get('cargo') if not (s is Dictionary) else s.get('cargo', '')
+	if String(cargo) != '':
+		return
+	var workers := _workers(s)
+	var ready := false
+	for w in workers:
+		if w is Dictionary and bool(w.get('squad', false)) and (w.at as Vector2).distance_to(dest) <= CARRY_RANGE:
+			ready = true
+			break
+	if not ready:
+		return
+	var p := _player(s)
+	if p.distance_to(dest) > 3.8:
+		return
+	if s is Dictionary:
+		return
+	# Nudge a nearby loose item into pickup range so the existing interact path can finish the carry.
+	var items = s.get('items')
+	if items is Array:
+		for it in items:
+			if it is Dictionary and it.get('at') is Vector2 and (it.at as Vector2).distance_to(dest) <= 0.4:
+				it['at'] = p + (it.at - p).limit_length(1.2)
+				juice(s, 'pickup', 0.1)
+				return

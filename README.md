@@ -4,9 +4,9 @@
 
 ## S0–S5 · العالم المفتوح المتصل | Connected Open World
 
-خمس مناطق متصلة بلا بوابات حول الحديقة والبراري والبحيرة: النهر (`river`)، الصحراء (`desert`)، الغابة (`forest`)، المستنقع (`marsh`)، والجرف الصخري (`cliff`). أُضيف متتبّع 10 مهام مع استلام صريح للمكافأة، 7 نقاط تنقل سريع، حقل فيرومونات، تبويب `المستعمرة` (مهارات، منّ، راتنج، شعلة، طيران، ومستعمرة جديدة)، ومستويات تحدٍ (`هادئ`/`متوازن`/`قاسٍ`). آخر معاينة Android مستقلة: `org.antkingdom.living.previews5`.
+خمس مناطق متصلة بلا بوابات حول الحديقة والبراري والبحيرة: النهر (`river`)، الصحراء (`desert`)، الغابة (`forest`)، المستنقع (`marsh`)، والجرف الصخري (`cliff`). المرحلة 1 تضيف تحكم سرب باللمس (هجوم/حمل/تجمّع)، عنكبوتًا قافزًا، خنفساء قرنبية، قطعان منّ تفاعلية، سلسلة غذائية بين الدبور ودورية الحمر، وليلًا أخطر وأغنى. آخر معاينة Android مستقلة: `org.antkingdom.living.previews5`.
 
-Five seamless biomes surround the garden, wilds, and lagoon: `river`, `desert`, `forest`, `marsh`, and `cliff`. Includes a 10-quest tracker with explicit reward claiming, 7 fast-travel waypoints, pheromones, a live Colony journal tab (skills, aphids, resin, torch, flight, daughter colony), and challenge tiers (`calm`/`balanced`/`harsh`). Latest preview APK ID: `org.antkingdom.living.previews5`.
+Five seamless biomes surround the garden, wilds, and lagoon: `river`, `desert`, `forest`, `marsh`, and `cliff`. Phase 1 adds touch squad orders (Attack / Carry / Rally), a jumping spider, a rhinoceros beetle, interactive aphid herds, wasp-versus-red-patrol food-chain fights, and riskier, richer nights. Latest preview APK ID: `org.antkingdom.living.previews5`.
 
 ## 08B · رسولة الورقة | The folded leaf
 

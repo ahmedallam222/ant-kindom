@@ -86,6 +86,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/S3Words.gd').TXT)
 		_words.merge(preload('res://content/S4Words.gd').TXT)
 		_words.merge(preload('res://content/S5Words.gd').TXT)
+		_words.merge(preload('res://content/P1Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
@@ -310,6 +311,9 @@ func _input(e:InputEvent) -> void:
 			KEY_Z: command.emit('zoom')
 			KEY_C: command.emit('sneak')
 			KEY_F: command.emit('buddy')
+			KEY_1: command.emit('attack')
+			KEY_2: command.emit('carry')
+			KEY_3: command.emit('rally')
 			KEY_X: local('ending_ok')
 			KEY_ESCAPE,KEY_M: command.emit('book')
 			KEY_ENTER: command.emit('slot0' if mode=='title' else 'back')
@@ -702,8 +706,11 @@ func _draw() -> void:
 				draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
 				for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
 				label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(0,36),64,13,JADE)
-			pill('rally',text('btn_rally'),safe+Vector2(68,128),104)
-			pill('scent',text('btn_scent'),safe+Vector2(182,128),104)
+			pill('attack',text('btn_attack'),safe+Vector2(62,128),96,String(s.squad.get('order',''))=='attack')
+			pill('carry',text('btn_carry'),safe+Vector2(160,128),96,String(s.squad.get('order',''))=='carry')
+			pill('rally',text('btn_rally'),safe+Vector2(258,128),96,String(s.squad.get('order',''))=='rally')
+			if String(s.squad.get('target_kind',''))!='':
+				label('squad_tgt',text('btn_'+String(s.squad.order))+' · '+str(s.squad.target_kind),safe+Vector2(160,174),220,16,GOLD)
 			if int(s.life.get('resin',0))>0 or float(s.life.get('torch',0.0))>0.0:
 				pill('torch',text('btn_torch'),safe+Vector2(68,174),104,float(s.life.get('torch',0.0))>0.0)
 			if bool(s.life.get('fly_mount',false)):

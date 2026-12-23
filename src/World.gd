@@ -25,6 +25,11 @@ const EcoLifeMod=preload('res://src/Ecology.gd')
 const BioAct=preload('res://src/BiomeInteract.gd')
 const Pher=preload('res://src/Pheromone.gd')
 const QuestMod=preload('res://src/Quests.gd')
+const SquadMod=preload('res://src/Squad.gd')
+const SpiderMod=preload('res://src/JumpingSpider.gd')
+const RhinoMod=preload('res://src/RhinoBeetle.gd')
+const HerdMod=preload('res://src/AphidHerd.gd')
+const ChainMod=preload('res://src/FoodChain.gd')
 var bond:Dictionary=Buddy.init()
 var low_fx:=false
 var fx:=-1 # 0 light, 1 balanced, 2 cinematic; -1 until the device is measured
@@ -40,6 +45,7 @@ var life:Dictionary=LifeMod.make()
 var ecology:Dictionary=EcoLifeMod.make()
 var pheromones:Dictionary=Pher.make()
 var quests:Dictionary=QuestMod.make()
+var squad:Dictionary=SquadMod.make()
 var muted:=false
 var lefty:=false
 const Brains=preload('res://src/Brains.gd')
@@ -72,7 +78,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,2)
 var face := Vector2.UP
 var inside := true
@@ -228,6 +234,18 @@ func action() -> String:
 		if at(CAP,1.35) and not known.has('mark'): return 'align'
 		if at(CAP,3.5) and cargo=='' and remaining>0: return 'take'
 		if at(CRYSTAL,2.5) and not known.has('cave'): return 'listen'
+		# Phase 1 verbs sit after established garden/pact/council actions so they cannot steal older prompts.
+		EcoLifeMod.ensure(ecology)
+		if ecology.get('herds') is Array:
+			var herd_action:=HerdMod.action(self,ecology.herds)
+			if herd_action!='': return herd_action
+		if RhinoMod.can_feed(self,ecology): return 'rh_feed'
+		if cargo in ['crumb','sugar','honeydew','nectar'] and p.distance_to(Vector2(float(ecology.get('red_x',24.0)),float(ecology.get('red_z',-12.0))))<=3.6:
+			return 'fc_lure'
+		if bool(ecology.get('spoils',false)) and at(Vector2(float(ecology.spoils_x),float(ecology.spoils_z)),1.9):
+			return 'fc_spoils'
+		if bool(ecology.get('js_loot',false)) and at(Vector2(float(ecology.js_loot_x),float(ecology.js_loot_z)),1.8):
+			return 'js_loot'
 	if cargo!='': return 'drop'
 	var idx := item_index()
 	if idx>=0: return 'pick_'+str(items[idx].kind)
@@ -319,6 +337,9 @@ func interact() -> void:
 	if a.begins_with('wx_'):
 		A.Wild.act(self,a)
 		return
+	if a in ['ah_tend','ah_harvest','rh_feed','fc_lure','fc_spoils','js_loot']:
+		_phase1_act(a)
+		return
 	if a=='st_discard':
 		A.Street.act(self,a)
 		return
@@ -393,6 +414,59 @@ func interact() -> void:
 			sense=not sense
 			say('smell' if sense else 'normal')
 
+func _phase1_act(a:String) -> void:
+	EcoLifeMod.ensure(ecology)
+	match a:
+		'ah_tend':
+			if HerdMod.tend(self,ecology.herds):
+				say('ah_tended','pop')
+				SquadMod.juice(self,'pickup',0.08)
+		'ah_harvest':
+			var got:=HerdMod.harvest(self,ecology.herds)
+			if got>0:
+				say('ah_got','pop')
+				SquadMod.juice(self,'pickup',0.1)
+		'rh_feed':
+			if RhinoMod.feed(self,ecology):
+				say('rh_ally','pop')
+				SquadMod.juice(self,'pickup',0.12)
+		'fc_lure':
+			if ChainMod.place_lure(self,ecology):
+				say('fc_lured','pop')
+		'fc_spoils':
+			var n:=ChainMod.collect_spoils(self,ecology)
+			if n>0:
+				SquadMod.juice(self,'pickup',0.12)
+		'js_loot':
+			var kind:=SpiderMod.collect_loot(self,ecology)
+			if kind!='' and cargo=='':
+				cargo='pearl' if kind=='pearl' else 'silk'
+				say('js_loot','pop')
+				SquadMod.juice(self,'pickup',0.12)
+
+func squad_attack() -> void:
+	SquadMod.order_attack(self)
+	chomp()
+	dirty=true
+
+func squad_carry() -> void:
+	SquadMod.order_carry(self)
+	if cargo=='':
+		var loot:=SquadMod.nearest_loot(self)
+		if String(loot.kind)!='' and float(loot.dist)<=1.7:
+			if String(loot.kind)=='spoils':
+				_phase1_act('fc_spoils')
+			elif String(loot.kind)=='silk':
+				_phase1_act('js_loot')
+			elif int(loot.index)>=0:
+				interact()
+	dirty=true
+
+func squad_rally() -> void:
+	Fight.rally(self)
+	SquadMod.order_rally(self)
+	dirty=true
+
 func chomp() -> void:
 	if atlas.sea.active or atlas.sea.swim: return
 	if lake.riding or A.Climb.on(self): return
@@ -418,10 +492,42 @@ func chomp() -> void:
 		hunt=0
 		if roll>0: Fight.tactical_strike(self,true)
 		else: Fight.fast_strike(self)
+		SquadMod.juice(self,'hit',0.14)
+	elif _phase1_chomp():
+		pass
 	elif at(COOKIE,2.4) and taken<6:
 		taken+=1
 		cargo='crumb'
 		say('loaded')
+
+func _phase1_chomp() -> bool:
+	EcoLifeMod.ensure(ecology)
+	var ni:=Night.info(seconds,challenge)
+	var loot_mult:=float(ni.get('loot_mult',1.0))
+	var js:=Vector2(float(ecology.get('js_x',-52.0)),float(ecology.get('js_z',-36.0)))
+	if bool(ecology.get('js_active',false)) and at(js,1.8):
+		var strike:Dictionary=Fight.tactical_strike(self,roll>0.0) if String(ecology.get('js_state',''))=='recover' or roll>0.0 else Fight.fast_strike(self)
+		var dmg:=float(strike.get('damage',8.0))
+		if String(ecology.get('js_state',''))=='recover':
+			dmg*=1.6
+		SpiderMod.hurt(ecology,dmg,loot_mult)
+		SquadMod.juice(self,'punish' if String(ecology.get('js_state',''))=='recover' else 'hit',0.16)
+		if not bool(ecology.get('js_active',true)):
+			say('js_down','web')
+		return true
+	var rh:=Vector2(float(ecology.get('rh_x',18.0)),float(ecology.get('rh_z',52.0)))
+	if at(rh,2.1):
+		RhinoMod.provoke(self,ecology)
+		say('rh_telegraph','web')
+		SquadMod.juice(self,'hit',0.1)
+		return true
+	var wasp:=Vector2(float(ecology.get('wasp_x',0.0)),float(ecology.get('wasp_z',-18.0)))
+	if at(wasp,2.0):
+		Fight.fast_strike(self)
+		ecology['wasp_hp']=maxf(0.0,float(ecology.get('wasp_hp',22.0))-9.0)
+		SquadMod.juice(self,'hit',0.12)
+		return true
+	return false
 
 func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	if lake.riding:
@@ -524,6 +630,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	CliffMod.step(self,dt,live)
 	EcoLifeMod.step(self,ecology,dt,live)
 	Pher.step(self,dt,live)
+	SquadMod.step(self,dt,live)
 	QuestMod.step(self,dt,live)
 	LifeMod.step(life,dt,rain())
 	if A.Climb.on(self): LifeMod.gain_skill(life,'climb',dt*0.5)
@@ -645,6 +752,7 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	CliffMod.step(self,dt,false)
 	EcoLifeMod.step(self,ecology,dt,false)
 	Pher.step(self,dt,false)
+	SquadMod.step(self,dt,false)
 	QuestMod.step(self,dt,false)
 	LifeMod.step(life,dt,rain())
 
@@ -735,6 +843,9 @@ func repair() -> void:
 	fill_missing(house,A.House.make())
 	fill_missing(yard,A.Yard.make())
 	fill_missing(street,A.Street.make())
+	if not squad is Dictionary: squad=SquadMod.make()
+	fill_missing(squad,SquadMod.make())
+	if ecology is Dictionary: EcoLifeMod.ensure(ecology)
 	if zone!=0:
 		deep=false
 		inside=false

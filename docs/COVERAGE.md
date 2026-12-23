@@ -1,3 +1,21 @@
+# دليل التغطية | Phase 1 ثم أرشيف 08A
+
+## Phase 1 · 23 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| تحكم السرب Attack/Carry/Rally والمساعدة التلقائية | `src/Squad.gd`، أزرار `Hud.gd` | `tests/squad.gd` | مغطى headless |
+| العنكبوت القافز وحالات الذكاء والغنيمة | `src/JumpingSpider.gd` | `tests/jumping_spider.gd` | مغطى headless |
+| الخنفساء القرنبية: إطعام/تحالف/شحنة | `src/RhinoBeetle.gd` | `tests/rhino_beetle.gd` | مغطى headless |
+| قطعان المنّ: رعاية/حصاد/دفاع | `src/AphidHerd.gd` | `tests/aphid_herd.gd` | مغطى headless |
+| سلسلة غذائية واستدراج الدبور على دورية الحمر | `src/FoodChain.gd` | `tests/food_chain.gd` | مغطى headless |
+| الليل: عدوان، غنائم، يراعات | `src/NightCycle.gd` | `tests/night_ecology.gd`، `tests/night_cycle.gd` | مغطى headless |
+| توافق schema 3 | `Save.gd` `fill_missing` / مفاتيح `squad` وecology | `legacy.gd`، `s5_integration.gd` | مغطى |
+
+الفجوات: لمس الهاتف الحقيقي، قراءة الرسوم النهائية، وFPS على ARM64 غير مثبتة باختبارات headless.
+
+---
+
 # دليل التغطية عند استلام 08A | 6 مناطق
 
 هذه خريطة للرجوع إلى المواضع في `6e5b4e9` قبل تعديلات 08B. مصدر الترقيم جداول 0.4 في BUILD_STATUS.md وتعليقات الكود. وثيقة التصميم التفصيلية غير مرفقة. «مغطى» تعني أن اختبارًا لمس المسار المحدد، ولا تضمن جودة التجربة أو مطابقة الوثيقة. أسماء سكربتات الاختبارات تحت tests/ وأسماء الأنظمة تحت src/. يرجع «آخر إصدار» في الجداول أدناه إلى فترة الاستلام. لتغطية الرسولة واللمس والترحيل الأحدث راجع [دليل التشغيل](RUNBOOK.md) و[حالة البناء](../BUILD_STATUS.md).
