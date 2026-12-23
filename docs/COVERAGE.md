@@ -1,4 +1,16 @@
-# دليل التغطية | V2.2 ثم أرشيف
+# دليل التغطية | V2.3 ثم أرشيف
+
+## V2.3 · 23 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| تغطية أرضية MultiMesh ومسارات عاملات | `src/BiomeDressing.gd` | `tests/living_world_v23.gd` | مغطى headless |
+| نظام الكائنات والسلوك المستقل | `src/Ecosystem.gd` `src/EcosystemView.gd` | `tests/living_world_v23.gd` | مغطى headless |
+| مغامرات المعالم الأربعة والمكافآت الدائمة | `src/Landmarks.gd` | `tests/landmarks.gd` `tests/living_world_v23.gd` | مغطى headless |
+| حملة المستعمرة والمكافآت اليومية | `src/Campaign.gd` `src/Hud.gd` | `tests/living_world_v23.gd` `tests/hud_check.gd` | مغطى headless/X11 |
+| أحداث غير متوقعة وإشارات الزعماء | `src/WorldEvents.gd` `src/Phase4View.gd` | `tests/living_world_v23.gd` `tests/world_events.gd` | مغطى headless |
+| بيانات الإصدار 2.0.0 / 210 | `project.godot` `export_presets.cfg` | `tests/release_readiness.gd` | مغطى headless |
+| توافق schema 3 | `Save.gd` مفتاح `ecosystem` | `legacy.gd` | يُعاد مع RUNBOOK |
 
 ## V2.2 · 23 ديسمبر 2026
 

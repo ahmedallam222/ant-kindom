@@ -59,6 +59,7 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.has('bosses'): data.data['bosses']=Model.BossMod.make()
 	if not data.data.has('territory'): data.data['territory']=Model.TerrMod.make()
 	if not data.data.has('world_events'): data.data['world_events']=Model.WxMod.make()
+	if not data.data.has('ecosystem'): data.data['ecosystem']=Model.EcoSys.make()
 	if data.data.life is Dictionary: Model.fill_missing(data.data.life,Model.LifeMod.make())
 	if data.data.get('ecology') is Dictionary: Model.EcoLifeMod.ensure(data.data.ecology)
 	if data.data.get('squad') is Dictionary: Model.fill_missing(data.data.squad,Model.SquadMod.make())
@@ -70,6 +71,8 @@ func read_one(path:String) -> Dictionary:
 	if data.data.get('bosses') is Dictionary: Model.BossMod.ensure(data.data.bosses)
 	if data.data.get('territory') is Dictionary: Model.TerrMod.ensure(data.data.territory)
 	if data.data.get('world_events') is Dictionary: Model.WxMod.ensure(data.data.world_events)
+	if data.data.get('ecosystem') is Dictionary: Model.EcoSys.ensure(data.data.ecosystem)
+	if data.data.get('quests') is Dictionary: Model.CampMod.ensure_quests(data.data.quests)
 	for k in Model.SAVE_FIELDS:
 		if not data.data.has(k): return {}
 	if not data.data.den is Dictionary or not data.data.lake is Dictionary: return {}
@@ -125,6 +128,7 @@ func read_one(path:String) -> Dictionary:
 	if not Model.BossMod.valid(data.data.bosses): return {}
 	if not Model.TerrMod.valid(data.data.territory): return {}
 	if not Model.WxMod.valid(data.data.world_events): return {}
+	if not Model.EcoSys.valid(data.data.ecosystem): return {}
 	return data
 func load_best() -> Dictionary:
 	var latest:Dictionary={}

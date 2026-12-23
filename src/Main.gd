@@ -23,6 +23,8 @@ var vertical_view:=preload('res://src/VerticalView.gd').new()
 var atmosphere_view:=preload('res://src/AtmosphereView.gd').new()
 var colony_view:=preload('res://src/ColonyView.gd').new()
 var phase4_view:=preload('res://src/Phase4View.gd').new()
+var dressing:=preload('res://src/BiomeDressing.gd').new()
+var ecosystem_view:=preload('res://src/EcosystemView.gd').new()
 var warmup:=preload('res://src/Warmup.gd').new()
 const Look=preload('res://src/MacroLook.gd')
 const CamSolve=preload('res://src/CamSolve.gd')
@@ -90,6 +92,10 @@ func _ready() -> void:
 	colony_view.build(land)
 	land.field.add_child(phase4_view)
 	phase4_view.build(land)
+	land.field.add_child(dressing)
+	dressing.build(land)
+	land.field.add_child(ecosystem_view)
+	ecosystem_view.build(land)
 	land.field.add_child(fruit_view)
 	fruit_view.build(land)
 	land.field.add_child(hunt_view)
@@ -99,6 +105,8 @@ func _ready() -> void:
 	land.field.add_child(root_view)
 	root_view.build(land)
 	warmup.collect(phase4_view)
+	warmup.collect(dressing)
+	warmup.collect(ecosystem_view)
 	warmup.collect(landmark_view)
 	warmup.collect(vertical_view)
 	warmup.collect(atmosphere_view)
@@ -369,7 +377,14 @@ func command(k:String) -> void:
 		if k=='tab_colony': ui.book_tab='colony'
 		if k=='tab_p3': ui.book_tab='p3'
 		if k=='tab_p4': ui.book_tab='p4'
+		if k=='tab_campaign': ui.book_tab='campaign'
 		if k=='tab_journal': ui.book_tab='journal'
+		if k.begins_with('chc_'):
+			W.CampMod.claim_chapter(s,k.substr(4))
+			s.dirty=true
+		if k=='bounty_claim':
+			W.CampMod.claim_bounty(s)
+			s.dirty=true
 		if k.begins_with('mu_'):
 			var kind:=k.substr(3)
 			if kind=='guard' or kind=='scout' or kind=='medic' or kind in W.MutMod.MUTATIONS:
@@ -532,6 +547,8 @@ func update_scene(dt:float) -> void:
 			vertical_view.sync(s,preview)
 			atmosphere_view.sync(s,preview)
 			phase4_view.sync(s,preview)
+			dressing.sync(s,preview)
+			ecosystem_view.sync(s,preview)
 			fruit_view.sync(s,preview)
 			hunt_view.sync(s,preview)
 	colony_view.sync(s,preview)

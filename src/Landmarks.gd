@@ -1,6 +1,7 @@
 extends RefCounted
-# Four human-scale landmarks across the open-world biomes.
+# Four human-scale landmarks, each a multi-stage adventure with a permanent colony reward.
 const Night = preload('res://src/NightCycle.gd')
+const Mut = preload('res://src/Mutations.gd')
 const IDS: Array[String] = ['honey', 'watch', 'cap', 'toy']
 const HONEY := Vector2(-12.0, 78.0)
 const WATCH := Vector2(42.0, -72.0)
@@ -10,6 +11,8 @@ const DISCOVER := 9.0
 const REACH := 3.6
 const WATCH_TREASURE := Vector2(42.0, -69.4)
 const HONEY_POOL := 4.2
+const TOY_SCOUT_A := Vector2(-130.4, -80.2)
+const TOY_SCOUT_B := Vector2(-133.6, -79.1)
 
 static func site(id: String) -> Vector2:
 	match id:
@@ -35,6 +38,18 @@ static func make() -> Dictionary:
 		'seen_watch': false,
 		'seen_cap': false,
 		'seen_toy': false,
+		'honey_stage': 0,
+		'honey_wasps': 3,
+		'watch_stage': 0,
+		'cap_stage': 0,
+		'cap_wave': 0,
+		'cap_timer': 0.0,
+		'toy_stage': 0,
+		'toy_saved': 0,
+		'nectar_bonus': false,
+		'haste_bonus': false,
+		'attack_bonus': false,
+		'squad_bonus': false,
 	}
 
 static func valid(d: Variant) -> bool:
@@ -42,12 +57,17 @@ static func valid(d: Variant) -> bool:
 		return false
 	if not d.has_all(make().keys()):
 		return false
-	for k in ['honey_taken', 'watch_taken', 'cap_taken', 'toy_taken', 'seen_honey', 'seen_watch', 'seen_cap', 'seen_toy']:
+	for k in ['honey_taken', 'watch_taken', 'cap_taken', 'toy_taken', 'seen_honey', 'seen_watch', 'seen_cap', 'seen_toy', 'nectar_bonus', 'haste_bonus', 'attack_bonus', 'squad_bonus']:
 		if not d[k] is bool:
 			return false
 	if not d.honey_hot is float or not is_finite(d.honey_hot) or d.honey_hot < 0.0:
 		return false
 	if not d.watch_angle is float or not is_finite(d.watch_angle):
+		return false
+	for k: String in ['honey_stage', 'honey_wasps', 'watch_stage', 'cap_stage', 'cap_wave', 'toy_stage', 'toy_saved']:
+		if not d[k] is int or int(d[k]) < 0:
+			return false
+	if not d.cap_timer is float or not is_finite(d.cap_timer) or d.cap_timer < 0.0:
 		return false
 	return true
 
@@ -99,6 +119,22 @@ static func watch_open(seconds: float) -> bool:
 static func in_honey_pool(q: Vector2) -> bool:
 	return q.distance_to(HONEY) <= HONEY_POOL
 
+static func nectar_mult(s: Variant) -> float:
+	var d := _blob(s)
+	return 1.35 if bool(d.get('nectar_bonus', false)) else 1.0
+
+static func haste_mult(s: Variant) -> float:
+	var d := _blob(s)
+	return 1.12 if bool(d.get('haste_bonus', false)) else 1.0
+
+static func attack_mult(s: Variant) -> float:
+	var d := _blob(s)
+	return 1.18 if bool(d.get('attack_bonus', false)) else 1.0
+
+static func squad_bonus(s: Variant) -> int:
+	var d := _blob(s)
+	return 1 if bool(d.get('squad_bonus', false)) else 0
+
 static func discover(s: Variant) -> void:
 	if not _outdoors(s):
 		return
@@ -112,6 +148,8 @@ static func discover(s: Variant) -> void:
 				_set_val(s, 'landmarks', d)
 				if s is Object and s.has_method('fact'):
 					s.fact('lm_' + id)
+				if s is Object and s.has_method('say'):
+					s.say('lm_' + id + '_seen', 'chime')
 				_set_val(s, 'dirty', true)
 
 static func action(s: Variant) -> String:
@@ -121,14 +159,24 @@ static func action(s: Variant) -> String:
 	var cargo := String(_get_val(s, 'cargo', ''))
 	var d := _blob(s)
 	var secs := float(_get_val(s, 'seconds', 0.0))
-	if p.distance_to(HONEY) <= REACH and cargo == '' and not bool(d.honey_taken):
+	if cargo != '':
+		return ''
+	if p.distance_to(HONEY) <= REACH and not bool(d.honey_taken):
+		if int(d.honey_stage) < 2:
+			return 'lm_honey_raid'
 		return 'lm_honey'
-	if p.distance_to(WATCH_TREASURE) <= 2.2 and cargo == '' and not bool(d.watch_taken) and watch_open(secs):
+	if p.distance_to(WATCH_TREASURE) <= 2.2 and not bool(d.watch_taken) and watch_open(secs):
 		return 'lm_watch'
-	if p.distance_to(CAP) <= REACH and cargo == '' and not bool(d.cap_taken):
+	if p.distance_to(CAP) <= REACH and not bool(d.cap_taken):
+		if int(d.cap_stage) < 2:
+			return 'lm_cap_wave'
 		return 'lm_cap'
-	if p.distance_to(TOY) <= REACH + 0.6 and cargo == '' and not bool(d.toy_taken):
-		return 'lm_toy'
+	if not bool(d.toy_taken):
+		if int(d.toy_saved) < 2:
+			if p.distance_to(TOY_SCOUT_A) <= 2.2 or p.distance_to(TOY_SCOUT_B) <= 2.2 or p.distance_to(TOY) <= REACH + 0.6:
+				return 'lm_toy_scout'
+		elif p.distance_to(TOY) <= REACH + 0.6:
+			return 'lm_toy'
 	return ''
 
 static func _add_stocks(s: Variant, n: int) -> void:
@@ -144,50 +192,114 @@ static func act(s: Variant, key: String) -> bool:
 	var d := _blob(s)
 	var secs := float(_get_val(s, 'seconds', 0.0))
 	var ni := Night.info(secs, int(_get_val(s, 'challenge', 1)))
-	var loot := float(ni.get('loot_mult', 1.0))
+	var loot := float(ni.get('loot_mult', 1.0)) * nectar_mult(s)
+	var p: Vector2 = _get_val(s, 'p', Vector2.ZERO)
 	match key:
+		'lm_honey_raid':
+			if bool(d.honey_taken) or p.distance_to(HONEY) > REACH:
+				return false
+			d['honey_stage'] = 1
+			d['honey_wasps'] = maxi(1, int(d.honey_wasps))
+			_set_val(s, 'landmarks', d)
+			if s is Object and s.has_method('say'):
+				s.say('lm_honey_hot', 'web')
+			_set_val(s, 'dirty', true)
+			return true
 		'lm_honey':
-			if bool(d.honey_taken) or String(_get_val(s, 'cargo', '')) != '':
+			if bool(d.honey_taken) or int(d.honey_stage) < 2 or String(_get_val(s, 'cargo', '')) != '':
 				return false
 			d.honey_taken = true
+			d['honey_stage'] = 3
+			d['nectar_bonus'] = true
 			_set_val(s, 'cargo', 'nectar')
 			_add_stocks(s, int(round(2.0 * loot)))
 			if s is Object and s.has_method('say'):
 				s.say('lm_honey_got', 'pop')
+				s.say('lm_honey_bonus', 'chime')
 			_set_val(s, 'dirty', true)
 			return true
 		'lm_watch':
 			if bool(d.watch_taken) or not watch_open(secs) or String(_get_val(s, 'cargo', '')) != '':
 				return false
 			d.watch_taken = true
+			d['watch_stage'] = 2
+			d['haste_bonus'] = true
 			_set_val(s, 'cargo', 'nectar')
 			_add_stocks(s, int(round(3.0 * loot)))
 			if s is Object and s.has_method('say'):
 				s.say('lm_watch_got', 'chime')
+				s.say('lm_watch_bonus', 'chime')
+			_set_val(s, 'dirty', true)
+			return true
+		'lm_cap_wave':
+			if bool(d.cap_taken) or p.distance_to(CAP) > REACH:
+				return false
+			d['cap_stage'] = 1
+			d['cap_wave'] = maxi(1, int(d.cap_wave))
+			d['cap_timer'] = 4.5
+			_set_val(s, 'landmarks', d)
+			if s is Object and s.has_method('say'):
+				s.say('lm_cap_wave_n', 'web')
 			_set_val(s, 'dirty', true)
 			return true
 		'lm_cap':
-			if bool(d.cap_taken) or String(_get_val(s, 'cargo', '')) != '':
+			if bool(d.cap_taken) or int(d.cap_stage) < 2 or String(_get_val(s, 'cargo', '')) != '':
 				return false
 			d.cap_taken = true
+			d['cap_stage'] = 3
+			d['attack_bonus'] = true
 			_set_val(s, 'cargo', 'pearl')
 			_add_stocks(s, 1)
 			if s is Object and s.has_method('say'):
 				s.say('lm_cap_got', 'pop')
+				s.say('lm_cap_bonus', 'chime')
+			_set_val(s, 'dirty', true)
+			return true
+		'lm_toy_scout':
+			if bool(d.toy_taken) or int(d.toy_saved) >= 2:
+				return false
+			d['toy_saved'] = mini(2, int(d.toy_saved) + 1)
+			d['toy_stage'] = 1 if int(d.toy_saved) < 2 else 2
+			_set_val(s, 'landmarks', d)
+			if s is Object and s.has_method('say'):
+				s.say('lm_toy_saved' if int(d.toy_saved) >= 2 else 'lm_toy_scout', 'chime')
 			_set_val(s, 'dirty', true)
 			return true
 		'lm_toy':
-			if bool(d.toy_taken) or String(_get_val(s, 'cargo', '')) != '':
+			if bool(d.toy_taken) or int(d.toy_saved) < 2 or String(_get_val(s, 'cargo', '')) != '':
 				return false
 			d.toy_taken = true
+			d['toy_stage'] = 3
+			d['squad_bonus'] = true
 			_set_val(s, 'cargo', 'sugar')
 			_add_stocks(s, int(round(2.0 * loot)))
 			if s is Object and s.has_method('fact'):
 				s.fact('lm_toy_vista')
 			if s is Object and s.has_method('say'):
 				s.say('lm_toy_got', 'chime')
+				s.say('lm_toy_bonus', 'chime')
 			_set_val(s, 'dirty', true)
 			return true
+	return false
+
+static func bite(s: Variant) -> bool:
+	if not _outdoors(s):
+		return false
+	var d := _blob(s)
+	var p: Vector2 = _get_val(s, 'p', Vector2.ZERO)
+	if int(d.honey_stage) == 1 and p.distance_to(HONEY) <= HONEY_POOL + 1.2:
+		d['honey_wasps'] = maxi(0, int(d.honey_wasps) - 1)
+		if int(d.honey_wasps) <= 0:
+			d['honey_stage'] = 2
+			if s is Object and s.has_method('say'):
+				s.say('lm_honey_raid_ok', 'chime')
+		_set_val(s, 'landmarks', d)
+		_set_val(s, 'dirty', true)
+		return true
+	if int(d.cap_stage) == 1 and p.distance_to(CAP) <= 5.0:
+		d['cap_timer'] = maxf(0.0, float(d.cap_timer) - 1.1 * Mut.bite_mult(s) * attack_mult(s))
+		_set_val(s, 'landmarks', d)
+		return true
 	return false
 
 static func watch_blocks(from: Vector2, to: Vector2, seconds: float) -> bool:
@@ -208,6 +320,20 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		d.honey_hot = minf(1.0, float(d.honey_hot) + dt * 0.55)
 	else:
 		d.honey_hot = maxf(0.0, float(d.honey_hot) - dt * 0.25)
+	if live and _outdoors(s) and int(d.cap_stage) == 1:
+		d['cap_timer'] = maxf(0.0, float(d.cap_timer) - dt)
+		if float(d.cap_timer) <= 0.0:
+			d['cap_wave'] = int(d.cap_wave) + 1
+			if int(d.cap_wave) > 3:
+				d['cap_stage'] = 2
+				d['cap_timer'] = 0.0
+			else:
+				d['cap_timer'] = 4.5
+				if s is Object and s.has_method('say'):
+					s.say('lm_cap_wave_n', 'web')
+			var hp := float(_get_val(s, 'hp', 100.0))
+			if p.distance_to(CAP) <= 5.2 and float(_get_val(s, 'roll', 0.0)) <= 0.0:
+				_set_val(s, 'hp', maxf(1.0, hp - 3.5))
 	_set_val(s, 'landmarks', d)
 	if not live or not _outdoors(s):
 		return

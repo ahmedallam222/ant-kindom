@@ -185,6 +185,9 @@ static func _assist_cap(s: Variant) -> int:
 	var mut = s.get('mutations') if s is Object else (s.get('mutations', {}) if s is Dictionary else {})
 	if mut is Dictionary:
 		cap += int(mut.get('caste_guard', 0))
+	var marks = s.get('landmarks') if s is Object else (s.get('landmarks', {}) if s is Dictionary else {})
+	if marks is Dictionary and bool(marks.get('squad_bonus', false)):
+		cap += 1
 	return clampi(cap, BASE_ASSIST, ASSIST_MAX)
 
 static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:

@@ -1,3 +1,17 @@
+## V2.3 · العالم الحي والحملة والأحداث | 2026-12-23
+
+- **الفرع:** `cursor/v2.3-living-world-1cf2` من `main` (`f2506ee`).
+- **الإصدار:** `2.0.0` (`version/code=210`).
+- **المنجز:** تغطية أرضية MultiMesh بدعائم Blender ومسارات عاملات ظاهرة، نظام `Ecosystem` لسلوك الكائنات، مغامرات متعددة المراحل للمعالم الأربعة مع مكافآت دائمة، لوحة حملة ومكافآت يومية، وأحداث نزهة/طائر/زخّة/غارة مع إشارات مقروءة للزعماء.
+- **التحقق (Godot 4.4.1):**
+  - `--import`: بلا `SCRIPT ERROR` / `ERROR:`.
+  - **78/78** اختبار headless ناجح بما فيها `living_world_v23` و`landmarks` و`world_events` و`release_readiness` و`models_glb` و`frame_budget` و`council_probe`.
+  - X11/`xvfb` (`gl_compatibility`): `hud_check` (`TOTAL fails=0` عند 1280×720 و1080×2400 بما فيه تبويب الحملة)، `border_touch` (`Touch failures: 0`).
+  - ترحيل الحفظ القديم (`make_legacy.gd` → `legacy.gd`): `PASS`. schema 3 كما هو.
+- **التوافق:** schema 3 كما هو؛ `ecosystem` وحقول المغامرة/الأحداث تُملأ افتراضيًا.
+
+---
+
 ## V2.2 · نماذج Blender glTF | 2026-12-23
 
 - **الفرع:** `cursor/v2.2-blender-glb-models-7622` من `main` (`f681a03`).
