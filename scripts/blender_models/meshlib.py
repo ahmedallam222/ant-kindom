@@ -22,7 +22,10 @@ def reset() -> None:
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	scene = bpy.context.scene
 	scene.unit_settings.system = "NONE"
-	scene.render.engine = "BLENDER_EEVEE"
+	try:
+		scene.render.engine = "BLENDER_EEVEE_NEXT"
+	except TypeError:
+		scene.render.engine = "BLENDER_EEVEE"
 
 
 def _bsdf(mat: bpy.types.Material):
@@ -58,7 +61,10 @@ def material(
 		bsdf.inputs["Emission Strength"].default_value = emit_str
 	if alpha < 0.999 or transmission > 0.01:
 		mat.blend_method = "BLEND"
-		mat.shadow_method = "HASHED"
+		if hasattr(mat, "shadow_method"):
+			mat.shadow_method = "HASHED"
+		elif hasattr(mat, "surface_render_method"):
+			mat.surface_render_method = "BLENDED"
 		if hasattr(mat, "use_backface_culling"):
 			mat.use_backface_culling = False
 	else:

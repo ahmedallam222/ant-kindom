@@ -11,6 +11,7 @@ var _trunks: MultiMeshInstance3D
 var _bridge: MeshInstance3D
 var _mushrooms: MultiMeshInstance3D
 var _mush_mat: StandardMaterial3D
+var _mush_clusters: Array[Node3D] = []
 var _resin: MultiMeshInstance3D
 var _wolf: Node3D
 var _trunk_pts: Array[Vector3] = []
@@ -112,7 +113,9 @@ func _build_props() -> void:
 		var cluster: Node3D = Models.instantiate('mushroom_cluster', 1.6)
 		var mp: Vector2 = mush_spots[i]
 		cluster.position = Vector3(mp.x, _ground(mp.x, mp.y), mp.y)
+		_mush_clusters.append(cluster)
 		add_child(cluster)
+		_glow_node(cluster, 0.18)
 	var extras := [['pinecone', Vector2(-30.0, -64.0)], ['mossy_rock', Vector2(-8.0, -48.0)], ['twig_arch', Vector2(4.0, -60.0)], ['acorn', Vector2(-50.0, -72.0)]]
 	for row in extras:
 		var prop: Node3D = Models.instantiate(String(row[0]), 1.5)
@@ -182,8 +185,33 @@ func sync(s: Variant, t: float) -> void:
 	var ni := Night.info(float(s.seconds), ch)
 	var night_on := String(ni.get('phase', 'day')) in ['dusk', 'night']
 	_mush_mat.emission_energy_multiplier = 1.85 if night_on else 0.18
+	_glow_clusters(night_on)
 	_wolf.visible = night_on and ch > 0
 	if _wolf.visible:
 		var wx := -16.0 + sin(t * 0.4) * 18.0
 		var wz := -62.0 + cos(t * 0.28) * 10.0
 		_wolf.position = Vector3(wx, _ground(wx, wz) + 0.55, wz)
+
+func _glow_clusters(night_on: bool) -> void:
+	var energy := 1.85 if night_on else 0.18
+	for cluster in _mush_clusters:
+		_glow_node(cluster, energy)
+
+func _glow_node(n: Node, energy: float) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if mi.mesh != null:
+			for i in mi.mesh.get_surface_count():
+				var mat: Material = mi.get_surface_override_material(i)
+				if mat == null:
+					mat = mi.get_active_material(i)
+				if mat is BaseMaterial3D:
+					var bm := mat as BaseMaterial3D
+					if mi.get_surface_override_material(i) == null:
+						bm = bm.duplicate() as BaseMaterial3D
+						mi.set_surface_override_material(i, bm)
+					bm.emission_enabled = true
+					bm.emission = Color('68ffd0')
+					bm.emission_energy_multiplier = energy
+	for ch in n.get_children():
+		_glow_node(ch, energy)

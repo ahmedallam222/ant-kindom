@@ -43,7 +43,7 @@ printf 'Images: %s\n' "$SHOTS"
 
 سكربتات التصوير المرئي التالية غير مدرجة في حلقة الـheadless اليومية وتُشغّل اختياريًا عبر `xvfb-run -a` مع GL Compatibility لفحص المظهر البصري يدويًا:
 
-`captures`, `foot_frames`, `garden_frames`, `nova_frames`, `pact_frames`, `root_frames`, `sea_frames`, `storm_frames`, `tunnel_frames`, `water_frames`, `wet_frames`, `model_frames`.
+`captures`, `foot_frames`, `garden_frames`, `nova_frames`, `pact_frames`, `root_frames`, `sea_frames`, `storm_frames`, `tunnel_frames`, `water_frames`, `wet_frames`, `model_frames`, `model_gallery`.
 
 ## فحص Android
 

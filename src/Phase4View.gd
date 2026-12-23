@@ -152,7 +152,7 @@ func sync(s: Variant, t: float) -> void:
 	if _frog.visible:
 		_frog.position = _ground(Bosses.pos_of(frog))
 	var camo := String(mantis.phase) == 'camouflage_ambush'
-	_mantis.scale = Vector3.ONE * (0.82 if camo else 1.0)
+	_mantis.scale = Vector3.ONE * 2.15 * (0.82 if camo else 1.0)
 	if _frog_throat != null:
 		var swell := 1.55 if String(frog.phase) == 'throat_swell_telegraph' else 1.0
 		_frog_throat.scale = Vector3.ONE * swell
