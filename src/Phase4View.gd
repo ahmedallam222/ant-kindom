@@ -4,10 +4,12 @@ const Bosses = preload('res://src/Bosses.gd')
 const Territory = preload('res://src/Territory.gd')
 const WorldEvents = preload('res://src/WorldEvents.gd')
 const Look = preload('res://src/MacroLook.gd')
+const Models = preload('res://src/ModelLib.gd')
 var built := false
 var _land: Variant = null
 var _mantis: Node3D
 var _frog: Node3D
+var _frog_throat: Node3D
 var _tele: MeshInstance3D
 var _marks: MultiMeshInstance3D
 var _patrols: MultiMeshInstance3D
@@ -35,44 +37,12 @@ func _ground(q: Vector2) -> Vector3:
 	return Vector3(q.x, 0.08, q.y)
 
 func _mantis_mesh() -> Node3D:
-	var n := Node3D.new()
-	var body := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.28
-	cap.height = 1.35
-	body.mesh = cap
-	body.material_override = _mat(Color('f2b6c8'), 0.92, 0.15)
-	body.rotation_degrees.x = 78.0
-	n.add_child(body)
-	for side in [-1.0, 1.0]:
-		var scythe := MeshInstance3D.new()
-		var blade := BoxMesh.new()
-		blade.size = Vector3(0.08, 0.08, 0.85)
-		scythe.mesh = blade
-		scythe.material_override = _mat(Color('d9f7c8'), 1.0, 0.2)
-		scythe.position = Vector3(0.32 * side, 0.18, 0.42)
-		scythe.rotation_degrees.y = 28.0 * side
-		n.add_child(scythe)
+	var n: Node3D = Models.instantiate('boss_orchid_mantis', 2.15)
 	return n
 
 func _frog_mesh() -> Node3D:
-	var n := Node3D.new()
-	var body := MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = 0.55
-	sph.height = 0.72
-	body.mesh = sph
-	body.material_override = _mat(Color('4f9a4a'), 1.0, 0.08)
-	n.add_child(body)
-	var throat := MeshInstance3D.new()
-	var th := SphereMesh.new()
-	th.radius = 0.22
-	th.height = 0.28
-	throat.mesh = th
-	throat.name = 'Throat'
-	throat.material_override = _mat(Color('d9c36a'), 1.0, 0.25)
-	throat.position = Vector3(0.0, -0.08, 0.38)
-	n.add_child(throat)
+	var n: Node3D = Models.instantiate('boss_pond_frog', 2.05)
+	_frog_throat = Models.find_named(n, 'Throat') as Node3D
 	return n
 
 func build(land: Variant) -> void:
@@ -183,10 +153,9 @@ func sync(s: Variant, t: float) -> void:
 		_frog.position = _ground(Bosses.pos_of(frog))
 	var camo := String(mantis.phase) == 'camouflage_ambush'
 	_mantis.scale = Vector3.ONE * (0.82 if camo else 1.0)
-	var throat: MeshInstance3D = _frog.get_node_or_null('Throat')
-	if throat:
+	if _frog_throat != null:
 		var swell := 1.55 if String(frog.phase) == 'throat_swell_telegraph' else 1.0
-		throat.scale = Vector3.ONE * swell
+		_frog_throat.scale = Vector3.ONE * swell
 	var engaged := String(bosses.get('engaged', ''))
 	_tele.visible = engaged != ''
 	if engaged == 'mantis':

@@ -1,9 +1,10 @@
 extends Node3D
+const Models = preload('res://src/ModelLib.gd')
 
 var built := false
 var _land: Variant = null
 var _wasp: Node3D
-var _wasp_wings: Array[MeshInstance3D] = []
+var _wasp_wings: Array[Node3D] = []
 var _centipede: Node3D
 var _army: MultiMeshInstance3D
 
@@ -29,37 +30,16 @@ func build(land: Variant) -> void:
 	built = true
 	_land = land
 
-	# Wasp: flying yellow-black striped body + animated wing flaps
-	_wasp = Node3D.new()
-	var body := SphereMesh.new()
-	body.radius = 0.34
-	body.height = 0.62
-	var bm := MeshInstance3D.new()
-	bm.mesh = body
-	bm.scale = Vector3(0.85, 0.78, 1.8)
-	bm.material_override = _mat(Color('f0b828'), 1.0, 0.42, 0.12)
-	_wasp.add_child(bm)
-	var stripe := CylinderMesh.new()
-	stripe.top_radius = 0.28
-	stripe.bottom_radius = 0.28
-	stripe.height = 0.18
-	var sm := MeshInstance3D.new()
-	sm.mesh = stripe
-	sm.rotation_degrees = Vector3(90, 0, 0)
-	sm.position = Vector3(0, 0, 0.12)
-	sm.material_override = _mat(Color('241d15'), 1.0, 0.5)
-	_wasp.add_child(sm)
-	var wmesh := BoxMesh.new()
-	wmesh.size = Vector3(0.88, 0.03, 0.28)
-	var wmat := _mat(Color('eef8ff'), 0.62, 0.25)
-	for side in [-1.0, 1.0]:
-		var wing := MeshInstance3D.new()
-		wing.mesh = wmesh
-		wing.material_override = wmat
-		wing.position = Vector3(side * 0.46, 0.2, 0.0)
-		wing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_wasp.add_child(wing)
-		_wasp_wings.append(wing)
+	# Wasp: Blender glTF with wing-flap nodes when present.
+	_wasp = Models.instantiate('wasp', 1.15)
+	_wasp.name = 'Model_wasp'
+	for side in ['Wing-1.0', 'Wing1.0', 'Wing-1', 'Wing1']:
+		var wing := Models.find_named(_wasp, side) as Node3D
+		if wing != null:
+			_wasp_wings.append(wing)
+	if _wasp_wings.is_empty():
+		for child in _wasp.find_children('Wing*', 'Node3D', true, false):
+			_wasp_wings.append(child)
 	add_child(_wasp)
 
 	# Centipede: dark amber segmented body

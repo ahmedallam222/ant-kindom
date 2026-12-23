@@ -1,6 +1,6 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
-**Current phase:** V2.1 studio visual fixes on `2.0.0-dev.1`  
+**Current phase:** V2.2 Blender glTF studio models on `2.0.0-dev.2`  
 **Engine:** Godot 4.4.1 stable / GL Compatibility  
 **Owner approval required for:** store publishing, breaking save schema, or changing engine.
 
@@ -49,6 +49,12 @@
 - كاميرا خارجية مع حل تصادم/انسداد، حمولة لا تغطي النملة، دفتر بلا تداخل، خامات PBR حقيقية، ماء فيضان وبركة، وليل مقروء.
 - اختبارات `camera_clear` و`studio_v21` و`hud_check` لتداخل أزرار الدفتر.
 - schema 3 محفوظ. الإصدار `2.0.0-dev.1` (`version/code=201`).
+
+## Completed — V2.2: Blender glTF studio models
+
+- خط Blender headless في `scripts/blender_models/` يصدّر 25 ملف `.glb` تحت `assets/models/` (أقل من 5MB).
+- `ModelLib` يحمّل النماذج للمعالم والنمل والزعماء والكائنات والدعائم مع الإبقاء على حركة الأرجل والحمولة schema 3.
+- اختبار `models_glb` يتحقق من الاستيراد والمثلثات وربط العروض. الإصدار `2.0.0-dev.2` (`version/code=202`).
 
 ## Current task — Device and store-template gates
 

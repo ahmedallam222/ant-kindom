@@ -39,17 +39,23 @@ jobs:
           GODOT="${{ runner.temp }}/godot/godot"
           "$GODOT" --version
           "$GODOT" --headless --path . --import 2>&1 | tee /tmp/import.log
-          if grep -qE 'SCRIPT ERROR|^ERROR:' /tmp/import.log; then
+          if grep -q 'SCRIPT ERROR' /tmp/import.log; then
+            echo "Import reported script errors"
+            exit 1
+          fi
+          # Godot 4.4.1 headless scene preview hits the dummy renderer (godot#108994).
+          if grep '^ERROR:' /tmp/import.log | grep -v 'Parameter "t" is null' | grep -q .; then
             echo "Import reported errors"
+            grep '^ERROR:' /tmp/import.log | grep -v 'Parameter "t" is null' || true
             exit 1
           fi
 
-      - name: Run 76 headless tests
+      - name: Run 77 headless tests
         run: |
           set -euo pipefail
           export XDG_DATA_HOME="$(mktemp -d)"
           GODOT="${{ runner.temp }}/godot/godot"
-          TESTS="run_all test_brains lagoon companion depths scene house_test yard_test street_test atlas_world campaign journey frontier_scene nursery team_carry wilds wild_hunter sea sea_scene red_pact nova_return nova_scene root_climb tunnel_supports tunnel_scene economy storm_fall room_lifetime view_budget footing water_response provisions truce_journey council border border_intel night_cycle combat world_director biomes river desert forest chunk_streamer director_view sea_shores marsh cliff colony_life ecology biome_interact pheromone quests ecology_view s5_integration gates terrain_seams frame_budget squad jumping_spider rhino_beetle aphid_herd food_chain night_ecology landmarks vertical macro_look expedition mutations colony_rooms bosses territory_wars world_events release_readiness camera_clear studio_v21"
+          TESTS="run_all test_brains lagoon companion depths scene house_test yard_test street_test atlas_world campaign journey frontier_scene nursery team_carry wilds wild_hunter sea sea_scene red_pact nova_return nova_scene root_climb tunnel_supports tunnel_scene economy storm_fall room_lifetime view_budget footing water_response provisions truce_journey council border border_intel night_cycle combat world_director biomes river desert forest chunk_streamer director_view sea_shores marsh cliff colony_life ecology biome_interact pheromone quests ecology_view s5_integration gates terrain_seams frame_budget squad jumping_spider rhino_beetle aphid_herd food_chain night_ecology landmarks vertical macro_look expedition mutations colony_rooms bosses territory_wars world_events release_readiness camera_clear studio_v21 models_glb"
           failed=0
           count=0
           for t in $TESTS; do

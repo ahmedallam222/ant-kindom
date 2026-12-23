@@ -1,6 +1,7 @@
 extends Node3D
 const B = preload('res://src/BiomeRegistry.gd')
 const TerrainMesh = preload('res://src/TerrainMesh.gd')
+const Models = preload('res://src/ModelLib.gd')
 
 var built := false
 var _ground: TerrainMesh
@@ -98,6 +99,18 @@ func build(_land: Variant) -> void:
 	_wind.material_override = _mat(Color('eef6ff'), 0.45, 0.4, 0.2)
 	_wind.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_wind)
+	var cliff_props := [
+		['mossy_rock', Vector2(-138.0, -62.0)],
+		['pinecone', Vector2(-150.0, -54.0)],
+		['ladybug', Vector2(-130.0, -70.0)],
+		['twig_arch', Vector2(-146.0, -74.0)],
+	]
+	for row in cliff_props:
+		var prop: Node3D = Models.instantiate(String(row[0]), 1.35)
+		var q: Vector2 = row[1]
+		var y := surface_at(q.x, q.y)
+		prop.position = Vector3(q.x, 0.0 if is_nan(y) else y, q.y)
+		add_child(prop)
 
 func sync(s: Variant, t: float) -> void:
 	if not built or s == null: return

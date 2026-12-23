@@ -1,9 +1,10 @@
 extends Node3D
-## Procedural, articulated ants and spider for Ant Kingdom (Godot 4.4.1, no assets).
+## Articulated ants and spider for Ant Kingdom, with Blender glTF studio meshes.
 ## Faces local -Z, feet at y=0, up +Y. Ant = 1 unit long (queen 1.6, guard 1.15), spider ~2 incl. legs.
 ##   var a = preload("res://src/Critter.gd").new(); parent.add_child(a); a.setup("player")
 ##   a.pose(time, speed, carrying, bite)   # call every frame
 ## kinds: player, nova, worker, red, nurse, queen, guard, spider
+const Models = preload('res://src/ModelLib.gd')
 
 # ---------------------------------------------------------------- helper classes
 
@@ -68,6 +69,7 @@ var _look_claws: int = 0
 var _look_acid: int = 0
 
 var _is_spider: bool = false
+var _studio_legs: Array[Node3D] = []
 var _sc: float = 1.0
 var _seed: float = 0.0
 var _phase: float = 0.0
@@ -482,9 +484,55 @@ func setup(p_kind: String) -> void:
 		_hold_open = 0.25
 		_chomp_amp = 0.9
 		_build_ant(cfg)
+	_attach_studio_mesh()
 	_build_shadow()
 	pose(0.0, 0.0, false, 0.0)
 	_last_t = -1.0
+
+func _attach_studio_mesh() -> void:
+	if _rig == null:
+		return
+	var model_id := String(Models.ANT_KIND.get(kind, 'jumping_spider' if _is_spider else 'ant_hero'))
+	if not Models.has_model(model_id):
+		return
+	var studio: Node3D = Models.instantiate_ant(kind, 1.0)
+	studio.name = 'StudioMesh'
+	_rig.add_child(studio)
+	_studio_legs.clear()
+	_collect_studio_legs(studio)
+	_hide_primitive_body(_rig)
+	_hide_ik_legs()
+
+func _collect_studio_legs(n: Node) -> void:
+	if String(n.name).begins_with('Leg') and n is Node3D:
+		_studio_legs.append(n as Node3D)
+		return
+	for ch in n.get_children():
+		_collect_studio_legs(ch)
+
+func _hide_ik_legs() -> void:
+	for leg in _legs:
+		for mi in [leg.seg_a, leg.seg_b, leg.knee, leg.dot]:
+			if mi != null:
+				(mi as MeshInstance3D).visible = false
+
+func _is_kept_mesh(mi: MeshInstance3D) -> bool:
+	if mi.mesh is QuadMesh:
+		return true
+	if _cargo != null and (_cargo == mi or _cargo.is_ancestor_of(mi)):
+		return true
+	for leg in _legs:
+		if mi == leg.seg_a or mi == leg.seg_b or mi == leg.knee or mi == leg.dot:
+			return true
+	return false
+
+func _hide_primitive_body(n: Node) -> void:
+	if n.name == 'StudioMesh':
+		return
+	if n is MeshInstance3D and not _is_kept_mesh(n as MeshInstance3D):
+		(n as MeshInstance3D).visible = false
+	for ch in n.get_children():
+		_hide_primitive_body(ch)
 
 var paddling:=false
 ## Outdoor ground height sampler, Callable(Vector2)->float, set by Main. Empty = flat footing.
@@ -653,6 +701,17 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 		for i in _glints.size():
 			var gsz: float = _glint_size[i] * (0.8 + 0.3 * sin(tt * 3.0 + float(i) * 1.7))
 			_glints[i].scale = Vector3.ONE * gsz
+
+	_swing_studio_legs(tt, kk)
+	_hide_ik_legs()
+
+
+func _swing_studio_legs(tt: float, kk: float) -> void:
+	var amp := 0.16 * clampf(kk, 0.0, 1.0) + 0.03
+	for i in _studio_legs.size():
+		var phase := tt * 9.0 + float(i) * 0.85
+		_studio_legs[i].rotation.x = sin(phase) * amp
+		_studio_legs[i].rotation.z = cos(phase * 0.5) * amp * 0.35
 
 
 # ---------------------------------------------------------------- footing on the ground and on bark
@@ -1028,6 +1087,7 @@ func _clear() -> void:
 		remove_child(ch)
 		ch.queue_free()
 	_legs.clear()
+	_studio_legs.clear()
 	_feelers.clear()
 	_glints.clear()
 	_glint_size.clear()

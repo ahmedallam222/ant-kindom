@@ -1,4 +1,12 @@
-# دليل التغطية | V2.1 ثم أرشيف
+# دليل التغطية | V2.2 ثم أرشيف
+
+## V2.2 · 23 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| نماذج glTF من Blender للمعالم والنمل والكائنات والدعائم | `scripts/blender_models/` `assets/models/` `src/ModelLib.gd` والعروض | `tests/models_glb.gd` | مغطى headless |
+| بيانات الإصدار 2.0.0-dev.2 / 202 | `project.godot` `export_presets.cfg` | `tests/release_readiness.gd` | مغطى headless |
+| توافق schema 3 | `Save.gd` | `legacy.gd` | يُعاد مع RUNBOOK |
 
 ## V2.1 · 23 ديسمبر 2026
 

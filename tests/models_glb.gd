@@ -1,0 +1,74 @@
+extends SceneTree
+# V2.2 gate: every studio GLB imports, has triangles, and is instantiated by ModelLib / views.
+const Models = preload('res://src/ModelLib.gd')
+const Critter = preload('res://src/Critter.gd')
+var fails := 0
+
+func check(ok: bool, msg: String) -> void:
+	print(('PASS' if ok else 'FAIL') + ' | ' + msg)
+	if not ok:
+		fails += 1
+
+func _initialize() -> void:
+	call_deferred('go')
+
+func go() -> void:
+	var ids: Array = Models.ids()
+	check(ids.size() >= 25, 'ModelLib lists the full studio pack (' + str(ids.size()) + ')')
+	var pack_bytes := 0
+	var missing := 0
+	for id in ids:
+		var path := Models.path_of(String(id))
+		check(path != '' and FileAccess.file_exists(path), String(id) + ' glb exists on disk')
+		if path == '' or not FileAccess.file_exists(path):
+			missing += 1
+			continue
+		pack_bytes += FileAccess.get_file_as_bytes(path).size()
+		check(ResourceLoader.exists(path), String(id) + ' is imported by Godot')
+		var packed := Models.scene_of(String(id))
+		check(packed != null, String(id) + ' loads as PackedScene')
+		var inst: Node3D = Models.instantiate(String(id))
+		root.add_child(inst)
+		var tris := Models.triangle_count(inst)
+		check(tris > 0, String(id) + ' has a non-zero triangle count (' + str(tris) + ')')
+		check(not bool(inst.get_meta('model_fallback', true)), String(id) + ' instantiates the real glb, not the fallback sphere')
+		inst.queue_free()
+	check(missing == 0, 'no required glb is missing')
+	check(pack_bytes > 0 and pack_bytes < 5_000_000, 'glb pack stays under 5 MB (' + str(pack_bytes) + ' bytes)')
+
+	var game: Node = load('res://Main.tscn').instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.set_physics_process(false)
+	await process_frame
+	game.play(1)
+	game.ui.mode = 'play'
+	game.s.inside = false
+	game.s.deep = false
+	game.s.zone = 0
+	game.update_scene(1.0 / 60.0)
+
+	var hero: Critter = game.actors.hero
+	var studio := hero.find_child('StudioMesh', true, false)
+	check(studio != null, 'hero ant instantiates the studio glb')
+	if studio != null:
+		check(Models.triangle_count(studio) > 200, 'hero studio mesh has a readable triangle count')
+	check(hero.find_child('Cargo', true, false) != null, 'hero cargo node stays available on the studio ant')
+
+	check(game.landmark_view.find_child('Model_honey_jar', true, false) != null, 'honey jar landmark uses honey_jar.glb')
+	check(game.landmark_view.find_child('Model_wristwatch', true, false) != null, 'wristwatch landmark uses wristwatch.glb')
+	check(game.landmark_view.find_child('Model_bottle_cap', true, false) != null, 'bottle-cap arena uses bottle_cap.glb')
+	check(game.landmark_view.find_child('Model_toy_blocks', true, false) != null, 'toy fortress uses toy_blocks.glb')
+	check(game.living_view.find_child('Model_jumping_spider', true, false) != null, 'jumping spider uses jumping_spider.glb')
+	check(game.living_view.find_child('Model_rhino_beetle', true, false) != null, 'rhino beetle uses rhino_beetle.glb')
+	check(game.phase4_view.find_child('Model_boss_orchid_mantis', true, false) != null, 'orchid mantis boss uses boss_orchid_mantis.glb')
+	check(game.phase4_view.find_child('Model_boss_pond_frog', true, false) != null, 'pond frog boss uses boss_pond_frog.glb')
+	check(game.ecology_view.find_child('Model_wasp', true, false) != null, 'wasp uses wasp.glb')
+	check(game.landmark_view.find_child('Model_acorn', true, false) != null, 'hero props include the sculpted acorn')
+
+	game.ambience.halt()
+	game.player.stop()
+	game.free()
+	await process_frame
+	print('TOTAL fails=', fails)
+	quit(1 if fails > 0 else 0)
