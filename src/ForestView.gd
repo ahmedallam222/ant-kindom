@@ -48,6 +48,9 @@ func build_steps(_land: Variant) -> Array[Callable]:
 	ground = Terrain.new(B.FOREST_RECT, 2.0, [-105.0, -35.5, 0.0, 36.0], [-97.5, -67.0, -65.0, -55.0], Color('3f5a33'), Color('6f8a4a'))
 	var out: Array[Callable] = ground.steps(self, 4)
 	out.append(_build_props)
+	for i in 5:
+		out.append(_build_mushroom.bind(i))
+	out.append(_build_glb_extras)
 	return out
 
 func _build_props() -> void:
@@ -109,20 +112,6 @@ func _build_props() -> void:
 	_mushrooms.material_override = _mush_mat
 	_mushrooms.visible = false
 	add_child(_mushrooms)
-	var mush_spots := [Vector2(-42.0, -58.0), Vector2(-18.0, -70.0), Vector2(8.0, -52.0), Vector2(-66.0, -44.0), Vector2(22.0, -78.0)]
-	for i in mush_spots.size():
-		var cluster: Node3D = Models.instantiate('mushroom_cluster', 1.6)
-		var mp: Vector2 = mush_spots[i]
-		cluster.position = Vector3(mp.x, _ground(mp.x, mp.y), mp.y)
-		_mush_clusters.append(cluster)
-		add_child(cluster)
-		_glow_node(cluster, 0.18)
-	var extras := [['pinecone', Vector2(-30.0, -64.0)], ['mossy_rock', Vector2(-8.0, -48.0)], ['twig_arch', Vector2(4.0, -60.0)], ['acorn', Vector2(-50.0, -72.0)]]
-	for row in extras:
-		var prop: Node3D = Models.instantiate(String(row[0]), 1.5)
-		var q: Vector2 = row[1]
-		prop.position = Vector3(q.x, _ground(q.x, q.y), q.y)
-		add_child(prop)
 
 	# Amber resin drops
 	var rmm := MultiMesh.new()
@@ -165,6 +154,23 @@ func _build_props() -> void:
 	_wolf.position = Vector3(-18.0, _ground(-18.0, -62.0) + 0.55, -62.0)
 	_wolf.visible = false
 	add_child(_wolf)
+
+func _build_mushroom(i: int) -> void:
+	var mush_spots := [Vector2(-42.0, -58.0), Vector2(-18.0, -70.0), Vector2(8.0, -52.0), Vector2(-66.0, -44.0), Vector2(22.0, -78.0)]
+	var cluster: Node3D = Models.instantiate('mushroom_cluster', 1.6)
+	var mp: Vector2 = mush_spots[i]
+	cluster.position = Vector3(mp.x, _ground(mp.x, mp.y), mp.y)
+	_mush_clusters.append(cluster)
+	add_child(cluster)
+	_glow_node(cluster, 0.18)
+
+func _build_glb_extras() -> void:
+	var extras := [['pinecone', Vector2(-30.0, -64.0)], ['mossy_rock', Vector2(-8.0, -48.0)], ['twig_arch', Vector2(4.0, -60.0)], ['acorn', Vector2(-50.0, -72.0)]]
+	for row in extras:
+		var prop: Node3D = Models.instantiate(String(row[0]), 1.5)
+		var q: Vector2 = row[1]
+		prop.position = Vector3(q.x, _ground(q.x, q.y), q.y)
+		add_child(prop)
 
 func set_combat_clear(on: bool) -> void:
 	if _trunks != null:
