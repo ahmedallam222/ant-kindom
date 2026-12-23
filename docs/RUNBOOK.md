@@ -10,7 +10,7 @@ GODOT=${GODOT:-godot}
 "$GODOT" --version
 "$GODOT" --headless --path . --import
 run() { "$GODOT" --headless --path . --script "res://tests/$1.gd"; }
-for t in run_all test_brains lagoon companion depths scene house_test yard_test street_test atlas_world campaign journey frontier_scene nursery team_carry wilds wild_hunter sea sea_scene red_pact nova_return nova_scene root_climb tunnel_supports tunnel_scene economy storm_fall room_lifetime view_budget footing water_response provisions truce_journey council border border_intel night_cycle combat world_director biomes river desert forest chunk_streamer director_view sea_shores marsh cliff colony_life ecology biome_interact pheromone quests ecology_view s5_integration gates terrain_seams frame_budget squad jumping_spider rhino_beetle aphid_herd food_chain night_ecology; do
+for t in run_all test_brains lagoon companion depths scene house_test yard_test street_test atlas_world campaign journey frontier_scene nursery team_carry wilds wild_hunter sea sea_scene red_pact nova_return nova_scene root_climb tunnel_supports tunnel_scene economy storm_fall room_lifetime view_budget footing water_response provisions truce_journey council border border_intel night_cycle combat world_director biomes river desert forest chunk_streamer director_view sea_shores marsh cliff colony_life ecology biome_interact pheromone quests ecology_view s5_integration gates terrain_seams frame_budget squad jumping_spider rhino_beetle aphid_herd food_chain night_ecology landmarks vertical macro_look; do
   echo "== $t"; run "$t"
 done
 run council_probe

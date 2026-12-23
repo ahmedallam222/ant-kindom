@@ -1,6 +1,7 @@
 extends Node3D
 const W=preload('res://src/World.gd')
 const Meadow=preload('res://src/Meadow.gd')
+const Look=preload('res://src/MacroLook.gd')
 var field:=Node3D.new()
 var nest:=Node3D.new()
 var clutch:=Node3D.new()
@@ -330,6 +331,7 @@ func make_cap() -> void:
 
 func make_sites() -> void:
 	basin=cyl(field,xyz(W.POOL),3.36,0.03,'53b8b3b8',0.22)
+	basin.material_override=Look.water_material()
 	for i in 5:
 		piece(field,BoxMesh.new(),xyz(W.POOL,0.025)+Vector3(0,0,(i-2)*0.89),Vector3(4.1,0.06,0.43),'67402c').rotation.y=0.16
 	brood=Node3D.new()
@@ -542,7 +544,10 @@ func reflect(s:W,dt:float) -> void:
 	var base_sun:=Color('ff9a55').lerp(Color('ffcf96'),smoothstep(0.1,0.55,light)).lerp(Color('fff0d4'),smoothstep(0.55,1.0,light))
 	if phase=='dawn': base_sun=base_sun.lerp(Color('ffb6a8'),0.35)
 	elif phase=='dusk': base_sun=base_sun.lerp(Color('d88ae0'),0.3)
-	elif phase=='night': base_sun=base_sun.lerp(Color('9ab8ff'),0.45)
+	elif phase=='night':
+		base_sun=base_sun.lerp(Color('9ab8ff'),0.45)
+		sky.adjustment_contrast=1.18
+		sky.adjustment_saturation=1.04
 	sun.light_color=base_sun
 	sun.rotation_degrees.x=-lerpf(13.0,46.0,warm)
 	if _skym!=null:

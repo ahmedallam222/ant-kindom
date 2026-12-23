@@ -1,4 +1,13 @@
-# دليل التغطية | Phase 1 ثم أرشيف 08A
+# دليل التغطية | Phase 2 ثم أرشيف
+
+## Phase 2 · 23 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| خامات PBR وشيدرز الجودة الثلاث | `src/MacroTex.gd` `src/MacroLook.gd` والشيدرز | `tests/macro_look.gd` | مغطى headless |
+| المعالم البشرية الأربعة | `src/Landmarks.gd` `src/LandmarkView.gd` | `tests/landmarks.gd` | مغطى headless |
+| التسلق وجسر الورقة والمجثم والنفق | `src/Vertical.gd` `src/VerticalView.gd` | `tests/vertical.gd` | مغطى headless |
+| توافق schema 3 | `Save.gd` مفاتيح `landmarks` و`vertical` | `legacy.gd` | يُعاد مع RUNBOOK |
 
 ## Phase 1 · 23 ديسمبر 2026
 

@@ -18,7 +18,11 @@ var chunk_streamer:=preload('res://src/ChunkStreamer.gd').new()
 var ecology_view:=preload('res://src/EcologyView.gd').new()
 var pheromone_view:=preload('res://src/PheromoneView.gd').new()
 var living_view:=preload('res://src/LivingView.gd').new()
+var landmark_view:=preload('res://src/LandmarkView.gd').new()
+var vertical_view:=preload('res://src/VerticalView.gd').new()
+var atmosphere_view:=preload('res://src/AtmosphereView.gd').new()
 var warmup:=preload('res://src/Warmup.gd').new()
+const Look=preload('res://src/MacroLook.gd')
 const SAVE_GAP:=0.5
 var frontier:=preload('res://src/Frontier.gd').new()
 var root_view:=preload('res://src/RootView.gd').new()
@@ -70,6 +74,15 @@ func _ready() -> void:
 	pheromone_view.build(land)
 	land.field.add_child(living_view)
 	living_view.build(land)
+	land.field.add_child(landmark_view)
+	landmark_view.build(land)
+	land.field.add_child(vertical_view)
+	vertical_view.build(land)
+	land.field.add_child(atmosphere_view)
+	atmosphere_view.build(land)
+	warmup.collect(landmark_view)
+	warmup.collect(vertical_view)
+	warmup.collect(atmosphere_view)
 	land.field.add_child(fruit_view)
 	fruit_view.build(land)
 	land.field.add_child(hunt_view)
@@ -203,6 +216,7 @@ func quality() -> void:
 	elif s.low_fx: s.fx=0
 	elif s.fx==0: s.fx=1
 	var cinema:=s.fx==2
+	Look.apply_quality(s.fx if s.fx>=0 else (0 if s.low_fx else 1))
 	land.sun.shadow_enabled=not s.low_fx
 	land.sun.directional_shadow_max_distance=36.0 if cinema else 27.0
 	land.sun.shadow_blur=1.6 if cinema else 2.2
@@ -442,6 +456,9 @@ func update_scene(dt:float) -> void:
 			ecology_view.sync(s,preview)
 			pheromone_view.sync(s,preview)
 			living_view.sync(s,preview)
+			landmark_view.sync(s,preview)
+			vertical_view.sync(s,preview)
+			atmosphere_view.sync(s,preview)
 			fruit_view.sync(s,preview)
 			hunt_view.sync(s,preview)
 	if s.deep or diving:
@@ -495,6 +512,8 @@ func update_scene(dt:float) -> void:
 	if s.atlas.sea.swim: hero.position.y=.108+.036*sin(3.1*preview)
 	if s.zone==0 and not s.inside and not s.deep and bool(s.life.get('flying',false)):
 		hero.position.y+=2.6+0.15*sin(preview*3.5)
+	if s.zone==0 and not s.inside and not s.deep and W.VertMod.climb_on(s):
+		hero.position=Vector3(W.VertMod.TRUNK.x,W.VertMod.climb_y(s),W.VertMod.TRUNK.y)
 	var convoy:Vector2=s.lake.party
 	for j in 3:
 		var side:=Vector2(-0.72*j,(j%2)*0.43-0.2)
@@ -605,6 +624,9 @@ func ground_y(q:Vector2) -> float:
 	if chunk_streamer!=null:
 		var ch:float=chunk_streamer.surface_at(q)
 		if not is_nan(ch) and ch>h: h=ch
+	if vertical_view!=null:
+		var vh:float=vertical_view.surface_at(q.x,q.y)
+		if not is_nan(vh) and vh>h: h=vh
 	return h
 
 func _physics_process(dt:float) -> void:
@@ -620,6 +642,7 @@ func _physics_process(dt:float) -> void:
 	var old_depth:float=s.atlas.sea.depth
 	# Grip input must not depend on rendering cadence or a second finger dragging.
 	var travel:=W.A.Climb.stick(s,move) if W.A.Climb.on(s) else move.rotated(-yaw)
+	if W.VertMod.climb_on(s): travel=move
 	var sim_dt:=dt
 	if s.squad is Dictionary and float(s.squad.get('hitstop',0.0))>0.0:
 		sim_dt=dt*0.12

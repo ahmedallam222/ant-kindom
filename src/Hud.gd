@@ -87,6 +87,7 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://content/S4Words.gd').TXT)
 		_words.merge(preload('res://content/S5Words.gd').TXT)
 		_words.merge(preload('res://content/P1Words.gd').TXT)
+		_words.merge(preload('res://content/P2Words.gd').TXT)
 		_words.merge(HouseWords.TXT)
 		_words.merge(YardWords.TXT)
 		_words.merge(StreetWords.TXT)
