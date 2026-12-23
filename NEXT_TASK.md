@@ -1,6 +1,6 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
-**Current phase:** V2.2 Blender glTF studio models on `2.0.0-dev.2`  
+**Current phase:** V2.3 living world on `2.0.0`  
 **Engine:** Godot 4.4.1 stable / GL Compatibility  
 **Owner approval required for:** store publishing, breaking save schema, or changing engine.
 
@@ -55,6 +55,11 @@
 - خط Blender headless في `scripts/blender_models/` يصدّر 25 ملف `.glb` تحت `assets/models/` (أقل من 5MB).
 - `ModelLib` يحمّل النماذج للمعالم والنمل والزعماء والكائنات والدعائم مع الإبقاء على حركة الأرجل والحمولة schema 3.
 - اختبار `models_glb` يتحقق من الاستيراد والمثلثات وربط العروض. الإصدار `2.0.0-dev.2` (`version/code=202`).
+
+## Completed — V2.3: Living world, landmark adventures, campaign, and surprise events
+
+- تغطية أرضية كثيفة ومسارات عاملات، نظام كائنات بسلوك مستقل، مغامرات المعالم الأربعة، لوحة حملة ومكافآت يومية، وأحداث غير متوقعة.
+- اختبار `living_world_v23`. schema 3 محفوظ. الإصدار `2.0.0` (`version/code=210`).
 
 ## Current task — Device and store-template gates
 

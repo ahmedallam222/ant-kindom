@@ -153,6 +153,9 @@ func sync(s: Variant, t: float) -> void:
 		_frog.position = _ground(Bosses.pos_of(frog))
 	var camo := String(mantis.phase) == 'camouflage_ambush'
 	_mantis.scale = Vector3.ONE * (0.82 if camo else 1.0)
+	if camo and origin.distance_to(Bosses.pos_of(mantis)) <= 16.0:
+		var pulse := 0.92 + 0.08 * sin(t * 6.0)
+		_mantis.scale *= pulse
 	if _frog_throat != null:
 		var swell := 1.55 if String(frog.phase) == 'throat_swell_telegraph' else 1.0
 		_frog_throat.scale = Vector3.ONE * swell
@@ -161,9 +164,13 @@ func sync(s: Variant, t: float) -> void:
 	if engaged == 'mantis':
 		_tele.position = _ground(Vector2(float(mantis.aim_x), float(mantis.aim_z))) + Vector3(0, 0.05, 0)
 		_tele.visible = String(mantis.phase) in ['dual_scythe_telegraph', 'leap_strike']
+		if _tele.visible:
+			_tele.scale = Vector3.ONE * (1.15 + 0.2 * sin(t * 10.0))
 	elif engaged == 'frog':
 		_tele.position = _ground(Vector2(float(frog.aim_x), float(frog.aim_z))) + Vector3(0, 0.05, 0)
 		_tele.visible = String(frog.phase) in ['throat_swell_telegraph', 'sticky_tongue_lash', 'splash_jump_shockwave']
+		if _tele.visible:
+			_tele.scale = Vector3.ONE * (1.15 + 0.2 * sin(t * 10.0))
 	var terr: Dictionary = s.territory if s.get('territory') is Dictionary else Territory.make()
 	Territory.ensure(terr)
 	for i in Territory.SECTORS.size():

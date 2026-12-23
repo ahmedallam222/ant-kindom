@@ -45,6 +45,7 @@ const ANT_KIND := {
 }
 
 static var _scenes: Dictionary = {}
+static var _meshes: Dictionary = {}
 
 
 static func path_of(id: String) -> String:
@@ -101,6 +102,29 @@ static func instantiate(id: String, scale: float = 1.0, yaw_deg: float = 0.0) ->
 static func instantiate_ant(kind: String, scale: float = 1.0) -> Node3D:
 	var id := String(ANT_KIND.get(kind, 'ant_hero'))
 	return instantiate(id, scale)
+
+
+static func _first_mesh(node: Node) -> Mesh:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh != null:
+			return mi.mesh
+	for child in node.get_children():
+		var found := _first_mesh(child)
+		if found != null:
+			return found
+	return null
+
+
+static func mesh_of(id: String) -> Mesh:
+	if _meshes.has(id):
+		return _meshes[id] as Mesh
+	var inst := instantiate(id)
+	var mesh := _first_mesh(inst)
+	inst.free()
+	if mesh != null:
+		_meshes[id] = mesh
+	return mesh
 
 
 static func triangle_count(node: Node) -> int:
