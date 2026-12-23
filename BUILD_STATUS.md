@@ -1,3 +1,20 @@
+## Phase 1 · تحكم السرب والكائنات الحية | 2026-12-23
+
+- **الفرع:** `cursor/phase1-squad-ecosystem-b19d` من `main`.
+- **الدفعة المختبرة:** `8a8a38de76bfa89d38abe78f49bae248461a05c2`.
+- **الإصدار:** `0.11.0-dev.p1` (`version/code=110`).
+- **المنجز:** أزرار Attack/Carry/Rally مع مساعدة سرب تلقائية، إيقاف تحكم الفيرومون الظاهر، `JumpingSpider` و`RhinoBeetle` و`AphidHerd` و`FoodChain` وربط `NightCycle` بالعدوان والغنائم واليراعات. العرض في `LivingView.gd`.
+- **التحقق (Godot 4.4.1 headless):**
+  - `--import`: بلا `SCRIPT ERROR` / `ERROR:`.
+  - **64/64** اختبار headless ناجح (58 السابقة + `squad` `jumping_spider` `rhino_beetle` `aphid_herd` `food_chain` `night_ecology`).
+  - X11 (`gl_compatibility`, `960×540`): `hud_check` (`TOTAL fails=0`)، `border_touch` (`Touch failures: 0`).
+  - ترحيل الحفظ القديم (`make_legacy.gd` → `legacy.gd`): `PASS`.
+- **التوافق:** schema 3 كما هو؛ الحقول الجديدة تُملأ افتراضيًا عند التحميل.
+- **ما لم يُختبر هنا:** هاتف Android فعلي، حرارة الجهاز، 30/60 FPS على ARM64، بناء APK جديد.
+- **التالي:** Phase 2 — قفزة الرسوم والعالم العمودي.
+
+---
+
 ## P0-08 (جزئي محليًا) · الأيقونات التكيفية وEdge-to-Edge | 2026-12-23
 
 - **الإصدار الموحّد:** `0.10.3-dev.p0` (`version/code=103`, `org.antkingdom.living.previews5`).

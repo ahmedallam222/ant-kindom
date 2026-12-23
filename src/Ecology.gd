@@ -1,8 +1,12 @@
 extends RefCounted
-# Living ecology creatures: aerial wasp patrol, nocturnal centipede, and roving army ants.
+# Living ecology: wasp, centipede, army ants, plus Phase 1 food-chain creatures.
 const Night = preload('res://src/NightCycle.gd')
+const JumpingSpider = preload('res://src/JumpingSpider.gd')
+const RhinoBeetle = preload('res://src/RhinoBeetle.gd')
+const AphidHerd = preload('res://src/AphidHerd.gd')
+const FoodChain = preload('res://src/FoodChain.gd')
 static func make() -> Dictionary:
-	return {
+	var d := {
 		'wasp_x': 0.0,
 		'wasp_z': -18.0,
 		'centipede_x': -40.0,
@@ -11,15 +15,29 @@ static func make() -> Dictionary:
 		'army_x': 60.0,
 		'army_z': 20.0,
 		'army_active': false,
+		'herds': AphidHerd.make(),
 	}
+	d.merge(JumpingSpider.make())
+	d.merge(RhinoBeetle.make())
+	d.merge(FoodChain.make())
+	return d
 static func valid(d: Variant) -> bool:
-	if not d is Dictionary or not d.has_all(make().keys()):
+	if not d is Dictionary or not d.has_all(['wasp_x', 'wasp_z', 'centipede_x', 'centipede_z', 'centipede_active', 'army_x', 'army_z', 'army_active']):
 		return false
 	if not d.centipede_active is bool or not d.army_active is bool:
 		return false
 	for k: String in ['wasp_x', 'wasp_z', 'centipede_x', 'centipede_z', 'army_x', 'army_z']:
 		if not d[k] is float or not is_finite(d[k]):
 			return false
+	# Older schema-3 ecology blobs stay valid; Phase 1 keys are checked when present.
+	if d.has('js_state') and not JumpingSpider.valid(d):
+		return false
+	if d.has('rh_state') and not RhinoBeetle.valid(d):
+		return false
+	if d.has('herds') and not AphidHerd.valid(d.herds):
+		return false
+	if d.has('wasp_mode') and not FoodChain.valid(d):
+		return false
 	return true
 static func _get_val(s: Variant, key: String, fallback: Variant) -> Variant:
 	if s is Dictionary:
@@ -31,15 +49,22 @@ static func _set_val(s: Variant, key: String, val: Variant) -> void:
 		s[key] = val
 	else:
 		s.set(key, val)
+static func ensure(eco: Dictionary) -> void:
+	var fresh := make()
+	for k in fresh:
+		if not eco.has(k):
+			eco[k] = fresh[k].duplicate(true) if (fresh[k] is Dictionary or fresh[k] is Array) else fresh[k]
 static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 	if not live or dt <= 0.0 or not is_finite(dt) or s == null:
 		return
+	ensure(eco)
 	var secs := float(_get_val(s, 'seconds', 0.0))
 	var challenge := clampi(int(_get_val(s, 'challenge', 0)), 0, 2)
 	var ni := Night.info(secs, challenge)
+	var night_on := String(ni.phase) in ['dusk', 'night']
+	var spawn := float(ni.get('spawn_mult', 1.0))
 	eco['wasp_x'] = cos(secs * 0.25) * 28.0
 	eco['wasp_z'] = -18.0 + sin(secs * 0.25) * 16.0
-	var night_on := String(ni.phase) in ['dusk', 'night']
 	eco['centipede_active'] = night_on and challenge > 0
 	if bool(eco.centipede_active):
 		eco['centipede_x'] = -40.0 + sin(secs * 0.2) * 18.0
@@ -48,6 +73,15 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 	if bool(eco.army_active):
 		eco['army_x'] = 40.0 + sin(secs * 0.15) * 24.0
 		eco['army_z'] = 18.0 + cos(secs * 0.12) * 14.0
+	# Night expeditions spawn extra hunting pressure.
+	if night_on and challenge > 0 and spawn > 1.2:
+		eco['centipede_active'] = true
+	var wasp_before := Vector2(float(eco.wasp_x), float(eco.wasp_z))
+	FoodChain.step(s, eco, dt, live)
+	JumpingSpider.step(s, eco, dt, live)
+	RhinoBeetle.step(s, eco, dt, live)
+	if eco.get('herds') is Array:
+		AphidHerd.step(s, eco.herds, dt, live, eco)
 	if challenge <= 0:
 		return
 	var vel = _get_val(s, 'velocity', null)
@@ -58,7 +92,8 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 		return
 	var pv: Vector2 = p
 	var dmg := 0.0
-	if pv.distance_to(Vector2(float(eco.wasp_x), float(eco.wasp_z))) <= 2.5:
+	var wasp_now := Vector2(float(eco.wasp_x), float(eco.wasp_z))
+	if pv.distance_to(wasp_now) <= 2.5 or pv.distance_to(wasp_before) <= 2.5:
 		dmg += 1.5
 	if bool(eco.centipede_active) and pv.distance_to(Vector2(float(eco.centipede_x), float(eco.centipede_z))) <= 2.8:
 		dmg += 2.5
@@ -67,4 +102,5 @@ static func step(s: Variant, eco: Dictionary, dt: float, live: bool) -> void:
 	if dmg > 0.0:
 		var hp := float(_get_val(s, 'hp', -1.0))
 		if hp >= 0.0:
-			_set_val(s, 'hp', maxf(1.0, hp - dmg * (1.0 if challenge == 1 else 1.5) * dt))
+			var scale := float(ni.get('aggression', 1.0))
+			_set_val(s, 'hp', maxf(1.0, hp - dmg * (1.0 if challenge == 1 else 1.5) * scale * dt))

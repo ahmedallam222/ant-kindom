@@ -49,10 +49,10 @@ const TXT := {
 	'ph_danger': ['أثر خطر', 'Danger scent'],
 	'ph_rally': ['أثر مساندة', 'Rally scent'],
 	'ph_home': ['أثر العش', 'Home scent'],
-	'btn_rally': ['مساندة', 'Rally'],
+	'btn_rally': ['تجمّع', 'Rally'],
 	'btn_torch': ['شعلة', 'Torch'],
 	'btn_fly': ['طيران', 'Fly'],
-	'btn_scent': ['أثر', 'Scent'],
+	'btn_scent': ['استشعار', 'Sense'],
 
 	# Journal Colony tab
 	'tab_journal': ['الدفتر', 'Journal'],

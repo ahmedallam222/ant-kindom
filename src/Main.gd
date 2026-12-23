@@ -17,6 +17,7 @@ var director_view:=preload('res://src/DirectorView.gd').new()
 var chunk_streamer:=preload('res://src/ChunkStreamer.gd').new()
 var ecology_view:=preload('res://src/EcologyView.gd').new()
 var pheromone_view:=preload('res://src/PheromoneView.gd').new()
+var living_view:=preload('res://src/LivingView.gd').new()
 var warmup:=preload('res://src/Warmup.gd').new()
 const SAVE_GAP:=0.5
 var frontier:=preload('res://src/Frontier.gd').new()
@@ -67,6 +68,8 @@ func _ready() -> void:
 	ecology_view.build(land)
 	land.field.add_child(pheromone_view)
 	pheromone_view.build(land)
+	land.field.add_child(living_view)
+	living_view.build(land)
 	land.field.add_child(fruit_view)
 	fruit_view.build(land)
 	land.field.add_child(hunt_view)
@@ -344,15 +347,18 @@ func command(k:String) -> void:
 	else:
 		var outdoors:=s.zone==0 and not s.inside and not s.deep
 		match k:
+			'attack':
+				if outdoors:
+					s.squad_attack()
+			'carry':
+				if outdoors:
+					s.squad_carry()
 			'rally':
 				if outdoors:
-					W.Fight.rally(s)
-					W.Pher.drop(s,'rally')
-					s.dirty=true
+					s.squad_rally()
 			'scent':
-				if outdoors:
-					W.Pher.drop(s,'food')
-					s.dirty=true
+				# Retired player-facing scent drawing; keep the command as a no-op for old HUD taps.
+				pass
 			'torch':
 				if outdoors:
 					W.LifeMod.light_torch(s.life)
@@ -435,6 +441,7 @@ func update_scene(dt:float) -> void:
 			chunk_streamer.sync(s,preview)
 			ecology_view.sync(s,preview)
 			pheromone_view.sync(s,preview)
+			living_view.sync(s,preview)
 			fruit_view.sync(s,preview)
 			hunt_view.sync(s,preview)
 	if s.deep or diving:
@@ -613,7 +620,13 @@ func _physics_process(dt:float) -> void:
 	var old_depth:float=s.atlas.sea.depth
 	# Grip input must not depend on rendering cadence or a second finger dragging.
 	var travel:=W.A.Climb.stick(s,move) if W.A.Climb.on(s) else move.rotated(-yaw)
-	s.tick(dt,travel,ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT),axis)
+	var sim_dt:=dt
+	if s.squad is Dictionary and float(s.squad.get('hitstop',0.0))>0.0:
+		sim_dt=dt*0.12
+	s.tick(sim_dt,travel,ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT),axis)
+	if s.squad is Dictionary and float(s.squad.get('haptic',0.0))>0.0:
+		Input.vibrate_handheld(int(clampf(float(s.squad.haptic)*80.0,12.0,28.0)))
+		s.squad['haptic']=0.0
 	vertical_swim=lerpf(vertical_swim,clampf((s.atlas.sea.depth-old_depth)/maxf(.0001,dt*4.25),-1,1),1.0-exp(-dt*9)) if diving else 0.0
 	if diving and not s.atlas.sea.active:
 		yaw=atan2(-s.face.x,-s.face.y)

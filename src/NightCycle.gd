@@ -47,6 +47,21 @@ static func info(seconds: float, challenge: int) -> Dictionary:
 		else:
 			danger = 1.0
 			cold = 0.0
+	var nocturnal := phase in ['dusk', 'night']
+	var loot := 1.0
+	var aggression := 1.0
+	var spawn := 1.0
+	if phase == 'dawn':
+		loot = 1.1
+		aggression = 0.95
+	elif phase == 'dusk':
+		loot = 1.25 + (0.1 if c == 2 else 0.0)
+		aggression = 1.15 + (0.1 if c == 2 else 0.0)
+		spawn = 1.2
+	elif phase == 'night':
+		loot = 1.45 + (0.2 if c == 1 else (0.4 if c == 2 else 0.0))
+		aggression = 1.2 + (0.15 if c == 1 else (0.35 if c == 2 else 0.0))
+		spawn = 1.35 + (0.15 if c == 2 else 0.0)
 	return {
 		'phase': phase,
 		'light_factor': light,
@@ -54,6 +69,11 @@ static func info(seconds: float, challenge: int) -> Dictionary:
 		'cold_drain': cold,
 		'night_bloom': bloom,
 		'eye_glow': glow,
+		'loot_mult': loot,
+		'aggression': aggression,
+		'spawn_mult': spawn,
+		'nocturnal': nocturnal,
+		'firefly': nocturnal,
 	}
 static func _is_outdoors(s: Variant) -> bool:
 	if s == null:

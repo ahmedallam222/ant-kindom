@@ -21,6 +21,8 @@ func _initialize() -> void:
 	check(night_calm.cold_drain == 0.0 and night_calm.danger_mult == 1.0, 'calm night has no cold drain or danger spike')
 	check(night_bal.cold_drain > 0.0 and night_harsh.cold_drain > night_bal.cold_drain, 'harsh night drains faster than balanced')
 	check(night_harsh.danger_mult > night_bal.danger_mult, 'harsh night danger_mult higher than balanced')
+	check(float(night_bal.loot_mult) > 1.0 and bool(night_bal.firefly), 'night exposes loot_mult and firefly cues')
+	check(float(day.aggression) == 1.0 and not bool(day.nocturnal), 'day aggression and nocturnal flags stay calm')
 
 	# Absent / indoors / calm safety
 	var s := {'seconds': 210.0, 'challenge': 2, 'place': 'surface', 'energy': 50.0}
