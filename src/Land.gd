@@ -66,6 +66,8 @@ func sync_pact(s:W)->void:
 var channel:=Node3D.new()
 var crystals:=Node3D.new()
 var droplets:=Node3D.new()
+const Rain=preload('res://src/RainFx.gd')
+var splash:MultiMeshInstance3D
 var sky:Environment
 var sun:=DirectionalLight3D.new()
 var meadow:=Meadow.new()
@@ -378,7 +380,15 @@ func make_sites() -> void:
 		rod(field,xyz(q),xyz(q,h),0.12,'4c9c88',0.25)
 		orb(field,xyz(q,h),Vector3(0.96,0.43,0.94),'50edde',0.68)
 	for i in 90:
-		rod(droplets,Vector3.ZERO,Vector3(-0.06,0.45,0),0.009,'b4e9ff',0.3).position=Vector3(rng.randf_range(-8,8),rng.randf_range(0,8),rng.randf_range(-8,8))
+		var drop:=MeshInstance3D.new()
+		drop.mesh=Rain.streak_mesh()
+		drop.material_override=Rain.streak_material()
+		drop.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		drop.basis=Rain.tilt()
+		drop.position=Vector3(rng.randf_range(-8,8),rng.randf_range(0,8),rng.randf_range(-8,8))
+		droplets.add_child(drop)
+	splash=Rain.splashes(121)
+	field.add_child(splash)
 
 func make_trails() -> void:
 	for pair in [[W.HOME,W.WEB,'bdf674'],[W.HOME,W.STEM,'77e9ff'],[W.HOME,W.DRAIN,'8ce7ff'],[W.CAP,W.HOME,'ffdb60']]:
@@ -625,6 +635,9 @@ func reflect(s:W,dt:float) -> void:
 	rune.visible=s.known.has('mark') or s.sense
 	for i in 12: crystals.get_child(i).visible=i<s.remaining
 	droplets.visible=s.rain()
+	var wet:bool=not s.inside and not s.deep and (s.rain() or String(s.world_events.get('weather','')) in ['overcast','rainstorm_flood'])
+	splash.visible=wet
+	if wet: Rain.place_splashes(splash,s.p,W.height)
 	if s.rain():
 		droplets.position=xyz(s.p)
 		for r:Node3D in droplets.get_children(): r.position.y=fposmod(r.position.y-12*dt,8.0)
