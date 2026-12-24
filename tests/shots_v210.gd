@@ -22,6 +22,7 @@ func go()->void:
 		s.p=Vector2(0,12)
 		game.pitch=.32
 		s.ttl=5.0 if row[1]==1 else 0.0
+		s.notice='wx_flood'
 		for i in 20:
 			game.last_focus=Vector3.ONE*400
 			game.update_scene(.05)

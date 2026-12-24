@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-godot}"
 OUT="${1:-}"
 if [[ -z "$OUT" ]]; then
-	OUT="$(mktemp -d)/ant-kingdom-1.0.0.apk"
+	OUT="$(mktemp -d)/ant-kingdom-arm64.apk"
 fi
 mkdir -p "$(dirname "$OUT")"
 
@@ -19,6 +19,11 @@ if ! command -v "$GODOT" >/dev/null 2>&1 && [[ ! -x "$GODOT" ]]; then
 	echo "Godot binary not found: $GODOT" >&2
 	exit 1
 fi
+
+# Expected version comes from the export preset so it can never drift.
+VERSION_CODE="$(sed -n 's/^version\/code=\([0-9]*\).*/\1/p' "$ROOT/export_presets.cfg" | head -n1)"
+VERSION_NAME="$(sed -n 's/^version\/name="\([^"]*\)".*/\1/p' "$ROOT/export_presets.cfg" | head -n1)"
+[[ -n "$VERSION_CODE" && -n "$VERSION_NAME" ]] || { echo "version/code or version/name missing in export_presets.cfg" >&2; exit 1; }
 
 echo "== export debug Android -> $OUT"
 "$GODOT" --headless --path "$ROOT" --export-debug Android "$OUT"
@@ -49,8 +54,8 @@ if command -v aapt2 >/dev/null 2>&1; then
 	BADGING="$(aapt2 dump badging "$OUT")"
 	printf '%s\n' "$BADGING"
 	printf '%s\n' "$BADGING" | grep -Eq "^[[:space:]]*package: name='org\\.antkingdom\\.living\\.previews5'([[:space:]]|$)"
-	printf '%s\n' "$BADGING" | grep -Eq "versionCode='150'([[:space:]]|$)"
-	printf '%s\n' "$BADGING" | grep -Eq "versionName='1\\.0\\.0'([[:space:]]|$)"
+	printf '%s\n' "$BADGING" | grep -Fq "versionCode='${VERSION_CODE}'"
+	printf '%s\n' "$BADGING" | grep -Fq "versionName='${VERSION_NAME}'"
 	printf '%s\n' "$BADGING" | grep -Eq "sdkVersion:'24'([[:space:]]|$)"
 	printf '%s\n' "$BADGING" | grep -Eq "targetSdkVersion:'36'([[:space:]]|$)"
 	printf '%s\n' "$BADGING" | grep -Eq "^[[:space:]]*native-code: 'arm64-v8a'[[:space:]]*$"

@@ -571,7 +571,7 @@ func draw_ending(el:int) -> void:
 	label('end_desc',text('st_'+e),c+Vector2(0,24),w-64,18,fade(CREAM,a),true,58)
 	label('end_next',text('end_all' if n>=3 else 'end_more'),c+Vector2(0,72),w-64,16,fade(JADE,a))
 
-func draw_notice(x:float,w:float) -> void:
+func measure_notice(w:float) -> Dictionary:
 	var t:=text(s.notice)
 	var inner:=w-44.0
 	var px:=20
@@ -585,10 +585,26 @@ func draw_notice(x:float,w:float) -> void:
 			px=16
 			wide=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 			lines=mini(3,maxi(2,ceili(wide*1.08/inner)))
-	var h:=maxf(61.0,lines*px*1.4+30.0)
+	return {'text':t,'px':px,'lines':lines,'inner':inner,'h':maxf(61.0,lines*px*1.4+30.0)}
+
+func draw_notice(x:float,w:float) -> void:
+	var m:=measure_notice(w)
+	var t:String=m.text
+	var px:int=m.px
+	var lines:int=m.lines
+	var inner:float=m.inner
+	var h:float=m.h
 	var cy:=safe.y+5.5+h*0.5
 	rect(Vector2(x,cy),Vector2(w,h),Color('09221ed9'),27 if lines==1 else 24)
 	label('notice',t,Vector2(x,cy),inner,px,CREAM,lines>1,h-16.0 if lines>1 else 0.0)
+
+func notice_width() -> float:
+	return minf(645,size.x-2*safe.x-590)
+
+# First free y below the top banner; objective, warnings and compasses stack from here.
+func center_stack_top() -> float:
+	if s.ttl>0: return safe.y+5.5+float(measure_notice(notice_width()).h)+4.0
+	return safe.y+50.0
 
 func draw_goal(x:float,w:float) -> void:
 	var key:=guidance_key()
@@ -609,6 +625,7 @@ func _draw() -> void:
 	for l:Label in labels.values(): l.visible=false
 	name_edit.visible=mode=='title'
 	var mid:=size*0.5
+	var stack_y:=center_stack_top()
 	var right:=size.x-safe.x
 	var bottom:=size.y-safe.y
 	if mode=='title':
@@ -779,7 +796,7 @@ func _draw() -> void:
 		var bh:Dictionary=W.BossMod.hud(s)
 		if bool(bh.get('on',false)):
 			var dir_busy:bool=dv is Dictionary and String(dv.get('phase','idle')) in ['telegraph','active']
-			var boss_y:=safe.y+(128.0 if dir_busy else 78.0)
+			var boss_y:=maxf(safe.y+(128.0 if dir_busy else 78.0),stack_y+44.0)
 			rect(Vector2(mid.x,boss_y),Vector2(280,46),Color('09221ecc'),18)
 			label('boss_nm',text(String(bh.name_key)),Vector2(mid.x,boss_y-10),250,15,GOLD)
 			var ratio:=clampf(float(bh.hp)/maxf(1.0,float(bh.max_hp)),0.0,1.0)
@@ -789,6 +806,7 @@ func _draw() -> void:
 			if bool(bh.get('enraged',false)): cue+=' · '+text('boss_enraged')
 			if bool(bh.get('weak',false)): cue+=' · '+text('boss_weak')
 			label('boss_ph',cue,Vector2(mid.x,boss_y+24),260,13,JADE)
+			stack_y=boss_y+16.0
 		var wxh:Variant=s.get('world_events')
 		if wxh is Dictionary:
 			if bool(wxh.get('raft',false)):
@@ -796,11 +814,12 @@ func _draw() -> void:
 			elif String(wxh.get('weather',''))=='rainstorm_flood':
 				label('wx_cue',text('wx_flood'),safe+Vector2(160,220),220,15,GOLD)
 			if String(wxh.get('warn',''))!='':
-				label('wx_warn',text(String(wxh.warn)),Vector2(mid.x,safe.y+118),320,15,Color('ff8c78'))
+				label('wx_warn',text(String(wxh.warn)),Vector2(mid.x,stack_y+34),320,15,Color('ff8c78'))
 		if zone==0 and not s.inside and not s.deep:
 			var obj:String=W.CampMod.objective_line(s)
 			if obj!='':
-				label('obj_pill',text('obj_pill')+' · '+text(obj),Vector2(mid.x,safe.y+52),360,14,GOLD)
+				rect(Vector2(mid.x,stack_y+10),Vector2(360,26),Color('09221ecc'),13)
+				label('obj_pill',text('obj_pill')+' · '+text(obj),Vector2(mid.x,stack_y+10),360,14,GOLD)
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	if not s.inside:
 		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)
@@ -819,7 +838,7 @@ func _draw() -> void:
 				label('thinking',text(reason),Vector2(mid.x,bottom-60),336,20,Color('ff8c78') if reason=='attack' else JADE)
 		var layer:=map_layer()
 		if s.pin.has(layer):
-			var origin_pin:=Vector2(mid.x,safe.y+114)
+			var origin_pin:=Vector2(mid.x,stack_y+88)
 			var vec:Vector2=(Vector2(s.pin[layer])-s.p).rotated(bearing)
 			var forward:=vec.normalized()
 			draw_circle(origin_pin,33,DARK)
@@ -829,7 +848,7 @@ func _draw() -> void:
 			var qtarget:Vector2=W.QuestMod.target_pos(s)
 			var qdist:float=qtarget.distance_to(s.p)
 			if qdist>2.5:
-				var qorigin:=Vector2(mid.x+(92.0 if s.pin.has(layer) else 0.0),safe.y+114)
+				var qorigin:=Vector2(mid.x+(92.0 if s.pin.has(layer) else 0.0),stack_y+84)
 				var qvec:Vector2=(qtarget-s.p).rotated(bearing).normalized()
 				draw_circle(qorigin,28,DARK)
 				draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
@@ -863,7 +882,7 @@ func _draw() -> void:
 				rect(pos,Vector2(418,79),Color('09221edb'),26)
 				label('brain',text('worker')+' '+str(wi+1)+'    ·    '+text('ai_'+W.Brains.reason(wkr)),pos-Vector2(0,15),399,21,JADE)
 				label('nature',text('bold' if wkr.get('c',1.0)<1.0 else 'careful'),pos+Vector2(0,16),397,17,CREAM)
-	var nw:=minf(645,size.x-2*safe.x-590)
+	var nw:=notice_width()
 	var nx:=mid.x+48
 	if s.ttl>0: draw_notice(nx,nw)
 	else: draw_goal(nx,nw)
