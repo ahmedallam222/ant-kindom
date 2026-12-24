@@ -1,3 +1,16 @@
+## V2.0.1 · إصلاحات اللعب والعرض | 2026-12-24
+
+- **الفرع:** `cursor/fix-gameplay-visual-bugs-9d4d` من `main` (`ff0f25c`).
+- **الإصدار:** `2.0.1` (`version/code=211`).
+- **المنجز:** تثبيت نقاط حياة كائنات `Ecosystem` عند الصفر حتى لا يفشل الحفظ، إبقاء ديدان المطر المحصودة حتى نهاية الزخّة، وجمع كل أجزاء دعائم `.glb` المركّبة في `ModelLib.mesh_of()`.
+- **التحقق (Godot 4.4.1):**
+  - `--import`: بلا `SCRIPT ERROR` / `ERROR:` (عدا معاينة glTF المعروفة `Parameter "t" is null`).
+  - **80/80** اختبار headless ناجح بما فيها `hotfix_v201` و`living_world_v23` و`models_glb` و`frame_budget` و`release_readiness` و`council_probe`.
+  - ترحيل الحفظ القديم (`make_legacy.gd` → `legacy.gd`): `PASS`. schema 3 كما هو.
+- **التوافق:** schema 3 كما هو.
+
+---
+
 ## V2.3 · العالم الحي والحملة والأحداث | 2026-12-23
 
 - **الفرع:** `cursor/v2.3-living-world-1cf2` من `main` (`f2506ee`).
