@@ -160,11 +160,8 @@ func build(seed_number:int) -> void:
 	sky.fog_light_color=Color('ffe1a6')
 	sky.fog_sun_scatter=0.14
 	sky.fog_aerial_perspective=0.18
-	sky.tonemap_mode=Environment.TONE_MAPPER_LINEAR
-	sky.tonemap_exposure=0.91
-	sky.adjustment_enabled=true
-	sky.adjustment_contrast=1.02
-	sky.adjustment_saturation=1.15
+	grade(sky,false)
+	sky.adjustment_saturation=1.14
 	sky.glow_enabled=false
 	sky.glow_intensity=0.5
 	sky.glow_hdr_threshold=1.0
@@ -173,12 +170,12 @@ func build(seed_number:int) -> void:
 	sun.rotation_degrees=Vector3(-39,-41,0)
 	sun.light_color=Color('ffdca8')
 	sun.shadow_enabled=true
-	sun.shadow_blur=2.2
+	sun.shadow_blur=1.2
 	sun.shadow_opacity=0.86
 	sun.light_specular=1.25
 	sun.shadow_normal_bias=1.15
 	sun.shadow_bias=0.04
-	sun.directional_shadow_max_distance=32.0
+	sun.directional_shadow_max_distance=24.0
 	sun.directional_shadow_fade_start=0.62
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
 	night_fill=OmniLight3D.new()
@@ -541,11 +538,11 @@ void fragment(){
 	add_child(mi)
 
 func grade(env:Environment,on:bool) -> void:
-	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC if on else Environment.TONE_MAPPER_LINEAR
-	env.tonemap_exposure=1.08 if on else 0.91
-	env.tonemap_white=6.0
+	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure=1.08 if on else 1.05
+	env.tonemap_white=5.5
 	env.adjustment_enabled=true
-	env.adjustment_contrast=1.07 if on else 1.02
+	env.adjustment_contrast=1.14 if on else 1.12
 	env.glow_enabled=on
 	env.glow_intensity=0.42
 	env.glow_bloom=0.06
@@ -569,24 +566,25 @@ func reflect(s:W,dt:float) -> void:
 	var night_info:Dictionary=W.Night.info(s.seconds,int(s.challenge))
 	var phase:String=String(night_info.get('phase','day'))
 	var light:=clampf(float(night_info.get('light_factor',1.0)),0.38,1.0)
-	sun.light_energy=light*(0.52 if s.rain() else 0.86)
+	sun.light_energy=light*(0.82 if s.rain() else 1.32)
 	if phase=='night':
 		sun.light_energy=maxf(sun.light_energy,0.34)
-	sky.ambient_light_energy=0.52 if s.inside else (0.46+light*0.16)
+	sky.ambient_light_energy=0.52 if s.inside else (0.28+light*0.12)
 	if phase=='night':
 		sky.ambient_light_energy=maxf(sky.ambient_light_energy,0.42)
-	sky.fog_density=0.022 if s.inside else (0.019 if s.rain() else 0.0085)
-	sky.fog_light_color=Color('692c22') if s.inside else Color('243053').lerp(Color('c5e7dd') if s.rain() else Color('a9cfcd'),light)
+	sky.fog_density=0.012 if s.inside else (0.0055 if s.rain() else 0.0028)
+	sky.fog_light_color=Color('692c22') if s.inside else Color('243053').lerp(Color('71849a') if s.rain() else Color('b7cfd8'),light)
 	sky.background_energy_multiplier=light*0.65
-	sky.adjustment_saturation=1.1 if s.inside else (0.96 if s.rain() else 1.16)
-	sky.ambient_light_color=Color('ffd0a0') if s.inside else Color('fff1d7').lerp(Color('b9c9ff'),clampf(1.0-light,0.0,1.0)*0.6)
+	sky.adjustment_saturation=1.1 if s.inside else (1.02 if s.rain() else 1.14)
+	sky.adjustment_contrast=1.12
+	sky.ambient_light_color=Color('ffd0a0') if s.inside else Color('cfe0f2').lerp(Color('b9c9ff'),clampf(1.0-light,0.0,1.0)*0.6)
 	var warm:=smoothstep(0.1,1.0,light)
 	var base_sun:=Color('ff9a55').lerp(Color('ffcf96'),smoothstep(0.1,0.55,light)).lerp(Color('fff0d4'),smoothstep(0.55,1.0,light))
 	if phase=='dawn': base_sun=base_sun.lerp(Color('ffb6a8'),0.35)
 	elif phase=='dusk': base_sun=base_sun.lerp(Color('d88ae0'),0.3)
 	elif phase=='night':
 		base_sun=Color('b7ccff')
-		sky.adjustment_contrast=1.08
+		sky.adjustment_contrast=1.14
 		sky.adjustment_saturation=1.06
 		sky.ambient_light_color=Color('8ea4d8')
 	sun.light_color=base_sun
