@@ -50,6 +50,37 @@ func go()->void:
 	s.known=[]
 	s.atlas.visited={1:true,2:true}
 	s.p=Vector2(0,5)
+	s.stocks=3
+	s.life.torch=1.0
+	s.bosses.engaged='mantis'
+	s.director.phase='telegraph'
+	s.director.event='giant_step'
+	s.world_events.warn='we_bird_warn'
+	DisplayServer.window_set_size(Vector2i(2400,1080))
+	root.size=Vector2(2400,1080)
+	ui.size=Vector2(2400,1080)
+	await shot('hud_overlap_before_wide')
+	var outpost_hit: Rect2=ui.centers['outpost']
+	var torch_hit: Rect2=ui.centers['torch']
+	var boss_nm: Control=ui.labels['boss_nm']
+	var boss_rect:=Rect2(boss_nm.position+Vector2(-15,2),Vector2(280,46))
+	var dir_rect:=Rect2(ui.labels['dir_ev'].position,ui.labels['dir_ev'].size)
+	var wx_rect:=Rect2(ui.labels['wx_warn'].position,ui.labels['wx_warn'].size)
+	var obj_rect:=Rect2(ui.labels['obj_pill'].position,ui.labels['obj_pill'].size)
+	ok(not outpost_hit.intersects(torch_hit),'wide HUD outpost and torch hit rectangles must not intersect')
+	ok(not dir_rect.intersects(boss_rect),'wide HUD director warning must not overlap boss bar')
+	ok(not wx_rect.intersects(boss_rect),'wide HUD weather warning must not overlap boss bar')
+	ok(not obj_rect.intersects(boss_rect),'wide HUD objective must not overlap boss bar')
+	ok(not obj_rect.intersects(wx_rect),'wide HUD objective must not overlap weather warning')
+	DisplayServer.window_set_size(Vector2i(1280,720))
+	root.size=Vector2(1280,720)
+	ui.size=Vector2(1280,720)
+	s.stocks=0
+	s.life.torch=0.0
+	s.bosses.engaged=''
+	s.director.phase='idle'
+	s.director.event=''
+	s.world_events.warn=''
 	s.say('arrive_6')
 	for lang in ['ar','en']:
 		s.lang=lang

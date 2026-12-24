@@ -792,11 +792,11 @@ func _draw() -> void:
 		if dv is Dictionary and String(dv.get('phase','idle')) in ['telegraph','active']:
 			var evk:String='ev_'+String(dv.get('event',''))
 			var st_k:String='ev_warn' if String(dv.get('phase'))=='telegraph' else 'ev_active'
-			label('dir_ev',text(st_k)+': '+text(evk),Vector2(mid.x,safe.y+96),340,16,Color('ff8c78') if st_k=='ev_active' else GOLD)
+			label('dir_ev',text(st_k)+': '+text(evk),Vector2(mid.x,stack_y+16.0),340,16,Color('ff8c78') if st_k=='ev_active' else GOLD)
+			stack_y+=40.0
 		var bh:Dictionary=W.BossMod.hud(s)
 		if bool(bh.get('on',false)):
-			var dir_busy:bool=dv is Dictionary and String(dv.get('phase','idle')) in ['telegraph','active']
-			var boss_y:=maxf(safe.y+(128.0 if dir_busy else 78.0),stack_y+44.0)
+			var boss_y:=stack_y+23.0
 			rect(Vector2(mid.x,boss_y),Vector2(280,46),Color('09221ecc'),18)
 			label('boss_nm',text(String(bh.name_key)),Vector2(mid.x,boss_y-10),250,15,GOLD)
 			var ratio:=clampf(float(bh.hp)/maxf(1.0,float(bh.max_hp)),0.0,1.0)
@@ -806,7 +806,7 @@ func _draw() -> void:
 			if bool(bh.get('enraged',false)): cue+=' · '+text('boss_enraged')
 			if bool(bh.get('weak',false)): cue+=' · '+text('boss_weak')
 			label('boss_ph',cue,Vector2(mid.x,boss_y+24),260,13,JADE)
-			stack_y=boss_y+16.0
+			stack_y+=54.0
 		var wxh:Variant=s.get('world_events')
 		if wxh is Dictionary:
 			if bool(wxh.get('raft',false)):
@@ -814,12 +814,14 @@ func _draw() -> void:
 			elif String(wxh.get('weather',''))=='rainstorm_flood':
 				label('wx_cue',text('wx_flood'),safe+Vector2(160,220),220,15,GOLD)
 			if String(wxh.get('warn',''))!='':
-				label('wx_warn',text(String(wxh.warn)),Vector2(mid.x,stack_y+34),320,15,Color('ff8c78'))
+				label('wx_warn',text(String(wxh.warn)),Vector2(mid.x,stack_y+15.0),320,15,Color('ff8c78'))
+				stack_y+=38.0
 		if zone==0 and not s.inside and not s.deep:
 			var obj:String=W.CampMod.objective_line(s)
 			if obj!='':
-				rect(Vector2(mid.x,stack_y+10),Vector2(360,26),Color('09221ecc'),13)
-				label('obj_pill',text('obj_pill')+' · '+text(obj),Vector2(mid.x,stack_y+10),360,14,GOLD)
+				rect(Vector2(mid.x,stack_y+13.0),Vector2(360,26),Color('09221ecc'),13)
+				label('obj_pill',text('obj_pill')+' · '+text(obj),Vector2(mid.x,stack_y+13.0),360,14,GOLD)
+				stack_y+=34.0
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	if not s.inside:
 		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)
@@ -866,7 +868,7 @@ func _draw() -> void:
 			if haul_now>0:
 				label('ex_haul',text('ex_haul')+' '+str(haul_now)+' ×'+str(snappedf(float(s.expedition.get('last_mult',1.0)),0.1)),safe+Vector2(160,198),240,15,GOLD)
 			if W.ExpMod.can_deploy(s):
-				pill('outpost',text('ex_deploy'),safe+Vector2(84,204),150)
+				pill('outpost',text('ex_deploy'),safe+Vector2(160,258),150)
 			if String(s.squad.get('target_kind',''))!='':
 				label('squad_tgt',text('btn_'+String(s.squad.order))+' · '+str(s.squad.target_kind),safe+Vector2(160,174),220,16,GOLD)
 			if int(s.life.get('resin',0))>0 or float(s.life.get('torch',0.0))>0.0:
