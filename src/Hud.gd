@@ -814,8 +814,13 @@ func _draw() -> void:
 			elif String(wxh.get('weather',''))=='rainstorm_flood':
 				label('wx_cue',text('wx_flood'),safe+Vector2(160,220),220,15,GOLD)
 			if String(wxh.get('warn',''))!='':
-				label('wx_warn',text(String(wxh.warn)),Vector2(mid.x,stack_y+15.0),320,15,Color('ff8c78'))
-				stack_y+=38.0
+				var warn:String=text(String(wxh.warn))
+				var warn_text_w:=F.get_string_size(warn,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+				var warn_w:=minf(640.0,maxf(320.0,warn_text_w+24.0))
+				var warn_lines:=maxi(1,ceili(warn_text_w/maxf(1.0,warn_w-12.0)))
+				var warn_h:=maxf(30.0,float(warn_lines)*20.0)
+				label('wx_warn',warn,Vector2(mid.x,stack_y+warn_h*0.5),warn_w,15,Color('ff8c78'),warn_lines>1,warn_h)
+				stack_y+=maxf(38.0,warn_h+8.0)
 		if zone==0 and not s.inside and not s.deep:
 			var obj:String=W.CampMod.objective_line(s)
 			if obj!='':
