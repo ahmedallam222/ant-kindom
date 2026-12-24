@@ -6,9 +6,9 @@
 **مغامرة عالم مفتوح ثلاثية الأبعاد بمنظور النملة — عالم حي يتنفس من حولك.**
 
 [![Godot](https://img.shields.io/badge/Godot-4.4%20%2F%204.6-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
-[![Android](https://img.shields.io/badge/Android-ARM64%20·%20API%2024–36-3DDC84?logo=android&logoColor=white)](https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.0-apk/ant-kingdom-2.0.0-arm64.apk)
-[![Version](https://img.shields.io/badge/version-2.0.0-F2A33A)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-78%2F78%20passing-2EA44F?logo=githubactions&logoColor=white)](.github/workflows/godot-ci.yml)
+[![Android](https://img.shields.io/badge/Android-ARM64%20·%20API%2024–36-3DDC84?logo=android&logoColor=white)](https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.1-apk/ant-kingdom-2.0.1-arm64.apk)
+[![Version](https://img.shields.io/badge/version-2.0.1-F2A33A)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/tests-79%2F79%20passing-2EA44F?logo=githubactions&logoColor=white)](.github/workflows/godot-ci.yml)
 [![Blender](https://img.shields.io/badge/Blender-glTF%202.0%20PBR-F5792A?logo=blender&logoColor=white)](scripts/blender_models/)
 [![Languages](https://img.shields.io/badge/UI-Arabic%20RTL%20%2B%20English-8A63D2)](content/)
 
@@ -20,15 +20,15 @@
 
 ---
 
-## 📲 Download Android APK (v2.0.0)
+## 📲 Download Android APK (v2.0.1)
 
 <p align="center">
-  <a href="https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.0-apk/ant-kingdom-2.0.0-arm64.apk"><b>⬇️ Download ant-kingdom-2.0.0-arm64.apk</b></a>
+  <a href="https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.1-apk/ant-kingdom-2.0.1-arm64.apk"><b>⬇️ Download ant-kingdom-2.0.1-arm64.apk</b></a>
 </p>
 
 | | |
 |---|---|
-| **Version** | `2.0.0` (version code `210`) |
+| **Version** | `2.0.1` (version code `211`) |
 | **Size** | 30.5 MB |
 | **Architecture** | ARM64-v8a |
 | **Android** | 7.0+ (API 24) · targets API 36 |
@@ -80,7 +80,7 @@
 | **Camera** | Collision-aware third-person camera (`src/CamSolve.gd`) that never clips into stems, rocks or landmarks |
 | **Rendering** | Mobile-tuned GL Compatibility renderer, ETC2/ASTC textures, frame-budgeted chunk streaming |
 | **Saves** | Save schema v3, two rotating slots, automatic migration from legacy schema 1/2 saves |
-| **Quality** | 78 headless Godot test suites in CI (`.github/workflows/godot-ci.yml`) |
+| **Quality** | 79 headless Godot test suites in CI (`.github/workflows/godot-ci.yml`) |
 
 ---
 
@@ -118,7 +118,7 @@ ant-kindom/
 │   ├── blender_models/         # Blender Python model builders
 │   ├── gen_pbr_textures.py     # PBR texture generator
 │   └── build_android_apk.sh    # ARM64 APK export + verification
-├── tests/                      # Headless Godot test suites (78 in CI)
+├── tests/                      # Headless Godot test suites (79 in CI)
 ├── docs/                       # Runbook, coverage, licences, screenshots
 └── .github/workflows/          # Godot CI
 ```
@@ -135,7 +135,7 @@ cd ant-kindom
 godot --path .            # Godot 4.4.1 stable (also exports with 4.6)
 ```
 
-### Run the automated test suite (78/78)
+### Run the automated test suite (79/79)
 
 ```bash
 export XDG_DATA_HOME="$(mktemp -d)" GODOT_SILENCE_ROOT_WARNING=1
@@ -157,7 +157,7 @@ blender --background --python scripts/blender_models/build_all_models.py
 
 ```bash
 # Requires Godot export templates, Android SDK (build-tools 35+) and JDK 17
-GODOT=/path/to/godot scripts/build_android_apk.sh build/ant-kingdom-2.0.0-arm64.apk
+GODOT=/path/to/godot scripts/build_android_apk.sh build/ant-kingdom-2.0.1-arm64.apk
 ```
 
 The script exports the debug-signed APK, then checks it with `apksigner`, `zipalign -P 16`, `aapt2` badging and the 16 KB ELF alignment.

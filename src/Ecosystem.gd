@@ -94,9 +94,11 @@ static func ensure(d: Dictionary) -> void:
 		for k in src:
 			if not d.bugs[i].has(k):
 				d.bugs[i][k] = src[k]
-		if d.bugs[i].has('hp') and float(d.bugs[i].hp) < 0.0:
+		var hp_val = d.bugs[i].get('hp')
+		if (hp_val is float or hp_val is int) and float(hp_val) < 0.0:
 			d.bugs[i]['hp'] = 0.0
-		if d.bugs[i].has('timer') and float(d.bugs[i].timer) < 0.0:
+		var timer_val = d.bugs[i].get('timer')
+		if (timer_val is float or timer_val is int) and float(timer_val) < 0.0:
 			d.bugs[i]['timer'] = 0.0
 
 static func _get_val(s: Variant, key: String, fallback: Variant) -> Variant:

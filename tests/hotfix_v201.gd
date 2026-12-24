@@ -109,6 +109,23 @@ func go() -> void:
 	check(Eco.valid(clamp_world.ecosystem), 'ensure clamp restores a valid ecosystem')
 	check(not Eco._bug_ok({'id': 'x', 'kind': 'caterpillar', 'state': 'idle', 'loot': false, 'alive': true, 'x': 0.0, 'z': 0.0, 'hx': 0.0, 'hz': 0.0, 'timer': 0.0, 'hp': -0.1, 'yaw': 0.0}), '_bug_ok still rejects negative hp')
 
+	var bad_hp := _world()
+	_bug_of(bad_hp, 'caterpillar')['hp'] = {}
+	Eco.ensure(bad_hp.ecosystem)
+	check(not Eco.valid(bad_hp.ecosystem), 'ensure leaves a Dictionary hp for valid() to reject')
+	var bad_hp_arr := _world()
+	_bug_of(bad_hp_arr, 'pill_bug')['hp'] = []
+	Eco.ensure(bad_hp_arr.ecosystem)
+	check(not Eco.valid(bad_hp_arr.ecosystem), 'ensure leaves an Array hp for valid() to reject')
+	var bad_timer := _world()
+	_bug_of(bad_timer, 'snail')['timer'] = {}
+	Eco.ensure(bad_timer.ecosystem)
+	check(not Eco.valid(bad_timer.ecosystem), 'ensure leaves a Dictionary timer for valid() to reject')
+	var bad_timer_arr := _world()
+	_bug_of(bad_timer_arr, 'wasp')['timer'] = []
+	Eco.ensure(bad_timer_arr.ecosystem)
+	check(not Eco.valid(bad_timer_arr.ecosystem), 'ensure leaves an Array timer for valid() to reject')
+
 	# Bug 2: harvested earthworms stay harvested for the rest of the rain shower.
 	var rain_world := _world()
 	Wx.force_surprise(rain_world, 'sunshower')
