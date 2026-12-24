@@ -7,7 +7,7 @@
 
 [![Godot](https://img.shields.io/badge/Godot-4.4%20%2F%204.6-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![Android](https://img.shields.io/badge/Android-ARM64%20·%20API%2024–36-3DDC84?logo=android&logoColor=white)](https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.1-apk/ant-kingdom-2.0.1-arm64.apk)
-[![Version](https://img.shields.io/badge/version-2.0.1-F2A33A)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.1.0-F2A33A)](CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/tests-79%2F79%20passing-2EA44F?logo=githubactions&logoColor=white)](.github/workflows/godot-ci.yml)
 [![Blender](https://img.shields.io/badge/Blender-glTF%202.0%20PBR-F5792A?logo=blender&logoColor=white)](scripts/blender_models/)
 [![Languages](https://img.shields.io/badge/UI-Arabic%20RTL%20%2B%20English-8A63D2)](content/)
@@ -20,7 +20,9 @@
 
 ---
 
-## 📲 Download Android APK (v2.0.1)
+## 📲 Download Android APK (latest published: v2.0.1)
+
+> Source is at **2.1.0** (code 220): visual overhaul, see [CHANGELOG](CHANGELOG.md). A 2.1.0 APK is not published yet.
 
 <p align="center">
   <a href="https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.1-apk/ant-kingdom-2.0.1-arm64.apk"><b>⬇️ Download ant-kingdom-2.0.1-arm64.apk</b></a>
@@ -157,7 +159,7 @@ blender --background --python scripts/blender_models/build_all_models.py
 
 ```bash
 # Requires Godot export templates, Android SDK (build-tools 35+) and JDK 17
-GODOT=/path/to/godot scripts/build_android_apk.sh build/ant-kingdom-2.0.1-arm64.apk
+GODOT=/path/to/godot scripts/build_android_apk.sh build/ant-kingdom-2.1.0-arm64.apk
 ```
 
 The script exports the debug-signed APK, then checks it with `apksigner`, `zipalign -P 16`, `aapt2` badging and the 16 KB ELF alignment.

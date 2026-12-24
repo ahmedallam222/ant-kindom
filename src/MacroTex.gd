@@ -1,6 +1,6 @@
 extends RefCounted
 # Tiling PBR maps for GL Compatibility / Android. Prefers committed PNGs, with a procedural fallback.
-const SIZE := 360
+const SIZE := 512
 const KINDS := ['soil', 'bark', 'foliage', 'stone', 'chitin', 'grass', 'sand', 'mud', 'wood']
 const TEX_DIR := 'res://assets/textures/'
 static var _cache: Dictionary = {}

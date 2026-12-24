@@ -1,15 +1,15 @@
 shader_type spatial;
 render_mode cull_back, specular_schlick_ggx;
 // Mobile GL Compatibility PBR: tiling maps, optional biome blend, optional normal/roughness.
-uniform sampler2D albedo_map : source_color, repeat_enable, filter_linear_mipmap;
-uniform sampler2D normal_map : hint_normal, repeat_enable, filter_linear_mipmap;
-uniform sampler2D rough_map : hint_default_white, repeat_enable, filter_linear_mipmap;
-uniform sampler2D grass_albedo : source_color, repeat_enable, filter_linear_mipmap;
-uniform sampler2D sand_albedo : source_color, repeat_enable, filter_linear_mipmap;
-uniform sampler2D mud_albedo : source_color, repeat_enable, filter_linear_mipmap;
-uniform sampler2D grass_normal : hint_normal, repeat_enable, filter_linear_mipmap;
-uniform sampler2D sand_normal : hint_normal, repeat_enable, filter_linear_mipmap;
-uniform sampler2D mud_normal : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform sampler2D albedo_map : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_map : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D rough_map : hint_default_white, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D grass_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D sand_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D mud_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D grass_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D sand_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D mud_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float uv_scale = 0.18;
 uniform float wet = 0.0;
@@ -49,6 +49,11 @@ void fragment() {
 		vec3 m_n = texture(mud_normal, uv * 1.05).xyz;
 		nrm = nrm * soil_w + g_n * grass_w + s_n * sand_w + m_n * mud_w;
 	}
+	// Second, finer tiling layer keeps close-up ground sharp.
+	vec3 fine = texture(albedo_map, uv * 5.3 + vec2(0.37, 0.11)).rgb;
+	float fine_luma = dot(fine, vec3(0.299, 0.587, 0.114));
+	alb *= mix(1.0, clamp(fine_luma * 3.6, 0.55, 1.45), 0.45);
+	nrm = mix(nrm, texture(normal_map, uv * 5.3 + vec2(0.37, 0.11)).xyz, 0.35);
 	if (use_maps < 0.5) {
 		alb = tint.rgb;
 	}

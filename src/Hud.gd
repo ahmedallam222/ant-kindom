@@ -866,7 +866,7 @@ func _draw() -> void:
 			if haul_now>0:
 				label('ex_haul',text('ex_haul')+' '+str(haul_now)+' ×'+str(snappedf(float(s.expedition.get('last_mult',1.0)),0.1)),safe+Vector2(160,198),240,15,GOLD)
 			if W.ExpMod.can_deploy(s):
-				pill('outpost',text('ex_deploy'),safe+Vector2(356,174),150)
+				pill('outpost',text('ex_deploy'),safe+Vector2(84,204),150)
 			if String(s.squad.get('target_kind',''))!='':
 				label('squad_tgt',text('btn_'+String(s.squad.order))+' · '+str(s.squad.target_kind),safe+Vector2(160,174),220,16,GOLD)
 			if int(s.life.get('resin',0))>0 or float(s.life.get('torch',0.0))>0.0:

@@ -10,7 +10,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "textures"
-SIZE = 360
+SIZE = 512
+BIT_MASK = 0xFC
 SEED = 20261223
 
 
@@ -62,7 +63,7 @@ def to_u8(rgb: np.ndarray) -> np.ndarray:
 
 
 def save_rgb(path: Path, rgb: np.ndarray) -> None:
-    Image.fromarray(to_u8(rgb), mode="RGB").save(path, optimize=True, compress_level=9)
+    Image.fromarray((to_u8(rgb) & BIT_MASK) | (~BIT_MASK & 0xFF) >> 1, mode="RGB").save(path, optimize=True, compress_level=9)
 
 
 def normals_from_height(h: np.ndarray, strength: float) -> np.ndarray:

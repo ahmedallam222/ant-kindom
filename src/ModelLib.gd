@@ -44,6 +44,9 @@ const ANT_KIND := {
 	'spider': 'jumping_spider',
 }
 
+const Detail = preload('res://src/DetailMaps.gd')
+const GROUNDED := ['ant_hero', 'ant_guard', 'ant_scout', 'ant_medic', 'ant_red_rival', 'boss_orchid_mantis', 'boss_pond_frog', 'jumping_spider', 'rhino_beetle', 'ladybug', 'aphid', 'snail', 'pill_bug', 'caterpillar']
+
 static var _scenes: Dictionary = {}
 static var _meshes: Dictionary = {}
 
@@ -94,7 +97,9 @@ static func instantiate(id: String, scale: float = 1.0, yaw_deg: float = 0.0) ->
 	root.add_child(inst)
 	root.scale = Vector3.ONE * scale
 	root.rotation_degrees.y = yaw_deg
-	_prepare(root)
+	_prepare(root, id)
+	if id in GROUNDED:
+		_ground_shadow(root)
 	root.set_meta('model_fallback', false)
 	return root
 
@@ -115,7 +120,7 @@ static func _local_xform(node: Node, root: Node) -> Transform3D:
 
 
 static func _collect_mesh_instances(node: Node, out: Array) -> void:
-	if node is MeshInstance3D:
+	if node is MeshInstance3D and node.name != 'ContactShadow':
 		out.append(node)
 	for child in node.get_children():
 		_collect_mesh_instances(child, out)
@@ -185,7 +190,19 @@ static func find_named(node: Node, name: String) -> Node:
 	return node.find_child(name, true, false)
 
 
-static func _prepare(node: Node) -> void:
+static func _ground_shadow(root: Node3D) -> void:
+	var instances: Array = []
+	_collect_mesh_instances(root, instances)
+	var box := AABB()
+	for item: MeshInstance3D in instances:
+		var part: AABB = _local_xform(item, root) * item.get_aabb()
+		box = part if box.size == Vector3.ZERO else box.merge(part)
+	var shadow := Detail.contact_shadow(box.size.x * 0.95, box.size.z * 0.95)
+	shadow.position = Vector3(box.get_center().x, maxf(box.position.y, 0.0) + 0.015, box.get_center().z)
+	root.add_child(shadow)
+
+
+static func _prepare(node: Node, id: String) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -194,6 +211,7 @@ static func _prepare(node: Node) -> void:
 				var mat: Material = mi.get_active_material(i)
 				if mat is BaseMaterial3D:
 					var bm := mat as BaseMaterial3D
+					Detail.apply(bm, id)
 					var mesh_name := String(mi.name).to_lower()
 					var glassy := mesh_name.contains('glass') or mesh_name.contains('crystal')
 					var winged := mesh_name.contains('wing')
@@ -214,4 +232,4 @@ static func _prepare(node: Node) -> void:
 							bm.albedo_color.a = clampf(bm.albedo_color.a, 0.32, 0.55)
 							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for child in node.get_children():
-		_prepare(child)
+		_prepare(child, id)

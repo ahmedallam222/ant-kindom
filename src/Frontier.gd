@@ -152,7 +152,7 @@ func get_room(z:int)->Node3D:
 		env.ambient_light_color=Color({2:'bccddc',5:'bdd6e5',6:'b7b9eb'}[z])
 		env.ambient_light_energy=.66
 		env.fog_enabled=true
-		env.fog_density=.009
+		env.fog_density=.0028
 		env.fog_light_energy=.54
 		env.fog_light_color=Color({2:'ffd3a8',5:'fac98d',6:'aab2ff'}[z])
 		ground.grade(env,cinema)
