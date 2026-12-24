@@ -1,4 +1,13 @@
-# دليل التغطية | V2.3 ثم أرشيف
+# دليل التغطية | V2.0.1 ثم أرشيف
+
+## V2.0.1 · 24 ديسمبر 2026
+
+| النظام | الكود | الاختبار | الحالة |
+|---|---|---|---|
+| تثبيت HP الكائنات وصلاحية الحفظ | `src/Ecosystem.gd` `src/Save.gd` | `tests/hotfix_v201.gd` | مغطى headless |
+| ديدان المطر المحصودة أثناء الزخّة | `src/Ecosystem.gd` | `tests/hotfix_v201.gd` | مغطى headless |
+| جمع أجزاء دعائم GLB المركّبة | `src/ModelLib.gd` `src/BiomeDressing.gd` | `tests/hotfix_v201.gd` | مغطى headless |
+| بيانات الإصدار 2.0.1 / 211 | `project.godot` `export_presets.cfg` | `tests/release_readiness.gd` | مغطى headless |
 
 ## V2.3 · 23 ديسمبر 2026
 

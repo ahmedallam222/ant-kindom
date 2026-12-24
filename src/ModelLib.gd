@@ -104,23 +104,59 @@ static func instantiate_ant(kind: String, scale: float = 1.0) -> Node3D:
 	return instantiate(id, scale)
 
 
-static func _first_mesh(node: Node) -> Mesh:
+static func _local_xform(node: Node, root: Node) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var cur: Node = node
+	while cur != null and cur != root:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+static func _collect_mesh_instances(node: Node, out: Array) -> void:
 	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		if mi.mesh != null:
-			return mi.mesh
+		out.append(node)
 	for child in node.get_children():
-		var found := _first_mesh(child)
-		if found != null:
-			return found
-	return null
+		_collect_mesh_instances(child, out)
+
+
+static func _combine_meshes(root: Node) -> Mesh:
+	var instances: Array = []
+	_collect_mesh_instances(root, instances)
+	var tools: Dictionary = {}
+	var order: Array = []
+	for item in instances:
+		var mi := item as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var xf := _local_xform(mi, root)
+		for i in mi.mesh.get_surface_count():
+			var mat: Material = mi.get_active_material(i)
+			var key: Variant = mat if mat != null else 0
+			if not tools.has(key):
+				var fresh := SurfaceTool.new()
+				fresh.begin(Mesh.PRIMITIVE_TRIANGLES)
+				if mat != null:
+					fresh.set_material(mat)
+				tools[key] = fresh
+				order.append(key)
+			var st: SurfaceTool = tools[key]
+			st.append_from(mi.mesh, i, xf)
+	if order.is_empty():
+		return null
+	var combined := ArrayMesh.new()
+	for key in order:
+		var st: SurfaceTool = tools[key]
+		st.commit(combined)
+	return combined
 
 
 static func mesh_of(id: String) -> Mesh:
 	if _meshes.has(id):
 		return _meshes[id] as Mesh
 	var inst := instantiate(id)
-	var mesh := _first_mesh(inst)
+	var mesh := _combine_meshes(inst)
 	inst.free()
 	if mesh != null:
 		_meshes[id] = mesh

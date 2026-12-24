@@ -94,6 +94,10 @@ static func ensure(d: Dictionary) -> void:
 		for k in src:
 			if not d.bugs[i].has(k):
 				d.bugs[i][k] = src[k]
+		if d.bugs[i].has('hp') and float(d.bugs[i].hp) < 0.0:
+			d.bugs[i]['hp'] = 0.0
+		if d.bugs[i].has('timer') and float(d.bugs[i].timer) < 0.0:
+			d.bugs[i]['timer'] = 0.0
 
 static func _get_val(s: Variant, key: String, fallback: Variant) -> Variant:
 	if s is Dictionary:
@@ -294,10 +298,17 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 					_orbit(b, home, secs, 3.2, 0.48)
 			'earthworm':
 				var wet := rain
-				b['alive'] = wet
-				b['state'] = 'emerge' if wet else 'buried'
-				if wet:
-					_orbit(b, home, secs, 0.6, 0.3)
+				if String(b.state) == 'harvested':
+					# Stay harvested for the rest of this rain; bury only after it stops
+					# so the next shower can emerge a fresh worm.
+					b['alive'] = false
+					if not wet:
+						b['state'] = 'buried'
+				else:
+					b['alive'] = wet
+					b['state'] = 'emerge' if wet else 'buried'
+					if wet:
+						_orbit(b, home, secs, 0.6, 0.3)
 			'firefly':
 				b['alive'] = night
 				b['state'] = 'glow' if night else 'hidden'
@@ -371,7 +382,7 @@ static func bite(s: Variant) -> bool:
 				_say(s, 'es_pill_bounce', 'pop')
 				_set_val(s, 'ecosystem', d)
 				return true
-			b['hp'] = float(b.hp) - (7.0 if crush or acid else 3.0)
+			b['hp'] = maxf(0.0, float(b.hp) - (7.0 if crush or acid else 3.0))
 			b['state'] = 'curl'
 			b['timer'] = 1.2
 			if float(b.hp) <= 0.0:
@@ -388,7 +399,7 @@ static func bite(s: Variant) -> bool:
 			_set_val(s, 'ecosystem', d)
 			return true
 		if kind == 'caterpillar':
-			b['hp'] = float(b.hp) - 4.0
+			b['hp'] = maxf(0.0, float(b.hp) - 4.0)
 			b['loot'] = true
 			if float(b.hp) <= 0.0:
 				b['alive'] = false
@@ -405,7 +416,7 @@ static func bite(s: Variant) -> bool:
 		if kind == 'earthworm':
 			return act(s, 'es_worm')
 		if kind == 'wasp':
-			b['hp'] = float(b.hp) - 5.0 * Mut.bite_mult(s)
+			b['hp'] = maxf(0.0, float(b.hp) - 5.0 * Mut.bite_mult(s))
 			if float(b.hp) <= 0.0:
 				b['hp'] = 8.0
 				b['x'] = float(b.hx)
@@ -413,7 +424,7 @@ static func bite(s: Variant) -> bool:
 			_set_val(s, 'ecosystem', d)
 			return true
 		if kind == 'jumping_spider':
-			b['hp'] = float(b.hp) - 4.0 * Mut.bite_mult(s)
+			b['hp'] = maxf(0.0, float(b.hp) - 4.0 * Mut.bite_mult(s))
 			if float(b.hp) <= 0.0:
 				b['alive'] = false
 			_set_val(s, 'ecosystem', d)
