@@ -70,6 +70,7 @@ var _look_acid: int = 0
 
 var _is_spider: bool = false
 var _studio_legs: Array[Node3D] = []
+var _queen_keep: Array[MeshInstance3D] = []
 var _sc: float = 1.0
 var _seed: float = 0.0
 var _phase: float = 0.0
@@ -496,6 +497,9 @@ func _attach_studio_mesh() -> void:
 	if not Models.has_model(model_id):
 		return
 	var studio: Node3D = Models.instantiate_ant(kind, 1.0)
+	if bool(studio.get_meta('model_fallback', false)):
+		studio.free()
+		return
 	studio.name = 'StudioMesh'
 	_rig.add_child(studio)
 	_studio_legs.clear()
@@ -504,11 +508,45 @@ func _attach_studio_mesh() -> void:
 	_hide_ik_legs()
 
 func _collect_studio_legs(n: Node) -> void:
-	if String(n.name).begins_with('Leg') and n is Node3D:
-		_studio_legs.append(n as Node3D)
+	if String(n.name).begins_with('Leg') and n is MeshInstance3D:
+		_studio_legs.append(_pivot_studio_leg(n as MeshInstance3D))
 		return
 	for ch in n.get_children():
 		_collect_studio_legs(ch)
+
+func _pivot_studio_leg(mi: MeshInstance3D) -> Node3D:
+	# glTF legs keep vertices in model space with the node origin at 0, so swing
+	# around a hip pivot instead of the ant root.
+	var hip := _leg_hip(mi)
+	var host := mi.get_parent()
+	var pivot := Node3D.new()
+	pivot.name = String(mi.name) + 'Pivot'
+	pivot.position = hip
+	host.remove_child(mi)
+	mi.owner = null
+	mi.position = -hip
+	pivot.add_child(mi)
+	host.add_child(pivot)
+	return pivot
+
+func _leg_hip(mi: MeshInstance3D) -> Vector3:
+	# Body-side endpoint: the vertex nearest the thorax, not an AABB corner.
+	var hip := Vector3(0.0, 0.28, -0.12)
+	if mi.mesh == null or mi.mesh.get_surface_count() == 0:
+		return hip
+	var arrays: Array = mi.mesh.surface_get_arrays(0)
+	if arrays.size() <= Mesh.ARRAY_VERTEX or arrays[Mesh.ARRAY_VERTEX] == null:
+		return hip
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var best := hip
+	var best_d := INF
+	var body := Vector3(0.0, 0.30, -0.16)
+	for v in verts:
+		var d := v.distance_squared_to(body)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
 
 func _hide_ik_legs() -> void:
 	for leg in _legs:
@@ -520,6 +558,8 @@ func _is_kept_mesh(mi: MeshInstance3D) -> bool:
 	if mi.mesh is QuadMesh:
 		return true
 	if _cargo != null and (_cargo == mi or _cargo.is_ancestor_of(mi)):
+		return true
+	if _queen_keep.has(mi):
 		return true
 	for leg in _legs:
 		if mi == leg.seg_a or mi == leg.seg_b or mi == leg.knee or mi == leg.dot:
@@ -1088,6 +1128,7 @@ func _clear() -> void:
 		ch.queue_free()
 	_legs.clear()
 	_studio_legs.clear()
+	_queen_keep.clear()
 	_feelers.clear()
 	_glints.clear()
 	_glint_size.clear()
@@ -1348,16 +1389,17 @@ func _ant_extras(c: Dictionary, m_mand: Material, m_hi: Material) -> void:
 	if kind == "queen":
 		var gold: Material = _mat("queen/gold", Color(1.0, 0.78, 0.2), 0.2, 0.5, 0.3)
 		var gem: Material = _mat("queen/gem", Color(1.0, 0.1, 0.25), 0.1, 1.6, 0.0)
-		_mi(_head, _cyl(0.5, 0.5, 12), gold, Vector3(0.0, 0.1, -0.005), Vector3(0.12, 0.035, 0.12))
+		_queen_keep.append(_mi(_head, _cyl(0.5, 0.5, 12), gold, Vector3(0.0, 0.1, -0.005), Vector3(0.12, 0.035, 0.12)))
 		for i in 5:
 			var a: float = TAU * float(i) / 5.0
-			_mi(_head, cone, gold, Vector3(cos(a) * 0.052, 0.15, sin(a) * 0.052 - 0.005), Vector3(0.036, 0.07, 0.036))
-		_mi(_head, _sph(2), gem, Vector3(0.0, 0.122, -0.065), Vector3.ONE * 0.026)
+			_queen_keep.append(_mi(_head, cone, gold, Vector3(cos(a) * 0.052, 0.15, sin(a) * 0.052 - 0.005), Vector3(0.036, 0.07, 0.036)))
+		_queen_keep.append(_mi(_head, _sph(2), gem, Vector3(0.0, 0.122, -0.065), Vector3.ONE * 0.026))
 		var wm: Material = _mat_wing()
 		for si in 2:
 			var sx: float = -1.0 + 2.0 * float(si)
 			var w: MeshInstance3D = _mi(_body, _sph(1), wm, Vector3(sx * 0.12, 0.41, 0.0), Vector3(0.15, 0.008, 0.4))
 			w.rotation = Vector3(0.0, sx * 0.3, sx * 0.22)
+			_queen_keep.append(w)
 	elif kind == "guard":
 		for i in 3:
 			var z: float = -0.255 + float(i) * 0.1

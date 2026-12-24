@@ -65,7 +65,7 @@ def build_mushroom_cluster() -> str:
 		if i == 0:
 			for k in range(6):
 				a = k * math.tau / 6.0
-				parent(sphere(f"Spot{k}", (x + math.cos(a) * r * 0.42, y + math.sin(a) * r * 0.42, h * 1.02), (0.045, 0.045, 0.02), spot, segs=6, rings=4), root)
+				parent(sphere(f"Spot{k}", (x + math.cos(a) * r * 0.42, y + math.sin(a) * r * 0.42, h * 1.16), (0.045, 0.045, 0.02), spot, segs=6, rings=4), root)
 	path = out_path("props", "mushroom_cluster.glb")
 	export_glb(path)
 	return path
@@ -77,7 +77,7 @@ def build_fallen_leaf() -> str:
 	vein = material("LeafVein", (0.38, 0.24, 0.07), rough=0.48)
 	root = empty("FallenLeaf")
 	parent(leaf_blade("Blade", leaf, length=1.15, width=0.68, curl=0.1), root)
-	parent(tube_along("Midrib", [(0.0, -0.5, 0.05), (0.0, 0.0, 0.07), (0.0, 0.52, 0.05)], 0.014, vein, 5), root)
+	parent(tube_along("Midrib", [(0.0, -0.5, 0.05), (0.0, 0.0, 0.14), (0.0, 0.52, 0.05)], 0.014, vein, 5), root)
 	for i, y in enumerate((-0.22, -0.05, 0.12, 0.28)):
 		parent(tube_along(f"VeinL{i}", [(0.0, y, 0.06), (-0.22, y + 0.08, 0.05)], 0.007, vein, 4), root)
 		parent(tube_along(f"VeinR{i}", [(0.0, y, 0.06), (0.22, y + 0.08, 0.05)], 0.007, vein, 4), root)

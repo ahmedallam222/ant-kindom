@@ -149,13 +149,19 @@ func _build_props() -> void:
 	_pebbles.material_override = _mat(Color('a88255'), 1.0, 0.92)
 	_pebbles.visible = false
 	add_child(_pebbles)
-	for i in 8:
-		var rock: Node3D = Models.instantiate('mossy_rock', rng.randf_range(0.9, 1.6))
+	var placed := 0
+	var guard := 0
+	while placed < 8 and guard < 48:
+		guard += 1
 		var rx := rng.randf_range(X0 + 6.0, X1 - 6.0)
 		var rz := rng.randf_range(Z0 + 6.0, Z1 - 6.0)
+		if _under_river(Vector2(rx, rz)):
+			continue
+		var rock: Node3D = Models.instantiate('mossy_rock', rng.randf_range(0.9, 1.6))
 		rock.position = Vector3(rx, _ground(rx, rz), rz)
 		rock.rotation.y = rng.randf() * TAU
 		add_child(rock)
+		placed += 1
 	var desert_props := [['acorn', Vector2(28.0, 64.0)], ['twig_arch', Vector2(50.0, 70.0)], ['fallen_leaf', Vector2(36.0, 80.0)]]
 	for row in desert_props:
 		var prop: Node3D = Models.instantiate(String(row[0]), 1.4)

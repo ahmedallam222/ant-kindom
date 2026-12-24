@@ -36,10 +36,10 @@ func build(land: Variant) -> void:
 	for side in ['Wing-1.0', 'Wing1.0', 'Wing-1', 'Wing1']:
 		var wing := Models.find_named(_wasp, side) as Node3D
 		if wing != null:
-			_wasp_wings.append(wing)
+			_wasp_wings.append(_pivot_wing(wing))
 	if _wasp_wings.is_empty():
-		for child in _wasp.find_children('Wing*', 'Node3D', true, false):
-			_wasp_wings.append(child)
+		for child in _wasp.find_children('Wing*', 'MeshInstance3D', true, false):
+			_wasp_wings.append(_pivot_wing(child as MeshInstance3D))
 	add_child(_wasp)
 
 	# Centipede: dark amber segmented body
@@ -113,3 +113,20 @@ func sync(s: Variant, t: float) -> void:
 			var ox := float(i % 4 - 2) * 0.55 + sin(t * 3.0 + float(i)) * 0.2
 			var oz := float(i / 4 - 2) * 0.55 + cos(t * 2.5 + float(i)) * 0.2
 			amm.set_instance_transform(i, Transform3D(Basis(), Vector3(ax + ox, ay, az + oz)))
+
+func _pivot_wing(wing: Node3D) -> Node3D:
+	if not (wing is MeshInstance3D):
+		return wing
+	var mi := wing as MeshInstance3D
+	var aabb := mi.get_aabb()
+	var hinge := Vector3(aabb.position.x + aabb.size.x * 0.5, aabb.position.y, aabb.position.z + aabb.size.z * 0.15)
+	var host := mi.get_parent()
+	var pivot := Node3D.new()
+	pivot.name = String(mi.name) + 'Pivot'
+	pivot.position = mi.position + hinge
+	host.remove_child(mi)
+	mi.owner = null
+	mi.position = -hinge
+	pivot.add_child(mi)
+	host.add_child(pivot)
+	return pivot

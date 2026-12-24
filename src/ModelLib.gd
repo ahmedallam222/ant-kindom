@@ -58,7 +58,7 @@ static func ids() -> Array:
 
 static func has_model(id: String) -> bool:
 	var p := path_of(id)
-	return p != '' and (ResourceLoader.exists(p) or FileAccess.file_exists(p))
+	return p != '' and scene_of(id) != null
 
 
 static func scene_of(id: String) -> PackedScene:

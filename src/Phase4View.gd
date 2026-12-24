@@ -152,7 +152,7 @@ func sync(s: Variant, t: float) -> void:
 	if _frog.visible:
 		_frog.position = _ground(Bosses.pos_of(frog))
 	var camo := String(mantis.phase) == 'camouflage_ambush'
-	_mantis.scale = Vector3.ONE * (0.82 if camo else 1.0)
+	_mantis.scale = Vector3.ONE * 2.15 * (0.82 if camo else 1.0)
 	if camo and origin.distance_to(Bosses.pos_of(mantis)) <= 16.0:
 		var pulse := 0.92 + 0.08 * sin(t * 6.0)
 		_mantis.scale *= pulse

@@ -11,6 +11,8 @@ var _trunks: MultiMeshInstance3D
 var _bridge: MeshInstance3D
 var _mushrooms: MultiMeshInstance3D
 var _mush_mat: StandardMaterial3D
+var _mush_clusters: Array[Node3D] = []
+var _mush_night := -1
 var _resin: MultiMeshInstance3D
 var _wolf: Node3D
 var _trunk_pts: Array[Vector3] = []
@@ -46,6 +48,10 @@ func build_steps(_land: Variant) -> Array[Callable]:
 	ground = Terrain.new(B.FOREST_RECT, 2.0, [-105.0, -35.5, 0.0, 36.0], [-97.5, -67.0, -65.0, -55.0], Color('3f5a33'), Color('6f8a4a'))
 	var out: Array[Callable] = ground.steps(self, 4)
 	out.append(_build_props)
+	for i in 5:
+		out.append(_build_mushroom.bind(i))
+	for i in 4:
+		out.append(_build_glb_extra.bind(i))
 	return out
 
 func _build_props() -> void:
@@ -107,18 +113,6 @@ func _build_props() -> void:
 	_mushrooms.material_override = _mush_mat
 	_mushrooms.visible = false
 	add_child(_mushrooms)
-	var mush_spots := [Vector2(-42.0, -58.0), Vector2(-18.0, -70.0), Vector2(8.0, -52.0), Vector2(-66.0, -44.0), Vector2(22.0, -78.0)]
-	for i in mush_spots.size():
-		var cluster: Node3D = Models.instantiate('mushroom_cluster', 1.6)
-		var mp: Vector2 = mush_spots[i]
-		cluster.position = Vector3(mp.x, _ground(mp.x, mp.y), mp.y)
-		add_child(cluster)
-	var extras := [['pinecone', Vector2(-30.0, -64.0)], ['mossy_rock', Vector2(-8.0, -48.0)], ['twig_arch', Vector2(4.0, -60.0)], ['acorn', Vector2(-50.0, -72.0)]]
-	for row in extras:
-		var prop: Node3D = Models.instantiate(String(row[0]), 1.5)
-		var q: Vector2 = row[1]
-		prop.position = Vector3(q.x, _ground(q.x, q.y), q.y)
-		add_child(prop)
 
 	# Amber resin drops
 	var rmm := MultiMesh.new()
@@ -162,6 +156,23 @@ func _build_props() -> void:
 	_wolf.visible = false
 	add_child(_wolf)
 
+func _build_mushroom(i: int) -> void:
+	var mush_spots := [Vector2(-42.0, -58.0), Vector2(-18.0, -70.0), Vector2(8.0, -52.0), Vector2(-66.0, -44.0), Vector2(22.0, -78.0)]
+	var cluster: Node3D = Models.instantiate('mushroom_cluster', 1.6)
+	var mp: Vector2 = mush_spots[i]
+	cluster.position = Vector3(mp.x, _ground(mp.x, mp.y), mp.y)
+	_mush_clusters.append(cluster)
+	add_child(cluster)
+	_glow_node(cluster, 0.18)
+
+func _build_glb_extra(i: int) -> void:
+	var extras := [['pinecone', Vector2(-30.0, -64.0)], ['mossy_rock', Vector2(-8.0, -48.0)], ['twig_arch', Vector2(4.0, -60.0)], ['acorn', Vector2(-50.0, -72.0)]]
+	var row: Array = extras[i]
+	var prop: Node3D = Models.instantiate(String(row[0]), 1.5)
+	var q: Vector2 = row[1]
+	prop.position = Vector3(q.x, _ground(q.x, q.y), q.y)
+	add_child(prop)
+
 func set_combat_clear(on: bool) -> void:
 	if _trunks != null:
 		_trunks.visible = not on
@@ -182,8 +193,36 @@ func sync(s: Variant, t: float) -> void:
 	var ni := Night.info(float(s.seconds), ch)
 	var night_on := String(ni.get('phase', 'day')) in ['dusk', 'night']
 	_mush_mat.emission_energy_multiplier = 1.85 if night_on else 0.18
+	var night_flag := 1 if night_on else 0
+	if night_flag != _mush_night:
+		_mush_night = night_flag
+		_glow_clusters(night_on)
 	_wolf.visible = night_on and ch > 0
 	if _wolf.visible:
 		var wx := -16.0 + sin(t * 0.4) * 18.0
 		var wz := -62.0 + cos(t * 0.28) * 10.0
 		_wolf.position = Vector3(wx, _ground(wx, wz) + 0.55, wz)
+
+func _glow_clusters(night_on: bool) -> void:
+	var energy := 1.85 if night_on else 0.18
+	for cluster in _mush_clusters:
+		_glow_node(cluster, energy)
+
+func _glow_node(n: Node, energy: float) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if mi.mesh != null:
+			for i in mi.mesh.get_surface_count():
+				var mat: Material = mi.get_surface_override_material(i)
+				if mat == null:
+					mat = mi.get_active_material(i)
+				if mat is BaseMaterial3D:
+					var bm := mat as BaseMaterial3D
+					if mi.get_surface_override_material(i) == null:
+						bm = bm.duplicate() as BaseMaterial3D
+						mi.set_surface_override_material(i, bm)
+					bm.emission_enabled = true
+					bm.emission = Color('68ffd0')
+					bm.emission_energy_multiplier = energy
+	for ch in n.get_children():
+		_glow_node(ch, energy)

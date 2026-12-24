@@ -15,6 +15,8 @@ var _loot: MeshInstance3D
 var _flies: MultiMeshInstance3D
 var _juice: MeshInstance3D
 var _juice_t := 0.0
+var _spider_foot := 0.0
+var _rhino_foot := 0.0
 
 func _mat(col: Color, alpha: float = 1.0, rough: float = 0.6, glow: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -40,8 +42,10 @@ func build(land: Variant) -> void:
 	_land = land
 	_spider = _make_spider()
 	add_child(_spider)
+	_spider_foot = _model_min_y(_spider) * 1.55
 	_rhino = _make_rhino()
 	add_child(_rhino)
+	_rhino_foot = _model_min_y(_rhino) * 1.65
 	for i in 3:
 		var plant := _make_herd()
 		_herds.append(plant)
@@ -98,6 +102,21 @@ func _make_rhino() -> Node3D:
 	var n: Node3D = Models.instantiate('rhino_beetle', 1.65)
 	return n
 
+func _model_min_y(node: Node) -> float:
+	var min_y := INF
+	var stack: Array = [node]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is MeshInstance3D:
+			var mi := n as MeshInstance3D
+			if mi.mesh != null:
+				var aabb := mi.mesh.get_aabb()
+				var y0 := mi.position.y + aabb.position.y
+				min_y = minf(min_y, y0)
+		for ch in n.get_children():
+			stack.append(ch)
+	return 0.0 if min_y == INF else min_y
+
 func _make_herd() -> Node3D:
 	var n := Node3D.new()
 	var stem := MeshInstance3D.new()
@@ -152,13 +171,14 @@ func sync(s: Variant, t: float) -> void:
 	_spider.visible = js_on and origin.distance_squared_to(Vector2(jx, jz)) <= cull2
 	if _spider.visible:
 		var crouch := String(e.get('js_state', '')) == 'crouch_telegraph'
-		_spider.position = Vector3(jx, _ground_y(Vector2(jx, jz), 0.12) + (0.02 if crouch else 0.1 + 0.04 * sin(t * 8.0)), jz)
-		_spider.scale = Vector3(1.15, 0.62, 1.15) if crouch else Vector3.ONE
+		_spider.position = Vector3(jx, _ground_y(Vector2(jx, jz), 0.0) - _spider_foot + (0.0 if crouch else 0.012 * sin(t * 8.0)), jz)
+		var pose := Vector3(1.15, 0.62, 1.15) if crouch else Vector3.ONE
+		_spider.scale = pose * 1.55
 	var rx := float(e.get('rh_x', 18.0))
 	var rz := float(e.get('rh_z', 52.0))
 	_rhino.visible = origin.distance_squared_to(Vector2(rx, rz)) <= cull2
 	if _rhino.visible:
-		_rhino.position = Vector3(rx, _ground_y(Vector2(rx, rz), 0.18), rz)
+		_rhino.position = Vector3(rx, _ground_y(Vector2(rx, rz), 0.0) - _rhino_foot, rz)
 	var charging := String(e.get('rh_state', '')) in ['telegraph', 'charge']
 	_rhino.rotation_degrees.x = 12.0 if charging else 0.0
 	var herds = e.get('herds', [])

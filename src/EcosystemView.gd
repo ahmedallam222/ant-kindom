@@ -19,6 +19,15 @@ func _ground(q: Vector2) -> Vector3:
 		return _land.call('xyz', q, 0.02)
 	return Vector3(q.x, 0.02, q.y)
 
+func _studio_scale(kind: String) -> float:
+	if kind == 'snail':
+		return 0.9
+	if kind == 'wasp':
+		return 0.8
+	if kind in ['pill_bug', 'ladybug', 'caterpillar', 'jumping_spider']:
+		return 0.85
+	return 0.0
+
 func _mat(col: Color, alpha: float = 1.0, glow: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(col.r, col.g, col.b, alpha)
@@ -60,12 +69,7 @@ func build(land: Variant) -> void:
 			mi2.material_override = _mat(Color('d8ff7a'), 0.9, 1.4)
 			node.add_child(mi2)
 		else:
-			var scale := 0.85
-			if kind == 'snail':
-				scale = 0.9
-			elif kind == 'wasp':
-				scale = 0.8
-			node = Models.instantiate(kind, scale)
+			node = Models.instantiate(kind, _studio_scale(kind))
 		node.name = 'Eco_' + String(b.id)
 		add_child(node)
 		_nodes[String(b.id)] = node
@@ -144,22 +148,28 @@ func sync(s: Variant, preview: float) -> void:
 		node.position = _ground(q)
 		node.rotation.y = float(b.get('yaw', 0.0))
 		var st := String(b.state)
-		if String(b.kind) == 'pill_bug':
-			node.scale = Vector3.ONE * (0.62 if st == 'curl' else 1.0)
+		var kind := String(b.kind)
+		var base := _studio_scale(kind)
+		if kind == 'pill_bug':
+			node.scale = Vector3.ONE * base * (0.62 if st == 'curl' else 1.0)
 			node.rotation.x = 0.8 if st == 'curl' else 0.0
-		elif String(b.kind) == 'snail':
-			node.scale = Vector3(1.0, 0.55 if st == 'shell' else 1.0, 1.0)
+		elif kind == 'snail':
+			node.scale = Vector3(base, base * (0.55 if st == 'shell' else 1.0), base)
 			if st == 'crawl' and trail_i < 24 and _trails.multimesh != null:
 				_trails.multimesh.set_instance_transform(trail_i, Transform3D(Basis.IDENTITY, _ground(q) + Vector3(0, 0.01, 0)))
 				trail_i += 1
-		elif String(b.kind) == 'ladybug' and st == 'flutter':
+		elif kind == 'ladybug' and st == 'flutter':
+			node.scale = Vector3.ONE * base
 			node.position.y += 0.18 + 0.08 * sin(preview * 14.0)
-		elif String(b.kind) == 'jumping_spider' and st == 'crouch_telegraph':
-			node.scale = Vector3(1.15, 0.7, 1.15)
-		elif String(b.kind) == 'caterpillar':
+		elif kind == 'jumping_spider' and st == 'crouch_telegraph':
+			node.scale = Vector3(base * 1.15, base * 0.7, base * 1.15)
+		elif kind == 'caterpillar':
+			node.scale = Vector3.ONE * base
 			node.position.y += 0.04 * sin(preview * 6.0 + q.x)
-		elif String(b.kind) == 'firefly':
+		elif kind == 'firefly':
 			node.position.y += 0.45 + 0.12 * sin(preview * 3.0 + q.y)
+		elif base > 0.0:
+			node.scale = Vector3.ONE * base
 	if _trails.multimesh != null:
 		_trails.multimesh.visible_instance_count = trail_i
 	var wx: Dictionary = s.world_events if s.get('world_events') is Dictionary else Wx.make()
