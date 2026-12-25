@@ -69,6 +69,11 @@ var _hero: bool = false
 var _look_mandibles: int = 0
 var _look_claws: int = 0
 var _look_acid: int = 0
+var _attn_pos: Vector3 = Vector3.ZERO
+var _attn_w: float = 0.0
+var _attn_has: bool = false
+var _attn_yaw: float = 0.0
+var _attn_pitch: float = 0.0
 
 var _is_spider: bool = false
 var _studio_legs: Array[Node3D] = []
@@ -701,6 +706,21 @@ var _setae_nodes: Array[MeshInstance3D] = []
 # 1/(2r) of the bark under the hero while climbing; bends outer feet down onto the curve.
 var surface_curl:=0.0
 var _water_shadows:Array[MeshInstance3D]=[]
+## Aim the head and antennae at a world point. Call before pose(); weight 0..1.
+func set_attention(target: Vector3, weight: float = 1.0) -> void:
+	_attn_pos = target
+	_attn_w = clampf(weight, 0.0, 1.0)
+	_attn_has = _attn_w > 0.01
+
+## Drop attention; the head returns to its idle sway.
+func clear_attention() -> void:
+	_attn_has = false
+	_attn_w = 0.0
+
+## Attention-driven head yaw in radians, on top of the idle sway. 0 when nothing has its attention.
+func head_yaw() -> float:
+	return _attn_yaw
+
 func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	if _body == null:
 		return
@@ -800,7 +820,18 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	var hp: float = -0.03 + 0.1 * cw + s2 * 0.02 * kk - chomp * 0.2
 	if foot_mode:
 		hp -= _ant_probe * 0.18
-	_head.rotation = Vector3(hp, look, sin(tt * 0.6) * 0.03)
+	var blend: float = 1.0 - exp(-dt * 10.0)
+	if _attn_has:
+		var local: Vector3 = global_transform.affine_inverse() * _attn_pos
+		var target_yaw: float = clampf(atan2(-local.x, -local.z), -0.55, 0.55)
+		var target_pitch: float = -clampf(asin(clampf(local.y / maxf(local.length(), 0.001), -1.0, 1.0)), -0.30, 0.45)
+		_attn_yaw = lerpf(_attn_yaw, target_yaw * _attn_w, blend)
+		_attn_pitch = lerpf(_attn_pitch, target_pitch * _attn_w, blend)
+	else:
+		_attn_yaw = lerpf(_attn_yaw, 0.0, blend)
+		_attn_pitch = lerpf(_attn_pitch, 0.0, blend)
+	look *= 1.0 - _attn_w * 0.8
+	_head.rotation = Vector3(hp + _attn_pitch, look + _attn_yaw, sin(tt * 0.6) * 0.03)
 
 	# --- mandibles / fangs
 	var o_idle: float = _open_idle + sin(tt * 3.1) * 0.03 + sin(tt * 0.9) * 0.03
@@ -826,8 +857,9 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	# --- feelers
 	if foot_mode:
 		_probe_ahead(dt)
+	var attn_lean: float = _attn_w * signf(_attn_yaw) if _attn_has else 0.0
 	for fe in _feelers:
-		_update_feeler(fe, at, kk)
+		_update_feeler(fe, at, kk, attn_lean)
 
 	# --- cargo
 	if _cargo != null:
@@ -1200,7 +1232,7 @@ func _solve_leg(leg: Leg, foot: Vector3, body_xf: Transform3D) -> Vector3:
 	leg.tip = foot_c
 	return foot_c
 
-func _update_feeler(f: Feeler, t: float, kk: float = 0.0) -> void:
+func _update_feeler(f: Feeler, t: float, kk: float = 0.0, attn: float = 0.0) -> void:
 	var ph: float = f.phase
 	var a: float = f.amp * (1.0 + 0.45 * kk)
 	var lean: float = _ant_probe * 0.8 - 0.1 * kk
@@ -1210,8 +1242,8 @@ func _update_feeler(f: Feeler, t: float, kk: float = 0.0) -> void:
 		wrap = 0.0
 	var zax := Vector3(0.0, 0.0, 1.0)
 	var xax := Vector3(1.0, 0.0, 0.0)
-	f.p1.basis = Basis(zax, -f.side * (f.out + 0.14 * wrap + sin(t * 1.7 + ph * 1.3) * 0.12 * a)) * Basis(xax, f.bends.x + lean + sin(t * 2.6 + ph) * 0.08 * a)
-	f.p2.basis = Basis(zax, -f.side * sin(t * 2.3 + ph) * 0.15 * a) * Basis(xax, f.bends.y + lean * 0.6 + 0.22 * wrap + sin(t * 3.7 + ph * 1.7) * 0.17 * a)
+	f.p1.basis = Basis(zax, -f.side * (f.out + 0.14 * wrap + sin(t * 1.7 + ph * 1.3) * 0.12 * a)) * Basis(xax, f.bends.x + lean + sin(t * 2.6 + ph) * 0.08 * a + 0.18 * attn)
+	f.p2.basis = Basis(zax, -f.side * sin(t * 2.3 + ph) * 0.15 * a) * Basis(xax, f.bends.y + lean * 0.6 + 0.22 * wrap + sin(t * 3.7 + ph * 1.7) * 0.17 * a + 0.12 * attn)
 	f.p3.basis = Basis(xax, f.bends.z + lean * 0.4 + 0.15 * wrap + sin(t * 5.0 + ph * 2.1) * 0.2 * a)
 
 func _place(m: MeshInstance3D, a: Vector3, b: Vector3, w: float) -> void:

@@ -51,6 +51,12 @@ var preview:=0.0
 var ground_fn:=Callable(self,'ground_y')
 var suspended:=false
 var sounds:Dictionary={}
+var dash_dust:=preload('res://src/DashDust.gd').new()
+var _hero_stop:=0.0
+var _bite_prev:=0.0
+var _attn_target:=Vector3.ZERO
+var _attn_weight:=0.0
+var dt_last:=0.016
 var player:=AudioStreamPlayer.new()
 var valid:=false
 var hud_timer:=0.0
@@ -104,6 +110,8 @@ func _ready() -> void:
 	reeds.build(land)
 	land.field.add_child(root_view)
 	root_view.build(land)
+	add_child(dash_dust)
+	dash_dust.setup()
 	warmup.collect(phase4_view)
 	warmup.collect(dressing)
 	warmup.collect(ecosystem_view)
@@ -494,6 +502,32 @@ func command(k:String) -> void:
 	ui.queue_redraw()
 
 var vertical_swim:=0.0
+func _refresh_attention() -> void:
+	_attn_weight=0.0
+	var hero:Node3D=actors['hero']
+	var origin:Vector3=hero.global_position
+	var found:=false
+	if s.bosses is Dictionary:
+		var engaged:=String(s.bosses.get('engaged',''))
+		if engaged!='':
+			var boss_data:Variant=s.bosses.get(engaged)
+			if boss_data is Dictionary:
+				if boss_data.has('x') and boss_data.has('z'):
+					var bp:=Vector2(float(boss_data.get('x')),float(boss_data.get('z')))
+					_attn_target=Vector3(bp.x,W.height(bp),bp.y)
+					found=true
+	if not found:
+		var best:=INF
+		for m in loose:
+			var distance:=origin.distance_to(m.global_position)
+			if distance<=6.0 and distance<best:
+				best=distance
+				_attn_target=m.global_position
+				found=true
+	if found:
+		var distance:=origin.distance_to(_attn_target)
+		_attn_weight=clampf((6.0-distance)/2.0,0.0,1.0)
+
 func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:float,load_item:bool=false,bite:float=0.0) -> void:
 	if not actors.has(id):
 		var a:=Critter.new()
@@ -515,9 +549,25 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),0.45)
 	if id=='hero' and s.lake.riding: pos.y=0.23+sin(preview*1.6)*0.012
 	c.position=pos
+	if id=='hero':
+		_refresh_attention()
+		if _attn_weight>0.01:
+			c.set_attention(_attn_target,_attn_weight)
+		else:
+			c.clear_attention()
 	c.paddling=id=='hero' and (s.atlas.sea.active or s.atlas.sea.swim)
 	c.terrain=ground_fn if not indoor and not s.deep and s.zone==0 and not (id=='hero' and s.lake.riding) else Callable()
 	c.pose(preview,speed,load_item,bite)
+	if id=='hero':
+		dash_dust.step(dt_last,c.position,speed,c._footing)
+
+## Sim-time multiplier for the hero's bite hit-stop. Ramps on the rising edge of a bite.
+func hero_hitstop(dt: float, bite: float) -> float:
+	if bite>0.35 and _bite_prev<=0.35:
+		_hero_stop=0.06
+	_hero_stop=maxf(0.0,_hero_stop-dt)
+	_bite_prev=bite
+	return 0.15 if _hero_stop>0.0 else 1.0
 
 func update_scene(dt:float) -> void:
 	var diving:bool=s.atlas.sea.active
@@ -764,9 +814,10 @@ func _physics_process(dt:float) -> void:
 	# Grip input must not depend on rendering cadence or a second finger dragging.
 	var travel:=W.A.Climb.stick(s,move) if W.A.Climb.on(s) else move.rotated(-yaw)
 	if W.VertMod.climb_on(s): travel=move
-	var sim_dt:=dt
+	dt_last=dt
+	var sim_dt:=dt*hero_hitstop(dt,s.bite)
 	if s.squad is Dictionary and float(s.squad.get('hitstop',0.0))>0.0:
-		sim_dt=dt*0.12
+		sim_dt*=0.12
 	s.tick(sim_dt,travel,ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT),axis)
 	if s.squad is Dictionary and float(s.squad.get('haptic',0.0))>0.0:
 		Input.vibrate_handheld(int(clampf(float(s.squad.haptic)*80.0,12.0,28.0)))
