@@ -111,8 +111,15 @@ static func _load_tex(path: String) -> Texture2D:
 
 static func _from_files(kind: String) -> Dictionary:
 	var file_kind := _file_kind(kind)
-	var alb := _load_tex(TEX_DIR + file_kind + '_albedo.png')
-	var nrm := _load_tex(TEX_DIR + file_kind + '_normal.png')
+	var alb_path := TEX_DIR + file_kind + '_albedo.png'
+	var normal_path := TEX_DIR + file_kind + '_normal.png'
+	if kind == 'grass':
+		# Moss002 has natural mottling without the corrugated bands in the fallback grass tile.
+		var moss_path := 'res://assets/materials/pbr_library/materials/forest/forest_moss/'
+		alb_path = moss_path + 'forest_moss_albedo.jpg'
+		normal_path = moss_path + 'forest_moss_normal.jpg'
+	var alb := _load_tex(alb_path)
+	var nrm := _load_tex(normal_path)
 	if kind == 'chitin':
 		nrm = _load_tex(TEX_DIR + 'chitin_normal.png')
 		if nrm == null:
