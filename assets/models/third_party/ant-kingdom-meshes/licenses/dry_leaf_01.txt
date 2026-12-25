@@ -1,0 +1,11 @@
+Model: Dry Leaf Cluster 01
+File: models/leaves/dry_leaf_01.glb
+Source: https://polyhaven.com/a/dry_quiver_leaf
+Author: Greg Zaal (photo), Rico Cilliers
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: Quadric decimation 78,720 -> 2,400 tris; UVs re-projected; GLB with 1k textures embedded
+
+No attribution is required by CC0. Credit the author above if you want to.
