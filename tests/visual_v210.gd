@@ -74,7 +74,10 @@ func go() -> void:
 	check(shader_src.contains('AO = texture(ao_map, bark_uv_x)'), 'bark occlusion uses the ambient-occlusion output')
 	check(not shader_src.contains('alb *= mix(0.35, 1.0, bark_ao)'), 'bark occlusion is not baked into albedo')
 	check(shader_src.contains('normalize(tangent_raw) : vec3(1.0, 0.0, 0.0)'), 'bark caps keep a fallback tangent')
-	check(shader_src.contains('fine_luma / base_luma'), 'fine ground detail modulates relative luminance')
+	var terrain_fine := shader_src.find('texture(grass_albedo, fine_uv * 1.15)')
+	var terrain_mod := shader_src.find('fine_luma / base_luma', terrain_fine)
+	var nonterrain := shader_src.find('vec3 close = texture(albedo_map')
+	check(terrain_fine >= 0 and terrain_mod > terrain_fine and nonterrain > terrain_mod, 'fine ground detail modulates relative luminance')
 	check(not shader_src.contains('clamp(fine_luma * 3.6'), 'fine ground detail is not locked to an absolute luminance clamp')
 	check(shader_src.contains('alb = vec3(1.0);'), 'Low FX applies the material tint once')
 

@@ -84,7 +84,7 @@
       "Rendering > Textures > Default Filters > Anisotropic Filtering Level: 4x (ground planes are seen at grazing angles and look blurry without it)",
       "Rendering > Textures > Default Filters > Default Filter: Linear Mipmap"
     ],
-    "why_etc2": "GL Compatibility on Android has native ETC2 support, so VRAM Compressed resolves to ETC2 with no runtime decode. A 1024x1024 RGBA map costs 512 KB of VRAM; 512x512 costs 128 KB.",
+    "why_etc2": "GL Compatibility on Android has native ETC2 support, so VRAM Compressed resolves to ETC2 with no runtime decode. A 1024x1024 RGB8 map costs 512 KB of VRAM and a 1024x1024 RGBA8 map costs 1 MB; the matching 512x512 sizes are 128 KB and 256 KB.",
     "uv_note": "Set uv1_scale so one texture tile covers the real-world size listed per material. On a 1 m grid, uv1_scale = grid_size / tile_world_size_m."
   },
   "materials": [

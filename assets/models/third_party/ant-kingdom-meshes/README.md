@@ -4,7 +4,7 @@
 
 ## Conventions
 
-- **Format:** binary glTF (.glb), glTF 2.0. Sourced models carry their textures embedded; procedural models carry no textures (flat PBR colours, meant to take tiling maps from the material library).
+- **Format:** binary glTF (.glb), glTF 2.0. Most sourced models carry their textures embedded. The pocket watch and the palette Poly Pizza props carry no embedded images. Procedural models carry no textures (flat PBR colours, meant to take tiling maps from the material library).
 - **Units:** metres, true real-world scale. A pebble is 8-15 cm, a mushroom 7-25 cm, a cardboard box 30-52 cm, the wristwatch 18 cm long, the bottle cap 33.5 mm across, the reed clump 1.2 m tall.
 - **Orientation:** Y-up (glTF standard), verified on every file by reading the vertex data, not the node transforms: the base sits at Y = 0 and height is on Y. No rotation is carried in a node transform. (An earlier revision of this pack was exported Z-up; all 34 files were re-exported with the rotation baked into the vertices.)
 - **Pivot:** base centre — min Y sits on 0 and the model is centred in X/Z, so `position = ground point` works.
@@ -48,7 +48,7 @@ Generated with Python (numpy) as surfaces of revolution, tapered tubes and ribbo
 
 ## Texture library
 
-The Poly Haven models carry their own 1k PBR sets (base colour, normal, ARM) and need nothing from the material library. The low-poly Poly Pizza props ship flat palette colours or small stylised atlases. The three procedural models have no maps at all — they are the ones to surface from the library first (see `pbr_library` per model in the manifest).
+The Poly Haven models carry their own 1k PBR sets (base colour, normal, ARM) and need nothing from the material library, except the pocket watch, which ships palette materials and no embedded images. The low-poly Poly Pizza props ship flat palette colours or small stylised atlases. The three procedural models have no maps at all — they are the ones to surface from the library first (see `pbr_library` per model in the manifest).
 
 ## Verified
 
