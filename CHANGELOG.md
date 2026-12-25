@@ -1,3 +1,14 @@
+# 2.1.0 | Visual overhaul · 25 December 2026
+> Unreleased on PR #16. The 2.1.0 APK is not published yet.
+
+- Translucent rain streaks and ground splash rings; filmic lighting with much thinner fog.
+- Detail albedo/normal/roughness maps for the Blender models, dark bronze mandibles, glossy eyes, contact shadows.
+- 512px ground textures with a second fine tiling layer; glossy ruby berry; foliage root-to-tip shading.
+- Soft runic rings and glowing path runes in the nest; softer mushroom gills.
+- HUD top-centre stacking fixed; APK script reads the version from the export preset.
+- Review cleanup: library AO maps, rain-only splash rings with cell caching, biome-aware fine ground detail, natural pebble/dew shading, higher-precision normals, and layered orchard soil.
+- Save schema 3 unchanged. `version/code=220`.
+
 # 2.0.1 | إصلاح حفظ الكائنات وديدان المطر ودعائم MultiMesh · 24 ديسمبر 2026
 
 - قتل الخنفساء القشرية أو العنكبوت القافز لم يعد يترك `hp` سالبًا، فيبقى `Save.commit()` ناجحًا و`Ecosystem.valid` صارمًا.

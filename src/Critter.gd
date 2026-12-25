@@ -5,6 +5,8 @@ extends Node3D
 ##   a.pose(time, speed, carrying, bite)   # call every frame
 ## kinds: player, nova, worker, red, nurse, queen, guard, spider
 const Models = preload('res://src/ModelLib.gd')
+const ANT_VINISH_PATH: String = 'res://assets/models/ants/ant_vinish.glb'
+const ANT_VINISH_SCALE: float = 90.0
 
 # ---------------------------------------------------------------- helper classes
 
@@ -70,6 +72,8 @@ var _look_acid: int = 0
 
 var _is_spider: bool = false
 var _studio_legs: Array[Node3D] = []
+var _rigged_ant: Node3D = null
+var _rigged_anim: AnimationPlayer = null
 var _queen_keep: Array[MeshInstance3D] = []
 var _sc: float = 1.0
 var _seed: float = 0.0
@@ -493,6 +497,8 @@ func setup(p_kind: String) -> void:
 func _attach_studio_mesh() -> void:
 	if _rig == null:
 		return
+	if kind == 'player' and _attach_vinish_ant():
+		return
 	var model_id := String(Models.ANT_KIND.get(kind, 'jumping_spider' if _is_spider else 'ant_hero'))
 	if not Models.has_model(model_id):
 		return
@@ -501,11 +507,51 @@ func _attach_studio_mesh() -> void:
 		studio.free()
 		return
 	studio.name = 'StudioMesh'
-	_rig.add_child(studio)
+	_body.add_child(studio)
 	_studio_legs.clear()
 	_collect_studio_legs(studio)
 	_hide_primitive_body(_rig)
-	_hide_ik_legs()
+	if _hero and not _is_spider:
+		_reparent_studio_body_parts(studio)
+		_match_ik_leg_material_to_studio()
+	_sync_leg_visibility()
+
+func _attach_vinish_ant() -> bool:
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	if document.append_from_file(ANT_VINISH_PATH, state) != OK:
+		return false
+	var model := document.generate_scene(state) as Node3D
+	if model == null:
+		return false
+	model.name = 'StudioMesh'
+	model.scale = Vector3.ONE * ANT_VINISH_SCALE * _sc
+	model.rotation.y = PI
+	_body.add_child(model)
+	model.force_update_transform()
+	var bottom := INF
+	for child in model.find_children('*', 'MeshInstance3D', true, false):
+		var mesh := child as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		var local_xform: Transform3D = model.transform * Models._local_xform(mesh, model)
+		var box: AABB = local_xform * mesh.get_aabb()
+		bottom = minf(bottom, box.position.y)
+	if bottom < INF:
+		model.position.y -= bottom
+	var animation_nodes := model.find_children('*', 'AnimationPlayer', true, false)
+	_rigged_anim = animation_nodes[0] as AnimationPlayer if not animation_nodes.is_empty() else null
+	if _rigged_anim == null or not _rigged_anim.has_animation('Walk') or not _rigged_anim.has_animation('Idle'):
+		_body.remove_child(model)
+		model.queue_free()
+		_rigged_anim = null
+		return false
+	_rigged_ant = model
+	_studio_legs.clear()
+	_hide_primitive_body(_rig)
+	_sync_leg_visibility()
+	_rigged_anim.play('Idle')
+	return true
 
 func _collect_studio_legs(n: Node) -> void:
 	if String(n.name).begins_with('Leg') and n is MeshInstance3D:
@@ -513,6 +559,52 @@ func _collect_studio_legs(n: Node) -> void:
 		return
 	for ch in n.get_children():
 		_collect_studio_legs(ch)
+
+func _collect_studio_body_parts(n: Node, head_parts: Array[MeshInstance3D], gaster_parts: Array[MeshInstance3D]) -> void:
+	if n is MeshInstance3D:
+		var part_name := String(n.name).to_lower()
+		if part_name.begins_with('head') or part_name.begins_with('antenna') or part_name.begins_with('clypeus') or part_name.begins_with('eye') or part_name.begins_with('mandible'):
+			head_parts.append(n as MeshInstance3D)
+		elif part_name.begins_with('gaster') or part_name.begins_with('stripe') or part_name.begins_with('petiole'):
+			gaster_parts.append(n as MeshInstance3D)
+	for ch in n.get_children():
+		_collect_studio_body_parts(ch, head_parts, gaster_parts)
+
+func _reparent_studio_body_parts(studio: Node3D) -> void:
+	var head_parts: Array[MeshInstance3D] = []
+	var gaster_parts: Array[MeshInstance3D] = []
+	_collect_studio_body_parts(studio, head_parts, gaster_parts)
+	for part in head_parts:
+		_move_studio_part(part, _head, studio)
+	for part in gaster_parts:
+		_move_studio_part(part, _gaster, studio)
+
+func _move_studio_part(part: MeshInstance3D, target: Node3D, studio: Node3D) -> void:
+	var part_xf: Transform3D = Models._local_xform(part, studio)
+	var target_xf: Transform3D = target.transform
+	var host := part.get_parent()
+	host.remove_child(part)
+	part.owner = null
+	target.add_child(part)
+	part.transform = target_xf.affine_inverse() * part_xf
+
+func _match_ik_leg_material_to_studio() -> void:
+	if _studio_legs.is_empty():
+		return
+	var pivot := _studio_legs[0] as Node3D
+	if pivot.get_child_count() == 0 or not (pivot.get_child(0) is MeshInstance3D):
+		return
+	var source := pivot.get_child(0) as MeshInstance3D
+	if source.mesh == null or source.mesh.get_surface_count() == 0:
+		return
+	var mat: Material = source.get_active_material(0)
+	if mat == null:
+		return
+	for leg in _legs:
+		leg.seg_a.material_override = mat
+		leg.seg_b.material_override = mat
+		if leg.knee != null:
+			leg.knee.material_override = mat
 
 func _pivot_studio_leg(mi: MeshInstance3D) -> Node3D:
 	# glTF legs keep vertices in model space with the node origin at 0, so swing
@@ -548,11 +640,14 @@ func _leg_hip(mi: MeshInstance3D) -> Vector3:
 			best = v
 	return best
 
-func _hide_ik_legs() -> void:
+func _sync_leg_visibility() -> void:
+	var use_ik: bool = not _is_spider and _studio_legs.size() == 6 and _legs.size() == 6
+	for pivot in _studio_legs:
+		pivot.visible = not use_ik
 	for leg in _legs:
 		for mi in [leg.seg_a, leg.seg_b, leg.knee, leg.dot]:
 			if mi != null:
-				(mi as MeshInstance3D).visible = false
+				(mi as MeshInstance3D).visible = use_ik
 
 func _is_kept_mesh(mi: MeshInstance3D) -> bool:
 	if mi.mesh is QuadMesh:
@@ -633,6 +728,16 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	var bt: float = clampf(bite, 0.0, 1.0)
 	var k: float = clampf(_spd / 0.25, 0.0, 1.0)
 	var kk: float = k * k * (3.0 - 2.0 * k)
+	if _rigged_anim != null:
+		var target_animation: String = 'Walk' if _spd > 0.05 else 'Idle'
+		if _rigged_anim.current_animation != target_animation:
+			_rigged_anim.play(target_animation)
+		if target_animation == 'Walk':
+			var walk_clip := _rigged_anim.get_animation('Walk')
+			var gait_cycles_per_second: float = _spd * _duty / _stride
+			_rigged_anim.speed_scale = clampf(gait_cycles_per_second * walk_clip.length, 0.3, 2.8)
+		else:
+			_rigged_anim.speed_scale = 1.0
 
 	var stride: float = _stride
 	var f: float = _spd * _duty / stride
@@ -743,7 +848,7 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 			_glints[i].scale = Vector3.ONE * gsz
 
 	_swing_studio_legs(tt, kk)
-	_hide_ik_legs()
+	_sync_leg_visibility()
 
 
 func _swing_studio_legs(tt: float, kk: float) -> void:
@@ -1128,6 +1233,8 @@ func _clear() -> void:
 		ch.queue_free()
 	_legs.clear()
 	_studio_legs.clear()
+	_rigged_ant = null
+	_rigged_anim = null
 	_queen_keep.clear()
 	_feelers.clear()
 	_glints.clear()

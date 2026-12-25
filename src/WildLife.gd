@@ -29,16 +29,23 @@ func build(v:Variant)->void:
 	point.light_energy=1.08
 	point.light_color=Color('5bfff4')
 	add_child(berry)
-	orb(berry,Vector3.ZERO,Vector3(1.72,1.4,1.7),'b41f3d')
-	for j in 34:
-		var y:=1.0-(j+.5)/17.0
+	var skins:Array[StandardMaterial3D]=[]
+	for shade:String in ['7a0a26','94102f','a8163a','660720']:
+		var skin:=StandardMaterial3D.new()
+		skin.albedo_color=Color(shade)
+		skin.roughness=0.22
+		skin.metallic_specular=0.7
+		skins.append(skin)
+	orb(berry,Vector3.ZERO,Vector3(1.55,1.3,1.53),'4a0618')
+	for j in 62:
+		var y:=1.0-(j+.5)/31.0
 		var r:=sqrt(1.0-y*y)
-		var offset:=Vector3(cos(2.4*j)*r,y*.84,sin(2.4*j)*r)
-		orb(berry,offset*.79,Vector3.ONE*.45,'ed364e' if j%3 else 'b81143',.04)
-		orb(berry,offset*.99,Vector3.ONE*.085,'ffd185',.23)
-	for j in 6:
-		var leaf:=orb(berry,Vector3(0,.76,0),Vector3(.36,.08,1.24),'73af35')
-		leaf.rotation=Vector3(.33,TAU*j/6,0)
+		var offset:=Vector3(cos(2.39996*j)*r,y*.84,sin(2.39996*j)*r)
+		orb(berry,offset*.8,Vector3.ONE*(.36+.03*(j%3)),'94102f').material_override=skins[j%4]
+	for j in 7:
+		var turn:=TAU*j/7
+		var leaf:=orb(berry,Vector3(sin(turn)*.36,.77,cos(turn)*.36),Vector3(.2,.05,.82),'3f7d2a' if j%2 else '5c9a32')
+		leaf.rotation=Vector3(.3,turn,0)
 	land.rod(berry,Vector3(0,.72,0),Vector3(.25,1.16,.21),.066,'487735')
 	add_child(beetle)
 	beetle.rotation.y=PI

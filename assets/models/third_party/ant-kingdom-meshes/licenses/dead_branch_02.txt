@@ -1,0 +1,11 @@
+Model: Dead Quiver Branch 02
+File: models/twigs/dead_branch_02.glb
+Source: https://polyhaven.com/a/dead_quiver_branch_02
+Author: Poly Haven
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: Quadric decimation 14,386 -> 2,199 tris; UVs re-projected; GLB with 1k textures embedded
+
+No attribution is required by CC0. Credit the author above if you want to.

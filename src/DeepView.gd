@@ -30,13 +30,30 @@ var branch:=preload('res://src/TunnelView.gd').new()
 var land:Variant
 
 func pt(q:Vector2,h:float=0.08) -> Vector3: return Vector3(q.x,h,q.y)
+static var _ring_shader:Shader
 func make_ring(v:Variant,parent:Node,point:Vector2,tint:String,r:float) -> MeshInstance3D:
-	var mesh:=TorusMesh.new()
-	mesh.inner_radius=r-0.045
-	mesh.outer_radius=r+0.045
-	mesh.rings=36
-	mesh.ring_segments=5
-	return v.piece(parent,mesh,pt(point),Vector3.ONE,tint,0.97)
+	if _ring_shader==null:
+		_ring_shader=Shader.new()
+		_ring_shader.code="""shader_type spatial;
+render_mode unshaded,blend_add,depth_draw_never,cull_disabled;
+uniform vec4 tint:source_color;
+void fragment(){
+ vec2 p=(UV-vec2(0.5))*2.0;
+ float off=abs(length(p)-0.72);
+ float runes=smoothstep(-0.2,0.6,sin(atan(p.y,p.x)*14.0+TIME*0.8));
+ ALBEDO=tint.rgb;
+ ALPHA=(1.0-smoothstep(0.0,0.26,off))*0.35+(1.0-smoothstep(0.0,0.05,off))*0.5*runes;
+}
+"""
+	var mesh:=PlaneMesh.new()
+	mesh.size=Vector2.ONE*r*2.0/0.72
+	var node:MeshInstance3D=v.piece(parent,mesh,pt(point),Vector3.ONE,tint,0.97)
+	var mat:=ShaderMaterial.new()
+	mat.shader=_ring_shader
+	mat.set_shader_parameter('tint',Color(tint))
+	node.material_override=mat
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
 func entrance(v:Variant,parent:Node,point:Vector2,tint:String) -> void:
 	var where:=pt(point,0.02)
 	v.cyl(parent,where,1.04,0.08,'081522')
@@ -103,7 +120,8 @@ func build(v:Variant) -> void:
 	under_env.ambient_light_energy=0.64
 	under_env.fog_enabled=true
 	under_env.fog_light_color=Color('263362')
-	under_env.fog_density=0.033
+	under_env.fog_density=0.012
+	v.grade(under_env,false)
 	under_env.fog_light_energy=0.48
 	lamp.light_color=Color('ffdd93')
 	lamp.omni_range=6.25

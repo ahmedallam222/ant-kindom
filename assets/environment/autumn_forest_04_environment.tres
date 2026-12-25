@@ -1,0 +1,18 @@
+[gd_resource type="Environment" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/hdris/autumn_forest_04_1k.hdr" id="1_panorama"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_autumn_forest"]
+panorama = ExtResource("1_panorama")
+
+[sub_resource type="Sky" id="Sky_autumn_forest"]
+sky_material = SubResource("PanoramaSkyMaterial_autumn_forest")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_autumn_forest")
+background_energy_multiplier = 1.0
+ambient_light_source = 3
+ambient_light_sky_contribution = 1.0
+ambient_light_energy = 0.9
+tonemap_mode = 3

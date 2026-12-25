@@ -14,6 +14,7 @@ var _tele: MeshInstance3D
 var _marks: MultiMeshInstance3D
 var _patrols: MultiMeshInstance3D
 var _rain: MultiMeshInstance3D
+const Rain = preload('res://src/RainFx.gd')
 var _flood: MeshInstance3D
 var _raft: MeshInstance3D
 var _cache: MeshInstance3D
@@ -88,12 +89,10 @@ func build(land: Variant) -> void:
 	var rm := MultiMesh.new()
 	rm.transform_format = MultiMesh.TRANSFORM_3D
 	rm.instance_count = WorldEvents.RAIN_CAP
-	var drop := BoxMesh.new()
-	drop.size = Vector3(0.18, 1.35, 0.18)
-	rm.mesh = drop
+	rm.mesh = Rain.streak_mesh()
 	_rain = MultiMeshInstance3D.new()
 	_rain.multimesh = rm
-	_rain.material_override = _mat(Color('c5e4f6'), 0.82)
+	_rain.material_override = Rain.streak_material()
 	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_rain)
 	_flood = MeshInstance3D.new()
@@ -193,7 +192,7 @@ func sync(s: Variant, t: float) -> void:
 			var ox := fmod(float(i) * 1.7 + t * 3.0, 16.0) - 8.0
 			var oz := fmod(float(i) * 2.3 + t * 1.4, 16.0) - 8.0
 			var oy := 4.4 - fmod(t * 7.4 + float(i) * 0.37, 4.4)
-			_rain.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(origin.x + ox, oy, origin.y + oz)))
+			_rain.multimesh.set_instance_transform(i, Transform3D(Rain.tilt(), Vector3(origin.x + ox, oy, origin.y + oz)))
 	_flood.visible = float(wx.flood) >= 0.18
 	_flood.position = _ground(WorldEvents.POOL) + Vector3(0, 0.02 + float(wx.flood) * 0.28, 0)
 	_flood.scale = Vector3.ONE * (0.85 + float(wx.flood) * 0.95)

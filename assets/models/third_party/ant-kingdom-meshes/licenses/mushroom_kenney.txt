@@ -1,0 +1,11 @@
+Model: Mushroom (Kenney)
+File: models/mushrooms/mushroom_kenney.glb
+Source: https://poly.pizza/m/A2rwQyfqYG
+Author: Kenney
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: Scaled to 9 cm tall (source was 14.4 cm), pivot moved to base centre
+
+No attribution is required by CC0. Credit the author above if you want to.

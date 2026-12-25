@@ -1,0 +1,832 @@
+{
+  "generated": "2026-12-25",
+  "project": "Ant Kingdom / \u0645\u0645\u0644\u0643\u0629 \u0627\u0644\u0646\u0645\u0644",
+  "engine": "Godot 4.4.1, GL Compatibility, Android",
+  "units": "metres, Y-up, pivot at base centre",
+  "licence": "CC0 1.0 only",
+  "count": 34,
+  "total_bytes": 12616148,
+  "models": [
+    {
+      "name": "Mushnub (Quaternius)",
+      "category": "mushrooms",
+      "file": "models/mushrooms/mushnub_quaternius.glb",
+      "source": "https://poly.pizza/m/LWKmS30Xxl",
+      "author": "Quaternius",
+      "licence": "CC0 1.0",
+      "bytes": 25496,
+      "triangles": 1248,
+      "dimensions_m": {
+        "x": 0.15,
+        "y": 0.15,
+        "z": 0.1797
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Scaled to 15 cm tall, pivot moved to base centre",
+      "texture_note": "No texture map: palette colours.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Mushroom (Kenney)",
+      "category": "mushrooms",
+      "file": "models/mushrooms/mushroom_kenney.glb",
+      "source": "https://poly.pizza/m/A2rwQyfqYG",
+      "author": "Kenney",
+      "licence": "CC0 1.0",
+      "bytes": 5852,
+      "triangles": 80,
+      "dimensions_m": {
+        "x": 0.0779,
+        "y": 0.09,
+        "z": 0.0869
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Scaled to 9 cm tall (source was 14.4 cm), pivot moved to base centre",
+      "texture_note": "No texture map: flat-shaded palette colours. Not photoreal - see README gap note.",
+      "pbr_library": "could be re-textured from the library",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Mushroom (Quaternius, small)",
+      "category": "mushrooms",
+      "file": "models/mushrooms/mushroom_quaternius_a.glb",
+      "source": "https://poly.pizza/m/db1tjMhmiA",
+      "author": "Quaternius",
+      "licence": "CC0 1.0",
+      "bytes": 6272,
+      "triangles": 138,
+      "dimensions_m": {
+        "x": 0.0718,
+        "y": 0.07,
+        "z": 0.0713
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Scaled to 7 cm tall, pivot moved to base centre",
+      "texture_note": "No texture map: vertex/palette colours. Not photoreal.",
+      "pbr_library": "could be re-textured from the library",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Mushroom (Quaternius, tall)",
+      "category": "mushrooms",
+      "file": "models/mushrooms/mushroom_quaternius_b.glb",
+      "source": "https://poly.pizza/m/aOW08oSrd4",
+      "author": "Quaternius",
+      "licence": "CC0 1.0",
+      "bytes": 1227848,
+      "triangles": 880,
+      "dimensions_m": {
+        "x": 0.0868,
+        "y": 0.12,
+        "z": 0.0714
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 1,
+      "conversion": "Scaled to 12 cm tall, pivot moved to base centre",
+      "texture_note": "1k stylised atlas embedded.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Mushroom (hat_my_guy)",
+      "category": "mushrooms",
+      "file": "models/mushrooms/mushroom_hatmyguy.glb",
+      "source": "https://poly.pizza/m/ApDabEFWcs",
+      "author": "hat_my_guy",
+      "licence": "CC0 1.0",
+      "bytes": 37628,
+      "triangles": 529,
+      "dimensions_m": {
+        "x": 0.0821,
+        "y": 0.08,
+        "z": 0.0818
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Scaled to 8 cm tall, pivot moved to base centre",
+      "texture_note": "No texture map: palette colours.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Mushroom Laetiporus (Quaternius)",
+      "category": "mushrooms",
+      "file": "models/mushrooms/mushroom_laetiporus.glb",
+      "source": "https://poly.pizza/m/mxDOl0n6zt",
+      "author": "Quaternius",
+      "licence": "CC0 1.0",
+      "bytes": 1280896,
+      "triangles": 3216,
+      "dimensions_m": {
+        "x": 0.3096,
+        "y": 0.25,
+        "z": 0.1738
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 1,
+      "conversion": "Scaled to 25 cm tall, pivot moved to base centre",
+      "texture_note": "1k stylised atlas embedded.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Grass Bermuda 01",
+      "category": "grass",
+      "file": "models/grass/grass_bermuda_01.glb",
+      "source": "https://polyhaven.com/a/grass_bermuda_01",
+      "author": "Poly Haven (Rob Tuytel, Rico Cilliers)",
+      "licence": "CC0 1.0",
+      "bytes": 323952,
+      "triangles": 941,
+      "dimensions_m": {
+        "x": 0.1049,
+        "y": 0.1352,
+        "z": 0.1589
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "glTF 1k -> merged 21 blade cards into one mesh -> GLB, textures embedded",
+      "texture_note": "Own PBR set embedded. Opaque blades (no alpha needed).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Clover (Quaternius)",
+      "category": "clover",
+      "file": "models/clover/clover_quaternius.glb",
+      "source": "https://poly.pizza/m/u5SOgBFiut",
+      "author": "Quaternius",
+      "licence": "CC0 1.0",
+      "bytes": 700232,
+      "triangles": 615,
+      "dimensions_m": {
+        "x": 0.1221,
+        "y": 0.12,
+        "z": 0.1813
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "BLEND"
+      ],
+      "embedded_textures": 1,
+      "conversion": "Scaled to 12 cm tall, pivot moved to base centre",
+      "texture_note": "1k stylised atlas embedded, alphaMode=BLEND.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Shrub Sorrel 01 (clover-like)",
+      "category": "clover",
+      "file": "models/clover/wood_sorrel_01.glb",
+      "source": "https://polyhaven.com/a/shrub_sorrel_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 291984,
+      "triangles": 3319,
+      "dimensions_m": {
+        "x": 0.0837,
+        "y": 0.0695,
+        "z": 0.058
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "MASK"
+      ],
+      "embedded_textures": 3,
+      "conversion": "glTF 1k -> merged 11 leaf cards -> GLB, textures embedded; alpha MASK kept",
+      "texture_note": "Own PBR set embedded (1k). alphaMode=MASK, double-sided.",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Fern 02",
+      "category": "fern",
+      "file": "models/fern/fern_02.glb",
+      "source": "https://polyhaven.com/a/fern_02",
+      "author": "Rob Tuytel (scanning), Rico Cilliers (modelling)",
+      "licence": "CC0 1.0",
+      "bytes": 358944,
+      "triangles": 6232,
+      "dimensions_m": {
+        "x": 0.9897,
+        "y": 0.8937,
+        "z": 0.4277
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "MASK"
+      ],
+      "embedded_textures": 3,
+      "conversion": "glTF 1k -> single merged mesh -> GLB with embedded 1k textures; merged 4 sub-meshes; pivot moved to base centre",
+      "texture_note": "Has own PBR set (base colour + normal + ARM) embedded at 1k. PBR library not required.",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Pebble 01",
+      "category": "pebbles and rocks",
+      "file": "models/rocks/pebble_01.glb",
+      "source": "https://polyhaven.com/a/namaqualand_stones_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 536044,
+      "triangles": 1199,
+      "dimensions_m": {
+        "x": 0.1156,
+        "y": 0.1121,
+        "z": 0.0782
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Split from a scanned stone set (5 stones); quadric decimation to 1,200 tris each; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Pebble 02",
+      "category": "pebbles and rocks",
+      "file": "models/rocks/pebble_02.glb",
+      "source": "https://polyhaven.com/a/namaqualand_stones_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 536004,
+      "triangles": 1199,
+      "dimensions_m": {
+        "x": 0.103,
+        "y": 0.0982,
+        "z": 0.0569
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Split from a scanned stone set (5 stones); quadric decimation to 1,200 tris each; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Pebble 03",
+      "category": "pebbles and rocks",
+      "file": "models/rocks/pebble_03.glb",
+      "source": "https://polyhaven.com/a/namaqualand_stones_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 535356,
+      "triangles": 1200,
+      "dimensions_m": {
+        "x": 0.1509,
+        "y": 0.0808,
+        "z": 0.0841
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Split from a scanned stone set (5 stones); quadric decimation to 1,200 tris each; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Pebble 04",
+      "category": "pebbles and rocks",
+      "file": "models/rocks/pebble_04.glb",
+      "source": "https://polyhaven.com/a/namaqualand_stones_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 535580,
+      "triangles": 1200,
+      "dimensions_m": {
+        "x": 0.1151,
+        "y": 0.0829,
+        "z": 0.0368
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Split from a scanned stone set (5 stones); quadric decimation to 1,200 tris each; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Pebble 05",
+      "category": "pebbles and rocks",
+      "file": "models/rocks/pebble_05.glb",
+      "source": "https://polyhaven.com/a/namaqualand_stones_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 535956,
+      "triangles": 1200,
+      "dimensions_m": {
+        "x": 0.0779,
+        "y": 0.0645,
+        "z": 0.0376
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Split from a scanned stone set (5 stones); quadric decimation to 1,200 tris each; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Rock 07 (medium)",
+      "category": "pebbles and rocks",
+      "file": "models/rocks/rock_07_medium.glb",
+      "source": "https://polyhaven.com/a/rock_07",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 384020,
+      "triangles": 1799,
+      "dimensions_m": {
+        "x": 0.1693,
+        "y": 0.3204,
+        "z": 0.1444
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 14,844 -> 1,799 tris; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Rock 09 (small)",
+      "category": "pebbles and rocks",
+      "file": "models/rocks/rock_09_small.glb",
+      "source": "https://polyhaven.com/a/rock_09",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 373260,
+      "triangles": 1799,
+      "dimensions_m": {
+        "x": 0.0741,
+        "y": 0.145,
+        "z": 0.0333
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 12,416 -> 1,799 tris; UVs re-projected from source by nearest-surface barycentric transfer; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Stone 01",
+      "category": "pebbles and rocks",
+      "file": "models/rocks/stone_01.glb",
+      "source": "https://polyhaven.com/a/stone_01",
+      "author": "Dario Barresi (photo), Rico Cilliers",
+      "licence": "CC0 1.0",
+      "bytes": 557988,
+      "triangles": 2199,
+      "dimensions_m": {
+        "x": 0.1469,
+        "y": 0.0901,
+        "z": 0.0782
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 53,520 -> 2,199 tris; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Bark Debris / leaf litter 01",
+      "category": "fallen leaves",
+      "file": "models/leaves/leaf_litter_01.glb",
+      "source": "https://polyhaven.com/a/bark_debris_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 790188,
+      "triangles": 2600,
+      "dimensions_m": {
+        "x": 0.2448,
+        "y": 0.6767,
+        "z": 0.1542
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 193,406 -> 2,600 tris; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Dry Leaf Cluster 01",
+      "category": "fallen leaves",
+      "file": "models/leaves/dry_leaf_01.glb",
+      "source": "https://polyhaven.com/a/dry_quiver_leaf",
+      "author": "Greg Zaal (photo), Rico Cilliers",
+      "licence": "CC0 1.0",
+      "bytes": 618504,
+      "triangles": 2400,
+      "dimensions_m": {
+        "x": 0.1627,
+        "y": 0.1933,
+        "z": 0.4391
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 78,720 -> 2,400 tris; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Dead Quiver Branch 01",
+      "category": "twigs",
+      "file": "models/twigs/dead_branch_01.glb",
+      "source": "https://polyhaven.com/a/dead_quiver_branch_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 522984,
+      "triangles": 2200,
+      "dimensions_m": {
+        "x": 0.2552,
+        "y": 0.229,
+        "z": 0.4435
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 14,834 -> 2,200 tris; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Dead Quiver Branch 02",
+      "category": "twigs",
+      "file": "models/twigs/dead_branch_02.glb",
+      "source": "https://polyhaven.com/a/dead_quiver_branch_02",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 404980,
+      "triangles": 2199,
+      "dimensions_m": {
+        "x": 0.2851,
+        "y": 0.2023,
+        "z": 0.5264
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 14,386 -> 2,199 tris; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Dry Branches Medium 01",
+      "category": "twigs",
+      "file": "models/twigs/dry_branches_medium_01.glb",
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "author": "Rico Cilliers",
+      "licence": "CC0 1.0",
+      "bytes": 658008,
+      "triangles": 2600,
+      "dimensions_m": {
+        "x": 0.3253,
+        "y": 1.3084,
+        "z": 0.3519
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 16,803 -> 2,600 tris; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Moss 01",
+      "category": "ground cover",
+      "file": "models/ground/moss_01.glb",
+      "source": "https://polyhaven.com/a/moss_01",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 196692,
+      "triangles": 204,
+      "dimensions_m": {
+        "x": 0.0319,
+        "y": 0.0293,
+        "z": 0.0403
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "BLEND"
+      ],
+      "embedded_textures": 3,
+      "conversion": "glTF 1k -> merged 12 cards -> GLB, textures embedded; alpha BLEND kept",
+      "texture_note": "Own PBR set embedded (1k). alphaMode=BLEND - use sparingly on mobile.",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Glass jar (CreativeTrio)",
+      "category": "honey jar",
+      "file": "models/props/jar_creativetrio.glb",
+      "source": "https://poly.pizza/m/XGe3q5zQ5s",
+      "author": "CreativeTrio",
+      "licence": "CC0 1.0",
+      "bytes": 22384,
+      "triangles": 308,
+      "dimensions_m": {
+        "x": 0.12,
+        "y": 0.12,
+        "z": 0.1694
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 1,
+      "conversion": "Scaled to 12 cm tall and 16.9 cm deep, pivot moved to base centre",
+      "texture_note": "128px texture embedded.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Honey pot (Kenney)",
+      "category": "honey jar",
+      "file": "models/props/honey_kenney.glb",
+      "source": "https://poly.pizza/m/p92t5dG8Zd",
+      "author": "Kenney",
+      "licence": "CC0 1.0",
+      "bytes": 10028,
+      "triangles": 140,
+      "dimensions_m": {
+        "x": 0.11,
+        "y": 0.11,
+        "z": 0.1066
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Scaled to 11 cm tall, pivot moved to base centre",
+      "texture_note": "No texture map: palette colours.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Digital Wrist Watch",
+      "category": "wristwatch",
+      "file": "models/props/digital_wrist_watch.glb",
+      "source": "https://polyhaven.com/a/digital_wrist_watch",
+      "author": "Adrian C",
+      "licence": "CC0 1.0",
+      "bytes": 495400,
+      "triangles": 4000,
+      "dimensions_m": {
+        "x": 0.0454,
+        "y": 0.1793,
+        "z": 0.0224
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 10,390 -> 4,000 tris (below that the strap and bezel deform visibly); UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Cardboard Box 01",
+      "category": "cardboard scraps",
+      "file": "models/cardboard/cardboard_box_01.glb",
+      "source": "https://polyhaven.com/a/cardboard_box_01",
+      "author": "Rahul Chaudhary",
+      "licence": "CC0 1.0",
+      "bytes": 372844,
+      "triangles": 2399,
+      "dimensions_m": {
+        "x": 0.3871,
+        "y": 0.515,
+        "z": 0.3411
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 3,
+      "conversion": "Quadric decimation 16,952 -> 2,399 tris; UVs re-projected; GLB with 1k textures embedded",
+      "texture_note": "Own PBR set embedded (1k).",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Cardboard box, open (Kenney)",
+      "category": "cardboard scraps",
+      "file": "models/cardboard/cardboard_box_open.glb",
+      "source": "https://poly.pizza/m/i1lr4yJFY0",
+      "author": "Kenney",
+      "licence": "CC0 1.0",
+      "bytes": 5228,
+      "triangles": 120,
+      "dimensions_m": {
+        "x": 0.525,
+        "y": 0.3,
+        "z": 0.3967
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Scaled to 30 cm tall, pivot moved to base centre",
+      "texture_note": "No texture map: palette colours.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Cardboard boxes (Quaternius)",
+      "category": "cardboard scraps",
+      "file": "models/cardboard/cardboard_boxes.glb",
+      "source": "https://poly.pizza/m/bs6ikOeTrR",
+      "author": "Quaternius",
+      "licence": "CC0 1.0",
+      "bytes": 4652,
+      "triangles": 108,
+      "dimensions_m": {
+        "x": 0.6042,
+        "y": 0.45,
+        "z": 0.3155
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Scaled to 45 cm tall, pivot moved to base centre",
+      "texture_note": "No texture map: palette colours.",
+      "pbr_library": "could be re-textured",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Vintage Pocket Watch",
+      "category": "wristwatch (alternative)",
+      "file": "models/props/pocket_watch.glb",
+      "source": "https://polyhaven.com/a/vintage_pocket_watch",
+      "author": "Poly Haven",
+      "licence": "CC0 1.0",
+      "bytes": 78924,
+      "triangles": 2500,
+      "dimensions_m": {
+        "x": 0.061,
+        "y": 0.0306,
+        "z": 0.08
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "BLEND"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Quadric decimation 16,098 -> 2,500 tris; UVs re-projected; GLB ships without embedded textures",
+      "texture_note": "No embedded images. Palette materials only; alphaMode=BLEND for the glass.",
+      "pbr_library": "not needed",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Cattail / reed clump",
+      "category": "reeds",
+      "file": "models/reeds/cattail_clump.glb",
+      "source": "generated for this project (no third-party model)",
+      "author": "Instinct (procedural geometry)",
+      "licence": "CC0 1.0 - original geometry, dedicated to the public domain by the project",
+      "bytes": 62496,
+      "triangles": 2456,
+      "dimensions_m": {
+        "x": 0.7516,
+        "y": 1.2005,
+        "z": 0.7439
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Built procedurally: 20 tapered stalks (5-sided tubes, 0.55-1.25 m, leaning and bending), 5 cattail heads (spindled profiles, 11-17 cm), 18 leaves (basal plus attached up the stems, drooping). 3 material slots: reed_stalk, cattail_head, reed_leaf (leaves double-sided).",
+      "texture_note": "No texture maps: flat PBR base colours. UVs are world-scale cylindrical (stalks, heads) and planar strip (leaves); 1 UV unit = 0.15 m of surface so tiling maps keep constant texel density.",
+      "pbr_library": "stalk/leaf: tiling grass or foliage map; head: brown fibrous map",
+      "origin": "procedural",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Bottle cap (crown cap)",
+      "category": "bottle cap",
+      "file": "models/props/bottle_cap.glb",
+      "source": "generated for this project (no third-party model)",
+      "author": "Instinct (procedural geometry)",
+      "licence": "CC0 1.0 - original geometry, dedicated to the public domain by the project",
+      "bytes": 47928,
+      "triangles": 1890,
+      "dimensions_m": {
+        "x": 0.0335,
+        "y": 0.0064,
+        "z": 0.0336
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Built procedurally: 33.5 mm diameter, 6.4 mm tall crown cap - 21 flat-topped crimp flutes on the skirt, chamfered rim, domed crown disk (26 mm across), inner sealing liner. 2 material slots: cap_metal (metallic 0, roughness 0.38, so the metal look comes from the map) and cap_liner.",
+      "texture_note": "No texture maps. UVs: cylindrical on the skirt, planar on crown and liner; 1 UV unit = 0.15 m.",
+      "pbr_library": "cap_metal: tiling metal map (base colour + metal/rough); cap_liner: dark rubber or plastic map",
+      "origin": "procedural",
+      "up_axis": "Y"
+    },
+    {
+      "name": "Mushroom (detailed)",
+      "category": "mushrooms",
+      "file": "models/mushrooms/mushroom_detailed.glb",
+      "source": "generated for this project (no third-party model)",
+      "author": "Instinct (procedural geometry)",
+      "licence": "CC0 1.0 - original geometry, dedicated to the public domain by the project",
+      "bytes": 71596,
+      "triangles": 2840,
+      "dimensions_m": {
+        "x": 0.1151,
+        "y": 0.1202,
+        "z": 0.1097
+      },
+      "pivot": "base centre (min Y = 0, centred in X/Z)",
+      "alphaMode": [
+        "OPAQUE"
+      ],
+      "embedded_textures": 0,
+      "conversion": "Built procedurally: lobed cap (64 x 13 surface of revolution, 9 lobes plus low-frequency irregularity, curled lip), 64 radial gills hanging under the cap, underside surface, and an irregular stem (24-sided tube with base bulge, neck under the cap, rippled silhouette). 3 material slots: cap_skin, gill_cream, stem_skin.",
+      "texture_note": "No texture maps. UVs: cylindrical on cap and stem, planar on gills; 1 UV unit = 0.15 m. Cap and stem carry low-frequency geometric variation for a normal map to sit on.",
+      "pbr_library": "cap_skin: tiling organic/fungus map; stem_skin: paler version; gill_cream: cream map",
+      "origin": "procedural",
+      "up_axis": "Y"
+    }
+  ],
+  "procedural_note": "Three props in this pack (reeds, bottle cap, detailed mushroom) are original geometry generated for this project, not sourced third-party models. They carry no third-party rights and are released CC0 1.0 with the project.",
+  "up_axis": "Y (glTF convention); base pivot at Y=0"
+}

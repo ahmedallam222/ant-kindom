@@ -66,6 +66,8 @@ func sync_pact(s:W)->void:
 var channel:=Node3D.new()
 var crystals:=Node3D.new()
 var droplets:=Node3D.new()
+const Rain=preload('res://src/RainFx.gd')
+var splash:MultiMeshInstance3D
 var sky:Environment
 var sun:=DirectionalLight3D.new()
 var meadow:=Meadow.new()
@@ -158,11 +160,8 @@ func build(seed_number:int) -> void:
 	sky.fog_light_color=Color('ffe1a6')
 	sky.fog_sun_scatter=0.14
 	sky.fog_aerial_perspective=0.18
-	sky.tonemap_mode=Environment.TONE_MAPPER_LINEAR
-	sky.tonemap_exposure=0.91
-	sky.adjustment_enabled=true
-	sky.adjustment_contrast=1.02
-	sky.adjustment_saturation=1.15
+	grade(sky,false)
+	sky.adjustment_saturation=1.14
 	sky.glow_enabled=false
 	sky.glow_intensity=0.5
 	sky.glow_hdr_threshold=1.0
@@ -171,12 +170,12 @@ func build(seed_number:int) -> void:
 	sun.rotation_degrees=Vector3(-39,-41,0)
 	sun.light_color=Color('ffdca8')
 	sun.shadow_enabled=true
-	sun.shadow_blur=2.2
+	sun.shadow_blur=1.2
 	sun.shadow_opacity=0.86
 	sun.light_specular=1.25
 	sun.shadow_normal_bias=1.15
 	sun.shadow_bias=0.04
-	sun.directional_shadow_max_distance=32.0
+	sun.directional_shadow_max_distance=24.0
 	sun.directional_shadow_fade_start=0.62
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
 	night_fill=OmniLight3D.new()
@@ -378,7 +377,15 @@ func make_sites() -> void:
 		rod(field,xyz(q),xyz(q,h),0.12,'4c9c88',0.25)
 		orb(field,xyz(q,h),Vector3(0.96,0.43,0.94),'50edde',0.68)
 	for i in 90:
-		rod(droplets,Vector3.ZERO,Vector3(-0.06,0.45,0),0.009,'b4e9ff',0.3).position=Vector3(rng.randf_range(-8,8),rng.randf_range(0,8),rng.randf_range(-8,8))
+		var drop:=MeshInstance3D.new()
+		drop.mesh=Rain.streak_mesh()
+		drop.material_override=Rain.streak_material()
+		drop.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		drop.basis=Rain.tilt()
+		drop.position=Vector3(rng.randf_range(-8,8),rng.randf_range(0,8),rng.randf_range(-8,8))
+		droplets.add_child(drop)
+	splash=Rain.splashes(121)
+	field.add_child(splash)
 
 func make_trails() -> void:
 	for pair in [[W.HOME,W.WEB,'bdf674'],[W.HOME,W.STEM,'77e9ff'],[W.HOME,W.DRAIN,'8ce7ff'],[W.CAP,W.HOME,'ffdb60']]:
@@ -531,11 +538,11 @@ void fragment(){
 	add_child(mi)
 
 func grade(env:Environment,on:bool) -> void:
-	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC if on else Environment.TONE_MAPPER_LINEAR
-	env.tonemap_exposure=1.08 if on else 0.91
-	env.tonemap_white=6.0
+	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure=1.08 if on else 1.05
+	env.tonemap_white=5.5
 	env.adjustment_enabled=true
-	env.adjustment_contrast=1.07 if on else 1.02
+	env.adjustment_contrast=1.14 if on else 1.12
 	env.glow_enabled=on
 	env.glow_intensity=0.42
 	env.glow_bloom=0.06
@@ -547,10 +554,13 @@ func cinematic(on:bool) -> void:
 	sky.fog_aerial_perspective=0.34 if on else 0.18
 	sun.light_angular_distance=0.9 if on else 0.0
 
+func _raining(s:W) -> bool:
+	return s.rain() or String(s.world_events.get('weather',''))=='rainstorm_flood'
+
 func reflect(s:W,dt:float) -> void:
 	if not s.inside and not s.deep:
 		var contact_at:Vector3=W.A.Climb.pose(s).origin if W.A.Climb.on(s) else xyz(s.p)
-		meadow.contact(contact_at,s.rain(),s.low_fx,dt)
+		meadow.contact(contact_at,_raining(s),s.low_fx,dt)
 		ramp_mat.set_shader_parameter('wet',meadow.wetness)
 	tick+=dt
 	field.visible=not s.inside
@@ -559,24 +569,25 @@ func reflect(s:W,dt:float) -> void:
 	var night_info:Dictionary=W.Night.info(s.seconds,int(s.challenge))
 	var phase:String=String(night_info.get('phase','day'))
 	var light:=clampf(float(night_info.get('light_factor',1.0)),0.38,1.0)
-	sun.light_energy=light*(0.52 if s.rain() else 0.86)
+	sun.light_energy=light*(0.82 if _raining(s) else 1.32)
 	if phase=='night':
 		sun.light_energy=maxf(sun.light_energy,0.34)
-	sky.ambient_light_energy=0.52 if s.inside else (0.46+light*0.16)
+	sky.ambient_light_energy=0.52 if s.inside else (0.28+light*0.12)
 	if phase=='night':
 		sky.ambient_light_energy=maxf(sky.ambient_light_energy,0.42)
-	sky.fog_density=0.022 if s.inside else (0.019 if s.rain() else 0.0085)
-	sky.fog_light_color=Color('692c22') if s.inside else Color('243053').lerp(Color('c5e7dd') if s.rain() else Color('a9cfcd'),light)
+	sky.fog_density=0.012 if s.inside else (0.0055 if _raining(s) else 0.0028)
+	sky.fog_light_color=Color('692c22') if s.inside else Color('243053').lerp(Color('71849a') if _raining(s) else Color('b7cfd8'),light)
 	sky.background_energy_multiplier=light*0.65
-	sky.adjustment_saturation=1.1 if s.inside else (0.96 if s.rain() else 1.16)
-	sky.ambient_light_color=Color('ffd0a0') if s.inside else Color('fff1d7').lerp(Color('b9c9ff'),clampf(1.0-light,0.0,1.0)*0.6)
+	sky.adjustment_saturation=1.1 if s.inside else (1.02 if _raining(s) else 1.14)
+	sky.adjustment_contrast=1.12
+	sky.ambient_light_color=Color('ffd0a0') if s.inside else Color('cfe0f2').lerp(Color('b9c9ff'),clampf(1.0-light,0.0,1.0)*0.6)
 	var warm:=smoothstep(0.1,1.0,light)
 	var base_sun:=Color('ff9a55').lerp(Color('ffcf96'),smoothstep(0.1,0.55,light)).lerp(Color('fff0d4'),smoothstep(0.55,1.0,light))
 	if phase=='dawn': base_sun=base_sun.lerp(Color('ffb6a8'),0.35)
 	elif phase=='dusk': base_sun=base_sun.lerp(Color('d88ae0'),0.3)
 	elif phase=='night':
 		base_sun=Color('b7ccff')
-		sky.adjustment_contrast=1.08
+		sky.adjustment_contrast=1.14
 		sky.adjustment_saturation=1.06
 		sky.ambient_light_color=Color('8ea4d8')
 	sun.light_color=base_sun
@@ -585,7 +596,7 @@ func reflect(s:W,dt:float) -> void:
 		night_fill.position=xyz(s.p,1.6)
 		night_fill.light_energy=0.0 if s.inside or phase!='night' else 1.15
 	if _skym!=null:
-		var gr:=0.55 if s.rain() else 0.0
+		var gr:=0.55 if _raining(s) else 0.0
 		_skym.sky_top_color=Color('1d2f5c').lerp(Color('2f86b2'),smoothstep(0.15,0.85,light)).lerp(Color('73858f'),gr)
 		_skym.sky_horizon_color=Color('f2a56b').lerp(Color('bbdee2'),smoothstep(0.2,0.95,light)).lerp(Color('b4c0c2'),gr)
 		_skym.ground_horizon_color=Color('c98a5a').lerp(Color('e9c987'),warm)
@@ -594,7 +605,7 @@ func reflect(s:W,dt:float) -> void:
 		fire_glow.position=xyz(s.p,0.7)
 		fire_glow.light_energy=0.85 if torch_on else (0.35 if phase=='night' and not s.inside else 0.0)
 	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else (Color('ffae42') if torch_on else Color('ffd98a')))
-	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if s.rain() else 0.9)))
+	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if _raining(s) else 0.9)))
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		egg.visible=n.stage=='egg'
@@ -624,7 +635,11 @@ func reflect(s:W,dt:float) -> void:
 	water_line.visible=s.known.has('mud')
 	rune.visible=s.known.has('mark') or s.sense
 	for i in 12: crystals.get_child(i).visible=i<s.remaining
-	droplets.visible=s.rain()
-	if s.rain():
+	var raining:=_raining(s)
+	droplets.visible=raining
+	var wet:bool=not s.inside and not s.deep and raining
+	splash.visible=wet
+	if wet: Rain.place_splashes(splash,s.p,W.height)
+	if raining:
 		droplets.position=xyz(s.p)
 		for r:Node3D in droplets.get_children(): r.position.y=fposmod(r.position.y-12*dt,8.0)

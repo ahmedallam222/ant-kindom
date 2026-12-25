@@ -1,0 +1,11 @@
+Model: Ant
+Author: vinish.dev
+Source: https://vinish.dev/free-3d-models/insects
+Source file: ant.glb, downloaded as 164 KB GLB
+License: Creative Commons Attribution 4.0 (CC BY 4.0)
+License text: https://creativecommons.org/licenses/by/4.0/
+
+Required attribution:
+'Ant' by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+
+The source page allows personal and commercial use with this credit. The model was imported without mesh edits; any later material or integration changes should be noted alongside the attribution.

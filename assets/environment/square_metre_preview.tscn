@@ -1,0 +1,62 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Environment" path="res://assets/environment/je_gray_02_environment.tres" id="1_environment"]
+[ext_resource type="Material" path="res://assets/environment/materials/forest_ground_04.tres" id="2_ground_material"]
+[ext_resource type="Material" path="res://assets/environment/materials/forest_leaves_02.tres" id="3_leaf_material"]
+[ext_resource type="Material" path="res://assets/environment/materials/bark_brown_02.tres" id="4_bark_material"]
+[ext_resource type="Material" path="res://assets/environment/materials/mossy_rock.tres" id="5_rock_material"]
+[ext_resource type="PackedScene" path="res://assets/environment/models/dry_branches_medium_01/dry_branches_medium_01_1k.gltf" id="6_branch_scene"]
+[ext_resource type="PackedScene" path="res://assets/environment/models/boulder_01/boulder_01_1k.gltf" id="7_boulder_scene"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(1, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_leaves"]
+size = Vector2(0.75, 0.65)
+
+[node name="SquareMetreEnvironmentPreview" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_environment")
+
+[node name="Ground_1m" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+material_override = ExtResource("2_ground_material")
+
+[node name="LeafLitter_PBR_Patch" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.00035, 0)
+mesh = SubResource("PlaneMesh_leaves")
+material_override = ExtResource("3_leaf_material")
+
+[node name="Dry_Branch_B" parent="." instance=ExtResource("6_branch_scene")]
+position = Vector3(0, 0.006, 0.04)
+scale = Vector3(0.09, 0.09, 0.09)
+
+[node name="dry_branches_medium_01_c" parent="Dry_Branch_B" index="0"]
+material_override = ExtResource("4_bark_material")
+
+[node name="dry_branches_medium_01_b" parent="Dry_Branch_B" index="1"]
+material_override = ExtResource("4_bark_material")
+
+[node name="dry_branches_medium_01_a" parent="Dry_Branch_B" index="2"]
+material_override = ExtResource("4_bark_material")
+
+[node name="Boulder_01" parent="." instance=ExtResource("7_boulder_scene")]
+position = Vector3(0.00435, -0.001116, 0.0104)
+scale = Vector3(0.012, 0.012, 0.012)
+
+[node name="boulder_01" parent="Boulder_01" index="0"]
+material_override = ExtResource("5_rock_material")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, 30, 0)
+light_energy = 0.35
+shadow_enabled = true
+
+[node name="Insect_Eye_Camera_3cm" type="Camera3D" parent="."]
+position = Vector3(0.025, 0.03, 0.03)
+rotation_degrees = Vector3(-42.3, 54.3, 0)
+fov = 35.0
+near = 0.001
+far = 4.0
+current = true

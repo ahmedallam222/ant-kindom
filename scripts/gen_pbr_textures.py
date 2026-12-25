@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import struct
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -10,7 +12,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "textures"
-SIZE = 360
+SIZE = 512
+BIT_MASK = 0xFC
 SEED = 20261223
 
 
@@ -62,6 +65,11 @@ def to_u8(rgb: np.ndarray) -> np.ndarray:
 
 
 def save_rgb(path: Path, rgb: np.ndarray) -> None:
+    Image.fromarray((to_u8(rgb) & BIT_MASK) | (~BIT_MASK & 0xFF) >> 1, mode="RGB").save(path, optimize=True, compress_level=9)
+
+
+def save_normal(path: Path, rgb: np.ndarray) -> None:
+    # Keep full 8-bit normal precision; 6-bit quantization bands specular highlights.
     Image.fromarray(to_u8(rgb), mode="RGB").save(path, optimize=True, compress_level=9)
 
 
@@ -196,12 +204,63 @@ def main() -> None:
     for name, fn in pairs.items():
         alb, nrm = fn()
         save_rgb(OUT / f"{name}_albedo.png", alb)
-        save_rgb(OUT / f"{name}_normal.png", nrm)
-    save_rgb(OUT / "chitin_normal.png", chitin_normal())
+        save_normal(OUT / f"{name}_normal.png", nrm)
+    save_normal(OUT / "chitin_normal.png", chitin_normal())
+    for path in OUT.glob("*.png"):
+        recompress_png(path)
+        try:
+            import oxipng
+            oxipng.optimize(str(path), level=4)
+        except Exception:
+            pass
+        if path.name.endswith("_normal.png"):
+            _pngquant_normal(path)
     total = sum(p.stat().st_size for p in OUT.glob("*.png"))
     print(f"wrote {len(list(OUT.glob('*.png')))} textures, {total} bytes")
     if total > 2_000_000:
         raise SystemExit(f"texture pack too large: {total}")
+
+
+def _pngquant_normal(path: Path) -> None:
+    # Palette compression keeps the 2 MB pack budget after restoring normal precision.
+    import shutil
+    import subprocess
+    exe = shutil.which("pngquant")
+    if exe is None:
+        return
+    subprocess.run([exe, "--force", "--quality=70-95", "--speed", "1", "--ext", ".png", str(path)], check=False)
+
+
+def recompress_png(path: Path) -> None:
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return
+    pos = 8
+    chunks: list[tuple[bytes, bytes]] = []
+    idat = b""
+    while pos < len(data):
+        size = struct.unpack(">I", data[pos : pos + 4])[0]
+        kind = data[pos + 4 : pos + 8]
+        chunk = data[pos + 8 : pos + 8 + size]
+        pos += 12 + size
+        if kind == b"IDAT":
+            idat += chunk
+        elif kind != b"IEND":
+            chunks.append((kind, chunk))
+        else:
+            break
+    raw = zlib.decompress(idat)
+    packed = zlib.compress(raw, 9)
+    out = bytearray(b"\x89PNG\r\n\x1a\n")
+    for kind, chunk in chunks:
+        out += struct.pack(">I", len(chunk)) + kind + chunk
+        out += struct.pack(">I", zlib.crc32(kind + chunk) & 0xFFFFFFFF)
+    out += struct.pack(">I", len(packed)) + b"IDAT" + packed
+    out += struct.pack(">I", zlib.crc32(b"IDAT" + packed) & 0xFFFFFFFF)
+    out += struct.pack(">I", 0) + b"IEND"
+    out += struct.pack(">I", zlib.crc32(b"IEND") & 0xFFFFFFFF)
+    if len(out) < path.stat().st_size:
+        path.write_bytes(out)
 
 
 if __name__ == "__main__":

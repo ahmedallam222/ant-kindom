@@ -123,7 +123,7 @@ class B:
 		for k in n:
 			var a0:=TAU*k/n
 			var a1:=TAU*(k+1)/n
-			var sh:=.55 if k%2==0 else 1.0
+			var sh:=.84 if k%2==0 else 1.0
 			var d0:=Vector3(cos(a0),0,sin(a0))
 			var d1:=Vector3(cos(a1),0,sin(a1))
 			var up:=Vector3(0,r*.25,0)
@@ -305,6 +305,18 @@ func crystals(g:B,p:Vector3,n:int,hm:float,c0:Color,c1:Color) -> void:
 		var r:=hm*rng.randf_range(.05,.1)
 		g.tube(a,m,r,r*.85,c0,c1,U(2,.35),U(2,.7),5)
 		g.tube(m,t,r*.85,0.0,c1,c1.lightened(.4),U(2,.7),U(2,1.0),5)
+func runes(g:B,pts:Array,c0:Color,c1:Color) -> void:
+	var travelled:=0.0
+	for i in range(1,pts.size()):
+		var a:Vector3=pts[i-1]
+		var b:Vector3=pts[i]
+		travelled+=a.distance_to(b)
+		while travelled>=0.55:
+			travelled-=0.55
+			var p:=b.lerp(a,clampf(travelled/maxf(a.distance_to(b),0.001),0.0,1.0))
+			var tint:=c0.lerp(c1,float(i)/pts.size())
+			var wobble:=sin(p.x*12.9+p.z*78.2)
+			g.fan(p+Vector3(wobble*.07,0.015,cos(p.x*39.3+p.z*11.1)*.07),.075+wobble*.025,tint,tint*.35,U(5,.8),5)
 func shroom(g:B,p:Vector3,h:float,r:float,c0:Color,c1:Color,gl:Color,spots:int) -> void:
 	var bend:=rng.randf_range(-.3,.3)*h*.3
 	var top:=p+Vector3(bend,h,bend*.5)
@@ -494,7 +506,7 @@ func _fissure(g:B) -> void:
 	g.ribbon(fp,.38,Color(.15,.25,.3),Color(.15,.25,.3),U(0,.05))
 	g.ribbon(fp,.22,Color(.02,.03,.06),Color(.02,.03,.06),U(5,.0))
 	for k in 6: fp[k].y=.025
-	g.ribbon(fp,.07,Color(.2,1,.6),Color(1,.8,.3),U(5,.9))
+	runes(g,fp,Color(.2,1,.6),Color(1,.8,.3))
 	for k in 12:
 		var z:=8.2+k*.32
 		for sx in [-1.0,1.0]: g.blob(Vector3(sx*rng.randf_range(.4,.55),.05,z),Vector3(.12,.1,.12),Color(.25,.3,.5),Color(.4,.5,.65),U(0,.1),5)
@@ -567,13 +579,13 @@ func build() -> void:
 	_vent(g,h,Vector3(17,0,-10),0)
 	_vent(g,h,Vector3(21,0,-6),1)
 	var w:=spl([Vector3(-22,.02,0),Vector3(-17,.02,3),Vector3(-12.5,.02,8.3),Vector3(-7,.02,5),Vector3(-3,.02,1.5),Vector3(0,.02,0)],6)
-	g.ribbon(w,.09,Color(.1,1,.9),Color(.5,.9,1),U(3,.9),2)
+	runes(g,w,Color(.1,1,.9),Color(.5,.9,1))
 	var e:=spl([Vector3(22,.02,0),Vector3(17,.02,-3),Vector3(12.5,.02,-8.3),Vector3(7,.02,-5),Vector3(3,.02,-1.5),Vector3(0,.02,0)],6)
-	g.ribbon(e,.09,Color(1,.7,.2),Color(1,.9,.5),U(3,.9),2)
-	g.ribbon(spl([Vector3(0,.02,0),Vector3(0,.02,-4),Vector3(0,.02,-7.2)],6),.07,Color(1,.8,.4),Color(.6,.9,1),U(3,.8),2)
+	runes(g,e,Color(1,.7,.2),Color(1,.9,.5))
+	runes(g,spl([Vector3(0,.02,0),Vector3(0,.02,-4),Vector3(0,.02,-7.2)],6),Color(1,.8,.4),Color(.6,.9,1))
 	var mt:=[]
 	for k in range(27): mt.append(Vector3(-26+k*2.0,.025,11.0+sin(k*.7)*.9))
-	g.ribbon(spl(mt,3),.07,Color(.2,1,.5),Color(.6,1,.7),U(3,.7),2)
+	runes(g,spl(mt,3),Color(.2,1,.5),Color(.6,1,.7))
 	var gi:=[[Vector3(-14,0,-14),Color(.2,.6,.9)],[Vector3(14,0,14),Color(.4,.9,.7)],[Vector3(-14,0,14),Color(.7,.4,1)],[Vector3(-4,0,-14.5),Color(.3,.9,1)],[Vector3(24,0,-13),Color(1,.7,.3)],[Vector3(-24,0,-13),Color(.3,.9,.8)],[Vector3(25,0,13),Color(1,.6,.3)],[Vector3(-25,0,13),Color(.4,1,.8)]]
 	for it in gi:
 		var gp:Vector3=it[0]

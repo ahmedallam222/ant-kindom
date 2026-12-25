@@ -1,0 +1,11 @@
+Model: Bark Debris / leaf litter 01
+File: models/leaves/leaf_litter_01.glb
+Source: https://polyhaven.com/a/bark_debris_01
+Author: Poly Haven
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: Quadric decimation 193,406 -> 2,600 tris; UVs re-projected; GLB with 1k textures embedded
+
+No attribution is required by CC0. Credit the author above if you want to.

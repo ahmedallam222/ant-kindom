@@ -1,0 +1,11 @@
+Model: Fern 02
+File: models/fern/fern_02.glb
+Source: https://polyhaven.com/a/fern_02
+Author: Rob Tuytel (scanning), Rico Cilliers (modelling)
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: glTF 1k -> single merged mesh -> GLB with embedded 1k textures; merged 4 sub-meshes; pivot moved to base centre
+
+No attribution is required by CC0. Credit the author above if you want to.

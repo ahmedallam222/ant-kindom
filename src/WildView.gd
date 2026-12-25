@@ -21,8 +21,8 @@ const OUT_STEP:float=7.5
 const PATH_PPU:float=2.0
 const POINT_R:float=4.5
 
-const GROUND_A:Array[Color]=[Color('8fae72'),Color('34a6a0'),Color('d0ad52'),Color('9566c0')]
-const GROUND_B:Array[Color]=[Color('63935c'),Color('217c8c'),Color('b08140'),Color('6c499f')]
+const GROUND_A:Array[Color]=[Color('8fae72'),Color('34a6a0'),Color('6f8a45'),Color('9566c0')]
+const GROUND_B:Array[Color]=[Color('63935c'),Color('217c8c'),Color('5a4630'),Color('6c499f')]
 const FERN_B:Array[Color]=[Color('3f8a4a'),Color('0f7580'),Color('7f9b2e'),Color('6a3fa8')]
 const FERN_T:Array[Color]=[Color('9ad27a'),Color('6ff0d2'),Color('dcd25a'),Color('dca0ff')]
 const GRASS_B:Array[Color]=[Color('5f9a56'),Color('1b8c8a'),Color('b79a35'),Color('7a52b8')]
@@ -120,6 +120,11 @@ void fragment(){
 	dirt = mix(dirt, vec3(0.72,0.66,0.58), peb*0.45);
 	col = mix(col, dirt, pa*0.88);
 	float vein = (1.0-smoothstep(0.0,0.06,abs(vn(q*0.45+vec2(3.1,7.7))-0.5)))*UV.x*(1.0-pa);
+	float orchard = UV.y;
+	float litter = smoothstep(0.58,0.92,vn(q*3.4+2.2))*orchard*(1.0-pa);
+	col = mix(col, mix(vec3(0.42,0.28,0.12), vec3(0.55,0.38,0.16), n2), litter*0.42);
+	float tuft = smoothstep(0.45,0.8,vn(q*1.1-4.0))*orchard*(1.0-pa);
+	col = mix(col, col*vec3(0.82,1.08,0.72), tuft*0.28);
 	float grain = vn(q*49.0)*.28 + vn(q*114.0)*.15;
 	ALBEDO = col*(.72+grain);
 	ROUGHNESS = 0.95;
@@ -386,6 +391,13 @@ func _gcol(x:float,z:float)->Color:
 	c.a=1.0
 	var soil:float=smoothstep(0.25,0.6,_nz.get_noise_2d(x*0.4+99.0,z*0.4))
 	c=c.lerp(Color('7a5a3a'),soil*0.22)
+	if w.z>0.08:
+		var grass:float=smoothstep(0.18,0.82,_nz.get_noise_2d(x*0.85+12.0,z*0.85))
+		var leaf:float=smoothstep(0.35,0.8,_nz.get_noise_2d(x*1.35-8.0,z*1.35+3.0))
+		var orchard:Color=Color('4a5530').lerp(Color('86a84e'),grass)
+		orchard=orchard.lerp(Color('9a5a22'),leaf*0.62)
+		orchard=orchard.lerp(Color('355226'),smoothstep(0.4,0.85,_nz.get_noise_2d(x*0.41,z*0.37))*0.5)
+		c=c.lerp(orchard,clampf(w.z,0.0,1.0))
 	return c
 
 func _ground_chunk(ci:int,cj:int)->ArrayMesh:
@@ -416,7 +428,7 @@ func _ground_chunk(ci:int,cj:int)->ArrayMesh:
 			cs.push_back(_gcol(x,z))
 			var w:Vector4=_bio(x,z)
 			var vein:float=(w.y+w.w)*(0.6+0.4*(_nz.get_noise_2d(x*0.2,z*0.2)*0.5+0.5))
-			us.push_back(Vector2(vein,0.0))
+			us.push_back(Vector2(vein,w.z))
 	for i in range(i1-i0):
 		for j in range(j1-j0):
 			var a:int=i*wj+j

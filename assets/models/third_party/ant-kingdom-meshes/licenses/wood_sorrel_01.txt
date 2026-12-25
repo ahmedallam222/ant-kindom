@@ -1,0 +1,11 @@
+Model: Shrub Sorrel 01 (clover-like)
+File: models/clover/wood_sorrel_01.glb
+Source: https://polyhaven.com/a/shrub_sorrel_01
+Author: Poly Haven
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: glTF 1k -> merged 11 leaf cards -> GLB, textures embedded; alpha MASK kept
+
+No attribution is required by CC0. Credit the author above if you want to.

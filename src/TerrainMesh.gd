@@ -94,7 +94,7 @@ func _band(parent: Node3D, j0: int, j1: int) -> void:
 			var n := Vector3(-(_h(ir, r) - _h(il, r)) / maxf(xs[ir] - xs[il], 0.001), 1.0, -(_h(i, ru) - _h(i, rd)) / maxf(zs[ru] - zs[rd], 0.001)).normalized()
 			vs.append(Vector3(xs[i], h - SINK, zs[r]))
 			ns.append(n)
-			var k := clampf(h / 1.2, 0.0, 1.0) * 0.7 + 0.3 * (0.5 + 0.5 * sin(xs[i] * 0.31 + zs[r] * 0.17))
+			var k := clampf(h / 1.2, 0.0, 1.0) * 0.7 + 0.3 * (0.5 + 0.5 * sin(xs[i] * 0.035 + zs[r] * 0.025))
 			cs.append(low.lerp(high, k))
 			uvs.append(Vector2(xs[i], zs[r]) * 0.18)
 	for r in range(j1 - j0):

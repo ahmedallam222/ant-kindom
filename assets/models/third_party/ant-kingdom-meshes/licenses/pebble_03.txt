@@ -1,0 +1,11 @@
+Model: Pebble 03
+File: models/rocks/pebble_03.glb
+Source: https://polyhaven.com/a/namaqualand_stones_01
+Author: Poly Haven
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: Split from a scanned stone set (5 stones); quadric decimation to 1,200 tris each; UVs re-projected; GLB with 1k textures embedded
+
+No attribution is required by CC0. Credit the author above if you want to.

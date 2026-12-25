@@ -1,0 +1,2493 @@
+{
+  "library": {
+    "name": "Ant Kingdom PBR material library",
+    "game": "مملكة النمل / Ant Kingdom",
+    "engine": "Godot 4.4.1, GL Compatibility renderer",
+    "target": "Android arm64-v8a, mid-range phone (Honor 200 class)",
+    "generated": "2026-12-25",
+    "licence_policy": "CC0 1.0 only. No attribution-required material is included.",
+    "set_count": 20,
+    "file_count": 75,
+    "total_bytes": 24613902,
+    "total_mb": 24.61,
+    "max_set_bytes": 1953078,
+    "per_set_budget_bytes": 2000000,
+    "budget_statement": "Every material set is under 2,000,000 bytes (2 MB decimal). The largest set is in max_set_bytes.",
+    "colour_space_summary": "Albedo files are sRGB. Normal, roughness, AO, metalness and opacity files are linear data.",
+    "normal_convention": "All normal maps are OpenGL (+Y up), which is Godot's convention. Do not flip Y on import.",
+    "channels_note": "Roughness, AO, metalness and opacity are single-channel greyscale JPEGs. Godot reads red for AO, green for roughness and blue for metalness, so a greyscale image works in all three slots.",
+    "orm_note": "If you would rather have one texture bind than three, pack AO into R, roughness into G and metalness into B (they are already greyscale and same size within each set) and assign that one image to ao_texture, roughness_texture and metallic_texture. The separate maps are shipped because that is what the brief asked for."
+  },
+  "godot_import_settings": {
+    "renderer": "GL Compatibility",
+    "platform": "Android arm64-v8a",
+    "texture_import": {
+      "albedo": {
+        "Compression": "VRAM Compressed",
+        "Mipmaps > Generate": true,
+        "Compress > High Quality": true,
+        "Normal Map": "Disable",
+        "Detect 3D > Compress To": "Disabled",
+        "note": "sRGB. This is the base colour."
+      },
+      "normal": {
+        "Compression": "VRAM Compressed",
+        "Mipmaps > Generate": true,
+        "Compress > High Quality": true,
+        "Normal Map": "Enable",
+        "Detect 3D > Compress To": "Disabled",
+        "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+      },
+      "roughness": {
+        "Compression": "VRAM Compressed",
+        "Mipmaps > Generate": true,
+        "Compress > High Quality": false,
+        "Normal Map": "Disable",
+        "Detect 3D > Compress To": "Disabled",
+        "note": "Linear."
+      },
+      "ao": {
+        "Compression": "VRAM Compressed",
+        "Mipmaps > Generate": true,
+        "Compress > High Quality": false,
+        "Normal Map": "Disable",
+        "Detect 3D > Compress To": "Disabled",
+        "note": "Linear."
+      },
+      "metalness": {
+        "Compression": "VRAM Compressed",
+        "Mipmaps > Generate": true,
+        "Compress > High Quality": false,
+        "Normal Map": "Disable",
+        "Detect 3D > Compress To": "Disabled",
+        "note": "Linear."
+      },
+      "opacity": {
+        "Compression": "VRAM Compressed",
+        "Mipmaps > Generate": true,
+        "Compress > High Quality": false,
+        "Normal Map": "Disable",
+        "Detect 3D > Compress To": "Disabled",
+        "note": "Linear. Used as a mask in a shader, not as alpha blend."
+      }
+    },
+    "import_file_keys": {
+      "compress/mode": "2  (VRAM Compressed, resolves to ETC2 on Android)",
+      "compress/normal_map": "1 = Enable (normal map only); 2 = Disable (everything else)",
+      "mipmaps/generate": "true",
+      "mipmaps/limit": "-1",
+      "detect_3d/compress_to": "0  (stops Godot silently re-switching compression when the texture lands in 3D)",
+      "process/normal_map_invert_y": "false  (all normal maps here are OpenGL / +Y up, which is what Godot expects)"
+    },
+    "project_settings": [
+      "Rendering > Textures > VRAM Compression > Import ETC2 ASTC: on (already on for Android exports)",
+      "Rendering > Textures > Default Filters > Anisotropic Filtering Level: 4x (ground planes are seen at grazing angles and look blurry without it)",
+      "Rendering > Textures > Default Filters > Default Filter: Linear Mipmap"
+    ],
+    "why_etc2": "GL Compatibility on Android has native ETC2 support, so VRAM Compressed resolves to ETC2 with no runtime decode. A 1024x1024 RGB8 map costs 512 KB of VRAM and a 1024x1024 RGBA8 map costs 1 MB; the matching 512x512 sizes are 128 KB and 256 KB.",
+    "uv_note": "Set uv1_scale so one texture tile covers the real-world size listed per material. On a 1 m grid, uv1_scale = grid_size / tile_world_size_m."
+  },
+  "materials": [
+    {
+      "name": "river_wet_soil",
+      "biome": "river",
+      "need": "wet soil (riverbank, dark saturated soil)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1900526,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.286, normal 0.899. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "Poly Haven",
+        "asset_id": "brown_mud_03",
+        "display_name": "Brown Mud 03",
+        "page_url": "https://polyhaven.com/a/brown_mud_03",
+        "download_url": "https://api.polyhaven.com/files/brown_mud_03",
+        "source_archive": null,
+        "source_archive_bytes": null,
+        "source_archive_sha256": null,
+        "author": "Rob Tuytel",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://polyhaven.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "mud",
+          "dirt",
+          "stones",
+          "dry",
+          "ground",
+          "soil",
+          "wet soil",
+          "footprints",
+          "earth",
+          "muddy surface",
+          "wet patches",
+          "mud clumps",
+          "loose earth"
+        ],
+        "tile_world_size_m": 1.3,
+        "tile_world_size_note": null
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/river/river_wet_soil/river_wet_soil_albedo.jpg",
+          "bytes": 356945,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "sRGB",
+          "sha256": "bed6ab3d972faed7e443eedc8c4cc5bd6ce1b45788fa9c6a067e6dc2ba525d63",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/river/river_wet_soil/river_wet_soil_normal.jpg",
+          "bytes": 1357372,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 95,
+          "colour_space": "linear",
+          "sha256": "1680117d0efa77b38b44bb7a8f3286939559c0c2076340531c368a57e9ed20d6",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/river/river_wet_soil/river_wet_soil_roughness.jpg",
+          "bytes": 91429,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 90,
+          "colour_space": "linear",
+          "sha256": "34622e04cec1df7a28735a3f2b3f4d572db132cff278b16198ec96ec3d3b51db",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/river/river_wet_soil/river_wet_soil_ao.jpg",
+          "bytes": 94780,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 90,
+          "colour_space": "linear",
+          "sha256": "f07ef258cb7d12f9ed751d93e1258fd9c8e685334ec297e1858fba0dc15ba2cb",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "river_mud",
+      "biome": "river",
+      "need": "mud / silt with leaf debris (riverbed)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1838179,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.267, normal 1.325. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Ground106",
+        "display_name": "Ground 106",
+        "page_url": "https://ambientcg.com/view?id=Ground106",
+        "download_url": "https://ambientcg.com/get?file=Ground106_1K-PNG.zip",
+        "source_archive": "Ground106_1K-PNG.zip",
+        "source_archive_bytes": 20293422,
+        "source_archive_sha256": "dfec3bf5bc0a92f6fb41c019157197149a45f66488ce4f434cb2d4c08d827944",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "106",
+          "beige",
+          "brown",
+          "dirt",
+          "earth",
+          "forest",
+          "ground",
+          "ground106",
+          "leaves",
+          "mud",
+          "muddy",
+          "natural",
+          "river",
+          "riverbed",
+          "rough",
+          "scattered",
+          "soil",
+          "uneven"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/river/river_mud/river_mud_albedo.jpg",
+          "bytes": 415689,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "sRGB",
+          "sha256": "1f090f7203b3ddb1fa257ad1f8776f0e3370cc2c1b46c0777a02ed9b40fc9e29",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/river/river_mud/river_mud_normal.jpg",
+          "bytes": 1241448,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 95,
+          "colour_space": "linear",
+          "sha256": "2489102365d271ae940a0009600107c6515bb31f8292fc6e1343ff391fac6860",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/river/river_mud/river_mud_roughness.jpg",
+          "bytes": 84413,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 90,
+          "colour_space": "linear",
+          "sha256": "a6a97be7f8f3af6cd50db38995f44570b436b4c2221dc8b32c90625d55294711",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/river/river_mud/river_mud_ao.jpg",
+          "bytes": 96629,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 90,
+          "colour_space": "linear",
+          "sha256": "e4557dce8b68b2c5910f0c2984bd6d05a142616ec9a00df6e4a4e4635b91cb65",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "river_water_edge",
+      "biome": "river",
+      "need": "water edge (wet sediment, algae-tinted shoreline)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1944403,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.169, normal 1.04. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Ground083",
+        "display_name": "Ground 083",
+        "page_url": "https://ambientcg.com/view?id=Ground083",
+        "download_url": "https://ambientcg.com/get?file=Ground083_1K-PNG.zip",
+        "source_archive": "Ground083_1K-PNG.zip",
+        "source_archive_bytes": 18082010,
+        "source_archive_sha256": "95f003c841eae0f26c4ca7fdb11ff562456cb8b54f70186f4886d1bd9f17cc77",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "83",
+          "beige",
+          "dirt",
+          "ground",
+          "mud",
+          "river",
+          "sand",
+          "soil",
+          "water",
+          "wet"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/river/river_water_edge/river_water_edge_albedo.jpg",
+          "bytes": 451944,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "095ea03d569f5e3ce6451e99cb833a542c434040cd92e1171d7302da4c72f366",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/river/river_water_edge/river_water_edge_normal.jpg",
+          "bytes": 1279985,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "caa900fbc934195aa072506c2d376055510b8ee5c2b4e361353700854a32c0cf",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/river/river_water_edge/river_water_edge_roughness.jpg",
+          "bytes": 113534,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "880aafe7c1443c815bcfb2ead63518d92027fb5b7adcf7bae4b61578af6c275e",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/river/river_water_edge/river_water_edge_ao.jpg",
+          "bytes": 98940,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "5427a017c26e5ecc5033e3d3c1fd2dca9f5f745365affc6e147f48954f3d9340",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "river_reeds",
+      "biome": "river",
+      "need": "reeds (dried reed stems, reed bed)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1531784,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.209, normal 1.011. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "Poly Haven",
+        "asset_id": "riet_01",
+        "display_name": "Riet 01",
+        "page_url": "https://polyhaven.com/a/riet_01",
+        "download_url": "https://api.polyhaven.com/files/riet_01",
+        "source_archive": null,
+        "source_archive_bytes": null,
+        "source_archive_sha256": null,
+        "author": "Rob Tuytel",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://polyhaven.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "reed",
+          "grey",
+          "old",
+          "village",
+          "straw",
+          "hut",
+          "thatch",
+          "rural",
+          "medieval"
+        ],
+        "tile_world_size_m": 2.5,
+        "tile_world_size_note": null
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/river/river_reeds/river_reeds_albedo.jpg",
+          "bytes": 602089,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "03bc0eaef8072d1912b75a0da980f0c46e7dfe3e4448884f14242e10f8e1ce05",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/river/river_reeds/river_reeds_normal.jpg",
+          "bytes": 764204,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "e1ef9aa41a67b0ce1ad5d7699c6ac396878a36f3632cf193faa53741e52f6cdc",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/river/river_reeds/river_reeds_roughness.jpg",
+          "bytes": 130458,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "18e7566800bacdf1f26833fe42e031ca8dd73da601043faf226ecb1efcc981cb",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/river/river_reeds/river_reeds_ao.jpg",
+          "bytes": 35033,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "b6ca8747a61afdb5d9548da285225cd110b551d99ea01ba6ddc5b5594e753ec9",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "desert_sand",
+      "biome": "desert",
+      "need": "sand (wind-rippled dune sand)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 568969,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.325, normal 1.385. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Ground093C",
+        "display_name": "Ground 093 C",
+        "page_url": "https://ambientcg.com/view?id=Ground093C",
+        "download_url": "https://ambientcg.com/get?file=Ground093C_1K-PNG.zip",
+        "source_archive": "Ground093C_1K-PNG.zip",
+        "source_archive_bytes": 15713771,
+        "source_archive_sha256": "a62ccc038849244a806349685e9b507fdd61deccf3f54c794a294a40eb878c46",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "093",
+          "93",
+          "accumulation",
+          "beach",
+          "beige",
+          "coastal",
+          "desert",
+          "dune",
+          "earthy",
+          "eroded",
+          "granular",
+          "gritty",
+          "ground",
+          "layered",
+          "natural",
+          "organic",
+          "outdoor",
+          "rough",
+          "rustic",
+          "sand",
+          "windy"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/desert/desert_sand/desert_sand_albedo.jpg",
+          "bytes": 133211,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "845ad97321ab890153e6d6ca903cf3f0057055e02f79b58805917d80855b4779",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/desert/desert_sand/desert_sand_normal.jpg",
+          "bytes": 374457,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "cf66bcdb47d24e2ac5252605534a37263d0cd9e691b525cf3c75dd5f73d44fdc",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/desert/desert_sand/desert_sand_roughness.jpg",
+          "bytes": 49631,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "4dacd6455bbcd7d9ed38a5371685334ef2c344f3f33ffb1e622e6c34a3f0321a",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/desert/desert_sand/desert_sand_ao.jpg",
+          "bytes": 11670,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "3c8a1b35b6b2e0f5438103cae231a7fcf68445c5d596591a6f982cd3ddc80f46",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "desert_cracked_earth",
+      "biome": "desert",
+      "need": "cracked earth (dried mud polygons)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1901976,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 0.985, normal 1.042. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "Poly Haven",
+        "asset_id": "mud_cracked_dry_03",
+        "display_name": "Mud Cracked Dry 03",
+        "page_url": "https://polyhaven.com/a/mud_cracked_dry_03",
+        "download_url": "https://api.polyhaven.com/files/mud_cracked_dry_03",
+        "source_archive": null,
+        "source_archive_bytes": null,
+        "source_archive_sha256": null,
+        "author": "Dario Barresi, Dimitrios Savva",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://polyhaven.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "dry",
+          "mud",
+          "sand",
+          "uneven",
+          "ground",
+          "cracked",
+          "cracks",
+          "nature"
+        ],
+        "tile_world_size_m": 1.5,
+        "tile_world_size_note": null
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/desert/desert_cracked_earth/desert_cracked_earth_albedo.jpg",
+          "bytes": 396649,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 90,
+          "colour_space": "sRGB",
+          "sha256": "c80a805747ee92bf657b05e491c43892a461010f43c7b8368471dbafc71b803d",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/desert/desert_cracked_earth/desert_cracked_earth_normal.jpg",
+          "bytes": 1363539,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "linear",
+          "sha256": "3bf08fbcc47e23eef8f4ee7b5e75efe9c01c520a3561a2fa2095a0ec9cefe63e",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/desert/desert_cracked_earth/desert_cracked_earth_roughness.jpg",
+          "bytes": 25505,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 88,
+          "colour_space": "linear",
+          "sha256": "6444fbcedb9ce555594bb121d804b08d3be3368df6702a6bb9080944c3e39760",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/desert/desert_cracked_earth/desert_cracked_earth_ao.jpg",
+          "bytes": 116283,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 88,
+          "colour_space": "linear",
+          "sha256": "c9d5afb3e186bfb653c89b453e4859ee0850094390344302eda0e6155887c0c9",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "desert_dry_stone",
+      "biome": "desert",
+      "need": "dry stone (layered sandstone, sun-bleached)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1337282,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.343, normal 0.944. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Rock061",
+        "display_name": "Rock 061",
+        "page_url": "https://ambientcg.com/view?id=Rock061",
+        "download_url": "https://ambientcg.com/get?file=Rock061_1K-PNG.zip",
+        "source_archive": "Rock061_1K-PNG.zip",
+        "source_archive_bytes": 16406016,
+        "source_archive_sha256": "7a8acaa79481d55b6334327cba105560eeb3d98cf804b52a2454bb382212473b",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "61",
+          "brown",
+          "cliff",
+          "grey",
+          "rock",
+          "sand"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/desert/desert_dry_stone/desert_dry_stone_albedo.jpg",
+          "bytes": 278453,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "3f2a8a1d9b5a79e9c2377aa402a178b5b6c46ac1554ec35f68031f0f3aae725c",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/desert/desert_dry_stone/desert_dry_stone_normal.jpg",
+          "bytes": 889322,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "7af8463fd75afabafdbe79d4dd7b08f17b01a1561853042a3a2cdf94f43d3648",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/desert/desert_dry_stone/desert_dry_stone_roughness.jpg",
+          "bytes": 113517,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "33cca6e528d2b1d2437c80ee689730d30f15d353d4f8ee971f146842bc50fc21",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/desert/desert_dry_stone/desert_dry_stone_ao.jpg",
+          "bytes": 55990,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "8bf15dc162362bbdb5d27e8e07cf8023488dfbddf4540bfda17b21b8f8c70564",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "forest_bark",
+      "biome": "forest",
+      "need": "bark (tree trunk, fibrous vertical grain)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1657191,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.159, normal 1.29. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Bark014",
+        "display_name": "Bark 014",
+        "page_url": "https://ambientcg.com/view?id=Bark014",
+        "download_url": "https://ambientcg.com/get?file=Bark014_1K-PNG.zip",
+        "source_archive": "Bark014_1K-PNG.zip",
+        "source_archive_bytes": 17756190,
+        "source_archive_sha256": "57b041e2b2494d7a044405317716db21accc9c876e0dfbc1480a6f0554a564ed",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "14",
+          "bark",
+          "brown",
+          "fir",
+          "forest",
+          "tree",
+          "wood"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/forest/forest_bark/forest_bark_albedo.jpg",
+          "bytes": 531267,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "af43291e308237744cb327505cfa508008c516368eb7a07545497c851ff83aba",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/forest/forest_bark/forest_bark_normal.jpg",
+          "bytes": 903684,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "3d8064bfaf9cf9f020f98941d1167cccac4c537086d05a38326b01cba4f3423f",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/forest/forest_bark/forest_bark_roughness.jpg",
+          "bytes": 118173,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "eb484a673b6f783d58d1d0d9dfc2650fb08ac82d0991b4c10e33523c76675c14",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/forest/forest_bark/forest_bark_ao.jpg",
+          "bytes": 104067,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "2e069ff25f9c1028b4cb9602166f79ae8af32325fda09de5c85475c2deb2c51d",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "forest_leaf_litter",
+      "biome": "forest",
+      "need": "leaf litter (fallen leaves and twigs)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1924849,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.064, normal 1.039. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "Poly Haven",
+        "asset_id": "forest_leaves_02",
+        "display_name": "Forest Leaves 02",
+        "page_url": "https://polyhaven.com/a/forest_leaves_02",
+        "download_url": "https://api.polyhaven.com/files/forest_leaves_02",
+        "source_archive": null,
+        "source_archive_bytes": null,
+        "source_archive_sha256": null,
+        "author": "Rob Tuytel",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://polyhaven.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "moss",
+          "sticks",
+          "leaves",
+          "twigs",
+          "autumn",
+          "mossy",
+          "mosscovered",
+          "mossy patches",
+          "forest floor",
+          "fallen leaves",
+          "leaf litter",
+          "organic",
+          "plant debris"
+        ],
+        "tile_world_size_m": 3.001,
+        "tile_world_size_note": null
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/forest/forest_leaf_litter/forest_leaf_litter_albedo.jpg",
+          "bytes": 456266,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 86,
+          "colour_space": "sRGB",
+          "sha256": "999cbf38db92086efc4a9facf7062170f76b03bb5e290b53393f9221d91f883b",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/forest/forest_leaf_litter/forest_leaf_litter_normal.jpg",
+          "bytes": 1308870,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 89,
+          "colour_space": "linear",
+          "sha256": "8c7a802127880dbe86712dce3269998b6c7e17afff661c98af1f5fb0fbeec7c4",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/forest/forest_leaf_litter/forest_leaf_litter_roughness.jpg",
+          "bytes": 45089,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 82,
+          "colour_space": "linear",
+          "sha256": "f9086d24c560ec527194ede75801c497d34ab29a005aa5ef1fc1f6ab1d4bae77",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/forest/forest_leaf_litter/forest_leaf_litter_ao.jpg",
+          "bytes": 114624,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 82,
+          "colour_space": "linear",
+          "sha256": "591a26b7ca7045b39bdf9185a82b5bff27cbfe9a0b908288f8c1a0b81f7d5c5f",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "forest_moss",
+      "biome": "forest",
+      "need": "moss (dense green ground moss)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1953078,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.103, normal 1.107. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Moss002",
+        "display_name": "Moss 002",
+        "page_url": "https://ambientcg.com/view?id=Moss002",
+        "download_url": "https://ambientcg.com/get?file=Moss002_1K-PNG.zip",
+        "source_archive": "Moss002_1K-PNG.zip",
+        "source_archive_bytes": 19300675,
+        "source_archive_sha256": "97010f72c7a32fa1e1242cfe872822c7c8b2ac445b47aa2e53cc877ccb2ec87a",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "2",
+          "green",
+          "moss",
+          "mossy"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/forest/forest_moss/forest_moss_albedo.jpg",
+          "bytes": 400775,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 86,
+          "colour_space": "sRGB",
+          "sha256": "7e2699adf5deb3cf285a192cdbec3fa893e656eaa88ece355fe3de15d5eabe1b",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/forest/forest_moss/forest_moss_normal.jpg",
+          "bytes": 1405211,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 89,
+          "colour_space": "linear",
+          "sha256": "9b6a4532470090d39eadfe6866e87639c9a77b44d664a3e8b7659f2ee8150272",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/forest/forest_moss/forest_moss_roughness.jpg",
+          "bytes": 55393,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 82,
+          "colour_space": "linear",
+          "sha256": "feba151971de63ab889df107b686945f5850ce236e907b1d6b076b5062ed12c0",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/forest/forest_moss/forest_moss_ao.jpg",
+          "bytes": 91699,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 82,
+          "colour_space": "linear",
+          "sha256": "c610d89560c4886e1d4f2b181a9d92bf84b541e6233a2ca2c07311f6eeb8e430",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "cliff_rock",
+      "biome": "cliff",
+      "need": "rock (grey cliff face with fractures)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1903915,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.324, normal 1.088. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Rock030",
+        "display_name": "Rock 030",
+        "page_url": "https://ambientcg.com/view?id=Rock030",
+        "download_url": "https://ambientcg.com/get?file=Rock030_1K-PNG.zip",
+        "source_archive": "Rock030_1K-PNG.zip",
+        "source_archive_bytes": 18666311,
+        "source_archive_sha256": "d3e0dc55fc46b093631f4d0009c934003c601e69df9aa4ba41a43db3807056ee",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "30",
+          "cliff",
+          "grey",
+          "rock",
+          "stone",
+          "wall"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/cliff/cliff_rock/cliff_rock_albedo.jpg",
+          "bytes": 352624,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 86,
+          "colour_space": "sRGB",
+          "sha256": "807f3021334c9e4c959a220eaae99eacd4085b8346b6de228c25ee79c71f9590",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/cliff/cliff_rock/cliff_rock_normal.jpg",
+          "bytes": 1444085,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "b76698ab30b792b2472a111f18ec13bd81ef4505adc397f941d7dc11c0fa681e",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/cliff/cliff_rock/cliff_rock_roughness.jpg",
+          "bytes": 61997,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 84,
+          "colour_space": "linear",
+          "sha256": "652b987ed179a3e6b7129d7b42ddf3972cf7baf49ccbae18683f903753fd584e",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/cliff/cliff_rock/cliff_rock_ao.jpg",
+          "bytes": 45209,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 84,
+          "colour_space": "linear",
+          "sha256": "5cb2292a1c3f813d43a1f447b12bff008ef323649670b20fa06a2d2b97669d52",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "cliff_gravel",
+      "biome": "cliff",
+      "need": "gravel (fine grey scree aggregate)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1938241,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.22, normal 1.217. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Gravel043",
+        "display_name": "Gravel 043",
+        "page_url": "https://ambientcg.com/view?id=Gravel043",
+        "download_url": "https://ambientcg.com/get?file=Gravel043_1K-PNG.zip",
+        "source_archive": "Gravel043_1K-PNG.zip",
+        "source_archive_bytes": 21096138,
+        "source_archive_sha256": "08344f50f4a7aeacc9be3d4194c5ae317ff0c347d34ba48bcd4b99acc1c5c51e",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "043",
+          "43",
+          "fine",
+          "grained",
+          "granular",
+          "gravel",
+          "gravel043",
+          "gray",
+          "ground",
+          "industrial",
+          "natural",
+          "pathway",
+          "rough",
+          "stone"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/cliff/cliff_gravel/cliff_gravel_albedo.jpg",
+          "bytes": 434387,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 90,
+          "colour_space": "sRGB",
+          "sha256": "4d7c4ce4317a5178ab81aaab69b46ee724fe39ac0dda3cc0bdcd3c5bcde19d6b",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/cliff/cliff_gravel/cliff_gravel_normal.jpg",
+          "bytes": 1308853,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "linear",
+          "sha256": "cd69cb37d61786622a78fc3e14fbd8a884f9d4b6d054df2baa55d6368f227459",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/cliff/cliff_gravel/cliff_gravel_roughness.jpg",
+          "bytes": 92597,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 88,
+          "colour_space": "linear",
+          "sha256": "01451c2756b59ff6c10ddc6eb9283e019ed91714d1a5c5959ab29e4ac6eaf232",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/cliff/cliff_gravel/cliff_gravel_ao.jpg",
+          "bytes": 102404,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 88,
+          "colour_space": "linear",
+          "sha256": "1fe11f299ec82aa81118f0a1feb9dc82490951203d1bc1f6de6bb0e574f0c5b7",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "note": "Use the maps directly: albedo as base colour, plus normal, roughness and AO."
+      }
+    },
+    {
+      "name": "ant_chitin",
+      "biome": "shared",
+      "need": "ant chitin (fine keratin grain, semi-gloss)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512
+      },
+      "total_bytes": 1154271,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.051, normal 1.085. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Leather037",
+        "display_name": "Leather 037",
+        "page_url": "https://ambientcg.com/view?id=Leather037",
+        "download_url": "https://ambientcg.com/get?file=Leather037_1K-PNG.zip",
+        "source_archive": "Leather037_1K-PNG.zip",
+        "source_archive_bytes": 15751089,
+        "source_archive_sha256": "b1cbc98a04f548a1b68cf881dca5cd2dcbd405c571b9d0940f8a102f481b626b",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "37",
+          "brown",
+          "clean",
+          "dark",
+          "leather"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/shared/ant_chitin/ant_chitin_albedo.jpg",
+          "bytes": 80025,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "d70d97a9b8bbd078e66d416eacbd5a1ddb7366a507d66c584f27145caebc9671",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/shared/ant_chitin/ant_chitin_normal.jpg",
+          "bytes": 959866,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "e49186c271f024cfa260ae99235b544e6966a866751aa1ee4207d2e2afe3efcb",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/shared/ant_chitin/ant_chitin_roughness.jpg",
+          "bytes": 114380,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "60f4e758e8444f03c8c6149741e72fa6484968eee7903dd7ed9ebcb067365427",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "albedo_tint": "#5a2a18 (darken and push red-brown; the source is a light leather)",
+        "roughness": "0.30 - 0.42",
+        "metallic": "0.0",
+        "normal_scale": "1.0",
+        "extra": "Chitin is sold by gloss, not by albedo. Keep the albedo near-uniform and let specular do the work. A rim/fresnel term helps a lot if your shader allows it."
+      }
+    },
+    {
+      "name": "mushroom_gills",
+      "biome": "shared",
+      "need": "mushroom gills (fine ribs, map radially)",
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 512,
+        "ao": 512
+      },
+      "total_bytes": 1895410,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.068, normal 1.143. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "Poly Haven",
+        "asset_id": "ribbed_corduroy",
+        "display_name": "Ribbed Corduroy",
+        "page_url": "https://polyhaven.com/a/ribbed_corduroy",
+        "download_url": "https://api.polyhaven.com/files/ribbed_corduroy",
+        "source_archive": null,
+        "source_archive_bytes": null,
+        "source_archive_sha256": null,
+        "author": "colormass, Rico Cilliers",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://polyhaven.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "green",
+          "striped",
+          "fabric",
+          "textile ",
+          "corduroy",
+          "woven",
+          "corded velveteen",
+          "wales"
+        ],
+        "tile_world_size_m": 0.266,
+        "tile_world_size_note": null
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/shared/mushroom_gills/mushroom_gills_albedo.jpg",
+          "bytes": 425301,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "f6e81f50fe43ab98ba8ab61ce8e98b9c4d1a46548dd72553047a171dd65ad21b",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/shared/mushroom_gills/mushroom_gills_normal.jpg",
+          "bytes": 1230508,
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "e834bb0b4f8ffd4af8d3954cb0eb543779d105f0f9a2661de2386f1a3e639ece",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/shared/mushroom_gills/mushroom_gills_roughness.jpg",
+          "bytes": 124017,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "4f6a29b9ed35c76dae4d4138e5b7bbc8a9895c0002250993ed08009646c0ff41",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/shared/mushroom_gills/mushroom_gills_ao.jpg",
+          "bytes": 115584,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "d1ee39b2f97922816de4d67641585147fa62c9d874e9bb4375cf5f27f0341202",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "albedo_tint": "#d9cbb4 (pale cream)",
+        "roughness": "0.75 - 0.9",
+        "metallic": "0.0",
+        "normal_scale": "1.0",
+        "uv": "Map the ribs radially: give the cap underside polar UVs so the vertical ribs run from the stem out to the cap edge."
+      }
+    },
+    {
+      "name": "mushroom_cap",
+      "biome": "shared",
+      "need": "mushroom cap (smooth waxy skin)",
+      "resolution_px": {
+        "albedo": 512,
+        "normal": 512,
+        "roughness": 256
+      },
+      "total_bytes": 255282,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.344, normal 1.151. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Clay005",
+        "display_name": "Clay 005",
+        "page_url": "https://ambientcg.com/view?id=Clay005",
+        "download_url": "https://ambientcg.com/get?file=Clay005_1K-PNG.zip",
+        "source_archive": "Clay005_1K-PNG.zip",
+        "source_archive_bytes": 17669870,
+        "source_archive_sha256": "ed7539e846615c64cc57c2da8f7fc54abc7f0ec571c2e3a8ab3000e4dfe3d9a0",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "005",
+          "5",
+          "clay",
+          "clay005",
+          "clean",
+          "flat",
+          "smooth"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/shared/mushroom_cap/mushroom_cap_albedo.jpg",
+          "bytes": 42953,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "1e346338602f090afcbbe0acbb2486f8870c4efc120bbfa848fd191cd9dd90fc",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/shared/mushroom_cap/mushroom_cap_normal.jpg",
+          "bytes": 203616,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "c9f4e0989a807eb6c7130150d0a549e4686acf3fe116aaf82a1439759bf31006",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/shared/mushroom_cap/mushroom_cap_roughness.jpg",
+          "bytes": 8713,
+          "width": 256,
+          "height": 256,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "76ca092a03f08a33ebc07b8aea30fdb433c8064d5fd61e75e614f7834f9cade8",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "albedo_tint": "#c9b08a",
+        "roughness": "0.55 - 0.75",
+        "metallic": "0.0",
+        "normal_scale": "1.0"
+      }
+    },
+    {
+      "name": "pebble",
+      "biome": "shared",
+      "need": "pebble (rounded stones, ant-scale boulder)",
+      "resolution_px": {
+        "albedo": 512,
+        "normal": 512,
+        "roughness": 256,
+        "ao": 256
+      },
+      "total_bytes": 399872,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.045, normal 0.932. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "Poly Haven",
+        "asset_id": "large_pebbles",
+        "display_name": "Large Pebbles",
+        "page_url": "https://polyhaven.com/a/large_pebbles",
+        "download_url": "https://api.polyhaven.com/files/large_pebbles",
+        "source_archive": null,
+        "source_archive_bytes": null,
+        "source_archive_sha256": null,
+        "author": "Charlotte Baglioni",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://polyhaven.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "old",
+          "worn",
+          "dirty",
+          "pebbles",
+          "large",
+          "sidewalk",
+          "parking",
+          "stones",
+          "rocks",
+          "gravel",
+          "garden walkway",
+          "driveway",
+          "stone floor",
+          "rough",
+          "bumpy",
+          "outdoor flooring",
+          "pathway",
+          "cobblestones",
+          "stone pathway"
+        ],
+        "tile_world_size_m": 2.0,
+        "tile_world_size_note": null
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/shared/pebble/pebble_albedo.jpg",
+          "bytes": 79582,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "0c7ac3527c9a7c9758e6a286af8940c11be47c71e9c98cf6d3baf67472d28a05",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/shared/pebble/pebble_normal.jpg",
+          "bytes": 289482,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "91115620935acff5080de161fa75287036db6ff4e9136cd5a1998dc0dc908c2e",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/shared/pebble/pebble_roughness.jpg",
+          "bytes": 5014,
+          "width": 256,
+          "height": 256,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "50168a2f6b842b1e80559ffb3bbe7e15c10b51a31c878bbdec1148a65e2a8753",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "ao",
+          "path": "materials/shared/pebble/pebble_ao.jpg",
+          "bytes": 25794,
+          "width": 256,
+          "height": 256,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "f7e8826ab6ff5256b6ed8332ae802f3ade2d50940c3fe40f00b4c7d250d77308",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "albedo_tint": "#8a8a86",
+        "roughness": "0.6 - 0.85",
+        "metallic": "0.0",
+        "normal_scale": "1.0"
+      }
+    },
+    {
+      "name": "honey_amber",
+      "biome": "shared",
+      "need": "honey / amber (warm translucent resin)",
+      "resolution_px": {
+        "albedo": 512,
+        "normal": 512,
+        "roughness": 256
+      },
+      "total_bytes": 101817,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.185, normal None. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Onyx007",
+        "display_name": "Onyx 007",
+        "page_url": "https://ambientcg.com/view?id=Onyx007",
+        "download_url": "https://ambientcg.com/get?file=Onyx007_1K-PNG.zip",
+        "source_archive": "Onyx007_1K-PNG.zip",
+        "source_archive_bytes": 9528080,
+        "source_archive_sha256": "895afa45bee7ee196f0620330bd3591a3bed205ac408a3b42591673901702b2d",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "7",
+          "honey",
+          "marble",
+          "onyx",
+          "orange",
+          "smooth",
+          "stone",
+          "yellow"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/shared/honey_amber/honey_amber_albedo.jpg",
+          "bytes": 86640,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "6990266c47fb28542eedb686376786b191c5f8a0ccadf665c31418936cc05804",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/shared/honey_amber/honey_amber_normal.jpg",
+          "bytes": 7799,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "8f43bdd7e7b43895d9509d461073a29ea96b81ce807b4d617ef03d9af01ffe41",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/shared/honey_amber/honey_amber_roughness.jpg",
+          "bytes": 7378,
+          "width": 256,
+          "height": 256,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "c953f4ce9694134b8c80d9ee6924707c4639c9624751d948b9f6199b99bf5fea",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "albedo_tint": "#c8761c",
+        "roughness": "0.05 - 0.15",
+        "metallic": "0.0",
+        "extra": "Honey is a liquid. Use a transmissive shader: transmission 1.0, IOR 1.49, roughness map for slight surface variation. The albedo is only the absorption tint. Solid amber uses the same maps at transmission ~0.6."
+      }
+    },
+    {
+      "name": "glass_bottle",
+      "biome": "shared",
+      "need": "glass bottle (smudge overlay for a transmissive shader)",
+      "resolution_px": {
+        "albedo": 512,
+        "normal": 512,
+        "opacity": 256
+      },
+      "total_bytes": 200115,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.072, normal 1.229. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "SurfaceImperfections001",
+        "display_name": "Surface Imperfections 001",
+        "page_url": "https://ambientcg.com/view?id=SurfaceImperfections001",
+        "download_url": "https://ambientcg.com/get?file=SurfaceImperfections001_1K-PNG.zip",
+        "source_archive": "SurfaceImperfections001_1K-PNG.zip",
+        "source_archive_bytes": 12681510,
+        "source_archive_sha256": "477867e47fdd5dd2970ce0d83c1bc9ef6d65889b2e872d2d1ff5df3767d65ff3",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "1",
+          "imperfections",
+          "smear",
+          "smudge",
+          "stains",
+          "surface",
+          "water"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/shared/glass_bottle/glass_bottle_albedo.jpg",
+          "bytes": 97764,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "9ec45e6de702403aa3723943babb7d948f2ec593cd449d8a9916770eeb90b88a",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/shared/glass_bottle/glass_bottle_normal.jpg",
+          "bytes": 74472,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "70f0b0f23e8832672064c7920bfff4034dbd158d9993a1fc48a7ab0b57b610b0",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "opacity",
+          "path": "materials/shared/glass_bottle/glass_bottle_opacity.jpg",
+          "bytes": 27879,
+          "width": 256,
+          "height": 256,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "linear",
+          "sha256": "d6561b97fa320a2cecc80420468d25d7b929858b3333cf74f8633c6827f5ec5c",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Used as a mask in a shader, not as alpha blend."
+          }
+        }
+      ],
+      "godot_material": {
+        "albedo_tint": "#ffffff with a faint green or blue cast",
+        "roughness": "0.02 - 0.08",
+        "metallic": "0.0",
+        "extra": "The albedo file is a stain and smudge colour map, not a base colour. Blend it onto the glass colour at low opacity, or use the opacity map as the mask for where smudges show. Transmissive shader: transmission 1.0, IOR 1.45 to 1.52."
+      }
+    },
+    {
+      "name": "metal_watch_case",
+      "biome": "shared",
+      "need": "metal watch case (polished silver)",
+      "resolution_px": {
+        "albedo": 512,
+        "normal": 512,
+        "roughness": 256,
+        "metalness": 256
+      },
+      "total_bytes": 36646,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.185, normal None. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Metal049A",
+        "display_name": "Metal 049 A",
+        "page_url": "https://ambientcg.com/view?id=Metal049A",
+        "download_url": "https://ambientcg.com/get?file=Metal049A_1K-PNG.zip",
+        "source_archive": "Metal049A_1K-PNG.zip",
+        "source_archive_bytes": 6456067,
+        "source_archive_sha256": "802ac78fec292e86642630a510f9e6f869bd702fc2f2e81ad3a2160e80047880",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "49",
+          "clean",
+          "metal",
+          "silver",
+          "smooth"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/shared/metal_watch_case/metal_watch_case_albedo.jpg",
+          "bytes": 24123,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "79d144ec92b8328422accb9465d62dc1e5fff741c7b91acf87d14d7a62bba300",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/shared/metal_watch_case/metal_watch_case_normal.jpg",
+          "bytes": 7799,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "8f43bdd7e7b43895d9509d461073a29ea96b81ce807b4d617ef03d9af01ffe41",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/shared/metal_watch_case/metal_watch_case_roughness.jpg",
+          "bytes": 3617,
+          "width": 256,
+          "height": 256,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "2aba668a32263d6b48a0d6419f55d8836c05a7ac4fcbf00443c7847d3f9416da",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        },
+        {
+          "role": "metalness",
+          "path": "materials/shared/metal_watch_case/metal_watch_case_metalness.jpg",
+          "bytes": 1107,
+          "width": 256,
+          "height": 256,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "8f17ba5b3202fbc7c3af0a2f7750aba86dda927fd082487bb754f27650d73bdc",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "albedo_tint": "#ffffff (leave as-is; metals take their colour from the metalness map)",
+        "roughness": "0.15 - 0.35",
+        "metallic": "1.0",
+        "normal_scale": "0.5",
+        "extra": "For a brushed band, stretch UVs along the brushing direction. For a polished case, use a low roughness multiplier."
+      }
+    },
+    {
+      "name": "cardboard",
+      "biome": "shared",
+      "need": "cardboard (corrugated paperboard)",
+      "resolution_px": {
+        "albedo": 512,
+        "normal": 512,
+        "roughness": 256
+      },
+      "total_bytes": 170096,
+      "tileable": true,
+      "tileable_basis": "Measured wrap-seam continuity on the delivered files: albedo 1.289, normal 1.342. A ratio near 1.0 means the wrap edge looks like any other texture detail, so the tile repeats with no visible seam. Ratios up to about 1.4 are seamless in practice.",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Cardboard002",
+        "display_name": "Cardboard 002",
+        "page_url": "https://ambientcg.com/view?id=Cardboard002",
+        "download_url": "https://ambientcg.com/get?file=Cardboard002_1K-PNG.zip",
+        "source_archive": "Cardboard002_1K-PNG.zip",
+        "source_archive_bytes": 15293182,
+        "source_archive_sha256": "4a6a7834a2359354bb30d663a944050713edb5415c38ab4ab25d3714f3250f46",
+        "author": "ambientCG",
+        "licence": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_page": "https://ambientcg.com/license",
+        "licence_text_reference": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "licence_file": "LICENSES/CC0-1.0-legalcode.txt",
+        "source_tags": [
+          "2",
+          "brown",
+          "cardboard",
+          "clean",
+          "paper",
+          "smooth"
+        ],
+        "tile_world_size_m": null,
+        "tile_world_size_note": "ambientCG does not publish a reliable physical size for this asset in its API; set UV scale by eye."
+      },
+      "files": [
+        {
+          "role": "albedo",
+          "path": "materials/shared/cardboard/cardboard_albedo.jpg",
+          "bytes": 49573,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 94,
+          "colour_space": "sRGB",
+          "sha256": "64c9e58d031976551bb43eb70221e0650070cde8cf8ef12229ff89cb76a38704",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "sRGB. This is the base colour."
+          }
+        },
+        {
+          "role": "normal",
+          "path": "materials/shared/cardboard/cardboard_normal.jpg",
+          "bytes": 105834,
+          "width": 512,
+          "height": 512,
+          "format": "JPEG",
+          "jpeg_quality": 96,
+          "colour_space": "linear",
+          "sha256": "40c7841a5d1e16950d1d24946e33b4bdb92573c8cad327a5ba2fd71b9638514e",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": true,
+            "Normal Map": "Enable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
+          }
+        },
+        {
+          "role": "roughness",
+          "path": "materials/shared/cardboard/cardboard_roughness.jpg",
+          "bytes": 14689,
+          "width": 256,
+          "height": 256,
+          "format": "JPEG",
+          "jpeg_quality": 92,
+          "colour_space": "linear",
+          "sha256": "ed81fa4829b3b2940381b09acac9423844aa6eb8e08cdabe2674c4d1787e863e",
+          "godot_import": {
+            "Compression": "VRAM Compressed",
+            "Mipmaps > Generate": true,
+            "Compress > High Quality": false,
+            "Normal Map": "Disable",
+            "Detect 3D > Compress To": "Disabled",
+            "note": "Linear."
+          }
+        }
+      ],
+      "godot_material": {
+        "albedo_tint": "#c99a5b",
+        "roughness": "0.8 - 0.95",
+        "metallic": "0.0",
+        "normal_scale": "1.0"
+      }
+    }
+  ]
+}

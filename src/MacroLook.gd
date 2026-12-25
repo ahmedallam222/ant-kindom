@@ -80,8 +80,12 @@ static func pbr_material(kind: String, fx: int = -1) -> ShaderMaterial:
 	m.set_shader_parameter('use_normal', 1.0 if p.normals else 0.0)
 	m.set_shader_parameter('use_rough', 1.0 if p.roughness_maps else 0.0)
 	m.set_shader_parameter('vertex_tint', 1.0 if kind == 'soil' else 0.0)
-	m.set_shader_parameter('uv_scale', 0.22 if kind == 'soil' else 0.35)
+	m.set_shader_parameter('tint', Color(0.78, 0.58, 0.40) if kind == 'bark' else Color.WHITE)
+	m.set_shader_parameter('uv_scale', 0.22 if kind == 'soil' else (0.16 if kind == 'bark' else 0.35))
 	m.set_shader_parameter('biome_blend', 0.0)
+	m.set_shader_parameter('bark_mode', 1.0 if kind == 'bark' else 0.0)
+	if kind == 'bark':
+		m.set_shader_parameter('ao_map', maps.ao)
 	if kind == 'soil':
 		var grass: Dictionary = Tex.maps('grass')
 		var sand: Dictionary = Tex.maps('sand')

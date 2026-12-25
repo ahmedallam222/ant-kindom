@@ -1,0 +1,11 @@
+Model: Glass jar (CreativeTrio)
+File: models/props/jar_creativetrio.glb
+Source: https://poly.pizza/m/XGe3q5zQ5s
+Author: CreativeTrio
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: Scaled to 12 cm tall and 16.9 cm deep, pivot moved to base centre
+
+No attribution is required by CC0. Credit the author above if you want to.

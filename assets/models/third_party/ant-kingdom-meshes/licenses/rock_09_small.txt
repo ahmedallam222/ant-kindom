@@ -1,0 +1,11 @@
+Model: Rock 09 (small)
+File: models/rocks/rock_09_small.glb
+Source: https://polyhaven.com/a/rock_09
+Author: Poly Haven
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: Quadric decimation 12,416 -> 1,799 tris; UVs re-projected from source by nearest-surface barycentric transfer; GLB with 1k textures embedded
+
+No attribution is required by CC0. Credit the author above if you want to.

@@ -1,0 +1,8 @@
+Model: Cattail / reed clump
+File: models/reeds/cattail_clump.glb
+Origin: original geometry generated for the Ant Kingdom project (procedural, Python). Not a sourced third-party model.
+Author: Instinct, generated for Ahmed Allam's project
+Licence: CC0 1.0 (public domain dedication) - no third-party rights attached
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+How it was made: Built procedurally: 20 tapered stalks (5-sided tubes, 0.55-1.25 m, leaning and bending), 5 cattail heads (spindled profiles, 11-17 cm), 18 leaves (basal plus attached up the stems, drooping). 3 material slots: reed_stalk, cattail_head, reed_leaf (leaves double-sided).

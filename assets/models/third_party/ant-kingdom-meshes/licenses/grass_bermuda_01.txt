@@ -1,0 +1,11 @@
+Model: Grass Bermuda 01
+File: models/grass/grass_bermuda_01.glb
+Source: https://polyhaven.com/a/grass_bermuda_01
+Author: Poly Haven (Rob Tuytel, Rico Cilliers)
+Licence: CC0 1.0 (Creative Commons Zero / public domain dedication)
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Licence deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for this delivery: glTF 1k -> merged 21 blade cards into one mesh -> GLB, textures embedded
+
+No attribution is required by CC0. Credit the author above if you want to.
