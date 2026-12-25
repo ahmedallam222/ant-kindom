@@ -519,11 +519,20 @@ func _refresh_attention() -> void:
 					found=true
 	if not found:
 		var best:=INF
-		for m in loose:
-			var distance:=origin.distance_to(m.global_position)
+		var hero_xz:=Vector2(origin.x,origin.z)
+		for item in s.items:
+			if not (item is Dictionary):
+				continue
+			var zone_i:int=int(item.get('zone',0))
+			var inside_i:bool=bool(item.get('inside',false))
+			var deep_i:bool=bool(item.get('deep',false))
+			if zone_i!=s.zone or inside_i!=s.inside or deep_i!=s.deep:
+				continue
+			var q:Vector2=item.get('at',Vector2.ZERO)
+			var distance:=hero_xz.distance_to(q)
 			if distance<=6.0 and distance<best:
 				best=distance
-				_attn_target=m.global_position
+				_attn_target=Vector3(q.x,W.height(q),q.y)
 				found=true
 	if found:
 		var distance:=origin.distance_to(_attn_target)

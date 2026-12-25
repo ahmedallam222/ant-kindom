@@ -72,6 +72,8 @@ func go()->void:
 			check(is_finite(subject_ndc.x) and is_finite(subject_ndc.y),label+': subject stays in front of the lens')
 			if site_name=='honey':
 				check(absf(subject_ndc.y)<=0.88 and absf(subject_ndc.x)<=0.88,label+': jar rim stays inside the frame')
+			elif site_name=='honey_far':
+				check(absf(subject_ndc.y)>0.88 or absf(subject_ndc.x)>0.88,label+': jar rim stays outside the frame at distance')
 	game.ambience.halt()
 	game.player.stop()
 	game.free()

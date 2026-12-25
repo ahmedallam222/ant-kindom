@@ -1,0 +1,95 @@
+extends SceneTree
+
+const W=preload('res://src/World.gd')
+const CamSolve=preload('res://src/CamSolve.gd')
+
+var fails:=0
+
+
+func check(ok:bool,msg:String) -> void:
+	if ok:
+		print('PASS | '+msg)
+	else:
+		fails += 1
+		print('FAIL | '+msg)
+
+
+func _initialize() -> void:
+	call_deferred('go')
+
+
+func go() -> void:
+	var game: Node = load('res://Main.tscn').instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.set_physics_process(false)
+
+	var s:=W.new()
+	s.inside = false
+	s.deep = false
+	s.zone = 0
+	s.fx = 1
+	game.s = s
+	game.ui.s = s
+	game.ui.mode = 'play'
+	game.quality()
+
+	var skeletons:=game.find_children('*','Skeleton3D',true,false)
+	var skel: Skeleton3D = skeletons[0]
+	var head_idx: int = skel.find_bone('Head')
+	if head_idx < 0:
+		print('SEEN | no Head bone on the hero skeleton')
+		check(false,'the hero skeleton exposes a Head bone')
+		game.ambience.halt()
+		game.player.stop()
+		game.free()
+		await process_frame
+		print('TOTAL fails=',fails)
+		quit(1)
+		return
+	for i in range(6):
+		game.update_scene(1.0/60.0)
+	var idle_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
+
+	s.items.append({'kind':'seed','at':s.p+Vector2(1.5,0.0),'inside':false,'deep':false,'zone':0})
+	for i in range(10):
+		game.update_scene(1.0/60.0)
+	var attn_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
+	var head_delta: float = idle_rot.angle_to(attn_rot)
+
+	for i in range(20):
+		s.p += Vector2(1.6/60.0,0.0)
+		game.update_scene(1.0/60.0)
+
+	var dust_nodes: Array = game.dash_dust.find_children('*','MultiMeshInstance3D',true,false)
+	var dust: MultiMeshInstance3D = dust_nodes[0]
+	var mm: MultiMesh = dust.multimesh
+	var best_alpha:=0.0
+	var best_xf:=Transform3D.IDENTITY
+	for i in range(mm.visible_instance_count):
+		var instance_xf:=mm.get_instance_transform(i)
+		var colour:=mm.get_instance_color(i)
+		if colour.a > best_alpha:
+			best_alpha = colour.a
+			best_xf = instance_xf
+
+	var xf: Transform3D = best_xf
+	var puff_size: float = xf.basis.get_scale().x
+	var local: Vector3 = game.cam.global_transform.affine_inverse()*xf.origin
+	var depth: float = -local.z
+	var px:=0.0
+	if depth > 0.075:
+		px = puff_size/(2.0*depth*tan(deg_to_rad(game.cam.fov)*0.5))*720.0
+
+	print('SEEN | head_delta_rad=%.6f best_alpha=%.6f px=%.3f' % [head_delta,best_alpha,px])
+	check(head_delta > 0.05,'head bone turns toward a nearby pickup')
+	check(best_alpha > 0.2,'a dust puff is alive and opaque enough')
+	check(Vector2(xf.origin.x,xf.origin.z).distance_to(s.p) <= 0.6,'the puff sits under the hero')
+	check(depth > 0.075 and px >= 12.0,'the puff covers at least 12 pixels at play distance')
+
+	game.ambience.halt()
+	game.player.stop()
+	game.free()
+	await process_frame
+	print('TOTAL fails=',fails)
+	quit(1 if fails > 0 else 0)
