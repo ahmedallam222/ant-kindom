@@ -253,7 +253,7 @@ static func _apply_pbr_library_materials(root: Node, id: String) -> void:
 		'mushroom_detailed':
 			bindings = {
 				'cap_skin': ['mushroom_cap', Color(0.82, 0.49, 0.33), 0.7],
-				'gill_cream': ['mushroom_gills', Color(0.98, 0.92, 0.82), 1.0],
+				'gill_cream': ['mushroom_gills', Color(0.98, 0.92, 0.82), 2.5],
 				'stem_skin': ['mushroom_cap', Color(0.96, 0.89, 0.76), 0.6],
 			}
 		'cattail_clump':
@@ -264,7 +264,7 @@ static func _apply_pbr_library_materials(root: Node, id: String) -> void:
 			}
 		'crown_cap_prop':
 			bindings = {
-				'cap_metal': ['metal_watch_case', Color(0.82, 0.30, 0.20), 0.55, 0.12],
+				'cap_metal': ['metal_watch_case', Color(0.68, 0.16, 0.09), 0.55, 0.12],
 			}
 	if bindings.is_empty() and id != 'crown_cap_prop':
 		return
@@ -299,6 +299,17 @@ static func _apply_pbr_library_materials(root: Node, id: String) -> void:
 			var mat := source.duplicate(true) as BaseMaterial3D
 			var metallic_base := float(binding[3]) if binding.size() > 3 else -1.0
 			_apply_library_map(mat, String(binding[0]), binding[1] as Color, float(binding[2]), metallic_base)
+			if id == 'crown_cap_prop' and slot == 'cap_metal':
+				# The source metalness/roughness maps are near-black grayscale, not a packed ORM mask.
+				# Use scalar values for the red painted-metal finish so the maps don't zero the response.
+				mat.metallic_texture = null
+				mat.metallic = 0.65
+				mat.metallic_specular = 1.0
+				mat.roughness_texture = null
+				mat.roughness = 0.22
+				mat.clearcoat_enabled = true
+				mat.clearcoat = 0.8
+				mat.clearcoat_roughness = 0.16
 			mi.set_surface_override_material(i, mat)
 
 
