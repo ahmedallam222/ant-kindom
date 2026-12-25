@@ -14,15 +14,15 @@
 ## What's in it
 
 **Sourced, CC0 1.0** (31 models):
-- Poly Haven photogrammetry with their own 1k PBR sets: fern, grass, sorrel, moss, rocks, pebbles, twigs, dead leaves, leaf litter, cardboard box, digital wrist watch, pocket watch.
+- Poly Haven photogrammetry with their own 1k PBR sets: fern, grass, sorrel, moss, rocks, pebbles, twigs, dead leaves, leaf litter, cardboard box, digital wrist watch. The pocket watch GLB has no embedded images.
 - Poly Pizza CC0 filter (Kenney, Quaternius, CreativeTrio, hat_my_guy): mushrooms, clover, honey pot, glass jar, cardboard boxes.
 
 **Procedural, built for this project** (3 models, no third-party geometry):
-- `models/reeds/cattail_clump.glb` — 2,456 tris, 0.75 x 0.74 x 1.20 m. 20 stalks, 5 cattail heads, 18 leaves.
-- `models/props/bottle_cap.glb` — 1,890 tris, 33.5 x 33.6 x 6.4 mm. 21 crimp flutes, chamfered rim, crown disk, inner liner.
-- `models/mushrooms/mushroom_detailed.glb` — 2,840 tris, 0.115 x 0.120 x 0.110 m (12.0 cm tall, 11.5 cm across). Lobed cap with curled lip, 64 radial gills, irregular stem.
+- `models/reeds/cattail_clump.glb` — 2,456 tris, 0.75 x 1.20 x 0.74 m (X x Y x Z). 20 stalks, 5 cattail heads, 18 leaves.
+- `models/props/bottle_cap.glb` — 1,890 tris, 0.0335 x 0.0064 x 0.0336 m (X x Y x Z). 21 crimp flutes, chamfered rim, crown disk, inner liner.
+- `models/mushrooms/mushroom_detailed.glb` — 2,840 tris, 0.115 x 0.120 x 0.110 m (X x Y x Z). Lobed cap with curled lip, 64 radial gills, irregular stem.
 
-Each model has `licenses/<name>.txt` with source, author, licence and the exact changes made. `manifest.json` and `MANIFEST.md` carry name, category, source, licence, file, bytes, triangle count and dimensions; the manifest marks the procedural models with `origin: procedural`.
+Each model has `licenses/<name>.txt` with source, author, licence and the exact changes made. `manifest.json` carries name, category, source, licence, file, bytes, triangle count and dimensions. `MANIFEST.md` carries the same fields except per-model byte sizes. The manifest marks the procedural models with `origin: procedural`.
 
 ## What was done to the sourced files
 

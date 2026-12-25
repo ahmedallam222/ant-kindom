@@ -51,7 +51,7 @@ Set these per texture in the Import dock, then press Reimport.
 | metalness | VRAM Compressed | on | off | Disable | Disabled |
 | opacity | VRAM Compressed | on | off | Disable | Disabled |
 
-GL Compatibility on Android has native ETC2 support, so VRAM Compressed resolves to ETC2 with no runtime decode. A 1024x1024 RGBA map costs 512 KB of VRAM; 512x512 costs 128 KB.
+GL Compatibility on Android has native ETC2 support, so VRAM Compressed resolves to ETC2 with no runtime decode. A 1024x1024 RGB8 map costs 512 KB of VRAM and a 1024x1024 RGBA8 map costs 1 MB; the matching 512x512 sizes are 128 KB and 256 KB.
 
 Project settings worth turning on:
 
@@ -73,7 +73,7 @@ Notes that apply to the whole library:
 - Albedo files are sRGB. Normal, roughness, AO, metalness and opacity files are linear data.
 - All normal maps are OpenGL (+Y up), which is Godot's convention. Do not flip Y on import.
 - Roughness, AO, metalness and opacity are single-channel greyscale JPEGs. Godot reads red for AO, green for roughness and blue for metalness, so a greyscale image works in all three slots.
-- If you would rather have one texture bind than three, pack AO into R, roughness into G and metalness into B (they are already greyscale and same size within each set) and assign that one image to ao_texture, roughness_texture and metallic_texture. The separate maps are shipped because that is what the brief asked for.
+- If you would rather have one texture bind than three, pack AO into R, roughness into G and metalness into B and assign that image to `ORMMaterial3D.orm_texture`. Do not assign one packed RGB image to the separate `ao_texture`, `roughness_texture`, and `metallic_texture` slots: each of those slots reads its own channel, so a shared bind would reuse the wrong channel. The separate maps are shipped because that is what the brief asked for.
 - Set uv1_scale so one texture tile covers the real-world size listed per material. On a 1 m grid, uv1_scale = grid_size / tile_world_size_m.
 
 ---

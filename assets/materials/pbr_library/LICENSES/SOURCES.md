@@ -30,22 +30,22 @@ The two publishers' own licence statements are in `ambientCG-LICENSE.txt` and `P
 
 ## Download URLs actually used
 
-- `river_wet_soil`: https://api.polyhaven.com/files/brown_mud_03
+- `river_wet_soil`: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_03/brown_mud_03_diff_1k.jpg (file index: https://api.polyhaven.com/files/brown_mud_03)
 - `river_mud`: https://ambientcg.com/get?file=Ground106_1K-PNG.zip
 - `river_water_edge`: https://ambientcg.com/get?file=Ground083_1K-PNG.zip
-- `river_reeds`: https://api.polyhaven.com/files/riet_01
+- `river_reeds`: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/riet_01/riet_01_diff_1k.jpg (file index: https://api.polyhaven.com/files/riet_01)
 - `desert_sand`: https://ambientcg.com/get?file=Ground093C_1K-PNG.zip
-- `desert_cracked_earth`: https://api.polyhaven.com/files/mud_cracked_dry_03
+- `desert_cracked_earth`: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_03/mud_cracked_dry_03_diff_1k.jpg (file index: https://api.polyhaven.com/files/mud_cracked_dry_03)
 - `desert_dry_stone`: https://ambientcg.com/get?file=Rock061_1K-PNG.zip
 - `forest_bark`: https://ambientcg.com/get?file=Bark014_1K-PNG.zip
-- `forest_leaf_litter`: https://api.polyhaven.com/files/forest_leaves_02
+- `forest_leaf_litter`: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_diffuse_1k.jpg (file index: https://api.polyhaven.com/files/forest_leaves_02)
 - `forest_moss`: https://ambientcg.com/get?file=Moss002_1K-PNG.zip
 - `cliff_rock`: https://ambientcg.com/get?file=Rock030_1K-PNG.zip
 - `cliff_gravel`: https://ambientcg.com/get?file=Gravel043_1K-PNG.zip
 - `ant_chitin`: https://ambientcg.com/get?file=Leather037_1K-PNG.zip
-- `mushroom_gills`: https://api.polyhaven.com/files/ribbed_corduroy
+- `mushroom_gills`: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/ribbed_corduroy/ribbed_corduroy_diff_1k.jpg (file index: https://api.polyhaven.com/files/ribbed_corduroy)
 - `mushroom_cap`: https://ambientcg.com/get?file=Clay005_1K-PNG.zip
-- `pebble`: https://api.polyhaven.com/files/large_pebbles
+- `pebble`: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_pebbles/large_pebbles_diff_1k.jpg (file index: https://api.polyhaven.com/files/large_pebbles)
 - `honey_amber`: https://ambientcg.com/get?file=Onyx007_1K-PNG.zip
 - `glass_bottle`: https://ambientcg.com/get?file=SurfaceImperfections001_1K-PNG.zip
 - `metal_watch_case`: https://ambientcg.com/get?file=Metal049A_1K-PNG.zip

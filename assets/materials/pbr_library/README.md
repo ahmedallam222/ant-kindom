@@ -52,7 +52,9 @@ roughness value.
 4. Turn on anisotropic filtering at 4x. Ground planes at grazing angles look soft without it.
 5. Build a `StandardMaterial3D` per set: albedo into `albedo_texture`, normal into
    `normal_texture` with `normal_enabled` on, roughness into `roughness_texture`, AO into
-   `ao_texture` with `ao_enabled` on.
+   `ao_texture` with `ao_enabled` on. When a set ships metalness, assign it to
+   `metallic_texture` and set `metallic` from the material recipe. Opacity is a shader mask,
+   not a `StandardMaterial3D` slot.
 
 Scale: set `uv1_scale` so one tile covers the real world size listed per material. Poly Haven
 publishes that size and it is in the manifest. ambientCG does not publish a reliable one, so
@@ -73,8 +75,8 @@ repeat here.
 | --- | --- | --- |
 | `ant_chitin` | Fine-grained leather (ambientCG Leather037). Chitin is keratin; this is the closest grain structure either library has. | Tint to a dark red-brown, keep it glossy (roughness 0.30 to 0.42). The gloss and the normal map do the work, not the albedo. |
 | `mushroom_cap` | Smooth clay (ambientCG Clay005). | Smooth waxy skin is what a cap looks like. Tint to taste. |
-| `mushroom_gills` | Ribbed corduroy (Poly Haven). | The ribs are real geometry in the normal map. Give the cap underside polar UVs so the ribs run from stem to edge. That is the whole trick. |
-| `honey_amber` | Banded translucent stone (ambientCG Onyx007), which is what amber physically is. | Honey is a liquid, so use a transmissive shader: transmission 1.0, IOR 1.49. The albedo is only the absorption tint. Amber uses the same maps at transmission around 0.6. |
+| `mushroom_gills` | Ribbed corduroy (Poly Haven). | The normal map encodes simulated rib relief. Give the cap underside polar UVs so the ribs run from stem to edge. Actual silhouette ribs need geometry. |
+| `honey_amber` | Banded translucent stone (ambientCG Onyx007), a visual substitute for amber. Amber itself is fossilized resin. | Honey is a liquid, so use a transmissive shader: transmission 1.0, IOR 1.49. The albedo is only the absorption tint. Amber uses the same maps at transmission around 0.6. |
 | `glass_bottle` | A smudge and stain overlay (ambientCG SurfaceImperfections001). Neither library ships a glass base material, because glass is a shader, not a texture. | **The albedo here is not a base colour.** It is a dark stain map. Blend it onto your glass colour at low opacity, or use the opacity map as a mask for where smudges show. Glass shader: transmission 1.0, IOR 1.45 to 1.52, roughness 0.02 to 0.08. |
 | `metal_watch_case` | Polished silver metal (ambientCG Metal049A). | Correct as-is. Metals take their colour from the metalness map, so the near-white albedo is right, not a mistake. Metallic 1.0, roughness 0.15 to 0.35. |
 

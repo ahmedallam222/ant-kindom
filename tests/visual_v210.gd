@@ -73,7 +73,9 @@ func go() -> void:
 	check(shader_src.contains('unrotate_tangent_normal(texture(normal_map, bark_alt_x).xyz * 2.0 - 1.0'), 'bark normals decode before the alternate UV rotation')
 	check(shader_src.contains('AO = texture(ao_map, bark_uv_x)'), 'bark occlusion uses the ambient-occlusion output')
 	check(not shader_src.contains('alb *= mix(0.35, 1.0, bark_ao)'), 'bark occlusion is not baked into albedo')
-	check(shader_src.contains('vec3(1.0, 0.0, 0.0)'), 'bark caps keep a fallback tangent')
+	check(shader_src.contains('normalize(tangent_raw) : vec3(1.0, 0.0, 0.0)'), 'bark caps keep a fallback tangent')
+	check(shader_src.contains('fine_luma / base_luma'), 'fine ground detail modulates relative luminance')
+	check(not shader_src.contains('clamp(fine_luma * 3.6'), 'fine ground detail is not locked to an absolute luminance clamp')
 	check(shader_src.contains('alb = vec3(1.0);'), 'Low FX applies the material tint once')
 
 	var foliage := Meadow.FOLIAGE_SHADER
@@ -142,9 +144,10 @@ func go() -> void:
 	game.update_scene(1.0 / 60.0)
 	check(game.land.splash != null and not game.land.splash.visible, 'overcast weather without rain does not show splash rings')
 	s.world_events.weather = 'rainstorm_flood'
-	s.overcast = 1
+	s.overcast = 0
 	game.update_scene(1.0 / 60.0)
 	check(game.land.splash.visible, 'rainstorm weather shows splash rings')
+	check(game.land.droplets.visible, 'rainstorm weather shows rain streaks with the splash rings')
 	s.world_events.weather = 'clear'
 	s.overcast = 0
 	game.update_scene(1.0 / 60.0)

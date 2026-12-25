@@ -602,7 +602,7 @@
         "OPAQUE"
       ],
       "embedded_textures": 1,
-      "conversion": "Scaled to 12 cm tall (jar body 16.9 cm with lid), pivot moved to base centre",
+      "conversion": "Scaled to 12 cm tall and 16.9 cm deep, pivot moved to base centre",
       "texture_note": "128px texture embedded.",
       "pbr_library": "could be re-textured",
       "up_axis": "Y"
@@ -746,8 +746,8 @@
         "BLEND"
       ],
       "embedded_textures": 0,
-      "conversion": "Quadric decimation 16,098 -> 2,500 tris; UVs re-projected; GLB with 1k textures embedded",
-      "texture_note": "Own PBR set embedded (1k); alphaMode=BLEND for the glass.",
+      "conversion": "Quadric decimation 16,098 -> 2,500 tris; UVs re-projected; GLB ships without embedded textures",
+      "texture_note": "No embedded images. Palette materials only; alphaMode=BLEND for the glass.",
       "pbr_library": "not needed",
       "up_axis": "Y"
     },

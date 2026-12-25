@@ -162,12 +162,14 @@ void fragment() {
 				+ texture(sand_albedo, fine_uv * 0.92).rgb * sand_w
 				+ texture(mud_albedo, fine_uv * 1.05).rgb * mud_w;
 			float fine_luma = dot(fine, vec3(0.299, 0.587, 0.114));
-			alb *= mix(1.0, clamp(fine_luma * 3.6, 0.55, 1.45), 0.45);
+			float base_luma = max(dot(alb, vec3(0.299, 0.587, 0.114)), 0.015);
+			alb *= mix(1.0, clamp(fine_luma / base_luma, 0.72, 1.28), 0.45);
 		} else {
 			// Preserve close-up PBR detail for non-terrain materials.
 			vec3 close = texture(albedo_map, uv * 5.3 + vec2(0.37, 0.11)).rgb;
 			float fine_luma = dot(close, vec3(0.299, 0.587, 0.114));
-			alb *= mix(1.0, clamp(fine_luma * 3.6, 0.55, 1.45), 0.45);
+			float base_luma = max(dot(alb, vec3(0.299, 0.587, 0.114)), 0.015);
+			alb *= mix(1.0, clamp(fine_luma / base_luma, 0.72, 1.28), 0.45);
 		}
 	}
 	vec3 nrm = vec3(0.5, 0.5, 1.0);

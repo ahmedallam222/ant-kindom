@@ -554,10 +554,13 @@ func cinematic(on:bool) -> void:
 	sky.fog_aerial_perspective=0.34 if on else 0.18
 	sun.light_angular_distance=0.9 if on else 0.0
 
+func _raining(s:W) -> bool:
+	return s.rain() or String(s.world_events.get('weather',''))=='rainstorm_flood'
+
 func reflect(s:W,dt:float) -> void:
 	if not s.inside and not s.deep:
 		var contact_at:Vector3=W.A.Climb.pose(s).origin if W.A.Climb.on(s) else xyz(s.p)
-		meadow.contact(contact_at,s.rain(),s.low_fx,dt)
+		meadow.contact(contact_at,_raining(s),s.low_fx,dt)
 		ramp_mat.set_shader_parameter('wet',meadow.wetness)
 	tick+=dt
 	field.visible=not s.inside
@@ -566,16 +569,16 @@ func reflect(s:W,dt:float) -> void:
 	var night_info:Dictionary=W.Night.info(s.seconds,int(s.challenge))
 	var phase:String=String(night_info.get('phase','day'))
 	var light:=clampf(float(night_info.get('light_factor',1.0)),0.38,1.0)
-	sun.light_energy=light*(0.82 if s.rain() else 1.32)
+	sun.light_energy=light*(0.82 if _raining(s) else 1.32)
 	if phase=='night':
 		sun.light_energy=maxf(sun.light_energy,0.34)
 	sky.ambient_light_energy=0.52 if s.inside else (0.28+light*0.12)
 	if phase=='night':
 		sky.ambient_light_energy=maxf(sky.ambient_light_energy,0.42)
-	sky.fog_density=0.012 if s.inside else (0.0055 if s.rain() else 0.0028)
-	sky.fog_light_color=Color('692c22') if s.inside else Color('243053').lerp(Color('71849a') if s.rain() else Color('b7cfd8'),light)
+	sky.fog_density=0.012 if s.inside else (0.0055 if _raining(s) else 0.0028)
+	sky.fog_light_color=Color('692c22') if s.inside else Color('243053').lerp(Color('71849a') if _raining(s) else Color('b7cfd8'),light)
 	sky.background_energy_multiplier=light*0.65
-	sky.adjustment_saturation=1.1 if s.inside else (1.02 if s.rain() else 1.14)
+	sky.adjustment_saturation=1.1 if s.inside else (1.02 if _raining(s) else 1.14)
 	sky.adjustment_contrast=1.12
 	sky.ambient_light_color=Color('ffd0a0') if s.inside else Color('cfe0f2').lerp(Color('b9c9ff'),clampf(1.0-light,0.0,1.0)*0.6)
 	var warm:=smoothstep(0.1,1.0,light)
@@ -593,7 +596,7 @@ func reflect(s:W,dt:float) -> void:
 		night_fill.position=xyz(s.p,1.6)
 		night_fill.light_energy=0.0 if s.inside or phase!='night' else 1.15
 	if _skym!=null:
-		var gr:=0.55 if s.rain() else 0.0
+		var gr:=0.55 if _raining(s) else 0.0
 		_skym.sky_top_color=Color('1d2f5c').lerp(Color('2f86b2'),smoothstep(0.15,0.85,light)).lerp(Color('73858f'),gr)
 		_skym.sky_horizon_color=Color('f2a56b').lerp(Color('bbdee2'),smoothstep(0.2,0.95,light)).lerp(Color('b4c0c2'),gr)
 		_skym.ground_horizon_color=Color('c98a5a').lerp(Color('e9c987'),warm)
@@ -602,7 +605,7 @@ func reflect(s:W,dt:float) -> void:
 		fire_glow.position=xyz(s.p,0.7)
 		fire_glow.light_energy=0.85 if torch_on else (0.35 if phase=='night' and not s.inside else 0.0)
 	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else (Color('ffae42') if torch_on else Color('ffd98a')))
-	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if s.rain() else 0.9)))
+	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if _raining(s) else 0.9)))
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		egg.visible=n.stage=='egg'
@@ -632,11 +635,11 @@ func reflect(s:W,dt:float) -> void:
 	water_line.visible=s.known.has('mud')
 	rune.visible=s.known.has('mark') or s.sense
 	for i in 12: crystals.get_child(i).visible=i<s.remaining
-	droplets.visible=s.rain()
-	var storm:bool=String(s.world_events.get('weather',''))=='rainstorm_flood'
-	var wet:bool=not s.inside and not s.deep and (s.rain() or storm)
+	var raining:=_raining(s)
+	droplets.visible=raining
+	var wet:bool=not s.inside and not s.deep and raining
 	splash.visible=wet
 	if wet: Rain.place_splashes(splash,s.p,W.height)
-	if s.rain():
+	if raining:
 		droplets.position=xyz(s.p)
 		for r:Node3D in droplets.get_children(): r.position.y=fposmod(r.position.y-12*dt,8.0)

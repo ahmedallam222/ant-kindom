@@ -22,7 +22,7 @@ func go()->void:
 		s.p=Vector2(0,12)
 		game.pitch=.32
 		s.ttl=5.0 if row[1]==1 else 0.0
-		s.notice='wx_flood'
+		s.notice='wx_overcast' if row[1]==1 else 'wx_clear'
 		for i in 20:
 			game.last_focus=Vector3.ONE*400
 			game.update_scene(.05)
@@ -30,5 +30,9 @@ func go()->void:
 		game.ui.queue_redraw()
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png(OS.get_environment('SHOTS').path_join(row[0]+'.png'))
+		var shot_path := OS.get_environment('SHOTS').path_join(row[0]+'.png')
+		if root.get_texture().get_image().save_png(shot_path) != OK:
+			push_error('failed to write '+shot_path)
+			quit(1)
+			return
 	quit(0)

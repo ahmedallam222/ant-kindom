@@ -13,6 +13,10 @@ const RECIPES:={
 	'metal':[0.09,FastNoiseLite.TYPE_SIMPLEX,0.92,0.8],
 }
 
+static func warm() -> void:
+	for kind:String in RECIPES:
+		maps(kind)
+
 static func maps(kind:String) -> Dictionary:
 	if _maps.has(kind): return _maps[kind]
 	var recipe:Array=RECIPES[kind]
@@ -67,8 +71,6 @@ static func apply(material:BaseMaterial3D,model_id:String) -> void:
 		return
 	var kind:=kind_of(model_id,n)
 	if kind=='': return
-	if model_id.begins_with('ant_') and n.ends_with('trim'):
-		material.albedo_color=Color(0.36,0.19,0.07)
 	var tex:=maps(kind)
 	material.uv1_triplanar=true
 	material.uv1_scale=Vector3.ONE*(3.0 if kind=='chitin' else 1.6)

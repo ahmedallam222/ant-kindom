@@ -339,8 +339,14 @@ static func _prepare(node: Node, id: String) -> void:
 				if mat is BaseMaterial3D:
 					var bm := mat as BaseMaterial3D
 					if id not in PBR_LIBRARY_MODELS and id not in EMBEDDED_TEXTURE_MODELS:
+						Detail.warm()
 						Detail.apply(bm, id)
 					var mesh_name := String(mi.name).to_lower()
+					if id.begins_with('ant_') and mesh_name.contains('mandible'):
+						var mandible := bm.duplicate() as BaseMaterial3D
+						mandible.albedo_color = Color(0.36, 0.19, 0.07)
+						mi.set_surface_override_material(i, mandible)
+						bm = mandible
 					var glassy := mesh_name.contains('glass') or mesh_name.contains('crystal')
 					var winged := mesh_name.contains('wing')
 					# GL Compatibility has no environment probe, so high metallic reads as black.
