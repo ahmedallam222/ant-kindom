@@ -1,42 +1,55 @@
 # Ant Kingdom — CC0 prop meshes
 
-31 GLB models, CC0 1.0 only. Made for Godot 4.4.1 (GL Compatibility, Android, mid-range phone).
+34 GLB models. Made for Godot 4.4.1 (GL Compatibility, Android, mid-range phone).
 
 ## Conventions
 
-- **Format:** binary glTF (.glb), glTF 2.0, textures embedded (no external files to lose).
-- **Units:** metres, true real-world scale. A pebble is 8-15 cm, a mushroom 7-25 cm, a cardboard box 30-52 cm, the wristwatch 18 cm long.
-- **Orientation:** Y-up (glTF standard), +Z forward as exported by the source. No rotation baked in.
+- **Format:** binary glTF (.glb), glTF 2.0. Sourced models carry their textures embedded; procedural models carry no textures (flat PBR colours, meant to take tiling maps from the material library).
+- **Units:** metres, true real-world scale. A pebble is 8-15 cm, a mushroom 7-25 cm, a cardboard box 30-52 cm, the wristwatch 18 cm long, the bottle cap 33.5 mm across, the reed clump 1.2 m tall.
+- **Orientation:** Y-up (glTF standard), verified on every file by reading the vertex data, not the node transforms: the base sits at Y = 0 and height is on Y. No rotation is carried in a node transform. (An earlier revision of this pack was exported Z-up; all 34 files were re-exported with the rotation baked into the vertices.)
 - **Pivot:** base centre — min Y sits on 0 and the model is centred in X/Z, so `position = ground point` works.
-- **Lighting:** none baked. Materials are PBR metallic-roughness with base colour, normal and (for Poly Haven) ARM/occlusion-roughness-metal maps at 1k.
-- **Budget:** 30 of 31 models are at or under 4,000 triangles; `fern_02.glb` is 6,232 triangles. 25 of 31 are under 2,600. Whole set is 50,771 triangles and 12.5 MB.
+- **Lighting:** none baked. PBR metallic-roughness materials.
+- **Budget:** every model is at or under 6,232 triangles (the fern, which is card geometry); the three procedural props are 1,890, 2,456 and 2,840. Whole set is 57,957 triangles and 12.6 MB.
 
-## Where things came from
+## What's in it
 
-- **Poly Haven** (photogrammetry, own 1k PBR sets): fern, grass, sorrel, moss, rocks, pebbles, twigs, dead leaves, leaf litter, cardboard box, digital wrist watch, pocket watch.
-- **Poly Pizza** CC0 filter (Kenney, Quaternius, CreativeTrio, hat_my_guy): mushrooms, clover, honey pot, glass jar, cardboard boxes. These are low-poly with palette colours or small stylised atlases.
+**Sourced, CC0 1.0** (31 models):
+- Poly Haven photogrammetry with their own 1k PBR sets: fern, grass, sorrel, moss, rocks, pebbles, twigs, dead leaves, leaf litter, cardboard box, digital wrist watch, pocket watch.
+- Poly Pizza CC0 filter (Kenney, Quaternius, CreativeTrio, hat_my_guy): mushrooms, clover, honey pot, glass jar, cardboard boxes.
 
-Every model has `licenses/<name>.txt` with its source URL, author, licence and the exact changes made. `manifest.json` and `MANIFEST.md` carry name, category, source, licence, file, bytes, triangle count and dimensions.
+**Procedural, built for this project** (3 models, no third-party geometry):
+- `models/reeds/cattail_clump.glb` — 2,456 tris, 0.75 x 0.74 x 1.20 m. 20 stalks, 5 cattail heads, 18 leaves.
+- `models/props/bottle_cap.glb` — 1,890 tris, 33.5 x 33.6 x 6.4 mm. 21 crimp flutes, chamfered rim, crown disk, inner liner.
+- `models/mushrooms/mushroom_detailed.glb` — 2,840 tris, 0.115 x 0.120 x 0.110 m (12.0 cm tall, 11.5 cm across). Lobed cap with curled lip, 64 radial gills, irregular stem.
 
-## What was done to the files
+Each model has `licenses/<name>.txt` with source, author, licence and the exact changes made. `manifest.json` and `MANIFEST.md` carry name, category, source, licence, file, bytes, triangle count and dimensions; the manifest marks the procedural models with `origin: procedural`.
 
-1. Downloaded the glTF (1k textures) for Poly Haven assets; GLB for Poly Pizza assets.
-2. Merged sub-meshes into one mesh per prop (one draw call per prop).
-3. Quadric-edge-collapse decimation where the source exceeded the triangle budget. UVs were re-projected from the original surface by nearest-point barycentric transfer, then vertices were split on UV seams so textures do not bleed.
-4. Poly Pizza models were rescaled from their arbitrary source units to a plausible real-world size (noted per model in the manifest).
+## What was done to the sourced files
+
+1. Downloaded glTF (1k textures) for Poly Haven assets, GLB for Poly Pizza assets.
+2. Merged sub-meshes into one mesh per prop.
+3. Quadric-edge-collapse decimation where the source exceeded the budget. UVs re-projected from the original surface by nearest-point barycentric transfer, vertices split on UV seams.
+4. Poly Pizza models rescaled from arbitrary source units to a plausible real size (scale recorded per model).
 5. Pivot moved to base centre; textures embedded.
 
-## Gaps — props with no good CC0 source
+## Procedural models
 
-- **Reeds.** No CC0 reed or cattail model found on Poly Haven, ambientCG, Quaternius or the Poly Pizza CC0 filter (its reed/cattail hits are all CC-BY or unknown). Closest options: Poly Haven `grass_medium_01` / `grass_medium_02` (1.6M / 1.0M triangles, would need heavy decimation and would lose the thin-blade silhouette), or build a reed from the fern/grass cards with a taller texture.
-- **Bottle cap.** No standalone CC0 bottle cap found. Closest: Quaternius "Bottle" (182 tris, cap attached) on Poly Pizza `poly.pizza/m/FAHsHFXfTf`, or the cap of any Kenney food-kit bottle.
-- **Photoreal mushrooms.** No scanned/photogrammetry CC0 mushroom exists on Poly Haven or ambientCG, and Sketchfab's CC0 filter needs an account. The six shipped mushrooms are low-poly stylised. If they must look real, the practical route is to re-texture these meshes with a mushroom/fungus PBR set from the material library, or commission/scan one.
-- **Honey jar / cardboard scraps** are low-poly too; the photoreal cardboard box (`cardboard_box_01`) covers the "cardboard" look if you want one hero prop.
+Generated with Python (numpy) as surfaces of revolution, tapered tubes and ribbon strips, then exported to GLB. UVs are world-scale — 1 UV unit = 0.15 m of surface — so a tiling PBR map repeats at a constant texel density: cylindrical on stalks, stems, caps and the cap skirt, planar strip on leaves and gills. Face winding was checked and corrected so every part faces outward.
+
+## Renders
+
+`renders/` holds a software render of each procedural prop (two views for the mushroom and the cap): `mushroom_side.png`, `mushroom_under.png` (gills), `reeds_clump.png`, `reeds_closeup.png`, `bottle_cap_side.png`, `bottle_cap_top.png`. Lighting is a three-light plus bounce setup with no textures — the point is the geometry, not the surfacing.
+
+## Gaps
+
+- **Photoreal mushrooms.** No scanned CC0 mushroom exists on Poly Haven or ambientCG, and Sketchfab's CC0 filter needs an account. The six sourced mushrooms are low-poly stylised; `mushroom_detailed.glb` is the real-geometry option, and it needs a fungus PBR map to look photographic.
+- **Reeds and bottle cap** were unsourced, so they are now procedural (above). No third-party CC0 version of either was found.
+- **Honey jar and cardboard scraps** are low-poly; the photoreal `cardboard_box_01` covers the cardboard look if one hero prop is enough.
 
 ## Texture library
 
-The Poly Haven models already carry their own 1k PBR sets (base colour, normal, ARM) — they do not need anything from the material library. The low-poly Poly Pizza props ship with flat palette colours or small 1024px stylised atlases; if they need to match the photoreal props, they are the ones to re-texture from the library.
+The Poly Haven models carry their own 1k PBR sets (base colour, normal, ARM) and need nothing from the material library. The low-poly Poly Pizza props ship flat palette colours or small stylised atlases. The three procedural models have no maps at all — they are the ones to surface from the library first (see `pbr_library` per model in the manifest).
 
 ## Verified
 
-Every GLB was re-parsed after export: valid glTF 2.0 header and chunks, triangle count from the index accessors, bounding box from the POSITION accessors (dimensions in the manifest come from these), every image resolves (embedded bufferView or data URI), pivot at Y=0. No model references an external texture file.
+Every GLB was re-parsed after export by a reader that composes node transforms itself: valid glTF 2.0 header and chunks, triangle count from the index accessors, world bounding box from the POSITION accessors (the manifest dimensions come from these, X x Y x Z with Y up), every image resolves, base at Y = 0, no NaN in positions, UVs or normals. Procedural parts were also checked for outward-facing winding.

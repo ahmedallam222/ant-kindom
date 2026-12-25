@@ -1,0 +1,8 @@
+Model: Mushroom (detailed)
+File: models/mushrooms/mushroom_detailed.glb
+Origin: original geometry generated for the Ant Kingdom project (procedural, Python). Not a sourced third-party model.
+Author: Instinct, generated for Ahmed Allam's project
+Licence: CC0 1.0 (public domain dedication) - no third-party rights attached
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+How it was made: Built procedurally: lobed cap (64 x 13 surface of revolution, 9 lobes plus low-frequency irregularity, curled lip), 64 radial gills hanging under the cap, underside surface, and an irregular stem (24-sided tube with base bulge, neck under the cap, rippled silhouette). 3 material slots: cap_skin, gill_cream, stem_skin.

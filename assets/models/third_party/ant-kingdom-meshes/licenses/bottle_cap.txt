@@ -1,0 +1,8 @@
+Model: Bottle cap (crown cap)
+File: models/props/bottle_cap.glb
+Origin: original geometry generated for the Ant Kingdom project (procedural, Python). Not a sourced third-party model.
+Author: Instinct, generated for Ahmed Allam's project
+Licence: CC0 1.0 (public domain dedication) - no third-party rights attached
+Licence text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+How it was made: Built procedurally: 33.5 mm diameter, 6.4 mm tall crown cap - 21 flat-topped crimp flutes on the skirt, chamfered rim, domed crown disk (26 mm across), inner sealing liner. 2 material slots: cap_metal (metallic 0, roughness 0.38, so the metal look comes from the map) and cap_liner.
