@@ -1,0 +1,18 @@
+Rhinoceros Beetle — attribution and licence record
+==================================================
+
+Asset file: rhinoceros_beetle.glb (in this folder)
+
+Source URL (file):  https://vinish-models.pages.dev/insects/rhinoceros-beetle.glb
+Source URL (page):  https://vinish.dev/free-3d-models/insects
+Author:             Vinish.Dev (https://vinish.dev)
+Licence:            Creative Commons Attribution 4.0 International (CC BY 4.0)
+Licence URL:        https://creativecommons.org/licenses/by/4.0/
+
+Credit line to display (exact wording):
+
+    Rhinoceros Beetle by vinish.dev, CC BY 4.0
+
+CC BY 4.0 allows commercial use, modification and redistribution, including in a
+public repository, provided the credit above and a link to the licence travel with
+the work. The modifications made to this file are listed in README.md.
