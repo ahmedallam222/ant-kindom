@@ -1,11 +1,13 @@
 # Hand over to Cursor Agent
 
-Unzip this archive at the repository root so the `assets/environment/` paths match. Download every asset in `assets/environment/MANIFEST.md` from its listed Poly Haven page and save it to the exact path shown. Then import locally in Godot and render both preview scenes.
+Use the checked-in files under `assets/environment/`. The textures, mesh sources, and HDRIs listed in `assets/environment/MANIFEST.md` are already in the repository. Import locally in Godot and render both preview scenes.
 
-Under `[rendering]` in `project.godot`, add this line if it is not already present:
+Under `[rendering]` in `project.godot`, keep this line if it is not already present:
 
 ```ini
-textures/default_filters/anisotropic_filtering_level=4
+textures/default_filters/anisotropic_filtering_level=2
 ```
 
-Keep the existing dynamic day/night environment and the approved ground and lighting unchanged. This kit contains no texture files, mesh files, HDRIs, or generated Godot import cache.
+Godot stores this setting as an enum: `2` is 4× anisotropic filtering. `4` would select 16×.
+
+Keep the existing dynamic day/night environment and the approved ground and lighting unchanged. Source assets are included. Only the generated Godot import cache needs to be regenerated locally.

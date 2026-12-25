@@ -1,6 +1,6 @@
 # Environment handover manifest
 
-The archive intentionally omits every texture, mesh source, and HDRI. Download the listed Poly Haven assets, then place each file at the exact repository-relative path shown. Use the 2K JPG texture sets and 1K model/HDRI versions where named below. The preview scenes and resources expect these exact names.
+The committed preview kit includes every texture, mesh source, and HDRI listed below. The Poly Haven pages are the source records for those files. Use the checked-in 2K JPG texture sets and 1K model/HDRI versions. The preview scenes and resources expect these exact names.
 
 ## Textures
 
@@ -47,4 +47,4 @@ The archive intentionally omits every texture, mesh source, and HDRI. Download t
 | Mossy Forest | `assets/environment/hdris/mossy_forest_1k.hdr` | https://polyhaven.com/a/mossy_forest |
 | Citrus Orchard Road | `assets/environment/hdris/citrus_orchard_road_1k.hdr` | https://polyhaven.com/a/citrus_orchard_road |
 
-All listed assets are identified in `assets/environment/ATTRIBUTION.md` as Poly Haven CC0 1.0 resources. Regenerate Godot import data on the target machine after downloading; do not copy `.godot` cache files or import sidecars that point to another checkout's generated cache.
+All listed assets are identified in `assets/environment/ATTRIBUTION.md` as Poly Haven CC0 1.0 resources. Regenerate Godot import data on the target machine from the checked-in source files. Do not copy `.godot` cache files or import sidecars from another checkout.
