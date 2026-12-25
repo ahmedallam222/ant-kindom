@@ -70,6 +70,11 @@ func go() -> void:
 	check(fine_guarded, 'Low FX skips the extra fine albedo/normal samples')
 	check(shader_src.contains('texture(grass_albedo, fine_uv * 1.15)'), 'fine detail samples grass maps in grassy biomes')
 	check(not shader_src.contains('vec3 fine = texture(albedo_map, uv * 5.3'), 'fine layer no longer samples only the soil albedo map')
+	check(shader_src.contains('unrotate_tangent_normal(texture(normal_map, bark_alt_x).xyz * 2.0 - 1.0'), 'bark normals decode before the alternate UV rotation')
+	check(shader_src.contains('AO = texture(ao_map, bark_uv_x)'), 'bark occlusion uses the ambient-occlusion output')
+	check(not shader_src.contains('alb *= mix(0.35, 1.0, bark_ao)'), 'bark occlusion is not baked into albedo')
+	check(shader_src.contains('vec3(1.0, 0.0, 0.0)'), 'bark caps keep a fallback tangent')
+	check(shader_src.contains('alb = vec3(1.0);'), 'Low FX applies the material tint once')
 
 	var foliage := Meadow.FOLIAGE_SHADER
 	check(not foliage.contains('smoothstep(0.0, 0.85, UV.x)'), 'meadow shading no longer treats sway UV.x as blade height')

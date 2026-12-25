@@ -122,8 +122,6 @@ void fragment() {
 			vec3 alb_y = mix(texture(albedo_map, bark_uv_y).rgb, texture(albedo_map, bark_alt_y).rgb, blend_weight);
 			vec3 alb_z = mix(texture(albedo_map, bark_uv_z).rgb, texture(albedo_map, bark_alt_z).rgb, blend_weight);
 			alb = alb_x * bark_weights.x + alb_y * bark_weights.y + alb_z * bark_weights.z;
-			float bark_ao = texture(ao_map, bark_uv_x).r * bark_weights.x + texture(ao_map, bark_uv_y).r * bark_weights.y + texture(ao_map, bark_uv_z).r * bark_weights.z;
-			alb *= mix(0.35, 1.0, bark_ao);
 			alb *= mix(0.86, 1.14, instance_data.b);
 		} else if (biome_blend > 0.5) {
 			float broad = value_noise(wpos.xz * 0.045 + vec2(11.7, 4.3));
@@ -179,14 +177,15 @@ void fragment() {
 		}
 		if (bark_mode > 0.5) {
 			float blend_weight = 0.24 + 0.22 * bark_mix;
-			vec3 tex_x = mix(texture(normal_map, bark_uv_x).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_x).xyz, bark_angle) * 2.0 - 1.0, blend_weight);
-			vec3 tex_y = mix(texture(normal_map, bark_uv_y).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_y).xyz, bark_angle) * 2.0 - 1.0, blend_weight);
-			vec3 tex_z = mix(texture(normal_map, bark_uv_z).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_z).xyz, bark_angle) * 2.0 - 1.0, blend_weight);
+			vec3 tex_x = mix(texture(normal_map, bark_uv_x).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_x).xyz * 2.0 - 1.0, bark_angle), blend_weight);
+			vec3 tex_y = mix(texture(normal_map, bark_uv_y).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_y).xyz * 2.0 - 1.0, bark_angle), blend_weight);
+			vec3 tex_z = mix(texture(normal_map, bark_uv_z).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_z).xyz * 2.0 - 1.0, bark_angle), blend_weight);
 			vec3 obj_x = normalize(vec3(tex_x.z * bark_sign_x, tex_x.y, tex_x.x * bark_sign_x));
 			vec3 obj_y = normalize(vec3(tex_y.x, tex_y.z * bark_sign_y, tex_y.y * bark_sign_y));
 			vec3 obj_z = normalize(vec3(tex_z.x * bark_sign_z, tex_z.y, tex_z.z * bark_sign_z));
 			vec3 obj_n = normalize(obj_x * bark_weights.x + obj_y * bark_weights.y + obj_z * bark_weights.z);
-			vec3 tangent = normalize(vec3(-bark_surface_normal.z, 0.0, bark_surface_normal.x));
+			vec3 tangent_raw = vec3(-bark_surface_normal.z, 0.0, bark_surface_normal.x);
+			vec3 tangent = dot(tangent_raw, tangent_raw) > 0.0001 ? normalize(tangent_raw) : vec3(1.0, 0.0, 0.0);
 			vec3 bitangent = normalize(cross(tangent, bark_surface_normal));
 			vec3 tangent_n = normalize(vec3(dot(obj_n, tangent), dot(obj_n, bitangent), dot(obj_n, bark_surface_normal)));
 			tangent_n.xy *= 1.45;
@@ -210,7 +209,7 @@ void fragment() {
 		}
 	}
 	if (use_maps < 0.5) {
-		alb = tint.rgb;
+		alb = vec3(1.0);
 	}
 	if (vertex_tint > 0.5) {
 		alb *= mix(vec3(1.0), vcol.rgb, mix(0.25, 0.45, macro));
@@ -218,6 +217,9 @@ void fragment() {
 	alb *= tint.rgb;
 	alb *= mix(1.0, 0.62, wet);
 	ALBEDO = alb;
+	if (bark_mode > 0.5 && use_maps > 0.5) {
+		AO = texture(ao_map, bark_uv_x).r * bark_weights.x + texture(ao_map, bark_uv_y).r * bark_weights.y + texture(ao_map, bark_uv_z).r * bark_weights.z;
+	}
 	float rough = 0.88;
 	if (use_rough > 0.5) {
 		if (bark_mode > 0.5) {
