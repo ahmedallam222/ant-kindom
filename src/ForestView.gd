@@ -61,6 +61,7 @@ func _build_props() -> void:
 	# MultiMesh towering mossy root trunks
 	var tmm := MultiMesh.new()
 	tmm.transform_format = MultiMesh.TRANSFORM_3D
+	tmm.use_custom_data = true
 	tmm.instance_count = 36
 	var tmesh := CylinderMesh.new()
 	tmesh.top_radius = 1.3
@@ -73,7 +74,9 @@ func _build_props() -> void:
 		var x := rng.randf_range(-108.0, 72.0)
 		var z := rng.randf_range(-98.0, -34.0)
 		var sc := rng.randf_range(0.75, 1.45)
-		tmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sc, sc, sc)), Vector3(x, _ground(x, z) + 6.2 * sc, z)))
+		var yaw := rng.randf_range(-PI, PI)
+		tmm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), Vector3(x, _ground(x, z) + 6.2 * sc, z)))
+		tmm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
 		_trunk_pts.append(Vector3(x, 2.4 * sc, z))
 	_trunks = MultiMeshInstance3D.new()
 	_trunks.multimesh = tmm

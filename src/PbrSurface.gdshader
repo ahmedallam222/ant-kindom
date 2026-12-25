@@ -4,6 +4,7 @@ render_mode cull_back, specular_schlick_ggx;
 uniform sampler2D albedo_map : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_map : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D rough_map : hint_default_white, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ao_map : hint_default_white, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D grass_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D sand_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D mud_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -18,11 +19,18 @@ uniform float use_normal = 1.0;
 uniform float use_rough = 1.0;
 uniform float vertex_tint = 0.0;
 uniform float biome_blend = 0.0;
+uniform float bark_mode = 0.0;
 varying vec3 wpos;
 varying vec4 vcol;
+varying vec3 bark_local_pos;
+varying vec3 bark_local_normal;
+varying vec4 instance_data;
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vcol = COLOR;
+	bark_local_pos = VERTEX;
+	bark_local_normal = normalize(NORMAL);
+	instance_data = INSTANCE_CUSTOM;
 	if (biome_blend > 0.5) {
 		NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.4));
 	}
@@ -45,8 +53,51 @@ float value_noise(vec2 p) {
 	float d = hash2(i + vec2(1.0, 1.0));
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
+vec2 rotate_uv(vec2 p, float angle) {
+	float c = cos(angle);
+	float s = sin(angle);
+	return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+}
+vec3 unrotate_tangent_normal(vec3 n, float angle) {
+	float c = cos(angle);
+	float s = sin(angle);
+	return vec3(c * n.x + s * n.y, -s * n.x + c * n.y, n.z);
+}
 void fragment() {
 	vec2 uv = wpos.xz * uv_scale;
+	vec3 bark_weights = vec3(1.0, 0.0, 0.0);
+	vec3 bark_surface_normal = vec3(0.0, 1.0, 0.0);
+	vec2 bark_uv_x = vec2(0.0);
+	vec2 bark_uv_y = vec2(0.0);
+	vec2 bark_uv_z = vec2(0.0);
+	vec2 bark_alt_x = vec2(0.0);
+	vec2 bark_alt_y = vec2(0.0);
+	vec2 bark_alt_z = vec2(0.0);
+	float bark_mix = 0.5;
+	float bark_angle = 0.0;
+	float bark_sign_x = 1.0;
+	float bark_sign_y = 1.0;
+	float bark_sign_z = 1.0;
+	if (bark_mode > 0.5) {
+		bark_surface_normal = normalize(bark_local_normal);
+		bark_weights = pow(abs(bark_surface_normal), vec3(4.0));
+		bark_weights /= max(dot(bark_weights, vec3(1.0)), 0.0001);
+		bark_sign_x = sign(bark_surface_normal.x);
+		bark_sign_y = sign(bark_surface_normal.y);
+		bark_sign_z = sign(bark_surface_normal.z);
+		float seed = instance_data.a * 17.0;
+		float trunk_scale = mix(0.82, 1.18, instance_data.r);
+		float bark_uv_scale = uv_scale * trunk_scale;
+		bark_uv_x = vec2(bark_local_pos.z * bark_sign_x * 2.0, bark_local_pos.y) * bark_uv_scale;
+		bark_uv_y = vec2(bark_local_pos.x * 2.0, bark_local_pos.z * bark_sign_y * 2.0) * bark_uv_scale;
+		bark_uv_z = vec2(bark_local_pos.x * bark_sign_z * 2.0, bark_local_pos.y) * bark_uv_scale;
+		bark_angle = 0.12 + (instance_data.g - 0.5) * 0.24;
+		vec2 phase = vec2(0.19 + seed * 0.23, 0.31 - seed * 0.11);
+		bark_alt_x = rotate_uv(bark_uv_x * 0.68 + phase, bark_angle);
+		bark_alt_y = rotate_uv(bark_uv_y * 0.68 + phase, bark_angle);
+		bark_alt_z = rotate_uv(bark_uv_z * 0.68 + phase, bark_angle);
+		bark_mix = value_noise(vec2(wpos.x + wpos.z * 0.37, wpos.y + seed) * 0.85 + vec2(seed, seed * 0.41));
+	}
 	float grass_w = 0.0;
 	float sand_w = 0.0;
 	float mud_w = 0.0;
@@ -62,8 +113,19 @@ void fragment() {
 	}
 	vec3 alb = tint.rgb;
 	if (use_maps > 0.5) {
-		alb = texture(albedo_map, uv).rgb;
-		if (biome_blend > 0.5) {
+		if (bark_mode < 0.5) {
+			alb = texture(albedo_map, uv).rgb;
+		}
+		if (bark_mode > 0.5) {
+			float blend_weight = 0.24 + 0.22 * bark_mix;
+			vec3 alb_x = mix(texture(albedo_map, bark_uv_x).rgb, texture(albedo_map, bark_alt_x).rgb, blend_weight);
+			vec3 alb_y = mix(texture(albedo_map, bark_uv_y).rgb, texture(albedo_map, bark_alt_y).rgb, blend_weight);
+			vec3 alb_z = mix(texture(albedo_map, bark_uv_z).rgb, texture(albedo_map, bark_alt_z).rgb, blend_weight);
+			alb = alb_x * bark_weights.x + alb_y * bark_weights.y + alb_z * bark_weights.z;
+			float bark_ao = texture(ao_map, bark_uv_x).r * bark_weights.x + texture(ao_map, bark_uv_y).r * bark_weights.y + texture(ao_map, bark_uv_z).r * bark_weights.z;
+			alb *= mix(0.35, 1.0, bark_ao);
+			alb *= mix(0.86, 1.14, instance_data.b);
+		} else if (biome_blend > 0.5) {
 			float broad = value_noise(wpos.xz * 0.045 + vec2(11.7, 4.3));
 			float mid_noise = value_noise(wpos.xz * 0.13 + vec2(-3.1, 19.2));
 			macro = mix(broad, mid_noise, 0.28);
@@ -107,8 +169,25 @@ void fragment() {
 	}
 	vec3 nrm = vec3(0.5, 0.5, 1.0);
 	if (use_normal > 0.5) {
-		nrm = texture(normal_map, uv).xyz;
-		if (use_maps > 0.5 && biome_blend > 0.5) {
+		if (bark_mode < 0.5) {
+			nrm = texture(normal_map, uv).xyz;
+		}
+		if (bark_mode > 0.5) {
+			float blend_weight = 0.24 + 0.22 * bark_mix;
+			vec3 tex_x = mix(texture(normal_map, bark_uv_x).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_x).xyz, bark_angle) * 2.0 - 1.0, blend_weight);
+			vec3 tex_y = mix(texture(normal_map, bark_uv_y).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_y).xyz, bark_angle) * 2.0 - 1.0, blend_weight);
+			vec3 tex_z = mix(texture(normal_map, bark_uv_z).xyz * 2.0 - 1.0, unrotate_tangent_normal(texture(normal_map, bark_alt_z).xyz, bark_angle) * 2.0 - 1.0, blend_weight);
+			vec3 obj_x = normalize(vec3(tex_x.z * bark_sign_x, tex_x.y, tex_x.x * bark_sign_x));
+			vec3 obj_y = normalize(vec3(tex_y.x, tex_y.z * bark_sign_y, tex_y.y * bark_sign_y));
+			vec3 obj_z = normalize(vec3(tex_z.x * bark_sign_z, tex_z.y, tex_z.z * bark_sign_z));
+			vec3 obj_n = normalize(obj_x * bark_weights.x + obj_y * bark_weights.y + obj_z * bark_weights.z);
+			vec3 tangent = normalize(vec3(-bark_surface_normal.z, 0.0, bark_surface_normal.x));
+			vec3 bitangent = normalize(cross(tangent, bark_surface_normal));
+			vec3 tangent_n = normalize(vec3(dot(obj_n, tangent), dot(obj_n, bitangent), dot(obj_n, bark_surface_normal)));
+			tangent_n.xy *= 1.45;
+			tangent_n = normalize(tangent_n);
+			nrm = tangent_n * 0.5 + 0.5;
+		} else if (use_maps > 0.5 && biome_blend > 0.5) {
 			nrm = texture(normal_map, uv * 0.45).xyz;
 			vec3 g_n = texture(grass_normal, uv * 0.45).xyz;
 			vec3 s_n = texture(sand_normal, uv * 0.45).xyz;
@@ -133,14 +212,18 @@ void fragment() {
 	ALBEDO = alb;
 	float rough = 0.88;
 	if (use_rough > 0.5) {
-		rough = texture(rough_map, uv).r;
+		if (bark_mode > 0.5) {
+			rough = texture(rough_map, bark_uv_x).r * bark_weights.x + texture(rough_map, bark_uv_y).r * bark_weights.y + texture(rough_map, bark_uv_z).r * bark_weights.z;
+		} else {
+			rough = texture(rough_map, uv).r;
+		}
 	}
 	ROUGHNESS = clamp(mix(rough, 0.28, wet), 0.08, 1.0);
 	METALLIC = 0.0;
 	SPECULAR = mix(0.35, 0.7, 1.0 - ROUGHNESS);
 	if (use_normal > 0.5) {
 		NORMAL_MAP = nrm;
-		NORMAL_MAP_DEPTH = 0.85;
+		NORMAL_MAP_DEPTH = bark_mode > 0.5 ? 2.2 : 0.85;
 		if (biome_blend > 0.5) {
 			NORMAL_MAP_DEPTH = 0.12;
 		}

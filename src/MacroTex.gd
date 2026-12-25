@@ -113,6 +113,11 @@ static func _from_files(kind: String) -> Dictionary:
 	var file_kind := _file_kind(kind)
 	var alb_path := TEX_DIR + file_kind + '_albedo.png'
 	var normal_path := TEX_DIR + file_kind + '_normal.png'
+	if kind == 'bark':
+		# Bark014 is a real, tileable CC0 bark material. The separate roughness map adds trunk-scale breakup.
+		var bark_path := 'res://assets/materials/pbr_library/materials/forest/forest_bark/'
+		alb_path = bark_path + 'forest_bark_albedo.jpg'
+		normal_path = bark_path + 'forest_bark_normal.jpg'
 	if kind == 'grass':
 		# Moss002 has natural mottling without the corrugated bands in the fallback grass tile.
 		var moss_path := 'res://assets/materials/pbr_library/materials/forest/forest_moss/'
@@ -127,12 +132,21 @@ static func _from_files(kind: String) -> Dictionary:
 		alb = _load_tex(TEX_DIR + 'soil_albedo.png')
 	if alb == null or nrm == null:
 		return {}
-	var rgh := Image.create(8, 8, false, Image.FORMAT_RGBA8)
-	rgh.fill(Color(0.86, 0.86, 0.86, 1.0))
+	var rough: Texture2D = null
+	var ao: Texture2D = null
+	if kind == 'bark':
+		var bark_path := 'res://assets/materials/pbr_library/materials/forest/forest_bark/'
+		rough = _load_tex(bark_path + 'forest_bark_roughness.jpg')
+		ao = _load_tex(bark_path + 'forest_bark_ao.jpg')
+	if rough == null:
+		var rgh_img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+		rgh_img.fill(Color(0.86, 0.86, 0.86, 1.0))
+		rough = ImageTexture.create_from_image(rgh_img)
 	return {
 		'albedo': alb,
 		'normal': nrm,
-		'rough': ImageTexture.create_from_image(rgh),
+		'rough': rough,
+		'ao': ao,
 		'kind': kind,
 		'size': SIZE,
 		'from_file': true,
