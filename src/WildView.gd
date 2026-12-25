@@ -121,9 +121,9 @@ void fragment(){
 	col = mix(col, dirt, pa*0.88);
 	float vein = (1.0-smoothstep(0.0,0.06,abs(vn(q*0.45+vec2(3.1,7.7))-0.5)))*UV.x*(1.0-pa);
 	float orchard = UV.y;
-	float litter = smoothstep(0.58,0.92,vn(q*3.4+2.2))*orchard;
+	float litter = smoothstep(0.58,0.92,vn(q*3.4+2.2))*orchard*(1.0-pa);
 	col = mix(col, mix(vec3(0.42,0.28,0.12), vec3(0.55,0.38,0.16), n2), litter*0.42);
-	float tuft = smoothstep(0.45,0.8,vn(q*1.1-4.0))*orchard;
+	float tuft = smoothstep(0.45,0.8,vn(q*1.1-4.0))*orchard*(1.0-pa);
 	col = mix(col, col*vec3(0.82,1.08,0.72), tuft*0.28);
 	float grain = vn(q*49.0)*.28 + vn(q*114.0)*.15;
 	ALBEDO = col*(.72+grain);

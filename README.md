@@ -8,7 +8,7 @@
 [![Godot](https://img.shields.io/badge/Godot-4.4%20%2F%204.6-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![Android](https://img.shields.io/badge/Android-ARM64%20·%20API%2024–36-3DDC84?logo=android&logoColor=white)](https://github.com/ahmedallam222/ant-kindom/raw/cursor/android-2.0.1-apk/ant-kingdom-2.0.1-arm64.apk)
 [![Version](https://img.shields.io/badge/version-2.1.0-F2A33A)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-79%2B%20headless%20suites-2EA44F?logo=githubactions&logoColor=white)](.github/workflows/godot-ci.yml)
+[![Tests](https://img.shields.io/badge/tests-80%20headless%20suites-2EA44F?logo=githubactions&logoColor=white)](.github/workflows/godot-ci.yml)
 [![Blender](https://img.shields.io/badge/Blender-glTF%202.0%20PBR-F5792A?logo=blender&logoColor=white)](scripts/blender_models/)
 [![Languages](https://img.shields.io/badge/UI-Arabic%20RTL%20%2B%20English-8A63D2)](content/)
 
@@ -82,7 +82,7 @@
 | **Camera** | Collision-aware third-person camera (`src/CamSolve.gd`) that never clips into stems, rocks or landmarks |
 | **Rendering** | Mobile-tuned GL Compatibility renderer, ETC2/ASTC textures, frame-budgeted chunk streaming |
 | **Saves** | Save schema v3, two rotating slots, automatic migration from legacy schema 1/2 saves |
-| **Quality** | 79 headless Godot test suites in CI (`.github/workflows/godot-ci.yml`) |
+| **Quality** | 80 headless Godot test suites in CI (`.github/workflows/godot-ci.yml`) |
 
 ---
 
@@ -120,7 +120,7 @@ ant-kindom/
 │   ├── blender_models/         # Blender Python model builders
 │   ├── gen_pbr_textures.py     # PBR texture generator
 │   └── build_android_apk.sh    # ARM64 APK export + verification
-├── tests/                      # Headless Godot test suites (79 in CI)
+├── tests/                      # Headless Godot test suites (80 in CI)
 ├── docs/                       # Runbook, coverage, licences, screenshots
 └── .github/workflows/          # Godot CI
 ```
@@ -137,7 +137,7 @@ cd ant-kindom
 godot --path .            # Godot 4.4.1 stable (also exports with 4.6)
 ```
 
-### Run the headless test suite (79+ cases)
+### Run the headless test suite (80 cases)
 
 ```bash
 export XDG_DATA_HOME="$(mktemp -d)" GODOT_SILENCE_ROOT_WARNING=1
