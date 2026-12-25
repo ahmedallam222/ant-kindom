@@ -156,14 +156,19 @@ void fragment() {
 			vec3 macro_noise_tex = texture(albedo_map, uv * 0.38 + vec2(0.61, 0.23)).rgb;
 			float macro_noise = dot(macro_noise_tex, vec3(0.299, 0.587, 0.114));
 			alb *= mix(0.96, 1.04, macro_noise);
-			if (soil_w > 0.01) {
-				vec3 fine = texture(albedo_map, uv * 1.8 + vec2(0.37, 0.11)).rgb;
-				alb = mix(alb, fine, soil_w * 0.12);
-			}
+			// Second, finer tiling layer keeps close-up ground sharp, using the same biome maps.
+			vec2 fine_uv = uv * 5.3 + vec2(0.37, 0.11);
+			vec3 fine = texture(albedo_map, fine_uv).rgb;
+			fine = fine * soil_w
+				+ texture(grass_albedo, fine_uv * 1.15).rgb * grass_w
+				+ texture(sand_albedo, fine_uv * 0.92).rgb * sand_w
+				+ texture(mud_albedo, fine_uv * 1.05).rgb * mud_w;
+			float fine_luma = dot(fine, vec3(0.299, 0.587, 0.114));
+			alb *= mix(1.0, clamp(fine_luma * 3.6, 0.55, 1.45), 0.45);
 		} else {
 			// Preserve close-up PBR detail for non-terrain materials.
-			vec3 fine = texture(albedo_map, uv * 5.3 + vec2(0.37, 0.11)).rgb;
-			float fine_luma = dot(fine, vec3(0.299, 0.587, 0.114));
+			vec3 close = texture(albedo_map, uv * 5.3 + vec2(0.37, 0.11)).rgb;
+			float fine_luma = dot(close, vec3(0.299, 0.587, 0.114));
 			alb *= mix(1.0, clamp(fine_luma * 3.6, 0.55, 1.45), 0.45);
 		}
 	}
@@ -193,10 +198,13 @@ void fragment() {
 			vec3 s_n = texture(sand_normal, uv * 0.45).xyz;
 			vec3 m_n = texture(mud_normal, uv * 0.45).xyz;
 			nrm = nrm * soil_w + g_n * grass_w + s_n * sand_w + m_n * mud_w;
-			if (soil_w > 0.01) {
-				vec3 fine_n = texture(normal_map, uv * 1.8 + vec2(0.37, 0.11)).xyz;
-				nrm = mix(nrm, fine_n, 0.025 * soil_w);
-			}
+			vec2 fine_uv = uv * 5.3 + vec2(0.37, 0.11);
+			vec3 fine_n = texture(normal_map, fine_uv).xyz;
+			fine_n = fine_n * soil_w
+				+ texture(grass_normal, fine_uv * 1.15).xyz * grass_w
+				+ texture(sand_normal, fine_uv * 0.92).xyz * sand_w
+				+ texture(mud_normal, fine_uv * 1.05).xyz * mud_w;
+			nrm = mix(nrm, fine_n, 0.35);
 		} else if (use_maps > 0.5) {
 			nrm = mix(nrm, texture(normal_map, uv * 5.3 + vec2(0.37, 0.11)).xyz, 0.35);
 		}

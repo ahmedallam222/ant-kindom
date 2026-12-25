@@ -951,8 +951,7 @@ func _foot_step(dt: float, xf: Transform3D) -> void:
 			var stretch: bool = pl.distance_to(_body.transform * leg.hip) > (leg.a + leg.b) * 0.86
 			var due: bool = err > thr or (_still > 0.3 and err > 0.045)
 			var down: int = _legs.size() - swing[0] - swing[1]
-			var emergency: bool = (stretch or err > thr * 1.7) and down > 3
-			if swing[1 - leg.group] == 0 and (due or emergency):
+			if (due and swing[1 - leg.group] == 0) or ((stretch or err > thr * 1.7) and down > 3):
 				leg.sw = 0.0
 				leg.from = leg.plant
 				swing[leg.group] += 1
