@@ -501,11 +501,14 @@ func _attach_studio_mesh() -> void:
 		studio.free()
 		return
 	studio.name = 'StudioMesh'
-	_rig.add_child(studio)
+	_body.add_child(studio)
 	_studio_legs.clear()
 	_collect_studio_legs(studio)
 	_hide_primitive_body(_rig)
-	_hide_ik_legs()
+	if _hero and not _is_spider:
+		_reparent_studio_body_parts(studio)
+		_match_ik_leg_material_to_studio()
+	_sync_leg_visibility()
 
 func _collect_studio_legs(n: Node) -> void:
 	if String(n.name).begins_with('Leg') and n is MeshInstance3D:
@@ -513,6 +516,52 @@ func _collect_studio_legs(n: Node) -> void:
 		return
 	for ch in n.get_children():
 		_collect_studio_legs(ch)
+
+func _collect_studio_body_parts(n: Node, head_parts: Array[MeshInstance3D], gaster_parts: Array[MeshInstance3D]) -> void:
+	if n is MeshInstance3D:
+		var part_name := String(n.name).to_lower()
+		if part_name.begins_with('head') or part_name.begins_with('antenna') or part_name.begins_with('clypeus') or part_name.begins_with('eye') or part_name.begins_with('mandible'):
+			head_parts.append(n as MeshInstance3D)
+		elif part_name.begins_with('gaster') or part_name.begins_with('stripe') or part_name.begins_with('petiole'):
+			gaster_parts.append(n as MeshInstance3D)
+	for ch in n.get_children():
+		_collect_studio_body_parts(ch, head_parts, gaster_parts)
+
+func _reparent_studio_body_parts(studio: Node3D) -> void:
+	var head_parts: Array[MeshInstance3D] = []
+	var gaster_parts: Array[MeshInstance3D] = []
+	_collect_studio_body_parts(studio, head_parts, gaster_parts)
+	for part in head_parts:
+		_move_studio_part(part, _head, studio)
+	for part in gaster_parts:
+		_move_studio_part(part, _gaster, studio)
+
+func _move_studio_part(part: MeshInstance3D, target: Node3D, studio: Node3D) -> void:
+	var part_xf: Transform3D = Models._local_xform(part, studio)
+	var target_xf: Transform3D = target.transform
+	var host := part.get_parent()
+	host.remove_child(part)
+	part.owner = null
+	target.add_child(part)
+	part.transform = target_xf.affine_inverse() * part_xf
+
+func _match_ik_leg_material_to_studio() -> void:
+	if _studio_legs.is_empty():
+		return
+	var pivot := _studio_legs[0] as Node3D
+	if pivot.get_child_count() == 0 or not (pivot.get_child(0) is MeshInstance3D):
+		return
+	var source := pivot.get_child(0) as MeshInstance3D
+	if source.mesh == null or source.mesh.get_surface_count() == 0:
+		return
+	var mat: Material = source.get_active_material(0)
+	if mat == null:
+		return
+	for leg in _legs:
+		leg.seg_a.material_override = mat
+		leg.seg_b.material_override = mat
+		if leg.knee != null:
+			leg.knee.material_override = mat
 
 func _pivot_studio_leg(mi: MeshInstance3D) -> Node3D:
 	# glTF legs keep vertices in model space with the node origin at 0, so swing
@@ -548,11 +597,14 @@ func _leg_hip(mi: MeshInstance3D) -> Vector3:
 			best = v
 	return best
 
-func _hide_ik_legs() -> void:
+func _sync_leg_visibility() -> void:
+	var use_ik: bool = not _is_spider and _studio_legs.size() == 6 and _legs.size() == 6
+	for pivot in _studio_legs:
+		pivot.visible = not use_ik
 	for leg in _legs:
 		for mi in [leg.seg_a, leg.seg_b, leg.knee, leg.dot]:
 			if mi != null:
-				(mi as MeshInstance3D).visible = false
+				(mi as MeshInstance3D).visible = use_ik
 
 func _is_kept_mesh(mi: MeshInstance3D) -> bool:
 	if mi.mesh is QuadMesh:
@@ -743,7 +795,7 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 			_glints[i].scale = Vector3.ONE * gsz
 
 	_swing_studio_legs(tt, kk)
-	_hide_ik_legs()
+	_sync_leg_visibility()
 
 
 func _swing_studio_legs(tt: float, kk: float) -> void:
@@ -846,7 +898,8 @@ func _foot_step(dt: float, xf: Transform3D) -> void:
 			var stretch: bool = pl.distance_to(_body.transform * leg.hip) > (leg.a + leg.b) * 0.86
 			var due: bool = err > thr or (_still > 0.3 and err > 0.045)
 			var down: int = _legs.size() - swing[0] - swing[1]
-			if (due and swing[1 - leg.group] == 0) or ((stretch or err > thr * 1.7) and down > 3):
+			var emergency: bool = (stretch or err > thr * 1.7) and down > 3
+			if swing[1 - leg.group] == 0 and (due or emergency):
 				leg.sw = 0.0
 				leg.from = leg.plant
 				swing[leg.group] += 1
