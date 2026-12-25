@@ -1,7 +1,8 @@
 # Ant Kingdom — Next Task & Active Work Queue
 
-**Current phase:** V2.3 living world on `2.0.0`  
-**Engine:** Godot 4.4.1 stable / GL Compatibility  
+**Current phase:** V2.1.0 review cleanup on PR #16 (`cursor/v2.1.0-visual-overhaul-548f`)
+**Engine:** Godot 4.4.1 stable / GL Compatibility
+**Current state:** HUD fixes and asset-only vendor commit are pushed; bugs 2–5 and three Phase 1 art items remain. Do not merge PR #16. Schema v3 and direct open-world controls stay unchanged.
 **Owner approval required for:** store publishing, breaking save schema, or changing engine.
 
 > هذا الملف يحدد المهمة التالية فقط. راجع [ROADMAP.md](ROADMAP.md).

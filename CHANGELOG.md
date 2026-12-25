@@ -1,4 +1,6 @@
 # 2.1.0 | Visual overhaul · 24 December 2026
+> PR #16 cleanup review is still in progress. The branch has not been merged and the 2.1.0 APK is not published.
+
 
 - Translucent rain streaks and ground splash rings; filmic lighting with much thinner fog.
 - Detail albedo/normal/roughness maps for the Blender models, dark bronze mandibles, glossy eyes, contact shadows.
