@@ -27,6 +27,7 @@ var dressing:=preload('res://src/BiomeDressing.gd').new()
 var ecosystem_view:=preload('res://src/EcosystemView.gd').new()
 var warmup:=preload('res://src/Warmup.gd').new()
 const Look=preload('res://src/MacroLook.gd')
+const Landmarks=preload('res://src/Landmarks.gd')
 const CamSolve=preload('res://src/CamSolve.gd')
 const SAVE_GAP:=0.5
 var frontier:=preload('res://src/Frontier.gd').new()
@@ -719,6 +720,16 @@ func update_scene(dt:float) -> void:
 	var attention:=W.A.Storm.attention(s)
 	height_angle=lerpf(height_angle,.16,attention)
 	dist+=attention*1.2
+	# Tall landmark framing: the honey jar rim stands 7.4 m above the pool, so while the hero works
+	# it the camera pulls back, lifts its angle and raises the aim until the rim sits inside the
+	# frame with the hero still on screen. The effect fades out by 6 m from the jar.
+	if s.zone==0 and not s.inside and not s.deep and ui.mode=='play':
+		var jar_gap:=s.p.distance_to(Landmarks.HONEY)
+		var near_jar:=clampf(1.0-(jar_gap-2.5)/3.5,0.0,1.0)
+		if near_jar>0.0:
+			dist=lerpf(dist,12.0,near_jar)
+			height_angle=lerpf(height_angle,0.60,near_jar)
+			center.y+=1.8*near_jar
 	var offset:=Vector3(0,sin(height_angle),cos(height_angle)).rotated(Vector3.UP,yaw)
 	var desired:=center+offset*dist
 	if s.inside:

@@ -11,8 +11,8 @@ func check(ok:bool,msg:String)->void:
 	if ok:
 		print('PASS | ',msg)
 	else:
-		fails+=1
 		print('FAIL | ',msg)
+		fails+=1
 
 func _initialize()->void:
 	call_deferred('go')
@@ -22,7 +22,6 @@ func go()->void:
 	root.add_child(game)
 	game.set_process(false)
 	game.set_physics_process(false)
-
 	var s:=W.new()
 	s.inside=false
 	s.deep=false
@@ -32,10 +31,14 @@ func go()->void:
 	game.ui.s=s
 	game.ui.mode='play'
 	game.quality()
-
-	var sites:Array=[['honey',Landmarks.HONEY],['frog',Bosses.FROG_HOME],['mantis',Bosses.MANTIS_HOME],['garden',Vector2(0,4)]]
+	var sites:Array=[
+		['honey',Landmarks.HONEY],
+		['honey_far',Landmarks.HONEY+Vector2(0.0,20.0)],
+		['frog',Bosses.FROG_HOME],
+		['mantis',Bosses.MANTIS_HOME],
+		['garden',Vector2(0,4)],
+	]
 	var aspects:Array[float]=[16.0/9.0,20.0/9.0,4.0/3.0]
-
 	for entry in sites:
 		var site_name:String=entry[0]
 		var site:Vector2=entry[1]
@@ -43,37 +46,32 @@ func go()->void:
 		s.face=Vector2(0,-1)
 		if site_name=='frog':
 			s.bosses.engaged='frog'
-			s.bosses.frog.x=Bosses.FROG_HOME.x
-			s.bosses.frog.z=Bosses.FROG_HOME.y
+			s.bosses.frog.x=site.x
+			s.bosses.frog.z=site.y
 		elif site_name=='mantis':
 			s.bosses.engaged='mantis'
-			s.bosses.mantis.x=Bosses.MANTIS_HOME.x
-			s.bosses.mantis.z=Bosses.MANTIS_HOME.y
+			s.bosses.mantis.x=site.x
+			s.bosses.mantis.z=site.y
 		else:
 			s.bosses.engaged=''
-
-		for i in range(8):
+		for step in range(8):
 			game.update_scene(1.0/60.0)
-
-		var hero_p:Vector3=game.actors.hero.position+Vector3.UP*0.26
-		var subject_p:Vector3
-		if site_name=='honey':
-			subject_p=Vector3(site.x,game.ground_y(site)+7.4,site.y)
+		var hero:=game.actors.hero.position+Vector3.UP*0.26
+		var subject:=hero
+		if site_name=='honey' or site_name=='honey_far':
+			subject=Vector3(Landmarks.HONEY.x,game.ground_y(Landmarks.HONEY)+7.4,Landmarks.HONEY.y)
 		elif site_name=='frog' or site_name=='mantis':
-			subject_p=Vector3(site.x,game.ground_y(site)+0.4,site.y)
-		else:
-			subject_p=hero_p
-
+			subject=Vector3(site.x,game.ground_y(site)+0.4,site.y)
 		for aspect in aspects:
-			var hero_ndc:Vector2=CamSolve.screen_point(hero_p,game.cam.global_transform,game.cam.fov,aspect)
-			var subject_ndc:Vector2=CamSolve.screen_point(subject_p,game.cam.global_transform,game.cam.fov,aspect)
+			var hero_ndc:=CamSolve.screen_point(hero,game.cam.global_transform,game.cam.fov,aspect)
+			var subject_ndc:=CamSolve.screen_point(subject,game.cam.global_transform,game.cam.fov,aspect)
 			print('FRAME | ',site_name,' | ',aspect,' | hero=',hero_ndc,' | subject=',subject_ndc)
-
-			var label:String='%s %s' % [site_name,aspect]
-			check(is_finite(hero_ndc.x) and is_finite(hero_ndc.y),label+': hero is in front of the camera')
+			var label:=site_name+' '+str(aspect)
+			check(is_finite(hero_ndc.x) and is_finite(hero_ndc.y),label+': hero stays in front of the lens')
 			check(absf(hero_ndc.x)<=1.0 and absf(hero_ndc.y)<=1.0,label+': hero stays on screen')
-			check(is_finite(subject_ndc.x) and is_finite(subject_ndc.y),label+': subject is in front of the camera')
-
+			check(is_finite(subject_ndc.x) and is_finite(subject_ndc.y),label+': subject stays in front of the lens')
+			if site_name=='honey':
+				check(absf(subject_ndc.y)<=0.88 and absf(subject_ndc.x)<=0.88,label+': jar rim stays inside the frame')
 	game.ambience.halt()
 	game.player.stop()
 	game.free()
