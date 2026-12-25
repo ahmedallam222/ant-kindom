@@ -56,17 +56,17 @@ func go()->void:
 			s.bosses.engaged=''
 		for step in range(8):
 			game.update_scene(1.0/60.0)
-		var hero:=game.actors.hero.position+Vector3.UP*0.26
-		var subject:=hero
+		var hero:Vector3=game.actors.hero.position+Vector3.UP*0.26
+		var subject:Vector3=hero
 		if site_name=='honey' or site_name=='honey_far':
 			subject=Vector3(Landmarks.HONEY.x,game.ground_y(Landmarks.HONEY)+7.4,Landmarks.HONEY.y)
 		elif site_name=='frog' or site_name=='mantis':
 			subject=Vector3(site.x,game.ground_y(site)+0.4,site.y)
 		for aspect in aspects:
-			var hero_ndc:=CamSolve.screen_point(hero,game.cam.global_transform,game.cam.fov,aspect)
-			var subject_ndc:=CamSolve.screen_point(subject,game.cam.global_transform,game.cam.fov,aspect)
+			var hero_ndc:Vector2=CamSolve.screen_point(hero,game.cam.global_transform,game.cam.fov,aspect)
+			var subject_ndc:Vector2=CamSolve.screen_point(subject,game.cam.global_transform,game.cam.fov,aspect)
 			print('FRAME | ',site_name,' | ',aspect,' | hero=',hero_ndc,' | subject=',subject_ndc)
-			var label:=site_name+' '+str(aspect)
+			var label:String=site_name+' '+str(aspect)
 			check(is_finite(hero_ndc.x) and is_finite(hero_ndc.y),label+': hero stays in front of the lens')
 			check(absf(hero_ndc.x)<=1.0 and absf(hero_ndc.y)<=1.0,label+': hero stays on screen')
 			check(is_finite(subject_ndc.x) and is_finite(subject_ndc.y),label+': subject stays in front of the lens')
