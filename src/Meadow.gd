@@ -80,7 +80,8 @@ void vertex() {
 }
 void fragment() {
 	float d_cam = length(VERTEX);
-	float height_shade = mix(0.55, 1.18, smoothstep(0.0, 0.85, UV.x));
+	float blade = step(0.001, UV.x);
+	float height_shade = mix(1.0, mix(0.72, 1.12, smoothstep(0.0, 0.85, UV2.y)), blade);
 	if (d_cam < 2.05 || (d_cam < 5.0 && length(SCREEN_UV - vec2(0.5,0.56)) < 0.36 * (1.0 - smoothstep(3.65,5.0,d_cam)))) { discard; }
 	vec3 col = mix(s2l(COLOR.rgb), COLOR.rgb, 0.31) * vec3(0.76,1.06,0.96) * height_shade;
 	float gl = COLOR.a;

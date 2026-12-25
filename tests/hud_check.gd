@@ -75,6 +75,22 @@ func go()->void:
 	ok(not wx_rect.intersects(boss_rect),'wide HUD weather warning must not overlap boss bar')
 	ok(not obj_rect.intersects(boss_rect),'wide HUD objective must not overlap boss bar')
 	ok(not obj_rect.intersects(wx_rect),'wide HUD objective must not overlap weather warning')
+	DisplayServer.window_set_size(Vector2i(1600,720))
+	root.size=Vector2(1600,720)
+	ui.size=Vector2(1600,720)
+	await shot('hud_overlap_1600')
+	outpost_hit=ui.centers['outpost']
+	torch_hit=ui.centers['torch']
+	boss_nm=ui.labels['boss_nm']
+	boss_rect=Rect2(boss_nm.position+Vector2(-15,2),Vector2(280,46))
+	dir_rect=Rect2(ui.labels['dir_ev'].position,ui.labels['dir_ev'].size)
+	wx_rect=Rect2(ui.labels['wx_warn'].position,ui.labels['wx_warn'].size)
+	obj_rect=Rect2(ui.labels['obj_pill'].position,ui.labels['obj_pill'].size)
+	ok(not outpost_hit.intersects(torch_hit),'1600x720 HUD outpost and torch hit rectangles must not intersect')
+	ok(not dir_rect.intersects(boss_rect),'1600x720 HUD director warning must not overlap boss bar')
+	ok(not wx_rect.intersects(boss_rect),'1600x720 HUD weather warning must not overlap boss bar')
+	ok(not obj_rect.intersects(boss_rect),'1600x720 HUD objective must not overlap boss bar')
+	ok(not obj_rect.intersects(wx_rect),'1600x720 HUD objective must not overlap weather warning')
 	DisplayServer.window_set_size(Vector2i(1280,720))
 	root.size=Vector2(1280,720)
 	ui.size=Vector2(1280,720)

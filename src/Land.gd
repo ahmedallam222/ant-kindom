@@ -633,7 +633,8 @@ func reflect(s:W,dt:float) -> void:
 	rune.visible=s.known.has('mark') or s.sense
 	for i in 12: crystals.get_child(i).visible=i<s.remaining
 	droplets.visible=s.rain()
-	var wet:bool=not s.inside and not s.deep and (s.rain() or String(s.world_events.get('weather','')) in ['overcast','rainstorm_flood'])
+	var storm:bool=String(s.world_events.get('weather',''))=='rainstorm_flood'
+	var wet:bool=not s.inside and not s.deep and (s.rain() or storm)
 	splash.visible=wet
 	if wet: Rain.place_splashes(splash,s.p,W.height)
 	if s.rain():

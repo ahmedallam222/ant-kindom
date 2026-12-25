@@ -5,6 +5,8 @@ const SIZE:=Vector2(0.012,0.75)
 
 static var _streak:ArrayMesh
 static var _streak_mat:ShaderMaterial
+static var _splash_base:=Vector2(INF,INF)
+static var _splash_id:=0
 
 # Two crossed quads so a streak stays visible from every camera yaw.
 static func streak_mesh() -> ArrayMesh:
@@ -71,6 +73,11 @@ static func place_splashes(node:MultiMeshInstance3D,center:Vector2,height_of:Cal
 	var side:=ceili(sqrt(float(mm.instance_count)))
 	const CELL:=1.1
 	var base:=(center/CELL).floor()-Vector2.ONE*floorf(side*0.5)
+	var nid:=node.get_instance_id()
+	if nid==_splash_id and base.is_equal_approx(_splash_base):
+		return
+	_splash_id=nid
+	_splash_base=base
 	for i in mm.instance_count:
 		var cell:=base+Vector2(i%side,i/side)
 		var jitter:=Vector2(fposmod(sin(cell.dot(Vector2(12.9898,78.233)))*43758.5453,1.0),fposmod(sin(cell.dot(Vector2(39.346,11.135)))*24634.6345,1.0))

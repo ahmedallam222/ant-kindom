@@ -245,6 +245,10 @@ static func _apply_library_map(material: BaseMaterial3D, set_id: String, tint: C
 		material.metallic_texture = metalness
 		if metallic_base >= 0.0:
 			material.metallic = metallic_base
+	var ao := _library_texture(set_id, 'ao')
+	if ao != null:
+		material.ao_enabled = true
+		material.ao_texture = ao
 
 
 static func _apply_pbr_library_materials(root: Node, id: String) -> void:

@@ -33,13 +33,17 @@ void fragment() {
 	vec2 uv = wpos.xz * uv_scale;
 	vec3 alb = texture(albedo_map, uv).rgb;
 	vec3 nrm = texture(normal_map, uv).xyz;
+	float grass_w = 0.0;
+	float sand_w = 0.0;
+	float mud_w = 0.0;
+	float soil_w = 1.0;
 	if (biome_blend > 0.5) {
-		float grass_w = biome_w(wpos.xz, vec2(-35.5, -29.5), vec2(36.0, 29.5), 8.0);
+		grass_w = biome_w(wpos.xz, vec2(-35.5, -29.5), vec2(36.0, 29.5), 8.0);
 		grass_w = max(grass_w, biome_w(wpos.xz, vec2(-115.0, -105.0), vec2(77.0, -29.5), 8.0));
-		float sand_w = biome_w(wpos.xz, vec2(-35.5, 29.5), vec2(115.0, 110.0), 8.0);
-		float mud_w = biome_w(wpos.xz, vec2(115.0, 29.5), vec2(165.0, 95.0), 7.0);
+		sand_w = biome_w(wpos.xz, vec2(-35.5, 29.5), vec2(115.0, 110.0), 8.0);
+		mud_w = biome_w(wpos.xz, vec2(115.0, 29.5), vec2(165.0, 95.0), 7.0);
 		mud_w = max(mud_w, biome_w(wpos.xz, vec2(77.0, -55.0), vec2(155.0, 55.0), 7.0) * 0.65);
-		float soil_w = clamp(1.0 - max(grass_w, max(sand_w, mud_w)), 0.0, 1.0);
+		soil_w = clamp(1.0 - max(grass_w, max(sand_w, mud_w)), 0.0, 1.0);
 		vec3 g_alb = texture(grass_albedo, uv * 1.15).rgb;
 		vec3 s_alb = texture(sand_albedo, uv * 0.92).rgb;
 		vec3 m_alb = texture(mud_albedo, uv * 1.05).rgb;
@@ -49,11 +53,29 @@ void fragment() {
 		vec3 m_n = texture(mud_normal, uv * 1.05).xyz;
 		nrm = nrm * soil_w + g_n * grass_w + s_n * sand_w + m_n * mud_w;
 	}
-	// Second, finer tiling layer keeps close-up ground sharp.
-	vec3 fine = texture(albedo_map, uv * 5.3 + vec2(0.37, 0.11)).rgb;
-	float fine_luma = dot(fine, vec3(0.299, 0.587, 0.114));
-	alb *= mix(1.0, clamp(fine_luma * 3.6, 0.55, 1.45), 0.45);
-	nrm = mix(nrm, texture(normal_map, uv * 5.3 + vec2(0.37, 0.11)).xyz, 0.35);
+	// Second, finer tiling layer keeps close-up ground sharp, using the same biome maps.
+	vec2 fine_uv = uv * 5.3 + vec2(0.37, 0.11);
+	if (use_maps > 0.5) {
+		vec3 fine = texture(albedo_map, fine_uv).rgb;
+		if (biome_blend > 0.5) {
+			fine = fine * soil_w
+				+ texture(grass_albedo, fine_uv * 1.15).rgb * grass_w
+				+ texture(sand_albedo, fine_uv * 0.92).rgb * sand_w
+				+ texture(mud_albedo, fine_uv * 1.05).rgb * mud_w;
+		}
+		float fine_luma = dot(fine, vec3(0.299, 0.587, 0.114));
+		alb *= mix(1.0, clamp(fine_luma * 3.6, 0.55, 1.45), 0.45);
+	}
+	if (use_normal > 0.5) {
+		vec3 fine_n = texture(normal_map, fine_uv).xyz;
+		if (biome_blend > 0.5) {
+			fine_n = fine_n * soil_w
+				+ texture(grass_normal, fine_uv * 1.15).xyz * grass_w
+				+ texture(sand_normal, fine_uv * 0.92).xyz * sand_w
+				+ texture(mud_normal, fine_uv * 1.05).xyz * mud_w;
+		}
+		nrm = mix(nrm, fine_n, 0.35);
+	}
 	if (use_maps < 0.5) {
 		alb = tint.rgb;
 	}
