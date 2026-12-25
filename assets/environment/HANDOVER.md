@@ -2,7 +2,7 @@
 
 Use the checked-in files under `assets/environment/`. The textures, mesh sources, and HDRIs listed in `assets/environment/MANIFEST.md` are already in the repository. Import locally in Godot and render both preview scenes.
 
-Under `[rendering]` in `project.godot`, keep this line if it is not already present:
+Under `[rendering]` in `project.godot`, add this line if it is not already present:
 
 ```ini
 textures/default_filters/anisotropic_filtering_level=2
