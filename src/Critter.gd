@@ -717,11 +717,9 @@ func clear_attention() -> void:
 	_attn_has = false
 	_attn_w = 0.0
 
-## Current head yaw in radians, relative to the body. 0 when the head is not built yet.
+## Attention-driven head yaw in radians, on top of the idle sway. 0 when nothing has its attention.
 func head_yaw() -> float:
-	if _head == null:
-		return 0.0
-	return _head.rotation.y
+	return _attn_yaw
 
 func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	if _body == null:
