@@ -328,11 +328,49 @@ func _input(e:InputEvent) -> void:
 
 # ---- drawing -------------------------------------------------------------------------
 
+var _title_card_gradient: GradientTexture2D
+
+func title_card(pos:Vector2,wh:Vector2) -> void:
+	var card_rect: Rect2 = Rect2(pos - wh * 0.5, wh)
+	var shadow: StyleBoxFlat = StyleBoxFlat.new()
+	shadow.bg_color = Color(0, 0, 0, 0)
+	shadow.set_corner_radius_all(46)
+	shadow.shadow_color = Color(0, 0, 0, 0.45)
+	shadow.shadow_size = 22
+	shadow.shadow_offset = Vector2(0, 10)
+	draw_style_box(shadow, card_rect)
+	var base: StyleBoxFlat = StyleBoxFlat.new()
+	base.bg_color = Color('092320ec')
+	base.set_corner_radius_all(46)
+	draw_style_box(base, card_rect)
+	if _title_card_gradient == null:
+		var gradient: Gradient = Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 1.0])
+		gradient.colors = PackedColorArray([Color(0.62, 0.95, 0.80, 0.10), Color(0.0, 0.02, 0.02, 0.30)])
+		var texture: GradientTexture2D = GradientTexture2D.new()
+		texture.width = 4
+		texture.height = 256
+		texture.fill_from = Vector2(0, 0)
+		texture.fill_to = Vector2(0, 1)
+		texture.gradient = gradient
+		_title_card_gradient = texture
+	var inner_rect: Rect2 = Rect2(pos - wh * 0.5 + Vector2(0, 46), Vector2(wh.x, wh.y - 92))
+	draw_texture_rect(_title_card_gradient, inner_rect, false)
+	var edge: StyleBoxFlat = StyleBoxFlat.new()
+	edge.bg_color = Color(0, 0, 0, 0)
+	edge.set_corner_radius_all(46)
+	edge.border_width_top = 1
+	edge.border_width_left = 0
+	edge.border_width_right = 0
+	edge.border_width_bottom = 0
+	edge.border_color = Color(0.60, 0.90, 0.72, 0.65)
+	draw_style_box(edge, card_rect)
+
 func draw_title() -> void:
 	var mid:=size*0.5
 	draw_rect(Rect2(Vector2.ZERO,size),Color('09221c33'))
 	var center:=Vector2(safe.x+244,mid.y)
-	rect(center,Vector2(482,596),Color('092320ec'),46)
+	title_card(center,Vector2(482,596))
 	for i in 2: draw_line(center+Vector2(-143+i*183,-258),center+Vector2(-40+i*183,-258),Color('9abc83'),2,true)
 	for j in 3: draw_circle(center+Vector2(0,-268+10*j),4.8 if j!=1 else 3.4,GOLD)
 	label('title',text('title'),center+Vector2(0,-200),460,54,GOLD)

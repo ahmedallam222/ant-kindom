@@ -579,10 +579,17 @@ func _attach_vinish_ant() -> bool:
 				is_leg = surfaces >= 3 and i == 1
 			if is_eye:
 				continue
-			standard_mat.roughness = 0.45 if is_leg else 0.42
+			standard_mat.roughness = 0.60 if is_leg else 0.52
 			standard_mat.metallic = 0.0
-			standard_mat.metallic_specular = 0.5
+			standard_mat.metallic_specular = 0.30
 			standard_mat.clearcoat_enabled = false
+			standard_mat.albedo_color = Color(0.24, 0.12, 0.08, 1.0) if is_leg else Color(0.30, 0.145, 0.095, 1.0)
+			standard_mat.emission_enabled = true
+			standard_mat.emission = Color(0.22, 0.075, 0.03, 1.0) if is_leg else Color(0.26, 0.085, 0.035, 1.0)
+			standard_mat.emission_energy_multiplier = 0.20 if is_leg else 0.40
+			standard_mat.rim_enabled = true
+			standard_mat.rim = 0.9
+			standard_mat.rim_tint = 0.9
 	_rigged_ant = model
 	_studio_legs.clear()
 	_hide_primitive_body(_rig)

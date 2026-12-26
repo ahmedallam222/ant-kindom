@@ -328,7 +328,10 @@ func shroom(g:B,p:Vector3,h:float,r:float,c0:Color,c1:Color,gl:Color,spots:int) 
 		var ph:=rng.randf()*TAU
 		var d:=Vector3(sin(th)*cos(ph),cos(th),sin(th)*sin(ph))
 		g.blob(top+d*Vector3(r,r*.55,r)*.98,Vector3.ONE*r*.09,Color(.95,.95,.8),Color(1,1,.9),U(0,.35),6)
+const TITLE_CAM_XZ: Vector2 = Vector2(-15.33, 3.01)
+
 func hang(g:B,p:Vector3,ln:float) -> void:
+	if Vector2(p.x, p.z).distance_to(TITLE_CAM_XZ) < 1.5: return
 	var a:=p
 	var sx:=rng.randf_range(-.25,.25)
 	for k in 3:
@@ -662,17 +665,17 @@ func build() -> void:
 				var sp:=loc-Vector3(0,0,side*(rad*.5+.12))
 				g.dome(sp,Vector3(rad*.72,.34,rad*.76),c,c*.48,U(0,.52),9)
 				g.gills(sp,rad*.68,c*.76,c,U(5,.92))
-	for i in 180:
-		var angle:=TAU*i/180
-		var pos:=Vector3(cos(angle)*rng.randf_range(3,9),rng.randf_range(1.8,5.5),sin(angle)*rng.randf_range(4.5,11.0))
-		h.hq(pos,rng.randf_range(.05,.17),Color(.29,.81,.94)*.66,rng.randf()*TAU,1)
+	for i in 64:
+		var angle: float = TAU * i / 64.0
+		var pos: Vector3 = Vector3(cos(angle) * rng.randf_range(3, 9), rng.randf_range(1.8, 5.5), sin(angle) * rng.randf_range(4.5, 11.0))
+		h.hq(pos, 0.07, Color(0.34, 0.86, 0.96) * 0.55, rng.randf() * TAU, 1)
 	mi(g,smat)
 	mi(h,hmat)
-	var m1:=B.new()
-	for k in 90: m1.hq(Vector3(rng.randf_range(-26,26),rng.randf_range(0,3.5),rng.randf_range(-16,16)),rng.randf_range(.05,.1),Color(1,.6,.2)*(.7+.4*rng.randf()),rng.randf()*6.0,rng.randf_range(.5,1.5))
+	var m1: B = B.new()
+	for k in 34: m1.hq(Vector3(rng.randf_range(-26,26),rng.randf_range(0,3.5),rng.randf_range(-16,16)),0.055,Color(1,.62,.22)*.85,rng.randf()*6.0,rng.randf_range(.5,1.5))
 	mi(m1,dmat)
-	var m2:=B.new()
-	for k in 90: m2.hq(Vector3(rng.randf_range(-26,26),rng.randf_range(0,3.5),rng.randf_range(-16,16)),rng.randf_range(.04,.09),Color(.3,.9,1)*.8,rng.randf()*6.0,rng.randf_range(.5,1.5))
+	var m2: B = B.new()
+	for k in 34: m2.hq(Vector3(rng.randf_range(-26,26),rng.randf_range(0,3.5),rng.randf_range(-16,16)),0.05,Color(.42,.92,1)*.7,rng.randf()*6.0,rng.randf_range(.5,1.5))
 	motes=mi(m2,dmat)
 	var ls:=[[Vector3(-22.8,1.8,0),Color(.2,1,.9),1.6,7.0],[Vector3(22.8,2.0,0),Color(1,.65,.25),1.8,8.0],[Vector3(0,1.4,-12),Color(.75,.85,1),.52,6.0]]
 	for it in ls:
