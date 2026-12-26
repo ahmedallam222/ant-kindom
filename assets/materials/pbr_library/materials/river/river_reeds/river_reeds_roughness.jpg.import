@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3m678lygm4nc"
-path.s3tc="res://.godot/imported/river_reeds_roughness.jpg-ce6614eb2de28f9617355f564913141a.s3tc.ctex"
-path.etc2="res://.godot/imported/river_reeds_roughness.jpg-ce6614eb2de28f9617355f564913141a.etc2.ctex"
+uid="uid://cnxp5v4mv4vwm"
+path="res://.godot/imported/river_reeds_roughness.jpg-ce6614eb2de28f9617355f564913141a.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/river/river_reeds/river_reeds_roughness.jpg"
-dest_files=["res://.godot/imported/river_reeds_roughness.jpg-ce6614eb2de28f9617355f564913141a.s3tc.ctex", "res://.godot/imported/river_reeds_roughness.jpg-ce6614eb2de28f9617355f564913141a.etc2.ctex"]
+dest_files=["res://.godot/imported/river_reeds_roughness.jpg-ce6614eb2de28f9617355f564913141a.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

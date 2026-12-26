@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8lv71130773"
-path.s3tc="res://.godot/imported/mushroom_cap_roughness.jpg-bded38b964b91d6ddb16e039f563d17f.s3tc.ctex"
-path.etc2="res://.godot/imported/mushroom_cap_roughness.jpg-bded38b964b91d6ddb16e039f563d17f.etc2.ctex"
+uid="uid://bva3288rsivsj"
+path="res://.godot/imported/mushroom_cap_roughness.jpg-bded38b964b91d6ddb16e039f563d17f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/mushroom_cap/mushroom_cap_roughness.jpg"
-dest_files=["res://.godot/imported/mushroom_cap_roughness.jpg-bded38b964b91d6ddb16e039f563d17f.s3tc.ctex", "res://.godot/imported/mushroom_cap_roughness.jpg-bded38b964b91d6ddb16e039f563d17f.etc2.ctex"]
+dest_files=["res://.godot/imported/mushroom_cap_roughness.jpg-bded38b964b91d6ddb16e039f563d17f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://die50fl6ggtft"
-path.s3tc="res://.godot/imported/glass_bottle_opacity.jpg-52d4202ed0909a981545dee6cd3f7ea4.s3tc.ctex"
-path.etc2="res://.godot/imported/glass_bottle_opacity.jpg-52d4202ed0909a981545dee6cd3f7ea4.etc2.ctex"
+uid="uid://hxaut74iqoyg"
+path="res://.godot/imported/glass_bottle_opacity.jpg-52d4202ed0909a981545dee6cd3f7ea4.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/glass_bottle/glass_bottle_opacity.jpg"
-dest_files=["res://.godot/imported/glass_bottle_opacity.jpg-52d4202ed0909a981545dee6cd3f7ea4.s3tc.ctex", "res://.godot/imported/glass_bottle_opacity.jpg-52d4202ed0909a981545dee6cd3f7ea4.etc2.ctex"]
+dest_files=["res://.godot/imported/glass_bottle_opacity.jpg-52d4202ed0909a981545dee6cd3f7ea4.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

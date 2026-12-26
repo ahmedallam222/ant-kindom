@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ibg4fdmowwck"
-path.bptc="res://.godot/imported/river_mud_albedo.jpg-113fdc3ceaa11a93049707c548465f28.bptc.ctex"
-path.astc="res://.godot/imported/river_mud_albedo.jpg-113fdc3ceaa11a93049707c548465f28.astc.ctex"
+uid="uid://i46rp7jvlsab"
+path="res://.godot/imported/river_mud_albedo.jpg-113fdc3ceaa11a93049707c548465f28.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/river/river_mud/river_mud_albedo.jpg"
-dest_files=["res://.godot/imported/river_mud_albedo.jpg-113fdc3ceaa11a93049707c548465f28.bptc.ctex", "res://.godot/imported/river_mud_albedo.jpg-113fdc3ceaa11a93049707c548465f28.astc.ctex"]
+dest_files=["res://.godot/imported/river_mud_albedo.jpg-113fdc3ceaa11a93049707c548465f28.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

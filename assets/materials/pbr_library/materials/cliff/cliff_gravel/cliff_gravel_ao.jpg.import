@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkww78pcf0886"
-path.s3tc="res://.godot/imported/cliff_gravel_ao.jpg-562ed132c3f0cb04e6a49ae4bb059bbe.s3tc.ctex"
-path.etc2="res://.godot/imported/cliff_gravel_ao.jpg-562ed132c3f0cb04e6a49ae4bb059bbe.etc2.ctex"
+uid="uid://cq37hxgmbo3ws"
+path="res://.godot/imported/cliff_gravel_ao.jpg-562ed132c3f0cb04e6a49ae4bb059bbe.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/cliff/cliff_gravel/cliff_gravel_ao.jpg"
-dest_files=["res://.godot/imported/cliff_gravel_ao.jpg-562ed132c3f0cb04e6a49ae4bb059bbe.s3tc.ctex", "res://.godot/imported/cliff_gravel_ao.jpg-562ed132c3f0cb04e6a49ae4bb059bbe.etc2.ctex"]
+dest_files=["res://.godot/imported/cliff_gravel_ao.jpg-562ed132c3f0cb04e6a49ae4bb059bbe.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

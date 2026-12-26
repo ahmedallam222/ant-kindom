@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjde1hy1bpbx1"
-path.s3tc="res://.godot/imported/metal_watch_case_metalness.jpg-3fd24f0c1564c12a6ef885c54db952ee.s3tc.ctex"
-path.etc2="res://.godot/imported/metal_watch_case_metalness.jpg-3fd24f0c1564c12a6ef885c54db952ee.etc2.ctex"
+uid="uid://bqosproe3e6jc"
+path="res://.godot/imported/metal_watch_case_metalness.jpg-3fd24f0c1564c12a6ef885c54db952ee.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/metal_watch_case/metal_watch_case_metalness.jpg"
-dest_files=["res://.godot/imported/metal_watch_case_metalness.jpg-3fd24f0c1564c12a6ef885c54db952ee.s3tc.ctex", "res://.godot/imported/metal_watch_case_metalness.jpg-3fd24f0c1564c12a6ef885c54db952ee.etc2.ctex"]
+dest_files=["res://.godot/imported/metal_watch_case_metalness.jpg-3fd24f0c1564c12a6ef885c54db952ee.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

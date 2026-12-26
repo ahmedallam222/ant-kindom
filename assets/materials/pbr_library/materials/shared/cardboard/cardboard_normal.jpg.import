@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dydt648byp7wf"
-path.bptc="res://.godot/imported/cardboard_normal.jpg-bf4b2d650099bbe0a291f0883bf9c6c8.bptc.ctex"
-path.astc="res://.godot/imported/cardboard_normal.jpg-bf4b2d650099bbe0a291f0883bf9c6c8.astc.ctex"
+uid="uid://bxh331gb2ibr7"
+path="res://.godot/imported/cardboard_normal.jpg-bf4b2d650099bbe0a291f0883bf9c6c8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/cardboard/cardboard_normal.jpg"
-dest_files=["res://.godot/imported/cardboard_normal.jpg-bf4b2d650099bbe0a291f0883bf9c6c8.bptc.ctex", "res://.godot/imported/cardboard_normal.jpg-bf4b2d650099bbe0a291f0883bf9c6c8.astc.ctex"]
+dest_files=["res://.godot/imported/cardboard_normal.jpg-bf4b2d650099bbe0a291f0883bf9c6c8.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3xcftbmv4elg"
-path.bptc="res://.godot/imported/desert_sand_normal.jpg-07e9fecd14d0500dfc087b16f274e3b9.bptc.ctex"
-path.astc="res://.godot/imported/desert_sand_normal.jpg-07e9fecd14d0500dfc087b16f274e3b9.astc.ctex"
+uid="uid://dp5yvpc4tnjwq"
+path="res://.godot/imported/desert_sand_normal.jpg-07e9fecd14d0500dfc087b16f274e3b9.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/desert/desert_sand/desert_sand_normal.jpg"
-dest_files=["res://.godot/imported/desert_sand_normal.jpg-07e9fecd14d0500dfc087b16f274e3b9.bptc.ctex", "res://.godot/imported/desert_sand_normal.jpg-07e9fecd14d0500dfc087b16f274e3b9.astc.ctex"]
+dest_files=["res://.godot/imported/desert_sand_normal.jpg-07e9fecd14d0500dfc087b16f274e3b9.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgmn51g1y5ytw"
-path.bptc="res://.godot/imported/desert_sand_albedo.jpg-ba22d3401fae0da7c3a97c8b06804026.bptc.ctex"
-path.astc="res://.godot/imported/desert_sand_albedo.jpg-ba22d3401fae0da7c3a97c8b06804026.astc.ctex"
+uid="uid://cn5hb8bytu50g"
+path="res://.godot/imported/desert_sand_albedo.jpg-ba22d3401fae0da7c3a97c8b06804026.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/desert/desert_sand/desert_sand_albedo.jpg"
-dest_files=["res://.godot/imported/desert_sand_albedo.jpg-ba22d3401fae0da7c3a97c8b06804026.bptc.ctex", "res://.godot/imported/desert_sand_albedo.jpg-ba22d3401fae0da7c3a97c8b06804026.astc.ctex"]
+dest_files=["res://.godot/imported/desert_sand_albedo.jpg-ba22d3401fae0da7c3a97c8b06804026.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

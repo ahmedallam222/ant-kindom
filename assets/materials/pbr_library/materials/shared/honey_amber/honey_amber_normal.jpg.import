@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7raw47mjpjxi"
-path.bptc="res://.godot/imported/honey_amber_normal.jpg-d158c496ed7c57ea0ffb44b987c83a8e.bptc.ctex"
-path.astc="res://.godot/imported/honey_amber_normal.jpg-d158c496ed7c57ea0ffb44b987c83a8e.astc.ctex"
+uid="uid://c65oi8i3bl5pb"
+path="res://.godot/imported/honey_amber_normal.jpg-d158c496ed7c57ea0ffb44b987c83a8e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/honey_amber/honey_amber_normal.jpg"
-dest_files=["res://.godot/imported/honey_amber_normal.jpg-d158c496ed7c57ea0ffb44b987c83a8e.bptc.ctex", "res://.godot/imported/honey_amber_normal.jpg-d158c496ed7c57ea0ffb44b987c83a8e.astc.ctex"]
+dest_files=["res://.godot/imported/honey_amber_normal.jpg-d158c496ed7c57ea0ffb44b987c83a8e.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

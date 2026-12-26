@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3teljgjt25qb"
-path.bptc="res://.godot/imported/river_reeds_albedo.jpg-bf4bf88dafb7c66f4949b38827735e2b.bptc.ctex"
-path.astc="res://.godot/imported/river_reeds_albedo.jpg-bf4bf88dafb7c66f4949b38827735e2b.astc.ctex"
+uid="uid://o5komq8oy5bp"
+path="res://.godot/imported/river_reeds_albedo.jpg-bf4bf88dafb7c66f4949b38827735e2b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/river/river_reeds/river_reeds_albedo.jpg"
-dest_files=["res://.godot/imported/river_reeds_albedo.jpg-bf4bf88dafb7c66f4949b38827735e2b.bptc.ctex", "res://.godot/imported/river_reeds_albedo.jpg-bf4bf88dafb7c66f4949b38827735e2b.astc.ctex"]
+dest_files=["res://.godot/imported/river_reeds_albedo.jpg-bf4bf88dafb7c66f4949b38827735e2b.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

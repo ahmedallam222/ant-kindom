@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfwu7iwfiv3xr"
-path.s3tc="res://.godot/imported/river_wet_soil_roughness.jpg-8ead9b46a1c20afb674f6df1fd7dd0ce.s3tc.ctex"
-path.etc2="res://.godot/imported/river_wet_soil_roughness.jpg-8ead9b46a1c20afb674f6df1fd7dd0ce.etc2.ctex"
+uid="uid://5cl0ree6loc8"
+path="res://.godot/imported/river_wet_soil_roughness.jpg-8ead9b46a1c20afb674f6df1fd7dd0ce.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/river/river_wet_soil/river_wet_soil_roughness.jpg"
-dest_files=["res://.godot/imported/river_wet_soil_roughness.jpg-8ead9b46a1c20afb674f6df1fd7dd0ce.s3tc.ctex", "res://.godot/imported/river_wet_soil_roughness.jpg-8ead9b46a1c20afb674f6df1fd7dd0ce.etc2.ctex"]
+dest_files=["res://.godot/imported/river_wet_soil_roughness.jpg-8ead9b46a1c20afb674f6df1fd7dd0ce.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

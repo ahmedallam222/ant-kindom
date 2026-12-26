@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5u3ho64nt71g"
-path.bptc="res://.godot/imported/river_wet_soil_albedo.jpg-899ddcb993b37a27ccd1767071ce0194.bptc.ctex"
-path.astc="res://.godot/imported/river_wet_soil_albedo.jpg-899ddcb993b37a27ccd1767071ce0194.astc.ctex"
+uid="uid://bnr1ymjwvm8dc"
+path="res://.godot/imported/river_wet_soil_albedo.jpg-899ddcb993b37a27ccd1767071ce0194.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/river/river_wet_soil/river_wet_soil_albedo.jpg"
-dest_files=["res://.godot/imported/river_wet_soil_albedo.jpg-899ddcb993b37a27ccd1767071ce0194.bptc.ctex", "res://.godot/imported/river_wet_soil_albedo.jpg-899ddcb993b37a27ccd1767071ce0194.astc.ctex"]
+dest_files=["res://.godot/imported/river_wet_soil_albedo.jpg-899ddcb993b37a27ccd1767071ce0194.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

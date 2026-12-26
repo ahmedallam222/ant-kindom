@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nd5012t2ivnj"
-path.bptc="res://.godot/imported/ant_chitin_albedo.jpg-0793f75108f00d62ee1f925111bd3a3c.bptc.ctex"
-path.astc="res://.godot/imported/ant_chitin_albedo.jpg-0793f75108f00d62ee1f925111bd3a3c.astc.ctex"
+uid="uid://446vjtk2xgvd"
+path="res://.godot/imported/ant_chitin_albedo.jpg-0793f75108f00d62ee1f925111bd3a3c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/ant_chitin/ant_chitin_albedo.jpg"
-dest_files=["res://.godot/imported/ant_chitin_albedo.jpg-0793f75108f00d62ee1f925111bd3a3c.bptc.ctex", "res://.godot/imported/ant_chitin_albedo.jpg-0793f75108f00d62ee1f925111bd3a3c.astc.ctex"]
+dest_files=["res://.godot/imported/ant_chitin_albedo.jpg-0793f75108f00d62ee1f925111bd3a3c.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

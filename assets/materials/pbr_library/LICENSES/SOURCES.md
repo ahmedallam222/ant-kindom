@@ -27,6 +27,17 @@ The two publishers' own licence statements are in `ambientCG-LICENSE.txt` and `P
 | `glass_bottle` | shared | ambientCG | SurfaceImperfections001 | https://ambientcg.com/view?id=SurfaceImperfections001 | CC0 1.0 Universal |
 | `metal_watch_case` | shared | ambientCG | Metal049A | https://ambientcg.com/view?id=Metal049A | CC0 1.0 Universal |
 | `cardboard` | shared | ambientCG | Cardboard002 | https://ambientcg.com/view?id=Cardboard002 | CC0 1.0 Universal |
+| `river_mud_leaves` | river | Poly Haven | brown_mud_leaves_01 | https://polyhaven.com/a/brown_mud_leaves_01 | CC0 1.0 Universal |
+| `river_pebbles` | river | Poly Haven | ganges_river_pebbles | https://polyhaven.com/a/ganges_river_pebbles | CC0 1.0 Universal |
+| `forest_bark_brown` | forest | Poly Haven | bark_brown_02 | https://polyhaven.com/a/bark_brown_02 | CC0 1.0 Universal |
+| `forest_ground` | forest | Poly Haven | forest_ground_04 | https://polyhaven.com/a/forest_ground_04 | CC0 1.0 Universal |
+| `forest_ground_sticks` | forest | ambientCG | Ground023 | https://ambientcg.com/view?id=Ground023 | CC0 1.0 Universal |
+| `forest_woodland_floor` | forest | ambientCG | Ground037 | https://ambientcg.com/view?id=Ground037 | CC0 1.0 Universal |
+| `forest_leaf_scatter` | forest | ambientCG | ScatteredLeaves008 | https://ambientcg.com/view?id=ScatteredLeaves008 | CC0 1.0 Universal |
+| `forest_leafy_grass` | forest | Poly Haven | leafy_grass | https://polyhaven.com/a/leafy_grass | CC0 1.0 Universal |
+| `forest_mossy_rock` | forest | Poly Haven | mossy_rock | https://polyhaven.com/a/mossy_rock | CC0 1.0 Universal |
+| `soil_brown` | ground | ambientCG | Ground048 | https://ambientcg.com/view?id=Ground048 | CC0 1.0 Universal |
+| `dirt_floor` | ground | Poly Haven | dirt_floor | https://polyhaven.com/a/dirt_floor | CC0 1.0 Universal |
 
 ## Download URLs actually used
 
@@ -71,3 +82,7 @@ Poly Haven images were also checked against the MD5 and byte size that its API p
 | `glass_bottle` | SurfaceImperfections001_1K-PNG.zip | 12,681,510 | `477867e47fdd5dd2970ce0d83c1bc9ef6d65889b2e872d2d1ff5df3767d65ff3` |
 | `metal_watch_case` | Metal049A_1K-PNG.zip | 6,456,067 | `802ac78fec292e86642630a510f9e6f869bd702fc2f2e81ad3a2160e80047880` |
 | `cardboard` | Cardboard002_1K-PNG.zip | 15,293,182 | `4a6a7834a2359354bb30d663a944050713edb5415c38ab4ab25d3714f3250f46` |
+| `forest_ground_sticks` | Ground023_1K-PNG.zip | 19,128,112 | `c49cb807a9ffc05ad16aa14f9dc8251b68185494980af761686e203291f04f49` |
+| `forest_woodland_floor` | Ground037_1K-PNG.zip | 19,321,308 | `cbd75f0660870b3299a68c4fe7fd54efb3951cf992d4295961209619eb284c47` |
+| `forest_leaf_scatter` | ScatteredLeaves008_1K-PNG.zip | 18,309,724 | `366014b227b12dbcea3e91d31dec188944b1eaf25c470680a1461aa0ea42ad79` |
+| `soil_brown` | Ground048_1K-PNG.zip | 19,519,933 | `81e18d5227b5f985be71aff7e46cced7cf2437cef6952bcea83d640f09ee256e` |
