@@ -8,7 +8,8 @@ const RNG_SEED = 0xD45D
 var _multimesh: MultiMesh
 var _instance: MultiMeshInstance3D
 var _rng := RandomNumberGenerator.new()
-var _ages := PackedFloat32Array()
+# Ages stay in float64 so the LIFE sentinel compares exactly with the float64 constant.
+var _ages := PackedFloat64Array()
 var _positions := PackedVector3Array()
 var _velocities := PackedVector3Array()
 var _next := 0
@@ -58,11 +59,11 @@ func setup() -> void:
 
 	quad.material = material
 
-	# The mesh must be assigned before instance_count: setting a mesh resets the
-	# instance buffers, which silently discards every transform and colour written before it.
-	_multimesh.mesh = quad
+	# Every one of these assignments rebuilds the instance buffers, so instance_count
+	# has to come last or everything written before it is silently discarded.
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_multimesh.use_colors = true
+	_multimesh.mesh = quad
 	_multimesh.instance_count = COUNT
 
 	_instance = MultiMeshInstance3D.new()

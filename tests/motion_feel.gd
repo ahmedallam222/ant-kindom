@@ -44,7 +44,7 @@ func go() -> void:
 	dust.setup()
 	for _i in range(40):
 		dust.step(1.0 / 60.0, Vector3.ZERO, 1.6, true)
-	check(dust.active_count() <= 16 and dust.active_count() > 0, 'dash dust respects cap while emitting')
+	check(dust.active_count() <= DASH_DUST.COUNT and dust.active_count() > 0, 'dash dust respects cap while emitting')
 
 	var slow_dust := DASH_DUST.new()
 	holder.add_child(slow_dust)
