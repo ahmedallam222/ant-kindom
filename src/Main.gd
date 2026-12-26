@@ -321,6 +321,7 @@ func look(d:Vector2) -> void:
 func command(k:String) -> void:
 	if ui.mode=='title':
 		if k in ['ar','en']: s.lang=k
+		if k=='credits': ui.mode='credits'
 		if k in ['slot0','slot1']: play(1 if k=='slot0' else 2)
 		if k in ['reset_slot0','reset_slot1']:
 			var now_ms:=Time.get_ticks_msec()
@@ -335,6 +336,9 @@ func command(k:String) -> void:
 				var p:String='user://garden_%d_'%n+suffix
 				if FileAccess.file_exists(p): DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 			show_title()
+	elif ui.mode=='credits':
+		if k in ['back','credits_back']: ui.mode='title'
+		return
 	elif k in ['back','book']:
 		cancel_pending()
 		ui.page=0
