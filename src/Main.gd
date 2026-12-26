@@ -673,8 +673,7 @@ func update_scene(dt:float) -> void:
 	for i in 2:
 		var phase:=t*0.8+PI*i
 		actor('n'+str(i),'nurse',Vector2(2.65+sin(phase),1.8*cos(phase)),true,Vector2(cos(phase),-sin(phase)),1.15,i==0)
-	Foes.step(s,dt,s.seconds,not s.inside and not s.deep and s.zone == 0)
-	var foes:Array=Foes.ensure(s)
+	var foes:Array=s.atlas.get('enemies', [])
 	for entry in foes:
 		var foe:Dictionary=entry
 		actor(String(foe['id']),String(foe['kind']),foe['at'],bool(foe['indoor']),foe['dir'],float(foe['spd']),false,0.0,float(foe['alert']))
@@ -938,6 +937,8 @@ func _process(dt:float) -> void:
 	if suspended or ui.mode=='book': return
 	_govern_quality(dt)
 	preview+=dt
+	if ui.mode=='play' and not suspended:
+		Foes.step(s,dt,s.seconds,not s.inside and not s.deep and s.zone == 0)
 	update_scene(dt)
 	warmup.step(cam)
 	var hero_node:Node3D=null
