@@ -47,7 +47,22 @@ func go() -> void:
 	game.ui.mode = 'play'
 	game.quality()
 
-	var skeletons:=game.find_children('*','Skeleton3D',true,false)
+	print('MS | idle')
+	for i in range(6):
+		game.update_scene(1.0/60.0)
+
+	var hero_node: Variant = game.actors.get('hero')
+	if hero_node == null:
+		print('MS | missing hero')
+		fails += 1
+		game.ambience.halt()
+		game.player.stop()
+		game.free()
+		await process_frame
+		print('TOTAL fails=',fails)
+		quit(1)
+		return
+	var skeletons: Array = (hero_node as Node).find_children('*','Skeleton3D',true,false)
 	if skeletons.is_empty():
 		print('MS | missing skeletons')
 		fails += 1
@@ -71,9 +86,6 @@ func go() -> void:
 		quit(1)
 		return
 
-	print('MS | idle')
-	for i in range(6):
-		game.update_scene(1.0/60.0)
 	var idle_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
 
 	print('MS | pickup')
