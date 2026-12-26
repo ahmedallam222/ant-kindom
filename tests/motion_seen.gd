@@ -47,24 +47,13 @@ func go() -> void:
 	game.ui.mode = 'play'
 	game.quality()
 
-	print('MS | idle')
-	for i in range(6):
-		game.update_scene(1.0/60.0)
-
-	var hero_node: Variant = game.actors.get('hero')
-	if hero_node == null:
-		print('MS | missing hero')
-		fails += 1
-		game.ambience.halt()
-		game.player.stop()
-		game.free()
-		await process_frame
-		print('TOTAL fails=',fails)
-		quit(1)
-		return
-	var skeletons: Array = (hero_node as Node).find_children('*','Skeleton3D',true,false)
+	game.update_scene(1.0/60.0)
+	var hero: Node = game.actors.get('hero')
+	var skeletons: Array = []
+	if hero != null:
+		skeletons = hero.find_children('*','Skeleton3D',true,false)
 	if skeletons.is_empty():
-		print('MS | missing skeletons')
+		print('MS | missing hero skeleton')
 		fails += 1
 		game.ambience.halt()
 		game.player.stop()
@@ -86,6 +75,9 @@ func go() -> void:
 		quit(1)
 		return
 
+	print('MS | idle')
+	for i in range(6):
+		game.update_scene(1.0/60.0)
 	var idle_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
 
 	print('MS | pickup')
@@ -97,7 +89,7 @@ func go() -> void:
 
 	print('MS | run')
 	for i in range(20):
-		s.p += Vector2(1.6/60.0,0.0)
+		game.actor('hero','player',s.p+Vector2(0.05,0.0),false,Vector2(1,0),1.6,false,0.0)
 		game.update_scene(1.0/60.0)
 
 	print('MS | dust')
@@ -144,12 +136,16 @@ func go() -> void:
 			best_xf = instance_xf
 
 	var xf: Transform3D = best_xf
-	var puff_size: float = xf.basis.get_scale().x
-	var local: Vector3 = game.cam.global_transform.affine_inverse()*xf.origin
-	var depth: float = -local.z
-	var px:=0.0
-	if depth > 0.075:
-		px = puff_size/(2.0*depth*tan(deg_to_rad(game.cam.fov)*0.5))*720.0
+	var depth: float = 0.0
+	var px: float = 0.0
+	if best_alpha <= 0.0:
+		print('MS | no live puff')
+	else:
+		var puff_size: float = xf.basis.get_scale().x
+		var local: Vector3 = game.cam.global_transform.affine_inverse()*xf.origin
+		depth = -local.z
+		if depth > 0.075:
+			px = puff_size/(2.0*depth*tan(deg_to_rad(game.cam.fov)*0.5))*720.0
 
 	print('MS | checks')
 	print('SEEN | head_delta_rad=%.6f best_alpha=%.6f px=%.3f' % [head_delta,best_alpha,px])

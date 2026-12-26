@@ -74,6 +74,8 @@ var _attn_w: float = 0.0
 var _attn_has: bool = false
 var _attn_yaw: float = 0.0
 var _attn_pitch: float = 0.0
+var _rig_printed: bool = false
+
 var _skel: Skeleton3D = null
 var _bone_head: int = -1
 var _bone_ant_l: int = -1
@@ -593,6 +595,7 @@ func _attach_vinish_ant() -> bool:
 		_bone_head = _skel.find_bone('Head')
 		_bone_ant_l = _skel.find_bone('Antenna_L')
 		_bone_ant_r = _skel.find_bone('Antenna_R')
+	print('RIG | attach skel=%s head=%d ant_l=%d ant_r=%d anim=%s' % [str(_skel != null), _bone_head, _bone_ant_l, _bone_ant_r, str(_rigged_anim != null)])
 	return true
 
 func _collect_studio_legs(n: Node) -> void:
@@ -796,7 +799,6 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 		else:
 			_rigged_anim.speed_scale = 1.0
 		_rigged_anim.advance(dt)
-		_drive_rig_head()
 
 	var stride: float = _stride
 	var f: float = _spd * _duty / stride
@@ -871,6 +873,7 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 		_attn_pitch = lerpf(_attn_pitch, 0.0, blend)
 	look *= 1.0 - _attn_w * 0.8
 	_head.rotation = Vector3(hp + _attn_pitch, look + _attn_yaw, sin(tt * 0.6) * 0.03)
+	_drive_rig_head()
 
 	# --- mandibles / fangs
 	var o_idle: float = _open_idle + sin(tt * 3.1) * 0.03 + sin(tt * 0.9) * 0.03
@@ -924,6 +927,9 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 
 ## Adds the attention offset on top of the clip's own head and antennae poses.
 func _drive_rig_head() -> void:
+	if not _rig_printed:
+		_rig_printed = true
+		print('RIG | skel=%s bone=%d has=%s yaw=%.4f pitch=%.4f' % [str(_skel != null), _bone_head, str(_attn_has), _attn_yaw, _attn_pitch])
 	if _skel == null or _bone_head < 0:
 		return
 	var yaw_q := Quaternion(Vector3.UP, _attn_yaw * 0.75)
