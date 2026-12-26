@@ -85,10 +85,13 @@ func mat(hex:String, glow:float=0.0) -> StandardMaterial3D:
 		m.albedo_color=Color(hex)
 		m.roughness=0.76
 		if glow>0:
+			if glow>0.3 and Color(hex).get_luminance()>0.9:
+				push_warning("Land.mat bright prop: hex="+hex+" glow="+str(glow))
 			m.emission_enabled=true
-			m.emission=Color(hex)
-			m.emission_energy_multiplier=glow
-			m.roughness=0.22
+			m.emission=Color(hex).darkened(0.16)
+			m.emission_energy_multiplier=minf(glow,0.5)
+			m.roughness=0.46
+			m.metallic_specular=0.28
 		if hex.length()==8: m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 		mats[id]=m
 	return mats[id]
@@ -205,7 +208,7 @@ func arch(parent:Node,pos:Vector3,stone:String) -> void:
 		var rock:=orb(parent,pos+Vector3(1.9*cos(a),2.4*sin(a),0),Vector3(1.5,1.3,1.5)*rng.randf_range(0.86,1.23),stone)
 		rock.rotation.z=a
 	for i in [-1,1]:
-		for k in 3: orb(parent,pos+Vector3(i*(1.75+0.24*k),0.55+0.23*k,0.66),Vector3(0.26,0.46,0.24),'e4fe90',1.1)
+		for k in 3: orb(parent,pos+Vector3(i*(1.75+0.24*k),0.55+0.23*k,0.66),Vector3(0.26,0.46,0.24),'c8e07a',0.35)
 
 func make_nest() -> void:
 	cyl(nest,Vector3(0,-0.2,0),12,0.4,'7d4735')
@@ -218,19 +221,19 @@ func make_nest() -> void:
 			orb(nest,pos*0.8+Vector3(0,rng.randf_range(0,2.2),0),Vector3(0.35,0.78,0.34)*rng.randf_range(0.32,1.16),'ffa950' if j==1 else '9b6144',0.73 if j==1 else 0.0)
 	nest.add_child(clutch)
 	clutch.position=Vector3(3.35,.28,.57)
-	egg=orb(clutch,Vector3.ZERO,Vector3(.43,.57,.42),'fff3cb',.52)
+	egg=orb(clutch,Vector3.ZERO,Vector3(.43,.57,.42),'e8d9b4',.18)
 	clutch.add_child(larva)
 	for j in 5:
 		orb(larva,Vector3(.18*(j-2),.07*sin(j*.9),0),Vector3(.34,.38,.33),'ffe4ac' if j<4 else 'bd773c',.21)
 	cocoon=orb(clutch,Vector3.ZERO,Vector3(.95,.46,.48),'d59659',.28)
 	for j in 7:
 		var a:=TAU*j/7
-		orb(clutch,Vector3(.64*cos(a),-.15,.44*sin(a)),Vector3(.19,.17,.19),'8fffe4',.52)
+		orb(clutch,Vector3(.64*cos(a),-.15,.44*sin(a)),Vector3(.19,.17,.19),'7fd8c4',.18)
 	arch(nest,Vector3(0,0,-5.9),'935936')
-	orb(nest,Vector3(0,0,-6.45),Vector3(3.1,4.3,0.84),'fff9cd',1.1)
+	orb(nest,Vector3(0,0,-6.45),Vector3(3.1,4.3,0.84),'e8dcc0',0.0)
 	for i in 14:
 		orb(nest,Vector3(3+rng.randf_range(-1,1),0.14,rng.randf_range(-1.5,0.8)),Vector3(0.33,0.31,0.57),'ffdbac',0.2)
-		piece(nest,BoxMesh.new(),Vector3(-3.8+0.3*(i%4),0.15,0.62+0.32*floorf(i/4.0)),Vector3.ONE*0.29,'ffeecc',0.31).rotation.y=i*0.6
+		piece(nest,BoxMesh.new(),Vector3(-3.8+0.3*(i%4),0.15,0.62+0.32*floorf(i/4.0)),Vector3.ONE*0.29,'e6d3b4',0.10).rotation.y=i*0.6
 	for x in [-3,3,0]:
 		var light:=OmniLight3D.new()
 		nest.add_child(light)
@@ -314,8 +317,8 @@ func make_web() -> void:
 		for j in range(1,6):
 			var r:=float(j)/5.0
 			rod(web,strand(a,r),strand(a+TAU/12.0,r),0.011,'b6d2cc',0.24)
-			if j==4: orb(web,strand(a,r),Vector3.ONE*0.093,'c8fcfb',0.6)
-	rod(web,xyz(W.ANCHOR),strand(0,0),0.054,'ffdc9e',0.75)
+			if j==4: orb(web,strand(a,r),Vector3.ONE*0.093,'cfe4e2',0.15)
+	rod(web,xyz(W.ANCHOR),strand(0,0),0.054,'dcc08c',0.12)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
@@ -335,12 +338,12 @@ func make_cap() -> void:
 		orb(water_line,xyz(W.PLUG-Vector2(i*0.23,0.12*sin(i)),0.05),Vector3(0.52,0.11,0.42),'59dadb',0.24)
 	var dew_pos:=xyz(W.CAP,0.65)+Vector3(0,0,-1.28)
 	orb(dew,dew_pos,Vector3(2.94,2.53,2.9),'5fe8f4a0',0.42)
-	orb(dew,dew_pos+Vector3(-0.56,0.72,0.92),Vector3(0.48,0.27,0.4),'efffff',1.0)
-	orb(dew,dew_pos+Vector3(-0.13,0.96,0.74),Vector3.ONE*0.18,'ffffff',1.0)
+	orb(dew,dew_pos+Vector3(-0.56,0.72,0.92),Vector3(0.48,0.27,0.4),'dceef5',0.25)
+	orb(dew,dew_pos+Vector3(-0.13,0.96,0.74),Vector3.ONE*0.18,'e4f2f8',0.25)
 	for i in 2:
 		var root:=xyz(W.CAP,0.03)+Vector3(i*0.44-0.22,0,1.4)
-		rod(rune,root,root+Vector3(0,0,-0.63),0.05,'fff595',1.1)
-		rod(rune,root+Vector3(0,0,-0.63),root+Vector3(0.46,0,-1.12),0.05,'fff595',1.1)
+		rod(rune,root,root+Vector3(0,0,-0.63),0.05,'ffe08a',0.30)
+		rod(rune,root+Vector3(0,0,-0.63),root+Vector3(0.46,0,-1.12),0.05,'ffe08a',0.30)
 	for i in 12:
 		piece(crystals,BoxMesh.new(),xyz(W.CAP,0.18)+Vector3(1.45+0.3*(i%3),0,-0.55+floorf(i/3.0)*0.39),Vector3.ONE*0.32,'ede4d3',0.09).rotation.y=0.54*i
 
@@ -361,7 +364,7 @@ func make_sites() -> void:
 		piece(field,BoxMesh.new(),xyz(W.POOL,0.025)+Vector3(0,0,(i-2)*0.89),Vector3(4.1,0.06,0.43),'67402c').rotation.y=0.16
 	brood=Node3D.new()
 	field.add_child(brood)
-	for i in 5: orb(brood,Vector3(cos(i)*0.32,0.16,sin(i)*0.27),Vector3(0.29,0.29,0.46),'fff7bd',0.4)
+	for i in 5: orb(brood,Vector3(cos(i)*0.32,0.16,sin(i)*0.27),Vector3(0.29,0.29,0.46),'ecdfae',0.15)
 	for i in 6: orb(field,xyz(W.DRAIN,0.13)+Vector3(0,0,i*0.32-1),Vector3(0.6,0.52,0.54),'c98c42')
 	rod(channel,xyz(W.DRAIN,0.08),Vector3(2,0.08,12),0.15,'57b8aa',0.31)
 	build_pact()

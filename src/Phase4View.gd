@@ -96,12 +96,10 @@ func build(land: Variant) -> void:
 	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_rain)
 	_flood = MeshInstance3D.new()
-	var sheet := CylinderMesh.new()
-	sheet.top_radius = 11.0
-	sheet.bottom_radius = 11.0
-	sheet.height = 0.05
-	sheet.radial_segments = 36
-	sheet.rings = 8
+	var sheet := PlaneMesh.new()
+	sheet.size = Vector2(9.0, 9.0)
+	sheet.subdivide_width = 12
+	sheet.subdivide_depth = 12
 	_flood.mesh = sheet
 	_flood.material_override = Look.water_material()
 	_flood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -195,7 +193,7 @@ func sync(s: Variant, t: float) -> void:
 			_rain.multimesh.set_instance_transform(i, Transform3D(Rain.tilt(), Vector3(origin.x + ox, oy, origin.y + oz)))
 	_flood.visible = float(wx.flood) >= 0.18
 	_flood.position = _ground(WorldEvents.POOL) + Vector3(0, 0.02 + float(wx.flood) * 0.28, 0)
-	_flood.scale = Vector3.ONE * (0.85 + float(wx.flood) * 0.95)
+	_flood.scale = Vector3.ONE * (0.90 + float(wx.flood) * 0.50)
 	Look.water_material().set_shader_parameter('flood', float(wx.flood))
 	Look.water_material().set_shader_parameter('rain', 1.0 if raining else 0.0)
 	_raft.visible = bool(wx.raft)

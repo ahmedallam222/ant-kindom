@@ -59,6 +59,9 @@ var _cargo: Node3D = null
 var _mand_l: Node3D = null
 var _mand_r: Node3D = null
 var _shadow: MeshInstance3D = null
+var _ao: MeshInstance3D = null
+var _alert: float = 0.0
+var _alert_mats: Array[StandardMaterial3D] = []
 var _legs: Array[Leg] = []
 var _feelers: Array[Feeler] = []
 var _glints: Array[MeshInstance3D] = []
@@ -251,6 +254,8 @@ void fragment() {
 	c *= mix(1.0, 1.1, top);
 	float g = h31(floor(lp * 80.0));
 	c *= 0.97 + 0.06 * g;
+	float groove = smoothstep(0.94, 1.0, -sin(lp.z * 62.0));
+	c *= mix(1.0, 0.62, groove);
 	vec3 q = lp * 150.0;
 	vec3 fr = fract(q) - 0.5;
 	float hh = h31(floor(q) + 7.0);
@@ -268,13 +273,13 @@ void fragment() {
 	vec3 warm = base_col.rgb * vec3(1.1, 0.72, 0.3) * pow(1.0 - ndv, 2.0) * 0.22;
 	ALBEDO = c;
 	METALLIC = 0.0;
-	ROUGHNESS = mix(clamp(mix(0.15, 0.34, stripe + under * 0.5) + g * 0.04 + pit * 0.3, 0.05, 1.0), 0.04, max(wet * 0.6, bead));
-	SPECULAR = 0.85;
-	CLEARCOAT = 0.7;
-	CLEARCOAT_ROUGHNESS = mix(0.08, 0.02, wet);
+	ROUGHNESS = mix(clamp(mix(0.50, 0.62, stripe + under * 0.5) + g * 0.04 + pit * 0.3, 0.05, 1.0), 0.18, max(wet * 0.6, bead));
+	SPECULAR = 0.35;
+	CLEARCOAT = 0.0;
+	CLEARCOAT_ROUGHNESS = 0.25;
 	RIM = 0.5;
 	RIM_TINT = 0.6;
-	EMISSION = warm + rim_col.rgb * fres * 0.3 + base_col.rgb * 0.045 + rim_col.rgb * fuzz * 0.1 + vec3(0.9, 0.95, 1.0) * bead * pow(ndv, 8.0) * 0.15;
+	EMISSION = warm + rim_col.rgb * pow(1.0 - ndv, 1.6) * 0.15 + base_col.rgb * 0.045 + rim_col.rgb * fuzz * 0.18 + vec3(0.9, 0.95, 1.0) * bead * pow(ndv, 8.0) * 0.15;
 }
 """
 
@@ -329,6 +334,39 @@ static func _mat_wing() -> StandardMaterial3D:
 	m.emission_energy_multiplier = 0.25
 	_mats["wing"] = m
 	return m
+
+static func _mat_ao() -> StandardMaterial3D:
+	if _mats.has("ao"):
+		return _mats["ao"] as StandardMaterial3D
+	var g := Gradient.new()
+	g.set_offset(0, 0.0)
+	g.set_color(0, Color(0.0, 0.0, 0.0, 0.50))
+	g.set_offset(1, 1.0)
+	g.set_color(1, Color(0.0, 0.0, 0.0, 0.0))
+	g.add_point(0.35, Color(0.0, 0.0, 0.0, 0.38))
+	g.add_point(0.62, Color(0.0, 0.0, 0.0, 0.18))
+	g.add_point(0.85, Color(0.0, 0.0, 0.0, 0.05))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 64
+	t.height = 64
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = t
+	m.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.disable_receive_shadows = true
+	m.no_depth_test = false
+	m.render_priority = 3
+	_mats["ao"] = m
+	return m
+
+static func _ao_ready() -> bool:
+	return _mat_ao() != null
 
 static func _mat_shadow() -> StandardMaterial3D:
 	if _mats.has("shadow"):
@@ -469,6 +507,7 @@ func setup(p_kind: String) -> void:
 	_is_spider = kind == "spider"
 	_sc = float(cfg["scale"])
 	_seed = randf() * 20.0
+	_phase = fposmod(_seed, 1.0)
 	_rig = Node3D.new()
 	_rig.name = "Rig"
 	_rig.scale = Vector3.ONE * _sc
@@ -508,7 +547,7 @@ func setup(p_kind: String) -> void:
 func _attach_studio_mesh() -> void:
 	if _rig == null:
 		return
-	if kind == 'player' and _attach_vinish_ant():
+	if not _is_spider and _attach_vinish_ant():
 		return
 	var model_id := String(Models.ANT_KIND.get(kind, 'jumping_spider' if _is_spider else 'ant_hero'))
 	if not Models.has_model(model_id):
@@ -530,13 +569,14 @@ func _attach_studio_mesh() -> void:
 func _attach_vinish_ant() -> bool:
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
+	var cfg: Dictionary = _cfg(kind)
 	if document.append_from_file(ANT_VINISH_PATH, state) != OK:
 		return false
 	var model := document.generate_scene(state) as Node3D
 	if model == null:
 		return false
 	model.name = 'StudioMesh'
-	model.scale = Vector3.ONE * ANT_VINISH_SCALE * _sc
+	model.scale = Vector3.ONE * ANT_VINISH_SCALE
 	model.rotation.y = PI
 	_body.add_child(model)
 	model.force_update_transform()
@@ -557,6 +597,13 @@ func _attach_vinish_ant() -> bool:
 		model.queue_free()
 		_rigged_anim = null
 		return false
+	var shell_base := Color(0.30, 0.145, 0.095, 1.0)
+	var leg_base := Color(0.24, 0.12, 0.08, 1.0)
+	if not _hero:
+		var ga: Color = cfg["ga"]
+		var lc: Color = cfg["leg"]
+		shell_base = Color(ga.r, ga.g, ga.b, 1.0).lerp(Color(0.30, 0.145, 0.095, 1.0), 0.45)
+		leg_base = Color(lc.r, lc.g, lc.b, 1.0).lerp(Color(0.24, 0.12, 0.08, 1.0), 0.45)
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:
@@ -583,10 +630,14 @@ func _attach_vinish_ant() -> bool:
 			standard_mat.metallic = 0.0
 			standard_mat.metallic_specular = 0.30
 			standard_mat.clearcoat_enabled = false
-			standard_mat.albedo_color = Color(0.24, 0.12, 0.08, 1.0) if is_leg else Color(0.30, 0.145, 0.095, 1.0)
+			var base_col: Color = leg_base if is_leg else shell_base
+			standard_mat.albedo_color = base_col
 			standard_mat.emission_enabled = true
-			standard_mat.emission = Color(0.22, 0.075, 0.03, 1.0) if is_leg else Color(0.26, 0.085, 0.035, 1.0)
-			standard_mat.emission_energy_multiplier = 0.20 if is_leg else 0.40
+			standard_mat.emission = Color(base_col.r * 0.85, base_col.g * 0.60, base_col.b * 0.38, 1.0)
+			standard_mat.emission_energy_multiplier = 0.18 if is_leg else 0.35
+			_alert_mats.append(standard_mat)
+			standard_mat.set_meta('base_em', standard_mat.emission)
+			standard_mat.set_meta('base_ee', standard_mat.emission_energy_multiplier)
 			standard_mat.rim_enabled = true
 			standard_mat.rim = 0.9
 			standard_mat.rim_tint = 0.9
@@ -602,7 +653,7 @@ func _attach_vinish_ant() -> bool:
 		_bone_head = _skel.find_bone('Head')
 		_bone_ant_l = _skel.find_bone('Antenna_L')
 		_bone_ant_r = _skel.find_bone('Antenna_R')
-	print('RIG | attach skel=%s head=%d ant_l=%d ant_r=%d anim=%s' % [str(_skel != null), _bone_head, _bone_ant_l, _bone_ant_r, str(_rigged_anim != null)])
+	print('RIG | kind=%s scale=%.2f shell=%s anim=%s skel=%s' % [kind, _sc, shell_base.to_html(false), str(_rigged_anim != null), str(_skel != null)])
 	return true
 
 func _collect_studio_legs(n: Node) -> void:
@@ -753,6 +804,7 @@ var _setae_nodes: Array[MeshInstance3D] = []
 # 1/(2r) of the bark under the hero while climbing; bends outer feet down onto the curve.
 var surface_curl:=0.0
 var _water_shadows:Array[MeshInstance3D]=[]
+var _contact_shadows: Array[MeshInstance3D] = []
 ## Aim the head and antennae at a world point. Call before pose(); weight 0..1.
 func set_attention(target: Vector3, weight: float = 1.0) -> void:
 	_attn_pos = target
@@ -1345,6 +1397,7 @@ func _clear() -> void:
 	_footing = false
 	_setae_nodes.clear()
 	_water_shadows.clear()
+	_contact_shadows.clear()
 	_rig = null
 	_body = null
 	_head = null
@@ -1353,6 +1406,9 @@ func _clear() -> void:
 	_mand_l = null
 	_mand_r = null
 	_shadow = null
+	_ao = null
+	_alert = 0.0
+	_alert_mats.clear()
 	_phase = 0.0
 	_atime = 0.0
 	_last_t = -1.0
@@ -1387,15 +1443,61 @@ func _build_shadow() -> void:
 		_shadow.scale = Vector3(0.7 * _sc, 1.3 * _sc, 1.0)
 	_shadow.set_meta("s", _shadow.scale)
 	add_child(_shadow)
+	_ao = MeshInstance3D.new()
+	_ao.mesh = _quad()
+	_ao.material_override = _mat_ao()
+	_ao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ao.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	_ao.position = Vector3(0.0, 0.018, 0.03 * _sc)
+	if _is_spider:
+		_ao.scale = Vector3(1.15, 1.35, 1.0)
+	else:
+		_ao.scale = Vector3(0.62 * _sc, 0.95 * _sc, 1.0)
+	add_child(_ao)
+	_ao.set_meta("s", _ao.scale)
+	_ao.visible = true
+	print("[AO] quad gradient visible scale=", _ao.scale)
+
 	var core: MeshInstance3D = _mi(self, _quad(), _mat_shadow(), Vector3(0.0, 0.013, 0.02 * _sc), _shadow.scale * 0.5)
 	core.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
 	core.set_meta("s", core.scale)
 	_water_shadows.append(core)
+	_contact_shadows.append(core)
 	if _hero:
 		var core2: MeshInstance3D = _mi(self, _quad(), _mat_shadow(), Vector3(0.0, 0.014, 0.0), Vector3(0.2 * _sc, 0.62 * _sc, 1.0))
 		core2.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
 		core2.set_meta("s", core2.scale)
 		_water_shadows.append(core2)
+		_contact_shadows.append(core2)
+
+func set_blob_shadow(on: bool) -> void:
+	if is_instance_valid(_shadow):
+		_shadow.visible = on
+	for contact_shadow in _contact_shadows:
+		if is_instance_valid(contact_shadow):
+			contact_shadow.visible = on
+
+
+func set_contact_ao(on: bool) -> void:
+	if is_instance_valid(_ao):
+		_ao.visible = on
+
+func set_alert(k: float) -> void:
+	var v: float = clampf(k, 0.0, 1.0)
+	if absf(v - _alert) < 0.001:
+		return
+	_alert = v
+	scale = Vector3.ONE * (1.0 + 0.10 * v)
+	for mat in _alert_mats:
+		if not is_instance_valid(mat):
+			continue
+		if v > 0.0:
+			mat.emission = Color(1.0, 0.10, 0.05, 1.0)
+			mat.emission_energy_multiplier = 0.35 + 0.85 * v
+		else:
+			var base_em: Color = mat.get_meta('base_em', Color(0.0, 0.0, 0.0, 1.0))
+			mat.emission = base_em
+			mat.emission_energy_multiplier = float(mat.get_meta('base_ee', 0.0))
 
 func _add_leg(hip: Vector3, foot: Vector3, side: float, phase: float, a: float, b: float, wa: float, wb: float, radial: int, mat: Material, knee_mat: Material, knee_size: float, pole_out: float) -> void:
 	var leg := Leg.new()

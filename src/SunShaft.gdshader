@@ -9,11 +9,16 @@ void vertex() {
 	VERTEX.x += sin(TIME * 0.35 + VERTEX.y * 0.4) * 0.04;
 }
 void fragment() {
-	float edge = smoothstep(0.0, 0.22, uv.x) * smoothstep(1.0, 0.78, uv.x);
-	float fall = smoothstep(0.0, 0.18, uv.y) * smoothstep(1.0, 0.35, uv.y);
+	vec2 c = uv - vec2(0.5);
+	float r = length(vec2(c.x, c.y * 1.4)) * 2.0;
+	float radial = smoothstep(1.0, 0.25, r);
+	float fall = smoothstep(0.0, 0.45, uv.y) * smoothstep(1.0, 0.55, uv.y);
+	float dist = length(VERTEX);
+	float near_fade = smoothstep(0.6, 2.4, dist);
+	float far_fade = smoothstep(70.0, 40.0, dist);
 	float pulse = 0.82 + 0.18 * sin(TIME * 0.7 + uv.y * 4.0);
 	vec3 col = mix(shaft_col.rgb, vec3(0.62, 0.74, 1.0), night);
-	float a = shaft_col.a * edge * fall * pulse * strength;
+	float a = shaft_col.a * radial * fall * near_fade * far_fade * pulse * strength;
 	ALBEDO = col * a;
 	ALPHA = a;
 }

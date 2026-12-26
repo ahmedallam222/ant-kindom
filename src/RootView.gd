@@ -51,34 +51,46 @@ func probe(w:Vector3)->Dictionary:
 func bark_material()->StandardMaterial3D:
 	var m:=StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo=true
-	m.roughness=.86
-	m.metallic_specular=.32
-	var noise:=FastNoiseLite.new()
-	noise.seed=7307
-	noise.frequency=.045
-	noise.fractal_octaves=4
-	var tex:=NoiseTexture2D.new()
-	tex.width=256
-	tex.height=256
-	tex.seamless=true
-	tex.as_normal_map=true
-	tex.bump_strength=7.0
-	tex.noise=noise
+	var diff:Texture2D=load("res://assets/materials/bark_brown_01/bark_brown_01_diff_1k.jpg")
+	var nor:Texture2D=load("res://assets/materials/bark_brown_01/bark_brown_01_nor_gl_1k.jpg")
+	var rough:Texture2D=load("res://assets/materials/bark_brown_01/bark_brown_01_rough_1k.jpg")
+	if diff==null or nor==null or rough==null:
+		if diff==null:
+			push_warning("Failed to load texture: res://assets/materials/bark_brown_01/bark_brown_01_diff_1k.jpg")
+		if nor==null:
+			push_warning("Failed to load texture: res://assets/materials/bark_brown_01/bark_brown_01_nor_gl_1k.jpg")
+		if rough==null:
+			push_warning("Failed to load texture: res://assets/materials/bark_brown_01/bark_brown_01_rough_1k.jpg")
+		m.vertex_color_use_as_albedo=false
+		m.albedo_color=Color(0.46,0.32,0.20)
+		m.roughness=0.85
+		m.metallic_specular=0.25
+		return m
+	m.albedo_texture=diff
 	m.normal_enabled=true
-	m.normal_texture=tex
-	m.normal_scale=.9
-	m.uv1_scale=Vector3(1,1,1)
+	m.normal_texture=nor
+	m.normal_scale=1.0
+	m.roughness_texture=rough
+	m.roughness=1.0
+	m.metallic=0.0
+	m.metallic_specular=0.25
+	m.uv1_triplanar=true
+	m.uv1_world_triplanar=true
+	m.uv1_scale=Vector3(0.4,0.4,0.4)
 	return m
 
 func bark_color(n:Vector3,u:float,v:float,glow:float)->Color:
-	var base:=Color('5b3d27').lerp(Color('7d5a3b'),.5+.5*sin(v*5.3+sin(u*17.0)*1.7))
-	base=base.lerp(Color('3a2616'),clampf(-n.y,0,1)*.45)
-	var moss:=clampf((n.y-.45)*2.2,0,1)*(.55+.45*sin(v*2.1+u*9.0))
-	base=base.lerp(Color('6f8a3a'),moss*.7)
-	var streak:=pow(maxf(0,sin(u*TAU*3.0+v*.7)),18.0)
-	return base.lerp(Color('b8946a'),streak*.35+glow)
+	var shade:=1.0+0.04*sin(v*0.21)
+	var base:=Color(0.92*shade,0.90*shade,0.88*shade)
+	var ao:=lerpf(0.55,1.0,smoothstep(-1.0,1.0,n.y))
+	base=Color(base.r*ao,base.g*ao,base.b*ao,1.0)
+	var h:=sin(floor(u*14.0)*127.1+floor(v*3.0)*311.7)*43758.5453
+	h=h-floor(h)
+	var patch:=1.0 if h>0.7 else 0.0
+	var moss:=clampf((n.y-0.6)/0.4,0.0,1.0)*patch*0.25
+	base=base.lerp(Color(0.72,0.80,0.58),moss)
+	return base+Color(glow,glow,glow,0.0)
 
-# Main climbable tube: rings at every logic sample, radius from RootClimb.radius.
 func climb_tube()->ArrayMesh:
 	var smp:=C.samples()
 	var st:=SurfaceTool.new()
@@ -188,7 +200,9 @@ func build(v:Variant)->void:
 	st.generate_tangents()
 	var extra:=MeshInstance3D.new()
 	extra.mesh=st.commit()
-	extra.material_override=bark.material_override
+	var em:=bark.material_override.duplicate() as StandardMaterial3D
+	em.normal_enabled=false
+	extra.material_override=em
 	add_child(extra)
 	var leaf_mat:=StandardMaterial3D.new()
 	leaf_mat.vertex_color_use_as_albedo=true

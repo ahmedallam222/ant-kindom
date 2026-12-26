@@ -671,13 +671,16 @@ func build() -> void:
 		var pos: Vector3 = Vector3(cos(angle) * rng.randf_range(3, 9), rng.randf_range(1.8, 5.5), sin(angle) * rng.randf_range(4.5, 11.0))
 		h.hq(pos, 0.07, Color(0.34, 0.86, 0.96) * 0.55, rng.randf() * TAU, 1)
 	mi(g,smat)
-	mi(h,hmat)
+	var ground_specks: MeshInstance3D = mi(h,hmat)
+	ground_specks.layers |= 4
 	var m1: B = B.new()
 	for k in 34: m1.hq(Vector3(rng.randf_range(-26,26),rng.randf_range(0,3.5),rng.randf_range(-16,16)),0.055,Color(1,.62,.22)*.85,rng.randf()*6.0,rng.randf_range(.5,1.5))
-	mi(m1,dmat)
+	var dust_specks: MeshInstance3D = mi(m1,dmat)
+	dust_specks.layers |= 4
 	var m2: B = B.new()
 	for k in 34: m2.hq(Vector3(rng.randf_range(-26,26),rng.randf_range(0,3.5),rng.randf_range(-16,16)),0.05,Color(.42,.92,1)*.7,rng.randf()*6.0,rng.randf_range(.5,1.5))
 	motes=mi(m2,dmat)
+	motes.layers |= 4
 	var ls:Array = [
 		[Vector3(-23.0,3.2,-3.4),Color(1,.60,.28),1.3,18.0],
 		[Vector3(22.8,2.0,0),Color(1,.65,.25),1.8,8.0],

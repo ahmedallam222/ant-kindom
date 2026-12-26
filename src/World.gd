@@ -11,6 +11,7 @@ var pin:Dictionary={}
 
 const Buddy=preload('res://src/Companion.gd')
 const A=preload('res://src/Atlas.gd')
+const Foes=preload('res://src/EnemyAI.gd')
 const Night=preload('res://src/NightCycle.gd')
 const Fight=preload('res://src/Combat.gd')
 const Director=preload('res://src/WorldDirector.gd')
@@ -731,6 +732,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	inside=nest_layer
 	D.step(self,dt,deep)
 	A.simulate(self,dt,true)
+	Foes.step(self,dt,seconds)
 	var live:=not inside and not deep and zone==0
 	A.Team.step(self,dt,live)
 	A.Wild.step(self,dt,live)

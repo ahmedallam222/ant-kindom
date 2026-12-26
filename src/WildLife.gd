@@ -104,7 +104,7 @@ void fragment(){
 			portal.material_override=material
 			for j in 20:
 				var a:=TAU*j/20
-				orb(gate,Vector3(cos(a)*1.46,1.52+sin(a)*1.48,-.5),Vector3.ONE*.16,'e1fafe',1.2)
+				orb(gate,Vector3(cos(a)*1.46,1.52+sin(a)*1.48,-.5),Vector3.ONE*.16,'cfe4e6',0.40)
 		elif i in [4,5]:
 			for j in 7:
 				var a:=TAU*j/7
@@ -139,12 +139,12 @@ void fragment(){
 			for j in 8:
 				var a:=TAU*j/8
 				orb(site,Vector3(cos(a)*1.64,.32,sin(a)*1.64),Vector3(.55,.76,.54),'76eedd',.33)
-	for i in 26: trail.append(orb(self,Vector3.ZERO,Vector3(.16,.15,.2),'fff3ac',1.3))
+	for i in 26: trail.append(orb(self,Vector3.ZERO,Vector3(.16,.15,.2),'efd48c',0.40))
 	for i in 9:
 		var fly:=branch(self)
 		lights.append(fly)
 		orb(fly,Vector3.ZERO,Vector3(.12,.14,.26),'172d3c')
-		orb(fly,Vector3(0,0,.12),Vector3.ONE*.15,'baff82',1.85)
+		orb(fly,Vector3(0,0,.12),Vector3.ONE*.15,'9ed15c',0.45)
 		for side:int in [-1,1]: orb(fly,Vector3(.12*side,.06,0),Vector3(.25,.03,.14),'b9dad1',.21)
 
 func sync(s:Variant,t:float)->void:

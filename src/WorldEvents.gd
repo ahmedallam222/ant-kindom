@@ -275,8 +275,8 @@ static func force_surprise(s: Variant, kind: String) -> void:
 	match kind:
 		'picnic':
 			d['picnic_on'] = true
-			d['picnic_x'] = p.x + 2.4
-			d['picnic_z'] = p.y + 1.6
+			d['picnic_x'] = p.x + 3.6
+			d['picnic_z'] = p.y + 2.2
 			d['surprise_t'] = 16.0
 			_say(s, 'we_picnic_drop', 'pop')
 		'bird':

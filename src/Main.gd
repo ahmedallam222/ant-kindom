@@ -4,6 +4,7 @@ const Critter=preload('res://src/Critter.gd')
 const Land=preload('res://src/Land.gd')
 const Hud=preload('res://src/Hud.gd')
 const Save=preload('res://src/Save.gd')
+const Foes=preload('res://src/EnemyAI.gd')
 const Reeds=preload('res://src/Reeds.gd')
 const Sea=preload('res://src/Sea.gd')
 var ocean:=preload('res://src/BluePass.gd').new()
@@ -39,7 +40,6 @@ var s:=W.new()
 var save:Save
 var land:=Land.new()
 var cam:=Camera3D.new()
-var rim_light:OmniLight3D = null
 var ui:=Hud.new()
 var actors:Dictionary={}
 var loose:Array[MeshInstance3D]=[]
@@ -517,7 +517,7 @@ func _refresh_attention() -> void:
 		var distance:=origin.distance_to(_attn_target)
 		_attn_weight=clampf((6.0-distance)/2.0,0.0,1.0)
 
-func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:float,load_item:bool=false,bite:float=0.0) -> void:
+func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:float,load_item:bool=false,bite:float=0.0,alert:float=0.0) -> void:
 	if not actors.has(id):
 		var a:=Critter.new()
 		add_child(a)
@@ -538,6 +538,7 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),0.45)
 	if id=='hero' and s.lake.riding: pos.y=0.23+sin(preview*1.6)*0.012
 	c.position=pos
+	c.set_alert(alert)
 	if id=='hero':
 		_refresh_attention()
 		if _attn_weight>0.01:
@@ -626,7 +627,9 @@ func update_scene(dt:float) -> void:
 		for i in [-1,1]: land.orb(brood,Vector3(.12*i,.02,0),Vector3(.16,.18,.18),'f0e2c0',.08)
 	hero.get_node('Leaf').visible=s.cargo=='leaf'
 	hero.get_node('Brood').visible=s.cargo=='brood'
-	if hero._shadow!=null: hero._shadow.visible=not diving and not s.atlas.sea.swim
+	var blob_visible: bool = not diving and not s.atlas.sea.swim and not (s.zone==0 and not s.inside and not s.deep)
+	hero.set_blob_shadow(blob_visible)
+	hero.set_contact_ao(not diving and not s.atlas.sea.swim)
 	hero.rotation.x=(.065*sin(preview*3.1)-vertical_swim*.48) if diving else 0.0
 	if diving:
 		for key:String in actors:
@@ -670,8 +673,10 @@ func update_scene(dt:float) -> void:
 	for i in 2:
 		var phase:=t*0.8+PI*i
 		actor('n'+str(i),'nurse',Vector2(2.65+sin(phase),1.8*cos(phase)),true,Vector2(cos(phase),-sin(phase)),1.15,i==0)
-		actor('g'+str(i),'guard',Vector2((1.7 if i==0 else -1.7),-3.5+sin(phase)),true,Vector2(0,cos(phase)),0.7)
-		actor('red'+str(i),'red',s.caravan+Vector2(i*0.73,i*0.6),false,Vector2.ZERO,1.2,s.leg)
+	var foes:Array=Foes.ensure(s)
+	for entry in foes:
+		var foe:Dictionary=entry
+		actor(String(foe['id']),String(foe['kind']),foe['at'],bool(foe['indoor']),foe['dir'],float(foe['spd']),false,0.0,float(foe['alert']))
 	for i in s.workers.size():
 		var w:Dictionary=s.workers[i]
 		actor('w'+str(i),'worker',w.at,false,Vector2.ZERO,0 if w.delay>0 else 1.9,w.load)
@@ -874,6 +879,58 @@ func _govern_quality(dt:float) -> void:
 		_dyn_cool=5.0
 		_dyn_fast=0
 
+var rim_l:OmniLight3D
+var fill_l:OmniLight3D
+var side_l:OmniLight3D
+
+func hero_rig(hero:Node3D) -> void:
+	if rim_l == null:
+		rim_l = OmniLight3D.new()
+		rim_l.light_color = Color(0.66, 0.82, 1.0)
+		rim_l.light_energy = 2.2
+		rim_l.omni_range = 5.5
+		rim_l.shadow_enabled = false
+		rim_l.light_cull_mask = 0xFFFFF & ~4
+	if rim_l.get_parent() == null:
+		add_child(rim_l)
+	if fill_l == null:
+		fill_l = OmniLight3D.new()
+		fill_l.light_color = Color(0.62, 0.80, 1.0)
+		fill_l.light_energy = 0.9
+		fill_l.omni_range = 3.6
+		fill_l.shadow_enabled = false
+		fill_l.light_cull_mask = 0xFFFFF & ~4
+	if fill_l.get_parent() == null:
+		add_child(fill_l)
+	if side_l == null:
+		side_l = OmniLight3D.new()
+		side_l.light_color = Color(0.72, 0.84, 1.0)
+		side_l.light_energy = 0.8
+		side_l.omni_range = 4.0
+		side_l.shadow_enabled = false
+		side_l.light_cull_mask = 0xFFFFF & ~4
+	if side_l.get_parent() == null:
+		add_child(side_l)
+	var fwd:Vector3 = -cam.global_transform.basis.z
+	fwd.y = 0.0
+	if fwd.length() <= 0.001:
+		return
+	fwd = fwd.normalized()
+	var side:Vector3 = fwd.cross(Vector3.UP).normalized()
+	rim_l.global_position = hero.global_position - fwd * 1.3 - side * 1.7 + Vector3(0, 2.0, 0)
+	fill_l.global_position = hero.global_position + fwd * 1.5 - side * 1.1 + Vector3(0, 2.1, 0)
+	side_l.global_position = hero.global_position + side * 2.0 - fwd * 0.4 + Vector3(0, 0.55, 0)
+	rim_l.visible = true
+	fill_l.visible = true
+	side_l.visible = true
+
+func hero_rig_hide() -> void:
+	if is_instance_valid(rim_l):
+		rim_l.visible = false
+	if is_instance_valid(fill_l):
+		fill_l.visible = false
+	if is_instance_valid(side_l):
+		side_l.visible = false
 func _process(dt:float) -> void:
 	if s==null: return
 	ambience.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)
@@ -882,21 +939,10 @@ func _process(dt:float) -> void:
 	preview+=dt
 	update_scene(dt)
 	warmup.step(cam)
-	if rim_light == null:
-		rim_light = OmniLight3D.new()
-		rim_light.light_color=Color(0.66,0.82,1)
-		rim_light.light_energy=2.2
-		rim_light.omni_range=5.5
-		rim_light.shadow_enabled=false
-		add_child(rim_light)
-	if actors.has('hero'):
-		var hero:Critter=actors.hero
-		var fwd:Vector3=-cam.global_transform.basis.z
-		fwd.y=0.0
-		if fwd.length()>0.001:
-			fwd=fwd.normalized()
-			var side:Vector3=fwd.cross(Vector3.UP).normalized()
-			rim_light.global_position=hero.global_position-fwd*1.3-side*1.7+Vector3(0,2.0,0)
+	var hero_node:Node3D=null
+	if actors.has('hero'): hero_node=actors['hero'] as Node3D
+	if hero_node!=null: hero_rig(hero_node)
+	else: hero_rig_hide()
 	if s.inside and warmup.pending()>0:
 		warmup.step(cam)
 	hud_timer+=dt

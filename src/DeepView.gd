@@ -89,7 +89,7 @@ func build(v:Variant) -> void:
 		v.orb(self,pt(D.SHAFT,.15)+Vector3(cos(theta),0,sin(theta))*1.31,Vector3(.34,.29,.34),'52d5ad',0.5)
 	entrance(v,v.field,D.LAKE,'fac061')
 	west_ring=make_ring(v,v.field,Vector2(-24,-12),'73ffdb',1.16)
-	make_ring(v,self,D.EAST,'ffe699',1.16)
+	make_ring(v,self,D.EAST,'e8cd82',0.45)
 	make_ring(v,self,D.WEST,'55eddc',1.16)
 	for i in 49:
 		var q:=Vector2(0,18).lerp(Vector2(-24,-12),float(i)/48)
@@ -112,7 +112,7 @@ func build(v:Variant) -> void:
 		v.orb(self,pt(D.SHELL,0.19)+Vector3(cos(a)*0.5,0,sin(a)*0.62),Vector3(.26,.37,.34),'ffe0b1',0.3)
 	seed_mesh=v.orb(self,Vector3.ZERO,Vector3(.36,.31,.55),'f9a53d',0.56)
 	danger=make_ring(v,self,Vector2.ZERO,'ff423c',1.48)
-	ripple=make_ring(v,self,Vector2.ZERO,'e4f9ff',0.94)
+	ripple=make_ring(v,self,Vector2.ZERO,'cfe6ee',0.45)
 	under_env.background_mode=Environment.BG_COLOR
 	under_env.background_color=Color('091229')
 	under_env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
