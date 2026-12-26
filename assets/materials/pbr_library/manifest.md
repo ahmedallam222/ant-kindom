@@ -44,14 +44,14 @@ Set these per texture in the Import dock, then press Reimport.
 
 | Map | Compression | Mipmaps > Generate | Compress > High Quality | Normal Map | Detect 3D > Compress To |
 | --- | --- | --- | --- | --- | --- |
-| albedo | VRAM Compressed | on | on | Disable | Disabled |
-| normal | VRAM Compressed | on | on | Enable | Disabled |
-| roughness | VRAM Compressed | on | off | Disable | Disabled |
-| ao | VRAM Compressed | on | off | Disable | Disabled |
-| metalness | VRAM Compressed | on | off | Disable | Disabled |
-| opacity | VRAM Compressed | on | off | Disable | Disabled |
+| albedo | Lossless | on | off | Disable | Disabled |
+| normal | Lossless | on | off | Enable | Disabled |
+| roughness | Lossless | on | off | Disable | Disabled |
+| ao | Lossless | on | off | Disable | Disabled |
+| metalness | Lossless | on | off | Disable | Disabled |
+| opacity | Lossless | on | off | Disable | Disabled |
 
-GL Compatibility on Android has native ETC2 support, so VRAM Compressed resolves to ETC2 with no runtime decode. A 1024x1024 RGB8 map costs 512 KB of VRAM and a 1024x1024 RGBA8 map costs 1 MB; the matching 512x512 sizes are 128 KB and 256 KB.
+The maps in this library ship Lossless at compress/mode=0, with their on-disk sizes recorded per set. The ETC2 and VRAM figures previously quoted here do not describe the shipped files. Adopting VRAM compression later would need a re-import and fresh measurements.
 
 Project settings worth turning on:
 
@@ -61,7 +61,7 @@ Project settings worth turning on:
 
 If you script the `.import` files instead, these are the fields that matter:
 
-- `compress/mode` = 2  (VRAM Compressed, resolves to ETC2 on Android)
+- `compress/mode` = 0  (Lossless)
 - `compress/normal_map` = 1 = Enable (normal map only); 2 = Disable (everything else)
 - `mipmaps/generate` = true
 - `mipmaps/limit` = -1
