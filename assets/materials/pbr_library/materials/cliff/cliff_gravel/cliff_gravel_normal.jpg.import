@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ciug4anh41a10"
-path.bptc="res://.godot/imported/cliff_gravel_normal.jpg-55d60e15321b2720dd2f196d1042fcbc.bptc.ctex"
-path.astc="res://.godot/imported/cliff_gravel_normal.jpg-55d60e15321b2720dd2f196d1042fcbc.astc.ctex"
+uid="uid://danhcwg188lln"
+path="res://.godot/imported/cliff_gravel_normal.jpg-55d60e15321b2720dd2f196d1042fcbc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/cliff/cliff_gravel/cliff_gravel_normal.jpg"
-dest_files=["res://.godot/imported/cliff_gravel_normal.jpg-55d60e15321b2720dd2f196d1042fcbc.bptc.ctex", "res://.godot/imported/cliff_gravel_normal.jpg-55d60e15321b2720dd2f196d1042fcbc.astc.ctex"]
+dest_files=["res://.godot/imported/cliff_gravel_normal.jpg-55d60e15321b2720dd2f196d1042fcbc.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

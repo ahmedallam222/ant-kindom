@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cji6vd3dd1h4f"
-path.bptc="res://.godot/imported/metal_watch_case_normal.jpg-197b30195dacd2faf2a05c2ff7a481a9.bptc.ctex"
-path.astc="res://.godot/imported/metal_watch_case_normal.jpg-197b30195dacd2faf2a05c2ff7a481a9.astc.ctex"
+uid="uid://dnvodrhjpgltq"
+path="res://.godot/imported/metal_watch_case_normal.jpg-197b30195dacd2faf2a05c2ff7a481a9.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/metal_watch_case/metal_watch_case_normal.jpg"
-dest_files=["res://.godot/imported/metal_watch_case_normal.jpg-197b30195dacd2faf2a05c2ff7a481a9.bptc.ctex", "res://.godot/imported/metal_watch_case_normal.jpg-197b30195dacd2faf2a05c2ff7a481a9.astc.ctex"]
+dest_files=["res://.godot/imported/metal_watch_case_normal.jpg-197b30195dacd2faf2a05c2ff7a481a9.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

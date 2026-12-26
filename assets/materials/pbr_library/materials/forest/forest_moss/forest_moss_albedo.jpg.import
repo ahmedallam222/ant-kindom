@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wuxrvfgk40uk"
-path.bptc="res://.godot/imported/forest_moss_albedo.jpg-a6c782fc3acaf5ddd6a47df29cb37292.bptc.ctex"
-path.astc="res://.godot/imported/forest_moss_albedo.jpg-a6c782fc3acaf5ddd6a47df29cb37292.astc.ctex"
+uid="uid://b8lfbwok8qg7y"
+path="res://.godot/imported/forest_moss_albedo.jpg-a6c782fc3acaf5ddd6a47df29cb37292.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/forest/forest_moss/forest_moss_albedo.jpg"
-dest_files=["res://.godot/imported/forest_moss_albedo.jpg-a6c782fc3acaf5ddd6a47df29cb37292.bptc.ctex", "res://.godot/imported/forest_moss_albedo.jpg-a6c782fc3acaf5ddd6a47df29cb37292.astc.ctex"]
+dest_files=["res://.godot/imported/forest_moss_albedo.jpg-a6c782fc3acaf5ddd6a47df29cb37292.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

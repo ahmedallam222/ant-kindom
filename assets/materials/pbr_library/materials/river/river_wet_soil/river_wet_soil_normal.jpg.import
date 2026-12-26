@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgho1t776jfqw"
-path.bptc="res://.godot/imported/river_wet_soil_normal.jpg-8f7cbe8ba6007a16739c52994c8daf5b.bptc.ctex"
-path.astc="res://.godot/imported/river_wet_soil_normal.jpg-8f7cbe8ba6007a16739c52994c8daf5b.astc.ctex"
+uid="uid://bsuuc0ny7h1np"
+path="res://.godot/imported/river_wet_soil_normal.jpg-8f7cbe8ba6007a16739c52994c8daf5b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/river/river_wet_soil/river_wet_soil_normal.jpg"
-dest_files=["res://.godot/imported/river_wet_soil_normal.jpg-8f7cbe8ba6007a16739c52994c8daf5b.bptc.ctex", "res://.godot/imported/river_wet_soil_normal.jpg-8f7cbe8ba6007a16739c52994c8daf5b.astc.ctex"]
+dest_files=["res://.godot/imported/river_wet_soil_normal.jpg-8f7cbe8ba6007a16739c52994c8daf5b.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

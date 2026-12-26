@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv28x3lfnxvgp"
-path.bptc="res://.godot/imported/mushroom_gills_normal.jpg-ec5acef0fa61e102b2229486493a5cf1.bptc.ctex"
-path.astc="res://.godot/imported/mushroom_gills_normal.jpg-ec5acef0fa61e102b2229486493a5cf1.astc.ctex"
+uid="uid://lwcdmdsfpxhn"
+path="res://.godot/imported/mushroom_gills_normal.jpg-ec5acef0fa61e102b2229486493a5cf1.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/mushroom_gills/mushroom_gills_normal.jpg"
-dest_files=["res://.godot/imported/mushroom_gills_normal.jpg-ec5acef0fa61e102b2229486493a5cf1.bptc.ctex", "res://.godot/imported/mushroom_gills_normal.jpg-ec5acef0fa61e102b2229486493a5cf1.astc.ctex"]
+dest_files=["res://.godot/imported/mushroom_gills_normal.jpg-ec5acef0fa61e102b2229486493a5cf1.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du300823iqe5h"
-path.bptc="res://.godot/imported/ant_chitin_normal.jpg-47988eda9361f312d3a748408f8b9b6c.bptc.ctex"
-path.astc="res://.godot/imported/ant_chitin_normal.jpg-47988eda9361f312d3a748408f8b9b6c.astc.ctex"
+uid="uid://3ueanwsue7xe"
+path="res://.godot/imported/ant_chitin_normal.jpg-47988eda9361f312d3a748408f8b9b6c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/ant_chitin/ant_chitin_normal.jpg"
-dest_files=["res://.godot/imported/ant_chitin_normal.jpg-47988eda9361f312d3a748408f8b9b6c.bptc.ctex", "res://.godot/imported/ant_chitin_normal.jpg-47988eda9361f312d3a748408f8b9b6c.astc.ctex"]
+dest_files=["res://.godot/imported/ant_chitin_normal.jpg-47988eda9361f312d3a748408f8b9b6c.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

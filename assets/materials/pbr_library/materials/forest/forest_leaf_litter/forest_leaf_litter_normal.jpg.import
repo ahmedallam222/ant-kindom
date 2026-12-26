@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bldi1rthv7rqh"
-path.bptc="res://.godot/imported/forest_leaf_litter_normal.jpg-5419d282797b5a653dabacb92f256c94.bptc.ctex"
-path.astc="res://.godot/imported/forest_leaf_litter_normal.jpg-5419d282797b5a653dabacb92f256c94.astc.ctex"
+uid="uid://bx8wjqbial78d"
+path="res://.godot/imported/forest_leaf_litter_normal.jpg-5419d282797b5a653dabacb92f256c94.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/forest/forest_leaf_litter/forest_leaf_litter_normal.jpg"
-dest_files=["res://.godot/imported/forest_leaf_litter_normal.jpg-5419d282797b5a653dabacb92f256c94.bptc.ctex", "res://.godot/imported/forest_leaf_litter_normal.jpg-5419d282797b5a653dabacb92f256c94.astc.ctex"]
+dest_files=["res://.godot/imported/forest_leaf_litter_normal.jpg-5419d282797b5a653dabacb92f256c94.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1

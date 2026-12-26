@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j4kw1x1owk2q"
-path.bptc="res://.godot/imported/mushroom_gills_albedo.jpg-f4d901ad4d8295039a018bac2b54d035.bptc.ctex"
-path.astc="res://.godot/imported/mushroom_gills_albedo.jpg-f4d901ad4d8295039a018bac2b54d035.astc.ctex"
+uid="uid://cl6ec34gqnrgo"
+path="res://.godot/imported/mushroom_gills_albedo.jpg-f4d901ad4d8295039a018bac2b54d035.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/mushroom_gills/mushroom_gills_albedo.jpg"
-dest_files=["res://.godot/imported/mushroom_gills_albedo.jpg-f4d901ad4d8295039a018bac2b54d035.bptc.ctex", "res://.godot/imported/mushroom_gills_albedo.jpg-f4d901ad4d8295039a018bac2b54d035.astc.ctex"]
+dest_files=["res://.godot/imported/mushroom_gills_albedo.jpg-f4d901ad4d8295039a018bac2b54d035.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

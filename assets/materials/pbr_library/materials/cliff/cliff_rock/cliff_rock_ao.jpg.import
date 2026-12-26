@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c58ukwu1e4r3h"
-path.s3tc="res://.godot/imported/cliff_rock_ao.jpg-28030c8b8165308e378b6db944e9eb2b.s3tc.ctex"
-path.etc2="res://.godot/imported/cliff_rock_ao.jpg-28030c8b8165308e378b6db944e9eb2b.etc2.ctex"
+uid="uid://bbj5buj2faxk2"
+path="res://.godot/imported/cliff_rock_ao.jpg-28030c8b8165308e378b6db944e9eb2b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/cliff/cliff_rock/cliff_rock_ao.jpg"
-dest_files=["res://.godot/imported/cliff_rock_ao.jpg-28030c8b8165308e378b6db944e9eb2b.s3tc.ctex", "res://.godot/imported/cliff_rock_ao.jpg-28030c8b8165308e378b6db944e9eb2b.etc2.ctex"]
+dest_files=["res://.godot/imported/cliff_rock_ao.jpg-28030c8b8165308e378b6db944e9eb2b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

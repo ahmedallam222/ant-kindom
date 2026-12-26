@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1tqwikb5ft54"
-path.bptc="res://.godot/imported/mushroom_cap_albedo.jpg-e5864fab7c4915cb722474872389237f.bptc.ctex"
-path.astc="res://.godot/imported/mushroom_cap_albedo.jpg-e5864fab7c4915cb722474872389237f.astc.ctex"
+uid="uid://x2ter3j7o55f"
+path="res://.godot/imported/mushroom_cap_albedo.jpg-e5864fab7c4915cb722474872389237f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/mushroom_cap/mushroom_cap_albedo.jpg"
-dest_files=["res://.godot/imported/mushroom_cap_albedo.jpg-e5864fab7c4915cb722474872389237f.bptc.ctex", "res://.godot/imported/mushroom_cap_albedo.jpg-e5864fab7c4915cb722474872389237f.astc.ctex"]
+dest_files=["res://.godot/imported/mushroom_cap_albedo.jpg-e5864fab7c4915cb722474872389237f.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

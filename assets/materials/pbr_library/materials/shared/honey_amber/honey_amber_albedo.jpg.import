@@ -2,26 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://l0fad8gep031"
-path.bptc="res://.godot/imported/honey_amber_albedo.jpg-f128356da59bdc10312ef4b5f1ecb1dc.bptc.ctex"
-path.astc="res://.godot/imported/honey_amber_albedo.jpg-f128356da59bdc10312ef4b5f1ecb1dc.astc.ctex"
+uid="uid://big1uas3tpwoh"
+path="res://.godot/imported/honey_amber_albedo.jpg-f128356da59bdc10312ef4b5f1ecb1dc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/shared/honey_amber/honey_amber_albedo.jpg"
-dest_files=["res://.godot/imported/honey_amber_albedo.jpg-f128356da59bdc10312ef4b5f1ecb1dc.bptc.ctex", "res://.godot/imported/honey_amber_albedo.jpg-f128356da59bdc10312ef4b5f1ecb1dc.astc.ctex"]
+dest_files=["res://.godot/imported/honey_amber_albedo.jpg-f128356da59bdc10312ef4b5f1ecb1dc.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

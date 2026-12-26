@@ -2,23 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bp7rjyc11oa61"
-path.bptc="res://.godot/imported/forest_moss_normal.jpg-ed4080c7e6dba8db7535a2fa9062bbb6.bptc.ctex"
-path.astc="res://.godot/imported/forest_moss_normal.jpg-ed4080c7e6dba8db7535a2fa9062bbb6.astc.ctex"
+uid="uid://cjladuyl81cty"
+path="res://.godot/imported/forest_moss_normal.jpg-ed4080c7e6dba8db7535a2fa9062bbb6.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/materials/pbr_library/materials/forest/forest_moss/forest_moss_normal.jpg"
-dest_files=["res://.godot/imported/forest_moss_normal.jpg-ed4080c7e6dba8db7535a2fa9062bbb6.bptc.ctex", "res://.godot/imported/forest_moss_normal.jpg-ed4080c7e6dba8db7535a2fa9062bbb6.astc.ctex"]
+dest_files=["res://.godot/imported/forest_moss_normal.jpg-ed4080c7e6dba8db7535a2fa9062bbb6.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=1
