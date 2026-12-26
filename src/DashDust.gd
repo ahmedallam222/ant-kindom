@@ -27,7 +27,6 @@ func setup() -> void:
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_multimesh.use_colors = true
-	_multimesh.instance_count = COUNT
 
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
@@ -41,7 +40,10 @@ func setup() -> void:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.disable_receive_shadows = true
 	quad.material = material
+	# The mesh must be assigned before instance_count: setting a mesh resets the
+	# instance buffers, which silently discards every transform and colour written before it.
 	_multimesh.mesh = quad
+	_multimesh.instance_count = COUNT
 
 	_instance = MultiMeshInstance3D.new()
 	_instance.multimesh = _multimesh

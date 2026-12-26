@@ -135,19 +135,34 @@ func go() -> void:
 		print('TOTAL fails=',fails)
 		quit(1)
 		return
-	var best_alpha:=0.0
-	var best_xf:=Transform3D.IDENTITY
-	var live: int = 0
-	for i in range(mm.visible_instance_count):
-		var instance_xf:=mm.get_instance_transform(i)
-		var colour:=mm.get_instance_color(i)
-		if colour.a > 0.0:
-			live += 1
-		if colour.a > best_alpha:
+	var best_alpha: float = 0.0
+	var best_xf: Transform3D = Transform3D.IDENTITY
+	var best_i: int = -1
+	var best_dist: float = INF
+	var printed: int = 0
+
+	print('DUST | mm=%s count=%d visible=%d node_pos=(%.3f,%.3f,%.3f) same=%s' % [str(mm.resource_name),mm.instance_count,mm.visible_instance_count,dust.global_position.x,dust.global_position.y,dust.global_position.z,str(mm == game.dash_dust.get('_multimesh'))])
+
+	for i in range(mm.instance_count):
+		var colour: Color = mm.get_instance_color(i)
+		if colour.a <= 0.0:
+			continue
+		var instance_xf: Transform3D = mm.get_instance_transform(i)
+		if printed < 24:
+			print('DUST | live i=%d a=%.3f o=(%.3f,%.3f,%.3f)' % [i,colour.a,instance_xf.origin.x,instance_xf.origin.y,instance_xf.origin.z])
+			printed += 1
+		var dist: float = instance_xf.origin.distance_squared_to(hero.global_position)
+		if dist < best_dist:
+			best_dist = dist
+			best_i = i
 			best_alpha = colour.a
 			best_xf = instance_xf
 
-	print('DUST | origin=(%.3f,%.3f,%.3f) hero=(%.3f,%.3f,%.3f) dist=%.3f n=%d' % [best_xf.origin.x,best_xf.origin.y,best_xf.origin.z,hero.global_position.x,hero.global_position.y,hero.global_position.z,best_xf.origin.distance_to(hero.global_position),live])
+	if best_i < 0:
+		print('DUST | pick none')
+	else:
+		var vis: bool = mm.visible_instance_count < 0 or best_i < mm.visible_instance_count
+		print('DUST | pick i=%d alpha=%.3f origin=(%.3f,%.3f,%.3f) vis=%s' % [best_i,best_alpha,best_xf.origin.x,best_xf.origin.y,best_xf.origin.z,str(vis)])
 	var xf: Transform3D = best_xf
 	var depth: float = 0.0
 	var px: float = 0.0
