@@ -81,9 +81,14 @@ func go() -> void:
 	var idle_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
 
 	print('MS | pickup')
+	print_state(hero)
 	s.items.append({'kind':'seed','at':s.p+Vector2(1.5,0.0),'inside':false,'deep':false,'zone':0})
 	for i in range(10):
 		game.update_scene(1.0/60.0)
+	print_state(hero)
+	if not bool(hero.get('_attn_has')):
+		print('STATE | items=',s.items.size())
+		print('STATE | last=',s.items[s.items.size()-1])
 	var attn_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
 	var head_delta: float = idle_rot.angle_to(attn_rot)
 
@@ -128,13 +133,17 @@ func go() -> void:
 		return
 	var best_alpha:=0.0
 	var best_xf:=Transform3D.IDENTITY
+	var live: int = 0
 	for i in range(mm.visible_instance_count):
 		var instance_xf:=mm.get_instance_transform(i)
 		var colour:=mm.get_instance_color(i)
+		if colour.a > 0.0:
+			live += 1
 		if colour.a > best_alpha:
 			best_alpha = colour.a
 			best_xf = instance_xf
 
+	print('DUST | origin=(%.3f,%.3f,%.3f) hero=(%.3f,%.3f,%.3f) dist=%.3f n=%d' % [best_xf.origin.x,best_xf.origin.y,best_xf.origin.z,hero.global_position.x,hero.global_position.y,hero.global_position.z,best_xf.origin.distance_to(hero.global_position),live])
 	var xf: Transform3D = best_xf
 	var depth: float = 0.0
 	var px: float = 0.0
@@ -160,3 +169,12 @@ func go() -> void:
 	await process_frame
 	print('TOTAL fails=',fails)
 	quit(1 if fails > 0 else 0)
+
+
+func print_state(hero: Node) -> void:
+	var has: bool = bool(hero.get('_attn_has'))
+	var yaw: float = float(hero.get('_attn_yaw'))
+	var pitch: float = float(hero.get('_attn_pitch'))
+	var skel_ok: bool = hero.get('_skel') != null
+	var bone: int = int(hero.get('_bone_head'))
+	print('STATE | has=%s yaw=%.4f pitch=%.4f skel=%s bone=%d' % [str(has),yaw,pitch,str(skel_ok),bone])

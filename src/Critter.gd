@@ -927,11 +927,11 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 
 ## Adds the attention offset on top of the clip's own head and antennae poses.
 func _drive_rig_head() -> void:
-	if not _rig_printed:
-		_rig_printed = true
-		print('RIG | skel=%s bone=%d has=%s yaw=%.4f pitch=%.4f' % [str(_skel != null), _bone_head, str(_attn_has), _attn_yaw, _attn_pitch])
 	if _skel == null or _bone_head < 0:
 		return
+	if _attn_has and not _rig_printed:
+		_rig_printed = true
+		print('RIG | first-attn yaw=%.4f pitch=%.4f' % [_attn_yaw, _attn_pitch])
 	var yaw_q := Quaternion(Vector3.UP, _attn_yaw * 0.75)
 	var pitch_q := Quaternion(Vector3.RIGHT, -_attn_pitch * 0.55)
 	var head_q := _skel.get_bone_pose_rotation(_bone_head) * yaw_q * pitch_q
