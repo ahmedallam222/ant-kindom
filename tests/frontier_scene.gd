@@ -64,7 +64,11 @@ func test()->void:
 	s.p=A.BELL
 	game.command('use')
 	game._physics_process(.016)
-	check(game.player.stream==game.sounds.chime and game.sounds.chime!=game.sounds.bell,'distinct channel chime plays')
+	var chime_stream:AudioStream=game.audio.sounds.chime
+	var chime_voice:bool=false
+	for v in game.audio.voices:
+		if v.playing and v.stream==chime_stream: chime_voice=true
+	check(chime_voice and chime_stream!=game.audio.sounds.bell,'distinct channel chime plays')
 	s.low_fx=true
 	game.quality()
 	game.update_scene(.1)
