@@ -231,6 +231,8 @@ func play(n:int) -> void:
 		if s.ant_name=='': s.ant_name='ندى' if language=='ar' else 'Dew'
 		s.say('open')
 		s.ttl=6.0
+		# Start near the door so leaving the nest takes under 1.5 s.
+		s.p=W.NEST_SPAWN
 	else:
 		s.restore(obj)
 		s.resume_at(int(Time.get_unix_time_from_system()))

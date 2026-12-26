@@ -82,6 +82,8 @@ var street:Dictionary=A.Street.make()
 # Logical space is the XZ plane. Surface height is shared by movement and the renderer.
 const HOME := Vector2(0,18)
 const EXIT := Vector2(0,-5)
+# Start new games near the nest door for a quick exit.
+const NEST_SPAWN := Vector2(0,-2.2)
 const STORE := Vector2(-3,1)
 const CAP := Vector2(0,-16)
 const PLUG := Vector2(-3.36,-16.0)
@@ -100,7 +102,7 @@ const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
 const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','ecosystem','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
-var p := Vector2(0,2)
+var p := Vector2(0,-2.2)
 var face := Vector2.UP
 var inside := true
 var seconds := 0.0
@@ -337,6 +339,13 @@ func free_scout(who:String) -> void:
 	if who=='player': fact('prevented' if nova=='prevented' else 'freed')
 	dirty=true
 
+## Used by the exit prompt and by the automatic exit when the ant walks out through the door.
+func leave_nest() -> void:
+	inside=false
+	p=HOME+Vector2(0,-1.87)
+	face=Vector2.UP
+	say('outside')
+
 func interact() -> void:
 	var a := action()
 	dirty=true
@@ -422,10 +431,7 @@ func interact() -> void:
 		'down_west','down_east','down_nest': D.portal(self,a)
 		'ride','beckon','sailing','pearl_get','bridge_make','offer','listen_party','decoy': L.act(self,a)
 		'exit':
-			inside=false
-			p=HOME+Vector2(0,-1.87)
-			face=Vector2.UP
-			say('outside')
+			leave_nest()
 		'enter':
 			inside=true
 			p=EXIT+Vector2(0,1)
