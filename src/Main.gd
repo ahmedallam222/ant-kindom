@@ -627,7 +627,7 @@ func update_scene(dt:float) -> void:
 		for i in [-1,1]: land.orb(brood,Vector3(.12*i,.02,0),Vector3(.16,.18,.18),'f0e2c0',.08)
 	hero.get_node('Leaf').visible=s.cargo=='leaf'
 	hero.get_node('Brood').visible=s.cargo=='brood'
-	var blob_visible: bool = not diving and not s.atlas.sea.swim and not (s.zone==0 and not s.inside and not s.deep)
+	var blob_visible: bool = not diving and not s.atlas.sea.swim and not s.inside and not s.deep
 	hero.set_blob_shadow(blob_visible)
 	hero.set_contact_ao(not diving and not s.atlas.sea.swim)
 	hero.rotation.x=(.065*sin(preview*3.1)-vertical_swim*.48) if diving else 0.0
@@ -673,6 +673,7 @@ func update_scene(dt:float) -> void:
 	for i in 2:
 		var phase:=t*0.8+PI*i
 		actor('n'+str(i),'nurse',Vector2(2.65+sin(phase),1.8*cos(phase)),true,Vector2(cos(phase),-sin(phase)),1.15,i==0)
+	Foes.step(s,dt,s.seconds,not s.inside and not s.deep and s.zone == 0)
 	var foes:Array=Foes.ensure(s)
 	for entry in foes:
 		var foe:Dictionary=entry

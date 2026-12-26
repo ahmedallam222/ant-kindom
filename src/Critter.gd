@@ -579,7 +579,8 @@ func _attach_vinish_ant() -> bool:
 	model.scale = Vector3.ONE * ANT_VINISH_SCALE
 	model.rotation.y = PI
 	_body.add_child(model)
-	model.force_update_transform()
+	if model.is_inside_tree():
+		model.force_update_transform()
 	var bottom := INF
 	for child in model.find_children('*', 'MeshInstance3D', true, false):
 		var mesh := child as MeshInstance3D
@@ -653,7 +654,6 @@ func _attach_vinish_ant() -> bool:
 		_bone_head = _skel.find_bone('Head')
 		_bone_ant_l = _skel.find_bone('Antenna_L')
 		_bone_ant_r = _skel.find_bone('Antenna_R')
-	print('RIG | kind=%s scale=%.2f shell=%s anim=%s skel=%s' % [kind, _sc, shell_base.to_html(false), str(_rigged_anim != null), str(_skel != null)])
 	return true
 
 func _collect_studio_legs(n: Node) -> void:
@@ -1456,7 +1456,6 @@ func _build_shadow() -> void:
 	add_child(_ao)
 	_ao.set_meta("s", _ao.scale)
 	_ao.visible = true
-	print("[AO] quad gradient visible scale=", _ao.scale)
 
 	var core: MeshInstance3D = _mi(self, _quad(), _mat_shadow(), Vector3(0.0, 0.013, 0.02 * _sc), _shadow.scale * 0.5)
 	core.rotation = Vector3(-PI * 0.5, 0.0, 0.0)

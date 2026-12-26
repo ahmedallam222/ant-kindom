@@ -70,12 +70,12 @@ static func ensure(s: Variant) -> Array:
 	s.atlas['enemies'] = fresh
 	return fresh
 
-static func step(s: Variant, dt: float, now: float) -> void:
+static func step(s: Variant, dt: float, now: float, live: bool) -> void:
 	var list: Array = ensure(s)
 	if list.is_empty():
 		return
 	var pq: Vector2 = s.p if s.get('p') is Vector2 else Vector2.ZERO
-	var live_layer: bool = not bool(s.get('deep')) and int(s.get('zone')) == 0
+	var live_layer: bool = live and not bool(s.get('deep')) and int(s.get('zone')) == 0
 	var player_inside: bool = bool(s.get('inside'))
 	for entry in list:
 		var e: Dictionary = entry
