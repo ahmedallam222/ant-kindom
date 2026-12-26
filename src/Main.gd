@@ -521,7 +521,7 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 	if not actors.has(id):
 		var a:=Critter.new()
 		add_child(a)
-		a.setup(kind)
+		a.setup(kind, id.hash())
 		actors[id]=a
 	var c:Critter=actors[id]
 	var fx_now:=s.fx if s.fx>=0 else (0 if s.low_fx else 1)

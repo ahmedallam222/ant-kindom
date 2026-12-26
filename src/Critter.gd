@@ -500,14 +500,14 @@ func apply_look(mandibles: int, claws: int, acid: int) -> void:
 	elif _hero:
 		scale = Vector3.ONE
 
-func setup(p_kind: String) -> void:
+func setup(p_kind: String, p_phase_seed: int = 0) -> void:
 	_clear()
 	kind = p_kind if KINDS.has(p_kind) else "worker"
+	_phase = fposmod(float(absi(p_phase_seed) % 1000) / 1000.0, 1.0)
 	var cfg: Dictionary = _cfg(kind)
 	_is_spider = kind == "spider"
 	_sc = float(cfg["scale"])
 	_seed = randf() * 20.0
-	_phase = fposmod(_seed, 1.0)
 	_rig = Node3D.new()
 	_rig.name = "Rig"
 	_rig.scale = Vector3.ONE * _sc
