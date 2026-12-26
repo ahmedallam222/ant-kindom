@@ -51,14 +51,16 @@ var reset_arm_ms:=-100000
 var preview:=0.0
 var ground_fn:=Callable(self,'ground_y')
 var suspended:=false
-var sounds:Dictionary={}
+var audio:=preload('res://src/Audio.gd').new()
+var player: AudioStreamPlayer = null
+var _boss_prev := ""
+var _gain_seen := -1
 var dash_dust:=preload('res://src/DashDust.gd').new()
 var _hero_stop:=0.0
 var _bite_prev:=0.0
 var _attn_target:=Vector3.ZERO
 var _attn_weight:=0.0
 var dt_last:=0.016
-var player:=AudioStreamPlayer.new()
 var valid:=false
 var hud_timer:=0.0
 var last_focus:=Vector3.ZERO
@@ -154,39 +156,13 @@ func _ready() -> void:
 	ui.start(s)
 	ui.command.connect(command)
 	ui.orbit.connect(look)
-	add_child(player)
+	add_child(audio)
+	audio.setup()
+	player = audio.voices[0]
 	add_child(ambience)
-	player.volume_db=-12
-	for k:String in ['pop','web','bell','chime','water','croak','echo_sfx']: sounds[k]=sound(k)
 	show_title()
 	quality()
 	valid=true
-
-func sound(k:String) -> AudioStreamWAV:
-	var wav:=AudioStreamWAV.new()
-	wav.mix_rate=22050
-	wav.format=AudioStreamWAV.FORMAT_16_BITS
-	var b:=PackedByteArray()
-	var samples:=33075 if k in ['chime','bell'] else 10000
-	b.resize(samples*2)
-	for i in samples:
-		var t:=i/22050.0
-		var v:float=sin(TAU*(730*t+80*t*t))*exp(-8*t)+0.5*sin(1095*TAU*t)*exp(-10*t)
-		if k=='chime':
-			v=(sin(TAU*660*t)+.38*sin(TAU*1325*t)+.18*sin(TAU*1813*t))*exp(-3.9*t)
-		if k=='bell':
-			v=(sin(TAU*523*t)+.5*sin(TAU*1046*t)+.25*sin(TAU*1568*t))*exp(-2.8*t)
-		if k=='web': v=sin((144+18*sin(t*45))*TAU*t)*exp(-6*t)
-		if k=='water': v=sin(TAU*(510*t+340*t*t))*exp(-12*t)+0.45*sin(TAU*890*t)*exp(-8*t)
-		if k=='croak': v=(sin(TAU*(96*t+sin(31*t)*0.37))+0.45*sin(205*t*TAU))*absf(sin(t*24))*exp(-4*t)
-		if k=='echo_sfx':
-			v=sin(273*TAU*t)*exp(-19*t)
-			for delay in [0.11,0.23,0.34]:
-				if t>delay: v+=0.49*sin(557*TAU*(t-delay))*exp(-26*(t-delay))
-		if k=='pop': v=sin(TAU*(365*t-270*t*t))*exp(-31*t)
-		b.encode_s16(i*2,int(v*19500))
-	wav.data=b
-	return wav
 
 func show_title() -> void:
 	ui.ending_seen=-1
@@ -846,6 +822,12 @@ func _physics_process(dt:float) -> void:
 	if s.squad is Dictionary and float(s.squad.get('hitstop',0.0))>0.0:
 		sim_dt*=0.12
 	s.tick(sim_dt,travel,ui.fingers.values().has('run') or Input.is_key_pressed(KEY_SHIFT),axis)
+	var grounded: bool = not s.inside and not s.deep and s.zone == 0 and not s.lake.riding and not s.atlas.sea.active and not bool(s.life.get('flying',false))
+	if audio.steps(sim_dt, s.velocity.length(), grounded): audio.play('step')
+	var engaged: String = String(s.bosses.get('engaged','')) if s.bosses is Dictionary else ''
+	if engaged != '' and _boss_prev == '':
+		audio.play('bell')
+	_boss_prev = engaged
 	if s.squad is Dictionary and float(s.squad.get('haptic',0.0))>0.0:
 		Input.vibrate_handheld(int(clampf(float(s.squad.haptic)*80.0,12.0,28.0)))
 		s.squad['haptic']=0.0
@@ -857,10 +839,11 @@ func _physics_process(dt:float) -> void:
 		last_focus=Vector3.ONE*400
 	if channel_chime: s.audio_event='chime'
 	if s.muted: s.audio_event=''
-	if s.audio_event!='':
-		player.stream=sounds.get(s.audio_event,sounds.pop)
-		player.play()
-		s.audio_event=''
+	audio.set_muted(s.muted)
+	if s.volume != _gain_seen:
+		_gain_seen = s.volume
+		audio.set_gain(clampf(float(s.volume)/100.0,0.0,1.0))
+	if s.audio_event!='': audio.play(s.audio_event); s.audio_event=''
 	if save_retry>0.0: save_retry=maxf(0.0,save_retry-dt)
 	elapsed+=dt
 	if (elapsed>12 or (s.dirty and elapsed>=SAVE_GAP)) and save_retry<=0.0: persist()
