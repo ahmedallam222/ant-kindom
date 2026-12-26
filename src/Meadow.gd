@@ -97,11 +97,11 @@ void fragment() {
 	vec3 bl = col * vec3(0.5, 0.72, 0.2);
 	ALBEDO = a * (1.0 - 0.6 * dew);
 	ALBEDO *= 1.0-.12*moisture;
-	ROUGHNESS = mix(0.62-.21*moisture, 0.05, gl);
-	SPECULAR = mix(0.35, 1.0, gl);
+	ROUGHNESS = mix(0.62 - .21*moisture, 0.16, gl);
+	SPECULAR = mix(0.35, 0.70, gl);
 	BACKLIGHT = bl * 0.55 * (1.0 - dew);
 	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.5);
-	EMISSION = col * emission_boost * mix(0.3, 1.0, UV2.y) + dew * (vec3(0.1, 0.12, 0.13) + rim * vec3(0.4, 0.5, 0.55));
+	EMISSION = col * emission_boost * mix(0.3, 1.0, UV2.y) + dew * (vec3(0.06, 0.07, 0.08) + rim * vec3(0.18, 0.22, 0.26));
 }
 """
 
@@ -205,8 +205,8 @@ void fragment() {
 	col *= mix(1.0, 0.82, rain);
 	g *= 1.0-.35*damp;
 	// Hollows fill only after the soil is soaked; rings need live rain.
-	float hollow = smoothstep(.6, .82, n1.g*.6 + n2.b*.4 + path*.14);
-	float pool = smoothstep(.55, 1.0, wetness) * hollow * (1.0 - cover*.85);
+	float hollow = smoothstep(.30, .95, n1.g*.6 + n2.b*.4 + path*.14 + (n3.b - .5)*.24);
+	float pool = smoothstep(.30, .95, wetness) * hollow * (1.0 - cover*.85) * smoothstep(.15, .85, n3.r);
 	vec2 rip = vec2(0.0);
 	if(!cheap && rain > 0.0 && pool > .01){
 		for(int k = 0; k < 2; k++){
@@ -220,7 +220,7 @@ void fragment() {
 		}
 		rip *= rain*.55;
 	}
-	col = mix(col, col*.42 + vec3(.018, .024, .03), pool*.85);
+	col = mix(col, col*.42 + vec3(.018, .024, .03), pool*.60);
 	g = mix(g, rip, pool);
 	vec3 nw = normalize(vec3(-g.x, 1.0, -g.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
@@ -228,7 +228,7 @@ void fragment() {
 	NORMAL_MAP = ntex;
 	NORMAL_MAP_DEPTH = 0.72;
 	ALBEDO = pow(clamp(col, 0.0, 1.0), vec3(1.12));
-	ROUGHNESS = mix(mix(0.96, 0.8, spk) - opn * 0.08 - damp*.44, .04, pool);
+	ROUGHNESS = mix(mix(0.96, 0.8, spk) - opn * 0.08 - damp*.44, .12, pool);
 	SPECULAR = mix(.25+.32*damp, .6, pool);
 }
 """
@@ -970,7 +970,7 @@ func _scatter_clover() -> void:
 				_blade(mb2, Vector3(x2, 0.02, z2), a2, _rng.randf_range(1.1, 1.35), _rng.randf_range(2.5, 4.0), _rng.randf_range(0.7, 1.1), _rng.randf_range(0.1, 0.5), 0.0, 0.0, 3, 1, _c(0.16, 0.3, 0.09), _c(0.34, 0.5, 0.2), _c(0.55, 0.62, 0.25), 0.0, 0.15, _rng.randf() * TAU, 0.06)
 
 func _scatter_details() -> void:
-	var pebble_cols: Array[Color] = [_c(0.55, 0.5, 0.44), _c(0.72, 0.6, 0.42), _c(0.35, 0.28, 0.22), _c(0.85, 0.82, 0.74), _c(0.42, 0.44, 0.46)]
+	var pebble_cols: Array[Color] = [_c(0.55, 0.5, 0.44), _c(0.72, 0.6, 0.42), _c(0.35, 0.28, 0.22), _c(0.60, 0.56, 0.48), _c(0.42, 0.44, 0.46)]
 	for i in int(180.0 * density_scale):
 		if _total_tris() > 33000:
 			break
@@ -982,11 +982,11 @@ func _scatter_details() -> void:
 			var rr: float = _rng.randf_range(2.4, 3.6)
 			x = c.x + cos(a) * rr
 			z = c.y + sin(a) * rr
-		var r: float = clampf(exp(_rng.randf_range(-2.1, -0.9)), 0.1, 0.9)
+		var r: float = clampf(exp(_rng.randf_range(-2.1, -0.9)), 0.1, 0.62)
 		if _portal_near(x, z, PORTAL_R - 0.6):
 			continue
 		if _rng.randf() < 0.04:
-			r = _rng.randf_range(0.5, 0.9)
+			r = _rng.randf_range(0.30, 0.55)
 		var inside: bool = absf(x) < 2.4
 		for c2 in _clearings:
 			if Vector2(x, z).distance_to(c2) < CLEAR_R:
@@ -994,7 +994,7 @@ func _scatter_details() -> void:
 		if inside:
 			r = minf(r, 0.16)
 		var pc: Color = pebble_cols[_rng.randi() % 5]
-		var top: Color = pc.lerp(_c(0.35, 0.45, 0.2), 0.45) if _rng.randf() < 0.2 else _shade(pc, 1.15)
+		var top: Color = pc.lerp(_c(0.35, 0.45, 0.2), 0.45) if _rng.randf() < 0.2 else _shade(pc, 1.02)
 		_ico(_mb_at(x, z), Vector3(x, r * 0.15, z), Vector3(r, r * _rng.randf_range(0.45, 0.75), r * _rng.randf_range(0.7, 1.1)), 0.14, top, _shade(pc, 0.7), 0.0, 0.12 if _rng.randf() < 0.3 else 0.0)
 	for i in int(60.0 * density_scale):
 		var x3: float = _rng.randf_range(-AREA_X, AREA_X)

@@ -25,8 +25,8 @@ float cd=length(CAMERA_POSITION_WORLD-wp);float fd=smoothstep(.8,3.4,cd);
 float fr=pow(1.-clamp(dot(N,V),0.,1.),2.2);vec2 c=wp.xz*2.6+wp.y*1.9;vec2 id=floor(c);vec2 f=fract(c);float h=hs(id);vec2 e=min(f,1.-f);
 float crack=smoothstep(.04,0.,min(e.x,e.y)+(h-.5)*.03)*step(.5,h);
 vec3 rb=.5+.5*cos(6.28318*(fr*1.3+h*.4+vec3(0.,.33,.67)));
-ALBEDO=COLOR.rgb*.3;ALPHA=clamp(.2+fr*.6+crack*.5,0.,.88)*fd;ROUGHNESS=.04;SPECULAR=.9;
-EMISSION=(rb*fr*.6+vec3(1.)*crack*.3+COLOR.rgb*.08)*(1.-dark*.6);}"""
+ALBEDO=COLOR.rgb*.3;ALPHA=clamp(.06+fr*.30+crack*.22,0.,.46)*fd;ROUGHNESS=.10;SPECULAR=.60;
+EMISSION=(rb*fr*.20+vec3(1.)*crack*.12+COLOR.rgb*.05)*(1.-dark*.6);}"""
 const GLOW_SH:="""shader_type spatial;render_mode unshaded,cull_disabled;
 uniform float pulse=1.;varying vec3 wp;
 void vertex(){wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
@@ -407,7 +407,7 @@ func make_glass() -> void:
 		for i in cnt:
 			var f0:=r.position+(Vector2(len*i/cnt,0) if along_x else Vector2(0,len*i/cnt))
 			var w:=len/cnt
-			var hh:=1.4+b.rs.randf()*1.5
+			var hh:=0.4+b.rs.randf()*0.4
 			var ctr:=f0+(Vector2(w*0.5,r.size.y*0.5) if along_x else Vector2(r.size.x*0.5,w*0.5))
 			var tilt:=Vector3((b.rs.randf()-0.5)*0.12 if along_x else 0.0,0.0,0.0 if along_x else (b.rs.randf()-0.5)*0.12)
 			var half:=Vector3(w*0.5,hh*0.5,r.size.y*0.5) if along_x else Vector3(r.size.x*0.5,hh*0.5,w*0.5)
@@ -417,7 +417,7 @@ func make_glass() -> void:
 		for j in 3:
 			var ang:=j*2.1+k
 			var base:=Vector3(o.x+cos(ang)*0.22,0,o.y+sin(ang)*0.22)
-			var tip:=base+Vector3((b.rs.randf()-0.5)*0.5,1.5+b.rs.randf()*0.9,(b.rs.randf()-0.5)*0.5)
+			var tip:=base+Vector3((b.rs.randf()-0.5)*0.35,0.5+b.rs.randf()*0.4,(b.rs.randf()-0.5)*0.35)
 			var side:=Vector3(-sin(ang),0,cos(ang))*o.z*0.7
 			b.tri(base-side,base+side,tip,cols[(k+j)%4],Vector3(cos(ang),0.2,sin(ang)))
 			b.tri(base-side,base+side,tip,cols[(k+j)%4],Vector3(-cos(ang),0.2,-sin(ang)))

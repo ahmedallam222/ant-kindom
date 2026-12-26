@@ -31,7 +31,7 @@ const SHRUB_B:Array[Color]=[Color('7f9f78'),Color('19838c'),Color('c4603f'),Colo
 const SHRUB_T:Array[Color]=[Color('b9d1a8'),Color('5adbd0'),Color('f0a85a'),Color('c79bf5')]
 const STEM_C:Array[Color]=[Color('e7dcc0'),Color('c4eef6'),Color('f6e2b0'),Color('ead6ff')]
 const GILL_C:Array[Color]=[Color('f3e6c8'),Color('8ff3ff'),Color('ffe19a'),Color('ffa6f5')]
-const GLOW_K:Array[float]=[0.05,1.0,0.18,0.9]
+const GLOW_K:Array[float]=[0.05, 0.15, 0.18, 0.20]
 const CAPS:Array=[
 	['d4b184','e8d9b0','b9765a','c99a6a'],
 	['2b7fe0','46c2ff','2468d0','3be0d0'],
@@ -42,7 +42,7 @@ const FLOWERS:Array=[
 	['a5f4ff','7be0ff','c6ffe9','5aa8ff'],
 	['ff6f4a','ffa530','ffd23f','ff5d8f','f2504b'],
 	['e08cff','b388ff','ff9ae6','8ee0ff']]
-const FLOWER_CENTER:Array[Color]=[Color('e0a21f'),Color('ffffff'),Color('5a2b1a'),Color('fff0ff')]
+const FLOWER_CENTER:Array[Color]=[Color('e0a21f'),Color('e8e2d2'),Color('5a2b1a'),Color('fff0ff')]
 const MOTE_C:Array[Color]=[Color('fff2b0'),Color('7fe8ff'),Color('ffd06a'),Color('ff9bf0')]
 
 const PLANT_SH:String="""
@@ -931,9 +931,9 @@ func _fern(b:Batch,bi:int,size:float,croz:bool,rng:RandomNumberGenerator)->void:
 	var ct:Color=_vary(FERN_T[bi],rng,0.06)
 	var glow:float=0.0
 	if bi==1:
-		glow=0.55
+		glow=0.22
 	elif bi==3:
-		glow=0.45
+		glow=0.18
 	var nf:int=rng.randi_range(4,6)
 	for k in range(nf):
 		var yaw:float=TAU*k/nf+rng.randf()*0.5
@@ -964,7 +964,7 @@ func _mushroom_any(b:Batch,bi:int,x:float,z:float,size:float,rng:RandomNumberGen
 		var lean:Vector3=Vector3(_rr(rng,-0.18,0.18),0.0,_rr(rng,-0.18,0.18))
 		_place(b,xx,zz,rng.randf()*TAU,lean)
 		_mushroom(b,bi,kind,sz,rng)
-		if GLOW_K[bi]>0.5 and sz>0.9:
+		if GLOW_K[bi]>0.12 and sz>0.9:
 			_halos.append([Vector3(xx,_gh(xx,zz)+0.12,zz),sz*2.6,MOTE_C[bi]])
 
 func _mushroom(b:Batch,bi:int,kind:int,size:float,rng:RandomNumberGenerator)->void:

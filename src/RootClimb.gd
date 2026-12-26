@@ -88,7 +88,8 @@ static func radius(t:float,side:float)->float:
 	return ridge(frame(t).r,t,side)
 
 static func ridge(r:float,t:float,side:float)->float:
-	return r*(1.0+.045*sin(7.0*side+.9*t)+.025*sin(3.0*side-2.1*t))
+	var swell:float=.052*sin(1.7*t+.24*sin(side))+.024*sin(.73*t+1.9+.18*cos(side))+.012*sin(.41*t-2.3+.12*sin(2.0*side+.4))
+	return r*(1.0+swell+.045*sin(7.0*side+.9*t)+.025*sin(3.0*side-2.1*t))
 
 static func surface(t:float,side:float)->Dictionary:
 	var f:=frame(t)

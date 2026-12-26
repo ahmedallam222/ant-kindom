@@ -1,0 +1,3 @@
+bark_brown_01 — "Bark Brown 01" by Rob Tuytel, Poly Haven (polyhaven.com/a/bark_brown_01)
+Licence: CC0 (public domain, no attribution required). Downloaded 2026-12-26, 1k JPG maps.
+Files: bark_brown_01_diff_1k.jpg (albedo), bark_brown_01_nor_gl_1k.jpg (normal, OpenGL), bark_brown_01_rough_1k.jpg (roughness).

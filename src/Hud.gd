@@ -644,12 +644,33 @@ func draw_notice(x:float,w:float) -> void:
 	rect(Vector2(x,cy),Vector2(w,h),Color('09221ed9'),27 if lines==1 else 24)
 	label('notice',t,Vector2(x,cy),inner,px,CREAM,lines>1,h-16.0 if lines>1 else 0.0)
 
+var _probe:Label
+
+func measure_pill(t:String, px:int, min_w:float, max_w:float) -> Dictionary:
+	if _probe == null:
+		_probe=Label.new()
+		add_child(_probe)
+		_probe.add_theme_font_override('font',F)
+		_probe.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		_probe.autowrap_mode=TextServer.AUTOWRAP_OFF
+		_probe.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		_probe.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		_probe.modulate.a=0.0
+	_probe.add_theme_font_size_override('font_size',px)
+	_probe.text=t
+	_probe.size=Vector2(4096.0,float(px*2))
+	var natural:float=_probe.get_combined_minimum_size().x
+	var w:float=clampf(natural+28.0,min_w,max_w)
+	var lines:int=ceili(natural/(w-20.0))
+	var h:float=maxf(26.0,lines*(px+4.0)+8.0)
+	return {'w':w,'lines':lines,'h':h}
+
 func notice_width() -> float:
 	return minf(645,size.x-2*safe.x-590)
 
 # First free y below the top banner; objective, warnings and compasses stack from here.
 func center_stack_top() -> float:
-	if s.ttl>0: return safe.y+5.5+float(measure_notice(notice_width()).h)+4.0
+	if s.ttl>0: return safe.y+5.5+float(measure_notice(notice_width()).h)+10.0
 	return safe.y+50.0
 
 func draw_goal(x:float,w:float) -> void:
@@ -861,18 +882,18 @@ func _draw() -> void:
 				label('wx_cue',text('wx_flood'),safe+Vector2(160,220),220,15,GOLD)
 			if String(wxh.get('warn',''))!='':
 				var warn:String=text(String(wxh.warn))
-				var warn_text_w:=F.get_string_size(warn,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
-				var warn_w:=minf(640.0,maxf(320.0,warn_text_w+24.0))
-				var warn_lines:=maxi(1,ceili(warn_text_w/maxf(1.0,warn_w-12.0)))
-				var warn_h:=maxf(30.0,float(warn_lines)*20.0)
-				label('wx_warn',warn,Vector2(mid.x,stack_y+warn_h*0.5),warn_w,15,Color('ff8c78'),warn_lines>1,warn_h)
-				stack_y+=maxf(38.0,warn_h+8.0)
+				var wp:Dictionary = measure_pill(warn,17,300.0,640.0)
+				rect(Vector2(mid.x,stack_y+float(wp['h'])*0.5),Vector2(float(wp['w']),float(wp['h'])),Color('09221ef2'),13)
+				label('wx_warn',warn,Vector2(mid.x,stack_y+float(wp['h'])*0.5),float(wp['w'])-16.0,17,Color('ffb2a0'),int(wp['lines'])>1,float(wp['h']))
+				stack_y+=float(wp['h'])+12.0
 		if zone==0 and not s.inside and not s.deep:
 			var obj:String=W.CampMod.objective_line(s)
 			if obj!='':
-				rect(Vector2(mid.x,stack_y+13.0),Vector2(360,26),Color('09221ecc'),13)
-				label('obj_pill',text('obj_pill')+' · '+text(obj),Vector2(mid.x,stack_y+13.0),360,14,GOLD)
-				stack_y+=34.0
+				var obj_text:String = text('obj_pill')+' · '+text(obj)
+				var op:Dictionary = measure_pill(obj_text,14,220.0,900.0)
+				rect(Vector2(mid.x,stack_y+float(op['h'])*0.5),Vector2(float(op['w']),float(op['h'])),Color('09221ecc'),13)
+				label('obj_pill',obj_text,Vector2(mid.x,stack_y+float(op['h'])*0.5),float(op['w'])-16.0,14,GOLD,int(op['lines'])>1,float(op['h']))
+				stack_y+=float(op['h'])+10.0
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	if not s.inside:
 		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)

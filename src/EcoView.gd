@@ -24,7 +24,7 @@ func build(v:Variant)->void:
 			leaf.rotation=Vector3(0,-a,.45)
 		var pod:MeshInstance3D=land.orb(living,top+Vector3(0,.2,0),Vector3(.5,.55,.5),'7f5cff',.35)
 		pods.append(pod)
-		land.orb(pod,Vector3(.15,.2,.15),Vector3(.2,.2,.2),'d8f3ff',.8)
+		land.orb(pod,Vector3(.15,.2,.15),Vector3(.2,.2,.2),'c2dfe8',0.35)
 	land.orb(self,Vector3(0,.04,0),Vector3(1.9,.14,1.9),'4b3a2c')
 	for j in 10:
 		var a:=TAU*j/10.0
