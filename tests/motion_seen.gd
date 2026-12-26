@@ -47,6 +47,7 @@ func go() -> void:
 	game.ui.mode = 'play'
 	game.quality()
 
+	game.preview += 1.0/60.0
 	game.update_scene(1.0/60.0)
 	var hero: Node = game.actors.get('hero')
 	var skeletons: Array = []
@@ -77,6 +78,7 @@ func go() -> void:
 
 	print('MS | idle')
 	for i in range(6):
+		game.preview += 1.0/60.0
 		game.update_scene(1.0/60.0)
 	var idle_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
 
@@ -84,6 +86,7 @@ func go() -> void:
 	print_state(hero)
 	s.items.append({'kind':'seed','at':s.p+Vector2(1.5,0.0),'inside':false,'deep':false,'zone':0})
 	for i in range(10):
+		game.preview += 1.0/60.0
 		game.update_scene(1.0/60.0)
 	print_state(hero)
 	if not bool(hero.get('_attn_has')):
@@ -95,6 +98,7 @@ func go() -> void:
 	print('MS | run')
 	for i in range(20):
 		game.actor('hero','player',s.p+Vector2(0.05,0.0),false,Vector2(1,0),1.6,false,0.0)
+		game.preview += 1.0/60.0
 		game.update_scene(1.0/60.0)
 
 	print('MS | dust')
