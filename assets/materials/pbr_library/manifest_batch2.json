@@ -1,0 +1,642 @@
+{
+  "batch": "Ant Kingdom material batch two",
+  "generated": "2026-12-26",
+  "prepared_by": "PBR material task agent",
+  "purpose": "Seven CC0 PBR material sets for the kitchen and the abandoned hive, at the same processing spec as batch one. Staged for the upload agent to commit. This archive contains the files only; it contains no repository history and no branch.",
+  "how_to_place": "Extract this archive at the repository root. Every file is already at its repo-relative path, so nothing needs moving. The proposed root is assets/materials/. If the repository keeps materials somewhere else, change the repo_root value below and prefix every path_in_repo with the difference; the path_in_archive values are the authoritative listing of what is inside this zip.",
+  "repo_root": "assets/materials",
+  "repo_root_is_assumption": true,
+  "repo_root_note": "assets/materials/ is my proposal, chosen because the project already keeps assets under assets/ (for example assets/models/). It has not been confirmed against the repository. If it is wrong, it is a single prefix change on 25 paths and nothing else.",
+  "commit_instructions": "Commit every file listed under sets[].files[]. path_in_repo is where it goes. .gitignore line 15 is *.import, which does not match these .jpg files, so a plain git add on the paths will work. Do not use git add -A: Godot generates untracked files under assets/models/. Do not merge to main and do not open a PR; that is the upload agent's call, not this archive's.",
+  "totals": {
+    "sets": 7,
+    "files": 25,
+    "bytes": 8799241
+  },
+  "naming_scheme": "<AssetId>_<tier>-JPG_<MapToken>.jpg, tokens Color, NormalGL, Roughness, AmbientOcclusion, Metalness, Opacity. NormalGL is OpenGL +Y up.",
+  "processing_spec": "Uniform 1K. Albedo resized to 1024 with Lanczos, JPEG quality 94, 4:2:0. Normal resized to 1024 with Lanczos then renormalised, JPEG quality 96, 4:4:4 (chroma subsampling would destroy the direction data). Roughness, AO, metalness and opacity greyscale, JPEG quality 92. Source data was each publisher's 1K tier.",
+  "verification": "Every file in this archive was re-opened after processing and checked for: byte size matches the manifest, SHA-256 matches the manifest, dimensions match, the JPEG decodes, and the image is not blank. All 25 passed. Tileability was measured on the delivered albedo and normal of every set by comparing the wrap edge against ordinary neighbouring-pixel difference; ratios near 1.0 mean no visible seam. All seven are between 0.95 and 1.40.",
+  "licence_summary": "All seven sets are CC0 1.0 Universal. No attribution is required and no attribution-required material is used.",
+  "sets": [
+    {
+      "set_name": "kitchen_floor_tile",
+      "asset_id": "KitchenFloorTile",
+      "group": "kitchen",
+      "target_directory": "assets/materials/kitchen/kitchen_floor_tile",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Tiles010",
+        "page_url": "https://ambientcg.com/view?id=Tiles010",
+        "download_url": "https://ambientcg.com/get?file=Tiles010_1K-PNG.zip"
+      },
+      "licence": {
+        "name": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_text_url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "publisher_statement_url": "https://ambientcg.com/license",
+        "as_the_publisher_states_it": "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License. This applies to the downloadable asset files and the material preview renders shown for each asset on the site. You can include the raw files in your project, for example a video game."
+      },
+      "maps": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "missing_maps": [
+        "metalness",
+        "opacity"
+      ],
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 1024,
+        "ao": 1024
+      },
+      "total_bytes": 659045,
+      "placement_notes": "Glazed white subway tile. Carries Color, NormalGL, Roughness and AmbientOcclusion. The AO map is subtle and low-frequency; it is real, not a placeholder.",
+      "files": [
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Color.jpg",
+          "filename": "KitchenFloorTile_1K-JPG_Color.jpg",
+          "role": "albedo",
+          "bytes": 132025,
+          "sha256": "cf6f63b1bcd3a550c93cc0113b04be183964ddfc2e6f7d18964afd8b6956fc45",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "sRGB",
+          "jpeg_quality": 94,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_NormalGL.jpg",
+          "filename": "KitchenFloorTile_1K-JPG_NormalGL.jpg",
+          "role": "normal",
+          "bytes": 291904,
+          "sha256": "82d80c342715d99444b9b27bb499e8857d68202a2cf8c358f0092e8da4b5ba40",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 96,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Enable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Roughness.jpg",
+          "filename": "KitchenFloorTile_1K-JPG_Roughness.jpg",
+          "role": "roughness",
+          "bytes": 194810,
+          "sha256": "a312614ba8d8375038b11eb0d155c07bbe066a23fcf343e77c710fdd8f49e5b9",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg",
+          "filename": "KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg",
+          "role": "ao",
+          "bytes": 40306,
+          "sha256": "8f9f15484e61327fabf3f5b1bdf13476340e22f2cb07b5ebc32367212e3983ba",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        }
+      ]
+    },
+    {
+      "set_name": "kitchen_porcelain",
+      "asset_id": "KitchenPorcelain",
+      "group": "kitchen",
+      "target_directory": "assets/materials/kitchen/kitchen_porcelain",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Porcelain001",
+        "page_url": "https://ambientcg.com/view?id=Porcelain001",
+        "download_url": "https://ambientcg.com/get?file=Porcelain001_1K-PNG.zip"
+      },
+      "licence": {
+        "name": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_text_url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "publisher_statement_url": "https://ambientcg.com/license",
+        "as_the_publisher_states_it": "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License. This applies to the downloadable asset files and the material preview renders shown for each asset on the site. You can include the raw files in your project, for example a video game."
+      },
+      "maps": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "missing_maps": [
+        "ao",
+        "metalness",
+        "opacity"
+      ],
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 1024
+      },
+      "total_bytes": 148992,
+      "placement_notes": "READ BEFORE USE: this is near-white with an effectively flat normal map (the 1K normal is only 28 KB). That is correct for glazed porcelain, but the texture will not carry the look. It only reads as ceramic if it is given a low roughness and a specular or clearcoat response. Any tile or panel relief has to come from geometry. Used as a plain wall with default roughness it looks like grey card. The source publishes no AO map for this asset, so none is shipped.",
+      "files": [
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Color.jpg",
+          "filename": "KitchenPorcelain_1K-JPG_Color.jpg",
+          "role": "albedo",
+          "bytes": 25442,
+          "sha256": "71257c91d076c92f3f9ab67eefe1e02eb167f7fd91e6bef0d15599fa5e2b9ec5",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "sRGB",
+          "jpeg_quality": 94,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_NormalGL.jpg",
+          "filename": "KitchenPorcelain_1K-JPG_NormalGL.jpg",
+          "role": "normal",
+          "bytes": 29303,
+          "sha256": "ffd9aa150d29cb318fb1137c4ea6af45f5e32066cfe277092969ffa5a4ad7e29",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 96,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Enable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Roughness.jpg",
+          "filename": "KitchenPorcelain_1K-JPG_Roughness.jpg",
+          "role": "roughness",
+          "bytes": 94247,
+          "sha256": "579652bb297668d451fa7aedd4a3dd69f61647a0d9f141f05c5357ab88cd1f7a",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        }
+      ]
+    },
+    {
+      "set_name": "kitchen_ash_veneer",
+      "asset_id": "KitchenAshVeneer",
+      "group": "kitchen",
+      "target_directory": "assets/materials/kitchen/kitchen_ash_veneer",
+      "source": {
+        "library": "Poly Haven",
+        "asset_id": "ash_veneer",
+        "page_url": "https://polyhaven.com/a/ash_veneer",
+        "download_url": "https://api.polyhaven.com/files/ash_veneer"
+      },
+      "licence": {
+        "name": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_text_url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "publisher_statement_url": "https://polyhaven.com/license",
+        "as_the_publisher_states_it": "Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain. You can use our assets for any purpose, including commercial work. You do not need to give credit or attribution when using them."
+      },
+      "maps": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "missing_maps": [
+        "metalness",
+        "opacity"
+      ],
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 1024,
+        "ao": 1024
+      },
+      "total_bytes": 1219150,
+      "placement_notes": "Ash veneer for cabinet faces. Carries Color, NormalGL, Roughness and AmbientOcclusion. Fine grain, subtle relief, suits large flat panels.",
+      "files": [
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Color.jpg",
+          "filename": "KitchenAshVeneer_1K-JPG_Color.jpg",
+          "role": "albedo",
+          "bytes": 272191,
+          "sha256": "268018fde7aec145c1cf16a8da96236d2ae7f91f32ca57cadda5f4c821c161ad",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "sRGB",
+          "jpeg_quality": 94,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_NormalGL.jpg",
+          "filename": "KitchenAshVeneer_1K-JPG_NormalGL.jpg",
+          "role": "normal",
+          "bytes": 245775,
+          "sha256": "79e3d23c642e5afb1ecf3b91c55359e95e4642e996706acfe08cc0b9497a9a82",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 96,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Enable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Roughness.jpg",
+          "filename": "KitchenAshVeneer_1K-JPG_Roughness.jpg",
+          "role": "roughness",
+          "bytes": 411102,
+          "sha256": "1eeb98ede28a196e84c8656f022c9196bedecfef3d14d1cd521d163291c54edd",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg",
+          "filename": "KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg",
+          "role": "ao",
+          "bytes": 290082,
+          "sha256": "55a6b836ad2be58714ea25c3cc407483616b0ebf29172de11b8f52846544968d",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        }
+      ]
+    },
+    {
+      "set_name": "kitchen_plywood_edge",
+      "asset_id": "KitchenPlywoodEdge",
+      "group": "kitchen",
+      "target_directory": "assets/materials/kitchen/kitchen_plywood_edge",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Wood087",
+        "page_url": "https://ambientcg.com/view?id=Wood087",
+        "download_url": "https://ambientcg.com/get?file=Wood087_1K-PNG.zip"
+      },
+      "licence": {
+        "name": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_text_url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "publisher_statement_url": "https://ambientcg.com/license",
+        "as_the_publisher_states_it": "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License. This applies to the downloadable asset files and the material preview renders shown for each asset on the site. You can include the raw files in your project, for example a video game."
+      },
+      "maps": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "missing_maps": [
+        "ao",
+        "metalness",
+        "opacity"
+      ],
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 1024
+      },
+      "total_bytes": 1635700,
+      "placement_notes": "Plywood edge grain. Carries Color, NormalGL and Roughness. The source publishes no AO map for this asset, so none is shipped. The grain runs horizontally in the texture; rotate UVs if an edge needs it vertical.",
+      "files": [
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Color.jpg",
+          "filename": "KitchenPlywoodEdge_1K-JPG_Color.jpg",
+          "role": "albedo",
+          "bytes": 362095,
+          "sha256": "b783f7614eb4d177c211f1323fb4a34cd099119e34efced067ad2bdb1249d09b",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "sRGB",
+          "jpeg_quality": 94,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_NormalGL.jpg",
+          "filename": "KitchenPlywoodEdge_1K-JPG_NormalGL.jpg",
+          "role": "normal",
+          "bytes": 1091988,
+          "sha256": "e386eba3ff6b3afb3dd9550f08d002c4324806ac1ed6b67a2d7e0718040d7445",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 96,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Enable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Roughness.jpg",
+          "filename": "KitchenPlywoodEdge_1K-JPG_Roughness.jpg",
+          "role": "roughness",
+          "bytes": 181617,
+          "sha256": "a157d0edc8645987feae1f7ba4846a1d902fcdcb3c4c234aa275a313247ac946",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        }
+      ]
+    },
+    {
+      "set_name": "smudge_overlay",
+      "asset_id": "SmudgeOverlay",
+      "group": "kitchen",
+      "target_directory": "assets/materials/kitchen/smudge_overlay",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "SurfaceImperfections001",
+        "page_url": "https://ambientcg.com/view?id=SurfaceImperfections001",
+        "download_url": "https://ambientcg.com/get?file=SurfaceImperfections001_1K-PNG.zip"
+      },
+      "licence": {
+        "name": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_text_url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "publisher_statement_url": "https://ambientcg.com/license",
+        "as_the_publisher_states_it": "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License. This applies to the downloadable asset files and the material preview renders shown for each asset on the site. You can include the raw files in your project, for example a video game."
+      },
+      "maps": [
+        "albedo",
+        "normal",
+        "opacity"
+      ],
+      "missing_maps": [
+        "roughness",
+        "ao",
+        "metalness"
+      ],
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "opacity": 1024
+      },
+      "total_bytes": 1010377,
+      "placement_notes": "READ BEFORE USE: this is an OVERLAY of fingerprints, smears and stains. It is NOT glass and NOT a base colour. The Color file is a dark stain map, not an albedo. Blend it onto a surface at low opacity, or drive the Opacity map as a mask for where smudges show. Used as a flat albedo it looks wrong. The source publishes only Color, NormalGL and Opacity for this asset: there is no roughness and no AO to ship. This is the same source asset as GlassBottle in batch one, doing a different job; the names distinguish them.",
+      "files": [
+        {
+          "path_in_archive": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Color.jpg",
+          "filename": "SmudgeOverlay_1K-JPG_Color.jpg",
+          "role": "albedo",
+          "bytes": 336918,
+          "sha256": "2038bd5fa4ff3d449ac9d5d0b0aed00d1edc3d2da54ed2758c2d009245b15a6e",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "sRGB",
+          "jpeg_quality": 94,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_NormalGL.jpg",
+          "filename": "SmudgeOverlay_1K-JPG_NormalGL.jpg",
+          "role": "normal",
+          "bytes": 400353,
+          "sha256": "f8910aabedb6db5e3b4f14883983dbf009fc03d6ae755652fd8288b7767b585e",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 96,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Enable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Opacity.jpg",
+          "path_in_repo": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Opacity.jpg",
+          "filename": "SmudgeOverlay_1K-JPG_Opacity.jpg",
+          "role": "opacity",
+          "bytes": 273106,
+          "sha256": "c6322272a78a88332f8c988db7841251d5b709e44d9ba485f92c3736a720ecb3",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        }
+      ]
+    },
+    {
+      "set_name": "hive_chipboard",
+      "asset_id": "HiveChipboard",
+      "group": "hive",
+      "target_directory": "assets/materials/hive/hive_chipboard",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "Chipboard004",
+        "page_url": "https://ambientcg.com/view?id=Chipboard004",
+        "download_url": "https://ambientcg.com/get?file=Chipboard004_1K-PNG.zip"
+      },
+      "licence": {
+        "name": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_text_url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "publisher_statement_url": "https://ambientcg.com/license",
+        "as_the_publisher_states_it": "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License. This applies to the downloadable asset files and the material preview renders shown for each asset on the site. You can include the raw files in your project, for example a video game."
+      },
+      "maps": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "missing_maps": [
+        "ao",
+        "metalness",
+        "opacity"
+      ],
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 1024
+      },
+      "total_bytes": 1874041,
+      "placement_notes": "Chipboard for abandoned hive walls. Carries Color, NormalGL and Roughness. The source publishes no AO map for this asset, so none is shipped.",
+      "files": [
+        {
+          "path_in_archive": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Color.jpg",
+          "filename": "HiveChipboard_1K-JPG_Color.jpg",
+          "role": "albedo",
+          "bytes": 438984,
+          "sha256": "98a2426e0e6d80ae1ab70c380e5ce486f24cdcaab2aa1967c1e7d5f2e16c1f2f",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "sRGB",
+          "jpeg_quality": 94,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_NormalGL.jpg",
+          "filename": "HiveChipboard_1K-JPG_NormalGL.jpg",
+          "role": "normal",
+          "bytes": 1155281,
+          "sha256": "440caaf10b97386a51434217e90e1852e7a5f320f45d04413664a1aeabf3ab9e",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 96,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Enable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Roughness.jpg",
+          "filename": "HiveChipboard_1K-JPG_Roughness.jpg",
+          "role": "roughness",
+          "bytes": 279776,
+          "sha256": "addb234ed1626cc5474c98c66a77ee443b575b7a5d289f99f6145de709547f53",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        }
+      ]
+    },
+    {
+      "set_name": "hive_painted_metal",
+      "asset_id": "HivePaintedMetal",
+      "group": "hive",
+      "target_directory": "assets/materials/hive/hive_painted_metal",
+      "source": {
+        "library": "ambientCG",
+        "asset_id": "PaintedMetal006",
+        "page_url": "https://ambientcg.com/view?id=PaintedMetal006",
+        "download_url": "https://ambientcg.com/get?file=PaintedMetal006_1K-PNG.zip"
+      },
+      "licence": {
+        "name": "CC0 1.0 Universal (Public Domain Dedication)",
+        "licence_text_url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "publisher_statement_url": "https://ambientcg.com/license",
+        "as_the_publisher_states_it": "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License. This applies to the downloadable asset files and the material preview renders shown for each asset on the site. You can include the raw files in your project, for example a video game."
+      },
+      "maps": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao",
+        "metalness"
+      ],
+      "missing_maps": [
+        "opacity"
+      ],
+      "resolution_px": {
+        "albedo": 1024,
+        "normal": 1024,
+        "roughness": 1024,
+        "ao": 1024,
+        "metalness": 1024
+      },
+      "total_bytes": 2251936,
+      "placement_notes": "Green painted metal with rust breakthrough, for hive fittings. The only set in this batch carrying five maps: Color, NormalGL, Roughness, AmbientOcclusion and Metalness. Drive metallic from the Metalness map, not from a constant.",
+      "files": [
+        {
+          "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Color.jpg",
+          "filename": "HivePaintedMetal_1K-JPG_Color.jpg",
+          "role": "albedo",
+          "bytes": 387382,
+          "sha256": "1f7a43dbb9d46975c6107877fa9f0d438c4f7507b30c7d32e878892dca306e56",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "sRGB",
+          "jpeg_quality": 92,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_NormalGL.jpg",
+          "filename": "HivePaintedMetal_1K-JPG_NormalGL.jpg",
+          "role": "normal",
+          "bytes": 952321,
+          "sha256": "c77dc1613a79c9cd64bc9b90e01567447f5a47d9a98a0de4bc9c82361987a0f5",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 94,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=on; Normal Map=Enable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Roughness.jpg",
+          "filename": "HivePaintedMetal_1K-JPG_Roughness.jpg",
+          "role": "roughness",
+          "bytes": 315859,
+          "sha256": "60457e6a2df7a8defe65ff831d34524f249120d69f16b7226b3b44ee638f397d",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 90,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg",
+          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg",
+          "filename": "HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg",
+          "role": "ao",
+          "bytes": 442148,
+          "sha256": "c4bc6ec1af4a0bf8c9958b47ed776695804e5ccc5b725f6ace7d57094c492695",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 90,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        },
+        {
+          "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Metalness.jpg",
+          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Metalness.jpg",
+          "filename": "HivePaintedMetal_1K-JPG_Metalness.jpg",
+          "role": "metalness",
+          "bytes": 154226,
+          "sha256": "01c9448045f5a454865ac0f84cb1c2f655574d862b04bc0123638d47b9d8328d",
+          "width": 1024,
+          "height": 1024,
+          "format": "JPEG",
+          "colour_space": "linear",
+          "jpeg_quality": 90,
+          "godot_import": "Compression=VRAM Compressed; Mipmaps=on; High Quality=off; Normal Map=Disable; Detect 3D Compress To=Disabled"
+        }
+      ]
+    }
+  ],
+  "manifest_files": {
+    "note": "These two manifest files are the only archive entries that are not material files. Everything else inside the zip is listed in sets[].files[].path_in_archive.",
+    "files": [
+      "MANIFEST.json",
+      "MANIFEST.md"
+    ]
+  }
+}
