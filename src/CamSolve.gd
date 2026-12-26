@@ -88,6 +88,20 @@ static func blockers() -> Array:
 		out.append({'kind': 'box', 'mn': c - Vector3(1.25, 1.15, 1.25), 'mx': c + Vector3(1.25, 1.15, 1.25)})
 	return out
 
+## Normalised screen position of a world point for a camera with this transform, vertical field
+## of view in degrees, and viewport aspect (width/height). x and y run -1..1, with (0,0) at the
+## centre of the screen. Returns Vector2(INF, INF) when the point is behind or too close to the lens.
+static func screen_point(world: Vector3, cam_xf: Transform3D, fov_deg: float, aspect: float) -> Vector2:
+	if aspect <= 0.0:
+		return Vector2(INF, INF)
+	var local := cam_xf.affine_inverse() * world
+	var depth := -local.z
+	if depth <= 0.075:
+		return Vector2(INF, INF)
+	var half_h := depth * tan(deg_to_rad(fov_deg) * 0.5)
+	var half_w := half_h * aspect
+	return Vector2(local.x / half_w, local.y / half_h)
+
 static func solve(focus: Vector3, desired: Vector3, height_fn: Callable, extra: Array = [], boss: Vector3 = Vector3(INF, INF, INF)) -> Vector3:
 	var result := desired
 	var origin := Vector2(focus.x, focus.z)

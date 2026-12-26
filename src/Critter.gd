@@ -74,6 +74,12 @@ var _attn_w: float = 0.0
 var _attn_has: bool = false
 var _attn_yaw: float = 0.0
 var _attn_pitch: float = 0.0
+var _rig_printed: bool = false
+
+var _skel: Skeleton3D = null
+var _bone_head: int = -1
+var _bone_ant_l: int = -1
+var _bone_ant_r: int = -1
 
 var _is_spider: bool = false
 var _studio_legs: Array[Node3D] = []
@@ -551,11 +557,45 @@ func _attach_vinish_ant() -> bool:
 		model.queue_free()
 		_rigged_anim = null
 		return false
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var surfaces: int = mi.mesh.get_surface_count()
+		for i in range(surfaces):
+			var mat: Material = mi.get_active_material(i)
+			if not mat is StandardMaterial3D:
+				continue
+			var standard_mat := mat as StandardMaterial3D
+			var mat_name: String = String(mat.resource_name).to_lower()
+			if mat_name.is_empty():
+				mat_name = mi.mesh.surface_get_name(i).to_lower()
+			var is_eye: bool = mat_name.contains("eye")
+			var is_leg: bool = mat_name.contains("leg")
+			# The imported ant body carries three surfaces in a fixed order (shell, leg, eye),
+			# so fall back to the surface index when the importer drops the material names.
+			if not (is_eye or is_leg or mat_name.contains("shell") or mat_name.contains("body")):
+				is_eye = surfaces >= 3 and i == surfaces - 1
+				is_leg = surfaces >= 3 and i == 1
+			if is_eye:
+				continue
+			standard_mat.roughness = 0.45 if is_leg else 0.42
+			standard_mat.metallic = 0.0
+			standard_mat.metallic_specular = 0.5
+			standard_mat.clearcoat_enabled = false
 	_rigged_ant = model
 	_studio_legs.clear()
 	_hide_primitive_body(_rig)
 	_sync_leg_visibility()
 	_rigged_anim.play('Idle')
+	var skeletons: Array[Node] = model.find_children('*', 'Skeleton3D', true, false)
+	if not skeletons.is_empty():
+		_skel = skeletons[0] as Skeleton3D
+		_rigged_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		_bone_head = _skel.find_bone('Head')
+		_bone_ant_l = _skel.find_bone('Antenna_L')
+		_bone_ant_r = _skel.find_bone('Antenna_R')
+	print('RIG | attach skel=%s head=%d ant_l=%d ant_r=%d anim=%s' % [str(_skel != null), _bone_head, _bone_ant_l, _bone_ant_r, str(_rigged_anim != null)])
 	return true
 
 func _collect_studio_legs(n: Node) -> void:
@@ -758,6 +798,7 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 			_rigged_anim.speed_scale = clampf(gait_cycles_per_second * walk_clip.length, 0.3, 2.8)
 		else:
 			_rigged_anim.speed_scale = 1.0
+		_rigged_anim.advance(dt)
 
 	var stride: float = _stride
 	var f: float = _spd * _duty / stride
@@ -832,6 +873,7 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 		_attn_pitch = lerpf(_attn_pitch, 0.0, blend)
 	look *= 1.0 - _attn_w * 0.8
 	_head.rotation = Vector3(hp + _attn_pitch, look + _attn_yaw, sin(tt * 0.6) * 0.03)
+	_drive_rig_head()
 
 	# --- mandibles / fangs
 	var o_idle: float = _open_idle + sin(tt * 3.1) * 0.03 + sin(tt * 0.9) * 0.03
@@ -883,6 +925,26 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	_sync_leg_visibility()
 
 
+## Adds the attention offset on top of the clip's own head and antennae poses.
+func _drive_rig_head() -> void:
+	if _skel == null or _bone_head < 0:
+		return
+	if _attn_has and not _rig_printed:
+		_rig_printed = true
+		print('RIG | first-attn yaw=%.4f pitch=%.4f' % [_attn_yaw, _attn_pitch])
+	var yaw_q := Quaternion(Vector3.UP, _attn_yaw * 0.75)
+	var pitch_q := Quaternion(Vector3.RIGHT, -_attn_pitch * 0.55)
+	var head_q := _skel.get_bone_pose_rotation(_bone_head) * yaw_q * pitch_q
+	_skel.set_bone_pose_rotation(_bone_head, head_q)
+	for idx: int in [_bone_ant_l, _bone_ant_r]:
+		if idx < 0:
+			continue
+		var antenna_q := (
+			_skel.get_bone_pose_rotation(idx)
+			* Quaternion(Vector3.RIGHT, _attn_pitch * 0.3)
+			* Quaternion(Vector3.UP, _attn_yaw * 0.35 * (1.0 if idx == _bone_ant_l else -1.0))
+		)
+		_skel.set_bone_pose_rotation(idx, antenna_q)
 func _swing_studio_legs(tt: float, kk: float) -> void:
 	var amp := 0.16 * clampf(kk, 0.0, 1.0) + 0.03
 	for i in _studio_legs.size():

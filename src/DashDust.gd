@@ -1,109 +1,169 @@
 extends Node3D
+class_name DashDust
 
-const COUNT := 16
-const LIFE := 0.4
-const _SEED := 0x44a5d057
+const COUNT = 24
+const LIFE = 0.38
+const RNG_SEED = 0xD45D
 
-var _view: MultiMeshInstance3D
-var _mm: MultiMesh
-var _ages := PackedFloat32Array()
+var _multimesh: MultiMesh
+var _instance: MultiMeshInstance3D
+var _rng := RandomNumberGenerator.new()
+# Ages stay in float64 so the LIFE sentinel compares exactly with the float64 constant.
+var _ages := PackedFloat64Array()
 var _positions := PackedVector3Array()
 var _velocities := PackedVector3Array()
-var _rng := RandomNumberGenerator.new()
+var _next := 0
+var _visible := 0
 var _cooldown := 0.0
-var _cursor := 0
-var _active := 0
 
-## Create the flat dust quad instances and reset the pool.
+
 func setup() -> void:
-	if _view != null:
+	if _multimesh != null:
 		return
+
 	_ages.resize(COUNT)
 	_positions.resize(COUNT)
 	_velocities.resize(COUNT)
+
+	_multimesh = MultiMesh.new()
+
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
+	quad.orientation = QuadMesh.FACE_Y
+
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.72, 0.62, 0.48, 1.0)
+	material.albedo_color = Color(0.60, 0.47, 0.30, 1.0)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.disable_receive_shadows = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.billboard_keep_scale = true
+
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.0)
+	])
+
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 64
+	texture.height = 64
+	material.albedo_texture = texture
+
 	quad.material = material
-	_mm = MultiMesh.new()
-	_mm.transform_format = MultiMesh.TRANSFORM_3D
-	_mm.use_colors = true
-	_mm.mesh = quad
-	_mm.instance_count = COUNT
-	_view = MultiMeshInstance3D.new()
-	_view.multimesh = _mm
-	_view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_view)
+
+	# Every one of these assignments rebuilds the instance buffers, so instance_count
+	# has to come last or everything written before it is silently discarded.
+	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_multimesh.use_colors = true
+	_multimesh.mesh = quad
+	_multimesh.instance_count = COUNT
+
+	_instance = MultiMeshInstance3D.new()
+	_instance.multimesh = _multimesh
+	_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_instance)
+
+	_rng.seed = RNG_SEED
 	reset()
 
-## Advance and spawn dust. Positions are in this node's local space.
+
 func step(dt: float, at: Vector3, speed: float, grounded: bool) -> void:
-	if _mm == null:
+	if _multimesh == null:
 		return
+
 	_cooldown = maxf(0.0, _cooldown - dt)
-	_active = 0
+
 	for i in range(COUNT):
-		if _ages[i] >= LIFE:
-			_mm.set_instance_color(i, Color(1, 1, 1, 0.0))
+		var age := _ages[i]
+		if age >= LIFE:
 			continue
-		_ages[i] += dt
-		if _ages[i] >= LIFE:
-			_ages[i] = LIFE
-			_mm.set_instance_color(i, Color(1, 1, 1, 0.0))
-			continue
-		var age: float = _ages[i]
-		var phase: float = age / LIFE
-		var pos: Vector3 = _positions[i] + _velocities[i] * dt
-		_positions[i] = pos
-		var puff_scale: float = 0.055 + phase * 0.16
-		var b: Basis = Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * puff_scale)
-		_mm.set_instance_transform(i, Transform3D(b, pos))
-		_mm.set_instance_color(i, Color(1, 1, 1, 0.55 * (1.0 - phase)))
-		_active += 1
+
+		age = minf(age + dt, LIFE)
+		_ages[i] = age
+		if age < LIFE:
+			_positions[i] += _velocities[i] * dt
+
 	if grounded and speed > 0.35 and _cooldown <= 0.0:
-		_spawn(at, speed)
+		for puff in range(2):
+			var index := _next
+			_next = (_next + 1) % COUNT
+
+			var angle := _rng.randf_range(0.0, TAU)
+			var direction := Vector3(cos(angle), 0.0, sin(angle))
+			var offset := _rng.randf_range(0.02, 0.12)
+			var drift := _rng.randf_range(0.10, 0.24)
+			var lift := _rng.randf_range(0.10, 0.22)
+
+			_ages[index] = 0.0
+			_positions[index] = at + direction * offset + Vector3.UP * 0.035
+			_velocities[index] = direction * drift + Vector3.UP * lift
+
 		_cooldown = maxf(0.06, 0.26 / maxf(speed, 0.35))
-	_mm.visible_instance_count = COUNT
 
-## Return the number of live puffs.
+	_visible = 0
+	for i in range(COUNT):
+		var age := _ages[i]
+		if age < LIFE:
+			var phase := age / LIFE
+			var puff_scale := lerpf(0.10, 0.24, phase)
+			var basis := Basis.from_scale(Vector3.ONE * puff_scale)
+			_multimesh.set_instance_transform(
+				i,
+				Transform3D(basis, _positions[i])
+			)
+			_multimesh.set_instance_color(
+				i,
+				Color(1.0, 1.0, 1.0, 0.40 * (1.0 - phase) * (1.0 - phase))
+			)
+			_visible = i + 1
+		else:
+			_multimesh.set_instance_transform(
+				i,
+				Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+			)
+			_multimesh.set_instance_color(i, Color(1.0, 1.0, 1.0, 0.0))
+
+	_multimesh.visible_instance_count = _visible
+
+
 func active_count() -> int:
-	return _active
+	if _multimesh == null:
+		return 0
 
-## Hide every slot and restore deterministic spawning.
+	var count := 0
+	for i in range(COUNT):
+		if _ages[i] < LIFE:
+			count += 1
+	return count
+
+
 func reset() -> void:
+	_next = 0
+	_visible = 0
 	_cooldown = 0.0
-	_cursor = 0
-	_active = 0
-	_rng.seed = _SEED
-	if _mm == null:
-		return
+	_rng.seed = RNG_SEED
+
+	var hidden_transform := Transform3D(
+		Basis.from_scale(Vector3.ZERO),
+		Vector3.ZERO
+	)
+	var hidden_color := Color(1.0, 1.0, 1.0, 0.0)
+
 	for i in range(COUNT):
 		_ages[i] = LIFE
 		_positions[i] = Vector3.ZERO
 		_velocities[i] = Vector3.ZERO
-		var hidden := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
-		_mm.set_instance_transform(i, hidden)
-		_mm.set_instance_color(i, Color(1, 1, 1, 0.0))
-	_mm.visible_instance_count = COUNT
+		if _multimesh != null:
+			_multimesh.set_instance_transform(i, hidden_transform)
+			_multimesh.set_instance_color(i, hidden_color)
 
-func _spawn(at: Vector3, speed: float) -> void:
-	var i: int = _cursor
-	_cursor = (_cursor + 1) % COUNT
-	if _ages[i] >= LIFE:
-		_active += 1
-	var angle: float = _rng.randf_range(0.0, TAU)
-	var radius: float = _rng.randf_range(0.004, 0.032)
-	var outward := Vector3(cos(angle), 0.0, sin(angle))
-	_ages[i] = 0.0
-	_positions[i] = Vector3(at.x + outward.x * radius, at.y + 0.004, at.z + outward.z * radius)
-	var speed_scale: float = clampf(speed, 0.0, 2.5)
-	_velocities[i] = (outward * _rng.randf_range(0.16, 0.24) + Vector3.UP * _rng.randf_range(0.05, 0.09)) * speed_scale
-	var puff_scale := 0.055
-	var b: Basis = Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * puff_scale)
-	_mm.set_instance_transform(i, Transform3D(b, _positions[i]))
-	_mm.set_instance_color(i, Color(1, 1, 1, 0.55))
+	if _multimesh != null:
+		_multimesh.visible_instance_count = 0
