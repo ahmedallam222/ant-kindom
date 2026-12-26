@@ -1,8 +1,8 @@
 extends Node3D
 class_name DashDust
 
-const COUNT = 24
-const LIFE = 0.38
+const COUNT = 40
+const LIFE = 0.42
 const RNG_SEED = 0xD45D
 
 var _multimesh: MultiMesh
@@ -11,10 +11,13 @@ var _rng := RandomNumberGenerator.new()
 # Ages stay in float64 so the LIFE sentinel compares exactly with the float64 constant.
 var _ages := PackedFloat64Array()
 var _positions := PackedVector3Array()
+var _scales := PackedFloat32Array()
 var _velocities := PackedVector3Array()
 var _next := 0
 var _visible := 0
 var _cooldown := 0.0
+var _last_at := Vector3.ZERO
+var _has_last := false
 
 
 func setup() -> void:
@@ -24,15 +27,16 @@ func setup() -> void:
 	_ages.resize(COUNT)
 	_positions.resize(COUNT)
 	_velocities.resize(COUNT)
+	_scales.resize(COUNT)
 
 	_multimesh = MultiMesh.new()
 
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
-	quad.orientation = QuadMesh.FACE_Y
+	quad.orientation = QuadMesh.FACE_Z
 
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.60, 0.47, 0.30, 1.0)
+	material.albedo_color = Color(0.78, 0.66, 0.47, 1.0)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
@@ -42,9 +46,10 @@ func setup() -> void:
 	material.billboard_keep_scale = true
 
 	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 1.0])
+	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
 	gradient.colors = PackedColorArray([
 		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.8),
 		Color(1.0, 1.0, 1.0, 0.0)
 	])
 
@@ -79,6 +84,15 @@ func step(dt: float, at: Vector3, speed: float, grounded: bool) -> void:
 	if _multimesh == null:
 		return
 
+	var move_dir: Vector3 = Vector3.ZERO
+	if _has_last:
+		var delta: Vector3 = at - _last_at
+		delta.y = 0.0
+		if delta.length() > 0.0001:
+			move_dir = delta.normalized()
+	_last_at = at
+	_has_last = true
+
 	_cooldown = maxf(0.0, _cooldown - dt)
 
 	for i in range(COUNT):
@@ -96,24 +110,28 @@ func step(dt: float, at: Vector3, speed: float, grounded: bool) -> void:
 			var index := _next
 			_next = (_next + 1) % COUNT
 
-			var angle := _rng.randf_range(0.0, TAU)
-			var direction := Vector3(cos(angle), 0.0, sin(angle))
-			var offset := _rng.randf_range(0.02, 0.12)
-			var drift := _rng.randf_range(0.10, 0.24)
-			var lift := _rng.randf_range(0.10, 0.22)
+			var side: Vector3 = Vector3(-move_dir.z, 0.0, move_dir.x)
 
 			_ages[index] = 0.0
-			_positions[index] = at + direction * offset + Vector3.UP * 0.035
-			_velocities[index] = direction * drift + Vector3.UP * lift
+			_scales[index] = _rng.randf_range(0.75, 1.25)
 
-		_cooldown = maxf(0.06, 0.26 / maxf(speed, 0.35))
+			if move_dir == Vector3.ZERO:
+				var angle := _rng.randf_range(0.0, TAU)
+				var direction := Vector3(cos(angle), 0.0, sin(angle))
+				_positions[index] = at + direction * _rng.randf_range(0.02, 0.10) + Vector3.UP * _rng.randf_range(0.02, 0.05)
+				_velocities[index] = direction * _rng.randf_range(0.05, 0.12) + Vector3.UP * _rng.randf_range(0.08, 0.18)
+			else:
+				_positions[index] = _last_at + side * _rng.randf_range(-0.10, 0.10) - move_dir * _rng.randf_range(0.02, 0.10) + Vector3.UP * _rng.randf_range(0.02, 0.05)
+				_velocities[index] = -move_dir * _rng.randf_range(0.05, 0.15) + side * _rng.randf_range(-0.05, 0.05) + Vector3.UP * _rng.randf_range(0.08, 0.18)
+
+		_cooldown = maxf(0.04, 0.16 / maxf(speed, 0.35))
 
 	_visible = 0
 	for i in range(COUNT):
 		var age := _ages[i]
 		if age < LIFE:
 			var phase := age / LIFE
-			var puff_scale := lerpf(0.10, 0.24, phase)
+			var puff_scale := lerpf(0.15, 0.40, phase) * _scales[i]
 			var basis := Basis.from_scale(Vector3.ONE * puff_scale)
 			_multimesh.set_instance_transform(
 				i,
@@ -121,7 +139,7 @@ func step(dt: float, at: Vector3, speed: float, grounded: bool) -> void:
 			)
 			_multimesh.set_instance_color(
 				i,
-				Color(1.0, 1.0, 1.0, 0.40 * (1.0 - phase) * (1.0 - phase))
+				Color(1.0, 1.0, 1.0, 0.50 * (1.0 - phase * 0.9))
 			)
 			_visible = i + 1
 		else:
@@ -149,6 +167,7 @@ func reset() -> void:
 	_next = 0
 	_visible = 0
 	_cooldown = 0.0
+	_has_last = false
 	_rng.seed = RNG_SEED
 
 	var hidden_transform := Transform3D(
@@ -160,6 +179,7 @@ func reset() -> void:
 	for i in range(COUNT):
 		_ages[i] = LIFE
 		_positions[i] = Vector3.ZERO
+		_scales[i] = 1.0
 		_velocities[i] = Vector3.ZERO
 		if _multimesh != null:
 			_multimesh.set_instance_transform(i, hidden_transform)
