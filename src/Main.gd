@@ -39,7 +39,7 @@ var s:=W.new()
 var save:Save
 var land:=Land.new()
 var cam:=Camera3D.new()
-var rim_light:=OmniLight3D.new()
+var rim_light:OmniLight3D = null
 var ui:=Hud.new()
 var actors:Dictionary={}
 var loose:Array[MeshInstance3D]=[]
@@ -882,7 +882,8 @@ func _process(dt:float) -> void:
 	preview+=dt
 	update_scene(dt)
 	warmup.step(cam)
-	if rim_light.get_parent()==null:
+	if rim_light == null:
+		rim_light = OmniLight3D.new()
 		rim_light.light_color=Color(0.66,0.82,1)
 		rim_light.light_energy=2.2
 		rim_light.omni_range=5.5
