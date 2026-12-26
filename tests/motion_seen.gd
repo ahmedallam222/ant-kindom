@@ -4,6 +4,8 @@ const W=preload('res://src/World.gd')
 const CamSolve=preload('res://src/CamSolve.gd')
 
 var fails:=0
+var watchdog_start_ms: int = 0
+var watchdog_fired: bool = false
 
 
 func check(ok:bool,msg:String) -> void:
@@ -15,10 +17,21 @@ func check(ok:bool,msg:String) -> void:
 
 
 func _initialize() -> void:
+	watchdog_start_ms = Time.get_ticks_msec()
 	call_deferred('go')
 
 
+func _process(_delta: float) -> bool:
+	if not watchdog_fired and Time.get_ticks_msec() - watchdog_start_ms > 45000:
+		watchdog_fired = true
+		print('MS | watchdog timeout')
+		quit(2)
+		return true
+	return false
+
+
 func go() -> void:
+	print('MS | build')
 	var game: Node = load('res://Main.tscn').instantiate()
 	root.add_child(game)
 	game.set_process(false)
@@ -35,6 +48,16 @@ func go() -> void:
 	game.quality()
 
 	var skeletons:=game.find_children('*','Skeleton3D',true,false)
+	if skeletons.is_empty():
+		print('MS | missing skeletons')
+		fails += 1
+		game.ambience.halt()
+		game.player.stop()
+		game.free()
+		await process_frame
+		print('TOTAL fails=',fails)
+		quit(1)
+		return
 	var skel: Skeleton3D = skeletons[0]
 	var head_idx: int = skel.find_bone('Head')
 	if head_idx < 0:
@@ -47,23 +70,58 @@ func go() -> void:
 		print('TOTAL fails=',fails)
 		quit(1)
 		return
+
+	print('MS | idle')
 	for i in range(6):
 		game.update_scene(1.0/60.0)
 	var idle_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
 
+	print('MS | pickup')
 	s.items.append({'kind':'seed','at':s.p+Vector2(1.5,0.0),'inside':false,'deep':false,'zone':0})
 	for i in range(10):
 		game.update_scene(1.0/60.0)
 	var attn_rot: Quaternion = skel.get_bone_pose_rotation(head_idx)
 	var head_delta: float = idle_rot.angle_to(attn_rot)
 
+	print('MS | run')
 	for i in range(20):
 		s.p += Vector2(1.6/60.0,0.0)
 		game.update_scene(1.0/60.0)
 
+	print('MS | dust')
+	if game.dash_dust == null:
+		print('MS | missing dash_dust')
+		fails += 1
+		game.ambience.halt()
+		game.player.stop()
+		game.free()
+		await process_frame
+		print('TOTAL fails=',fails)
+		quit(1)
+		return
 	var dust_nodes: Array = game.dash_dust.find_children('*','MultiMeshInstance3D',true,false)
+	if dust_nodes.is_empty():
+		print('MS | missing dust_nodes')
+		fails += 1
+		game.ambience.halt()
+		game.player.stop()
+		game.free()
+		await process_frame
+		print('TOTAL fails=',fails)
+		quit(1)
+		return
 	var dust: MultiMeshInstance3D = dust_nodes[0]
 	var mm: MultiMesh = dust.multimesh
+	if mm == null:
+		print('MS | missing mm')
+		fails += 1
+		game.ambience.halt()
+		game.player.stop()
+		game.free()
+		await process_frame
+		print('TOTAL fails=',fails)
+		quit(1)
+		return
 	var best_alpha:=0.0
 	var best_xf:=Transform3D.IDENTITY
 	for i in range(mm.visible_instance_count):
@@ -81,6 +139,7 @@ func go() -> void:
 	if depth > 0.075:
 		px = puff_size/(2.0*depth*tan(deg_to_rad(game.cam.fov)*0.5))*720.0
 
+	print('MS | checks')
 	print('SEEN | head_delta_rad=%.6f best_alpha=%.6f px=%.3f' % [head_delta,best_alpha,px])
 	check(head_delta > 0.05,'head bone turns toward a nearby pickup')
 	check(best_alpha > 0.2,'a dust puff is alive and opaque enough')

@@ -9,6 +9,7 @@ on:
 jobs:
   headless-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       GODOT_VERSION: 4.4.1-stable
       GODOT_SILENCE_ROOT_WARNING: "1"
@@ -50,7 +51,7 @@ jobs:
             exit 1
           fi
 
-      - name: Run 80 headless tests
+      - name: Run headless tests
         run: |
           set -euo pipefail
           export XDG_DATA_HOME="$(mktemp -d)"
@@ -62,8 +63,13 @@ jobs:
             count=$((count + 1))
             echo "== [$count] $t"
             log="/tmp/test_${t}.log"
-            if ! "$GODOT" --headless --path . --script "res://tests/$t.gd" 2>&1 | tee "$log"; then
-              echo "FAILED_EXIT: $t"
+            rc=0
+            timeout 120 "$GODOT" --headless --path . --script "res://tests/$t.gd" 2>&1 | tee "$log" || rc=$?
+            if [ "$rc" -eq 124 ]; then
+              echo "FAILED_TIMEOUT: $t (killed after 120s)"
+              failed=$((failed + 1))
+            elif [ "$rc" -ne 0 ]; then
+              echo "FAILED_EXIT: $t (rc=$rc)"
               failed=$((failed + 1))
             elif grep -qE 'SCRIPT ERROR|^ERROR:' "$log"; then
               echo "FAILED_LOG_ERROR: $t"
