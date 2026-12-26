@@ -321,7 +321,8 @@ func shroom(g:B,p:Vector3,h:float,r:float,c0:Color,c1:Color,gl:Color,spots:int) 
 	var bend:=rng.randf_range(-.3,.3)*h*.3
 	var top:=p+Vector3(bend,h,bend*.5)
 	g.tube(p,top,r*.14,r*.1,Color(.5,.72,.78),Color(.72,.9,.95),U(0,.12),U(0,.2),6)
-	g.dome(top,Vector3(r,r*.55,r),c0,c1,U(0,.28),14)
+	g.dome(top,Vector3(r,r*.55,r),c0,c1.lerp(gl,.45),U(0,.28),14)
+	g.dome(top-Vector3(0,r*.08,0),Vector3(r*.45,r*.20,r*.45),gl*.55,gl*.28,U(0,.3),12)
 	g.gills(top,r*.97,gl*.6,gl,U(5,.95))
 	for k in spots:
 		var th:=rng.randf_range(.25,1.05)
@@ -357,8 +358,8 @@ func _arch(g:B,h:B,x:float,s:float,ca:Color) -> void:
 	for k in range(14):
 		var a:Vector3=pts[k]
 		var b:Vector3=pts[k+1]
-		g.tube(a,b,.3,.3,ca*.6,ca,U(2,.5),U(2,.8),6)
-		g.blob(a,Vector3(.4,.4,.4),ca*.5,ca*.9,U(2,.4),5)
+		g.tube(a,b,.3,.3,ca*.6,ca,U(2,.5),U(2,.8),16)
+		g.blob(a,Vector3(.432,.432,.432),ca*.5,ca*.9,U(2,.4),12)
 	var c:=g.v(Vector3(x+s*.02,1.7,0),Vector3(s,0,0),ca,U(6,1))
 	var f:=g.P.size()
 	for k in range(15):
@@ -677,7 +678,11 @@ func build() -> void:
 	var m2: B = B.new()
 	for k in 34: m2.hq(Vector3(rng.randf_range(-26,26),rng.randf_range(0,3.5),rng.randf_range(-16,16)),0.05,Color(.42,.92,1)*.7,rng.randf()*6.0,rng.randf_range(.5,1.5))
 	motes=mi(m2,dmat)
-	var ls:=[[Vector3(-22.8,1.8,0),Color(.2,1,.9),1.6,7.0],[Vector3(22.8,2.0,0),Color(1,.65,.25),1.8,8.0],[Vector3(0,1.4,-12),Color(.75,.85,1),.52,6.0]]
+	var ls:Array = [
+		[Vector3(-23.0,3.2,-3.4),Color(1,.60,.28),1.3,18.0],
+		[Vector3(22.8,2.0,0),Color(1,.65,.25),1.8,8.0],
+		[Vector3(-4,7.2,-6.5),Color(0.72,0.80,0.92),1.1,16.0]
+	]
 	for it in ls:
 		var l:=OmniLight3D.new()
 		l.position=it[0]

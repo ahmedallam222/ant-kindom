@@ -579,7 +579,7 @@ func _attach_vinish_ant() -> bool:
 				is_leg = surfaces >= 3 and i == 1
 			if is_eye:
 				continue
-			standard_mat.roughness = 0.60 if is_leg else 0.52
+			standard_mat.roughness = 0.62 if is_leg else 0.58
 			standard_mat.metallic = 0.0
 			standard_mat.metallic_specular = 0.30
 			standard_mat.clearcoat_enabled = false

@@ -330,19 +330,35 @@ func _input(e:InputEvent) -> void:
 
 var _title_card_gradient: GradientTexture2D
 
+var _card_shadow: StyleBoxFlat
+var _card_base: StyleBoxFlat
+var _card_edge: StyleBoxFlat
+
+func _card_styles() -> void:
+	if _card_shadow == null:
+		_card_shadow = StyleBoxFlat.new()
+		_card_shadow.bg_color = Color(0, 0, 0, 0)
+		_card_shadow.set_corner_radius_all(46)
+		_card_shadow.shadow_color = Color(0, 0, 0, 0.45)
+		_card_shadow.shadow_size = 22
+		_card_shadow.shadow_offset = Vector2(0, 10)
+		_card_base = StyleBoxFlat.new()
+		_card_base.bg_color = Color('092320ec')
+		_card_base.set_corner_radius_all(46)
+		_card_edge = StyleBoxFlat.new()
+		_card_edge.bg_color = Color(0, 0, 0, 0)
+		_card_edge.set_corner_radius_all(46)
+		_card_edge.border_width_top = 1
+		_card_edge.border_width_left = 0
+		_card_edge.border_width_right = 0
+		_card_edge.border_width_bottom = 0
+		_card_edge.border_color = Color(0.60, 0.90, 0.72, 0.65)
+
 func title_card(pos:Vector2,wh:Vector2) -> void:
+	_card_styles()
 	var card_rect: Rect2 = Rect2(pos - wh * 0.5, wh)
-	var shadow: StyleBoxFlat = StyleBoxFlat.new()
-	shadow.bg_color = Color(0, 0, 0, 0)
-	shadow.set_corner_radius_all(46)
-	shadow.shadow_color = Color(0, 0, 0, 0.45)
-	shadow.shadow_size = 22
-	shadow.shadow_offset = Vector2(0, 10)
-	draw_style_box(shadow, card_rect)
-	var base: StyleBoxFlat = StyleBoxFlat.new()
-	base.bg_color = Color('092320ec')
-	base.set_corner_radius_all(46)
-	draw_style_box(base, card_rect)
+	draw_style_box(_card_shadow, card_rect)
+	draw_style_box(_card_base, card_rect)
 	if _title_card_gradient == null:
 		var gradient: Gradient = Gradient.new()
 		gradient.offsets = PackedFloat32Array([0.0, 1.0])
@@ -356,15 +372,7 @@ func title_card(pos:Vector2,wh:Vector2) -> void:
 		_title_card_gradient = texture
 	var inner_rect: Rect2 = Rect2(pos - wh * 0.5 + Vector2(0, 46), Vector2(wh.x, wh.y - 92))
 	draw_texture_rect(_title_card_gradient, inner_rect, false)
-	var edge: StyleBoxFlat = StyleBoxFlat.new()
-	edge.bg_color = Color(0, 0, 0, 0)
-	edge.set_corner_radius_all(46)
-	edge.border_width_top = 1
-	edge.border_width_left = 0
-	edge.border_width_right = 0
-	edge.border_width_bottom = 0
-	edge.border_color = Color(0.60, 0.90, 0.72, 0.65)
-	draw_style_box(edge, card_rect)
+	draw_style_box(_card_edge, card_rect)
 
 func draw_title() -> void:
 	var mid:=size*0.5
