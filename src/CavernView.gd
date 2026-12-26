@@ -192,7 +192,6 @@ var vseal:Array[Node3D]=[]
 var vfx:Array[Node3D]=[]
 var motes:MeshInstance3D
 var lamp_c:OmniLight3D
-var rim_light:OmniLight3D
 var gate_k:=0.0
 var sense_k:=0.0
 var last_t:=0.0
@@ -693,28 +692,12 @@ func build() -> void:
 		l.shadow_enabled=false
 		add_child(l)
 		if it[0].z<-5: lamp_c=l
-	rim_light = OmniLight3D.new()
-	rim_light.light_color = Color(0.66, 0.82, 1.0)
-	rim_light.light_energy = 1.7
-	rim_light.omni_range = 6.0
-	rim_light.shadow_enabled = false
-	add_child(rim_light)
-	rim_light.position = Vector3(0, 3, 0)
 	sync({},Vector2.ZERO,0.0,false,false)
 
 func sync(d:Dictionary,p:Vector2,t:float,sense:bool,lite:bool) -> void:
 	if not built: return
 	var dt:=clampf(t-last_t,0.0,.1)
 	last_t=t
-	var cam:Camera3D=get_viewport().get_camera_3d()
-	if cam!=null and rim_light!=null:
-		var fwd:Vector3=-cam.global_transform.basis.z
-		fwd.y=0.0
-		if fwd.length()>0.001:
-			fwd=fwd.normalized()
-			var side:Vector3=fwd.cross(Vector3.UP).normalized()
-			rim_light.position=Vector3(p.x,0.0,p.y)-fwd*1.7-side*1.3+Vector3(0,2.3,0)
-		rim_light.visible=true
 	sense_k=move_toward(sense_k,1.0 if sense else 0.0,dt*3.0)
 	smat.set_shader_parameter("pl",Vector3(p.x,.5,p.y))
 	smat.set_shader_parameter("sense",sense_k)

@@ -39,6 +39,7 @@ var s:=W.new()
 var save:Save
 var land:=Land.new()
 var cam:=Camera3D.new()
+var rim_light:=OmniLight3D.new()
 var ui:=Hud.new()
 var actors:Dictionary={}
 var loose:Array[MeshInstance3D]=[]
@@ -881,6 +882,20 @@ func _process(dt:float) -> void:
 	preview+=dt
 	update_scene(dt)
 	warmup.step(cam)
+	if rim_light.get_parent()==null:
+		rim_light.light_color=Color(0.66,0.82,1)
+		rim_light.light_energy=2.2
+		rim_light.omni_range=5.5
+		rim_light.shadow_enabled=false
+		add_child(rim_light)
+	if actors.has('hero'):
+		var hero:Critter=actors.hero
+		var fwd:Vector3=-cam.global_transform.basis.z
+		fwd.y=0.0
+		if fwd.length()>0.001:
+			fwd=fwd.normalized()
+			var side:Vector3=fwd.cross(Vector3.UP).normalized()
+			rim_light.global_position=hero.global_position-fwd*1.3-side*1.7+Vector3(0,2.0,0)
 	if s.inside and warmup.pending()>0:
 		warmup.step(cam)
 	hud_timer+=dt
