@@ -374,6 +374,24 @@ func title_card(pos:Vector2,wh:Vector2) -> void:
 	draw_texture_rect(_title_card_gradient, inner_rect, false)
 	draw_style_box(_card_edge, card_rect)
 
+func draw_credits() -> void:
+	var vp:Vector2=get_viewport_rect().size
+	draw_rect(Rect2(Vector2.ZERO,vp),Color('031414aa'))
+	var mid:Vector2=vp*0.5
+	var pw:float=minf(760.0,vp.x-48.0)
+	var ph:float=minf(470.0,vp.y-40.0)
+	var v:float=ph/470.0
+	rect(mid,Vector2(pw,ph),DARK,36)
+	label('cred_title',text('cred_title'),mid+Vector2(0,-186.0*v),pw-60,34,GOLD)
+	label('cred_vinish',"'Ant' by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0",mid+Vector2(0,-134.0*v),pw-80,18,CREAM)
+	var vinish_label:Label=labels['cred_vinish']
+	if vinish_label!=null:
+		vinish_label.text_direction=Control.TEXT_DIRECTION_LTR
+	label('cred_license',text('cred_license')+'  https://creativecommons.org/licenses/by/4.0/',mid+Vector2(0,-100.0*v),pw-80,17,JADE)
+	label('cred_mods',text('cred_mods'),mid+Vector2(0,-24.0*v),pw-90,16,CREAM,true,96.0*v)
+	label('cred_cc0',text('cred_cc0'),mid+Vector2(0,96.0*v),pw-90,16,JADE,true,110.0*v)
+	pill('credits_back',text('cred_back'),mid+Vector2(0,minf(200.0,vp.y*0.5-56.0)),200)
+
 func draw_title() -> void:
 	var mid:=size*0.5
 	draw_rect(Rect2(Vector2.ZERO,size),Color('09221c33'))
@@ -397,6 +415,8 @@ func draw_title() -> void:
 		var t:String=text('slot')+' '+str(i+1)+'   ·   '+(text('broken') if slot=='!' else (text('new') if slot=='' else text('resume')+'  '+slot))
 		pill('slot'+str(i),t,center+Vector2(0,150+78*i),392,i==0)
 	label('foot',text('foot'),center+Vector2(0,272),400,15,Color('9cf5ca99'))
+	var vp_title:Vector2=get_viewport_rect().size
+	pill('credits',text('cred_btn'),vp_title-Vector2(96.0,safe.y+34.0),150)
 
 # Exploration map for the current layer only: tracks, landmarks, gates, pin and player never cross layers.
 func sea_map(mid:Vector2)->void:
@@ -697,6 +717,9 @@ func _draw() -> void:
 	var bottom:=size.y-safe.y
 	if mode=='title':
 		draw_title()
+		return
+	if mode=='credits':
+		draw_credits()
 		return
 	if mode=='book':
 		draw_rect(Rect2(Vector2.ZERO,size),Color('031414aa'))

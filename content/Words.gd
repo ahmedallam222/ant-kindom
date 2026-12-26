@@ -1,5 +1,11 @@
 extends RefCounted
 const TXT={
+	'cred_btn':['الاعتمادات','Credits'],
+	'cred_title':['شكر وتقدير','Credits and attribution'],
+	'cred_license':['الترخيص: CC BY 4.0','Licence: CC BY 4.0'],
+	'cred_mods':['لم تُجرَ أي تعديلات على البنية الهندسية لمجسم النملة. وأثناء التشغيل يُضبط مقياسه، ويُدار 180 درجة حول المحور Y، ويُزاح بحيث تستقر أدنى نقطة فيه على الأرض؛ كما تُطابَق خامة سيقانه مع خامة الجسم، وتُستخدم حركتاه الأصليتان Walk وIdle لتحريك السيقان.','The geometry of the ant model is unmodified. At runtime it is scaled, rotated 180 degrees around the Y axis, and offset so its lowest point rests on the ground; its leg material is matched to the body, and its own Walk and Idle animations drive the legs.'],
+	'cred_cc0':['خامات البيئة وعناصرها من Poly Haven وambientCG وPoly Pizza (Kenney وQuaternius وCreativeTrio وhat_my_guy)، وهي متاحة بموجب رخصة CC0 1.0. ويخضع خط Vazirmatn لرخصة SIL Open Font License 1.1، أما المحرك فهو Godot، المرخص بموجب رخصة MIT.','Environment textures and props come from Poly Haven, ambientCG and Poly Pizza (Kenney, Quaternius, CreativeTrio and hat_my_guy) under CC0 1.0. The Vazirmatn font is under the SIL Open Font License 1.1. The engine is Godot, licensed under MIT.'],
+	'cred_back':['رجوع','Back'],
  'righty':['يمنى','Right'],'lefty':['يسرى','Left'],
  'runner_seen':['عاملة بشارة خضراء تنقل الفطر عبر الجذر.','A green-marked worker supplies the nest via the root.'],
  'runner_home':['وصل أول فطر حملته العاملة إلى الجحر.','The first mushroom shipment reached home.'],
