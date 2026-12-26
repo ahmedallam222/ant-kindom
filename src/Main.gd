@@ -739,6 +739,11 @@ func update_scene(dt:float) -> void:
 			dist=lerpf(dist,12.0,near_jar)
 			height_angle=lerpf(height_angle,0.60,near_jar)
 			center.y+=1.8*near_jar
+			# Keep the camera on the far side of the hero from the jar so its body cannot hide the ant.
+			var away:Vector2=s.p-Landmarks.HONEY
+			if away.length_squared()>0.0001:
+				away=away.normalized()
+				yaw=lerp_angle(yaw,atan2(away.x,away.y),0.85*near_jar)
 	var offset:=Vector3(0,sin(height_angle),cos(height_angle)).rotated(Vector3.UP,yaw)
 	var desired:=center+offset*dist
 	if s.inside:

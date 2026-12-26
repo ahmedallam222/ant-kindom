@@ -2,7 +2,7 @@ extends Node3D
 class_name DashDust
 
 const COUNT = 24
-const LIFE = 0.55
+const LIFE = 0.38
 const RNG_SEED = 0xD45D
 
 var _multimesh: MultiMesh
@@ -25,24 +25,44 @@ func setup() -> void:
 	_velocities.resize(COUNT)
 
 	_multimesh = MultiMesh.new()
-	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	_multimesh.use_colors = true
 
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	quad.orientation = QuadMesh.FACE_Y
 
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.86, 0.78, 0.62, 1.0)
+	material.albedo_color = Color(0.60, 0.47, 0.30, 1.0)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.disable_receive_shadows = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.billboard_keep_scale = true
+
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.0)
+	])
+
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 64
+	texture.height = 64
+	material.albedo_texture = texture
+
 	quad.material = material
+
 	# The mesh must be assigned before instance_count: setting a mesh resets the
 	# instance buffers, which silently discards every transform and colour written before it.
 	_multimesh.mesh = quad
+	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_multimesh.use_colors = true
 	_multimesh.instance_count = COUNT
 
 	_instance = MultiMeshInstance3D.new()
@@ -78,8 +98,8 @@ func step(dt: float, at: Vector3, speed: float, grounded: bool) -> void:
 			var angle := _rng.randf_range(0.0, TAU)
 			var direction := Vector3(cos(angle), 0.0, sin(angle))
 			var offset := _rng.randf_range(0.02, 0.12)
-			var drift := _rng.randf_range(0.18, 0.38)
-			var lift := _rng.randf_range(0.28, 0.48)
+			var drift := _rng.randf_range(0.10, 0.24)
+			var lift := _rng.randf_range(0.10, 0.22)
 
 			_ages[index] = 0.0
 			_positions[index] = at + direction * offset + Vector3.UP * 0.035
@@ -92,7 +112,7 @@ func step(dt: float, at: Vector3, speed: float, grounded: bool) -> void:
 		var age := _ages[i]
 		if age < LIFE:
 			var phase := age / LIFE
-			var puff_scale := lerpf(0.18, 0.45, phase)
+			var puff_scale := lerpf(0.10, 0.24, phase)
 			var basis := Basis.from_scale(Vector3.ONE * puff_scale)
 			_multimesh.set_instance_transform(
 				i,
@@ -100,7 +120,7 @@ func step(dt: float, at: Vector3, speed: float, grounded: bool) -> void:
 			)
 			_multimesh.set_instance_color(
 				i,
-				Color(1.0, 1.0, 1.0, 0.75 * (1.0 - phase))
+				Color(1.0, 1.0, 1.0, 0.40 * (1.0 - phase) * (1.0 - phase))
 			)
 			_visible = i + 1
 		else:
