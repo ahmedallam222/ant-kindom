@@ -3,10 +3,10 @@
   "generated": "2026-12-26",
   "prepared_by": "PBR material task agent",
   "purpose": "Seven CC0 PBR material sets for the kitchen and the abandoned hive, at the same processing spec as batch one. Staged for the upload agent to commit. This archive contains the files only; it contains no repository history and no branch.",
-  "how_to_place": "Extract this archive at the repository root. Every file is already at its repo-relative path, so nothing needs moving. The proposed root is assets/materials/. If the repository keeps materials somewhere else, change the repo_root value below and prefix every path_in_repo with the difference; the path_in_archive values are the authoritative listing of what is inside this zip.",
-  "repo_root": "assets/materials",
-  "repo_root_is_assumption": true,
-  "repo_root_note": "assets/materials/ is my proposal, chosen because the project already keeps assets under assets/ (for example assets/models/). It has not been confirmed against the repository. If it is wrong, it is a single prefix change on 25 paths and nothing else.",
+  "how_to_place": "Extract this archive at the repository root. Every file is already at its repo-relative path, so nothing needs moving. The root in this repository is assets/materials/pbr_library/materials/. path_in_archive values are the authoritative listing of what is inside this zip; path_in_repo values are where each file sits in the repository.",
+  "repo_root": "assets/materials/pbr_library/materials",
+  "repo_root_is_assumption": false,
+  "repo_root_note": "Confirmed against the repository: batch one of this library lives at assets/materials/pbr_library/materials/<group>/<set>/, so this batch is placed under the same root.",
   "commit_instructions": "Commit every file listed under sets[].files[]. path_in_repo is where it goes. .gitignore line 15 is *.import, which does not match these .jpg files, so a plain git add on the paths will work. Do not use git add -A: Godot generates untracked files under assets/models/. Do not merge to main and do not open a PR; that is the upload agent's call, not this archive's.",
   "totals": {
     "sets": 7,
@@ -22,7 +22,7 @@
       "set_name": "kitchen_floor_tile",
       "asset_id": "KitchenFloorTile",
       "group": "kitchen",
-      "target_directory": "assets/materials/kitchen/kitchen_floor_tile",
+      "target_directory": "assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile",
       "source": {
         "library": "ambientCG",
         "asset_id": "Tiles010",
@@ -56,7 +56,7 @@
       "files": [
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Color.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Color.jpg",
           "filename": "KitchenFloorTile_1K-JPG_Color.jpg",
           "role": "albedo",
           "bytes": 132025,
@@ -70,7 +70,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_NormalGL.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_NormalGL.jpg",
           "filename": "KitchenFloorTile_1K-JPG_NormalGL.jpg",
           "role": "normal",
           "bytes": 291904,
@@ -84,7 +84,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Roughness.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Roughness.jpg",
           "filename": "KitchenFloorTile_1K-JPG_Roughness.jpg",
           "role": "roughness",
           "bytes": 194810,
@@ -98,7 +98,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg",
           "filename": "KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg",
           "role": "ao",
           "bytes": 40306,
@@ -116,7 +116,7 @@
       "set_name": "kitchen_porcelain",
       "asset_id": "KitchenPorcelain",
       "group": "kitchen",
-      "target_directory": "assets/materials/kitchen/kitchen_porcelain",
+      "target_directory": "assets/materials/pbr_library/materials/kitchen/kitchen_porcelain",
       "source": {
         "library": "ambientCG",
         "asset_id": "Porcelain001",
@@ -149,7 +149,7 @@
       "files": [
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Color.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Color.jpg",
           "filename": "KitchenPorcelain_1K-JPG_Color.jpg",
           "role": "albedo",
           "bytes": 25442,
@@ -163,7 +163,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_NormalGL.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_NormalGL.jpg",
           "filename": "KitchenPorcelain_1K-JPG_NormalGL.jpg",
           "role": "normal",
           "bytes": 29303,
@@ -177,7 +177,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Roughness.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Roughness.jpg",
           "filename": "KitchenPorcelain_1K-JPG_Roughness.jpg",
           "role": "roughness",
           "bytes": 94247,
@@ -195,7 +195,7 @@
       "set_name": "kitchen_ash_veneer",
       "asset_id": "KitchenAshVeneer",
       "group": "kitchen",
-      "target_directory": "assets/materials/kitchen/kitchen_ash_veneer",
+      "target_directory": "assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer",
       "source": {
         "library": "Poly Haven",
         "asset_id": "ash_veneer",
@@ -229,7 +229,7 @@
       "files": [
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Color.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Color.jpg",
           "filename": "KitchenAshVeneer_1K-JPG_Color.jpg",
           "role": "albedo",
           "bytes": 272191,
@@ -243,7 +243,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_NormalGL.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_NormalGL.jpg",
           "filename": "KitchenAshVeneer_1K-JPG_NormalGL.jpg",
           "role": "normal",
           "bytes": 245775,
@@ -257,7 +257,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Roughness.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Roughness.jpg",
           "filename": "KitchenAshVeneer_1K-JPG_Roughness.jpg",
           "role": "roughness",
           "bytes": 411102,
@@ -271,7 +271,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg",
           "filename": "KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg",
           "role": "ao",
           "bytes": 290082,
@@ -289,7 +289,7 @@
       "set_name": "kitchen_plywood_edge",
       "asset_id": "KitchenPlywoodEdge",
       "group": "kitchen",
-      "target_directory": "assets/materials/kitchen/kitchen_plywood_edge",
+      "target_directory": "assets/materials/pbr_library/materials/kitchen/kitchen_plywood_edge",
       "source": {
         "library": "ambientCG",
         "asset_id": "Wood087",
@@ -322,7 +322,7 @@
       "files": [
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Color.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Color.jpg",
           "filename": "KitchenPlywoodEdge_1K-JPG_Color.jpg",
           "role": "albedo",
           "bytes": 362095,
@@ -336,7 +336,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_NormalGL.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_NormalGL.jpg",
           "filename": "KitchenPlywoodEdge_1K-JPG_NormalGL.jpg",
           "role": "normal",
           "bytes": 1091988,
@@ -350,7 +350,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Roughness.jpg",
-          "path_in_repo": "assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Roughness.jpg",
           "filename": "KitchenPlywoodEdge_1K-JPG_Roughness.jpg",
           "role": "roughness",
           "bytes": 181617,
@@ -368,7 +368,7 @@
       "set_name": "smudge_overlay",
       "asset_id": "SmudgeOverlay",
       "group": "kitchen",
-      "target_directory": "assets/materials/kitchen/smudge_overlay",
+      "target_directory": "assets/materials/pbr_library/materials/kitchen/smudge_overlay",
       "source": {
         "library": "ambientCG",
         "asset_id": "SurfaceImperfections001",
@@ -401,7 +401,7 @@
       "files": [
         {
           "path_in_archive": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Color.jpg",
-          "path_in_repo": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Color.jpg",
           "filename": "SmudgeOverlay_1K-JPG_Color.jpg",
           "role": "albedo",
           "bytes": 336918,
@@ -415,7 +415,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_NormalGL.jpg",
-          "path_in_repo": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_NormalGL.jpg",
           "filename": "SmudgeOverlay_1K-JPG_NormalGL.jpg",
           "role": "normal",
           "bytes": 400353,
@@ -429,7 +429,7 @@
         },
         {
           "path_in_archive": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Opacity.jpg",
-          "path_in_repo": "assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Opacity.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Opacity.jpg",
           "filename": "SmudgeOverlay_1K-JPG_Opacity.jpg",
           "role": "opacity",
           "bytes": 273106,
@@ -447,7 +447,7 @@
       "set_name": "hive_chipboard",
       "asset_id": "HiveChipboard",
       "group": "hive",
-      "target_directory": "assets/materials/hive/hive_chipboard",
+      "target_directory": "assets/materials/pbr_library/materials/hive/hive_chipboard",
       "source": {
         "library": "ambientCG",
         "asset_id": "Chipboard004",
@@ -480,7 +480,7 @@
       "files": [
         {
           "path_in_archive": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Color.jpg",
-          "path_in_repo": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Color.jpg",
           "filename": "HiveChipboard_1K-JPG_Color.jpg",
           "role": "albedo",
           "bytes": 438984,
@@ -494,7 +494,7 @@
         },
         {
           "path_in_archive": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_NormalGL.jpg",
-          "path_in_repo": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_NormalGL.jpg",
           "filename": "HiveChipboard_1K-JPG_NormalGL.jpg",
           "role": "normal",
           "bytes": 1155281,
@@ -508,7 +508,7 @@
         },
         {
           "path_in_archive": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Roughness.jpg",
-          "path_in_repo": "assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Roughness.jpg",
           "filename": "HiveChipboard_1K-JPG_Roughness.jpg",
           "role": "roughness",
           "bytes": 279776,
@@ -526,7 +526,7 @@
       "set_name": "hive_painted_metal",
       "asset_id": "HivePaintedMetal",
       "group": "hive",
-      "target_directory": "assets/materials/hive/hive_painted_metal",
+      "target_directory": "assets/materials/pbr_library/materials/hive/hive_painted_metal",
       "source": {
         "library": "ambientCG",
         "asset_id": "PaintedMetal006",
@@ -561,7 +561,7 @@
       "files": [
         {
           "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Color.jpg",
-          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Color.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Color.jpg",
           "filename": "HivePaintedMetal_1K-JPG_Color.jpg",
           "role": "albedo",
           "bytes": 387382,
@@ -575,7 +575,7 @@
         },
         {
           "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_NormalGL.jpg",
-          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_NormalGL.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_NormalGL.jpg",
           "filename": "HivePaintedMetal_1K-JPG_NormalGL.jpg",
           "role": "normal",
           "bytes": 952321,
@@ -589,7 +589,7 @@
         },
         {
           "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Roughness.jpg",
-          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Roughness.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Roughness.jpg",
           "filename": "HivePaintedMetal_1K-JPG_Roughness.jpg",
           "role": "roughness",
           "bytes": 315859,
@@ -603,7 +603,7 @@
         },
         {
           "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg",
-          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg",
           "filename": "HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg",
           "role": "ao",
           "bytes": 442148,
@@ -617,7 +617,7 @@
         },
         {
           "path_in_archive": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Metalness.jpg",
-          "path_in_repo": "assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Metalness.jpg",
+          "path_in_repo": "assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Metalness.jpg",
           "filename": "HivePaintedMetal_1K-JPG_Metalness.jpg",
           "role": "metalness",
           "bytes": 154226,

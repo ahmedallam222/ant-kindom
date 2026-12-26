@@ -2,9 +2,9 @@
 
 Seven CC0 PBR material sets for the kitchen and the abandoned hive, at the same processing spec as batch one. Staged for the upload agent to commit. This archive contains the files only; it contains no repository history and no branch.. Prepared 2026-12-26.
 
-**Placing it:** Extract this archive at the repository root. Every file is already at its repo-relative path, so nothing needs moving. The proposed root is assets/materials/. If the repository keeps materials somewhere else, change the repo_root value below and prefix every path_in_repo with the difference; the path_in_archive values are the authoritative listing of what is inside this zip.
+**Placing it:** Extract this archive at the repository root. Every file is already at its repo-relative path, so nothing needs moving. The root in this repository is assets/materials/pbr_library/materials/. If the repository keeps materials somewhere else, change the repo_root value below and prefix every path_in_repo with the difference; the path_in_archive values are the authoritative listing of what is inside this zip.
 
-**repo_root is an assumption:** assets/materials/ is my proposal, chosen because the project already keeps assets under assets/ (for example assets/models/). It has not been confirmed against the repository. If it is wrong, it is a single prefix change on 25 paths and nothing else.
+**repo_root is confirmed:** assets/materials/pbr_library/materials/ matches where batch one of this library lives in the repository, so every path below sits beside it.
 
 **Committing it:** Commit every file listed under sets[].files[]. path_in_repo is where it goes. .gitignore line 15 is *.import, which does not match these .jpg files, so a plain git add on the paths will work. Do not use git add -A: Godot generates untracked files under assets/models/. Do not merge to main and do not open a PR; that is the upload agent's call, not this archive's.
 
@@ -15,7 +15,7 @@ Totals: 7 sets, 25 files, 8,799,241 bytes.
 ### kitchen_floor_tile  (`KitchenFloorTile`)
 
 - Group: kitchen
-- Target directory: `assets/materials/kitchen/kitchen_floor_tile`
+- Target directory: `assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile`
 - Source: ambientCG, asset `Tiles010`
 - Source page: https://ambientcg.com/view?id=Tiles010
 - Download used: https://ambientcg.com/get?file=Tiles010_1K-PNG.zip
@@ -30,15 +30,15 @@ Glazed white subway tile. Carries Color, NormalGL, Roughness and AmbientOcclusio
 
 | File in archive | Bytes | SHA-256 |
 | --- | --- | --- |
-| `assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Color.jpg` | 132,025 | `cf6f63b1bcd3a550c93cc0113b04be183964ddfc2e6f7d18964afd8b6956fc45` |
-| `assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_NormalGL.jpg` | 291,904 | `82d80c342715d99444b9b27bb499e8857d68202a2cf8c358f0092e8da4b5ba40` |
-| `assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Roughness.jpg` | 194,810 | `a312614ba8d8375038b11eb0d155c07bbe066a23fcf343e77c710fdd8f49e5b9` |
-| `assets/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg` | 40,306 | `8f9f15484e61327fabf3f5b1bdf13476340e22f2cb07b5ebc32367212e3983ba` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Color.jpg` | 132,025 | `cf6f63b1bcd3a550c93cc0113b04be183964ddfc2e6f7d18964afd8b6956fc45` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_NormalGL.jpg` | 291,904 | `82d80c342715d99444b9b27bb499e8857d68202a2cf8c358f0092e8da4b5ba40` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_Roughness.jpg` | 194,810 | `a312614ba8d8375038b11eb0d155c07bbe066a23fcf343e77c710fdd8f49e5b9` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_floor_tile/KitchenFloorTile_1K-JPG_AmbientOcclusion.jpg` | 40,306 | `8f9f15484e61327fabf3f5b1bdf13476340e22f2cb07b5ebc32367212e3983ba` |
 
 ### kitchen_porcelain  (`KitchenPorcelain`)
 
 - Group: kitchen
-- Target directory: `assets/materials/kitchen/kitchen_porcelain`
+- Target directory: `assets/materials/pbr_library/materials/kitchen/kitchen_porcelain`
 - Source: ambientCG, asset `Porcelain001`
 - Source page: https://ambientcg.com/view?id=Porcelain001
 - Download used: https://ambientcg.com/get?file=Porcelain001_1K-PNG.zip
@@ -53,14 +53,14 @@ READ BEFORE USE: this is near-white with an effectively flat normal map (the 1K 
 
 | File in archive | Bytes | SHA-256 |
 | --- | --- | --- |
-| `assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Color.jpg` | 25,442 | `71257c91d076c92f3f9ab67eefe1e02eb167f7fd91e6bef0d15599fa5e2b9ec5` |
-| `assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_NormalGL.jpg` | 29,303 | `ffd9aa150d29cb318fb1137c4ea6af45f5e32066cfe277092969ffa5a4ad7e29` |
-| `assets/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Roughness.jpg` | 94,247 | `579652bb297668d451fa7aedd4a3dd69f61647a0d9f141f05c5357ab88cd1f7a` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Color.jpg` | 25,442 | `71257c91d076c92f3f9ab67eefe1e02eb167f7fd91e6bef0d15599fa5e2b9ec5` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_NormalGL.jpg` | 29,303 | `ffd9aa150d29cb318fb1137c4ea6af45f5e32066cfe277092969ffa5a4ad7e29` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_porcelain/KitchenPorcelain_1K-JPG_Roughness.jpg` | 94,247 | `579652bb297668d451fa7aedd4a3dd69f61647a0d9f141f05c5357ab88cd1f7a` |
 
 ### kitchen_ash_veneer  (`KitchenAshVeneer`)
 
 - Group: kitchen
-- Target directory: `assets/materials/kitchen/kitchen_ash_veneer`
+- Target directory: `assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer`
 - Source: Poly Haven, asset `ash_veneer`
 - Source page: https://polyhaven.com/a/ash_veneer
 - Download used: https://api.polyhaven.com/files/ash_veneer
@@ -75,15 +75,15 @@ Ash veneer for cabinet faces. Carries Color, NormalGL, Roughness and AmbientOccl
 
 | File in archive | Bytes | SHA-256 |
 | --- | --- | --- |
-| `assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Color.jpg` | 272,191 | `268018fde7aec145c1cf16a8da96236d2ae7f91f32ca57cadda5f4c821c161ad` |
-| `assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_NormalGL.jpg` | 245,775 | `79e3d23c642e5afb1ecf3b91c55359e95e4642e996706acfe08cc0b9497a9a82` |
-| `assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Roughness.jpg` | 411,102 | `1eeb98ede28a196e84c8656f022c9196bedecfef3d14d1cd521d163291c54edd` |
-| `assets/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg` | 290,082 | `55a6b836ad2be58714ea25c3cc407483616b0ebf29172de11b8f52846544968d` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Color.jpg` | 272,191 | `268018fde7aec145c1cf16a8da96236d2ae7f91f32ca57cadda5f4c821c161ad` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_NormalGL.jpg` | 245,775 | `79e3d23c642e5afb1ecf3b91c55359e95e4642e996706acfe08cc0b9497a9a82` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_Roughness.jpg` | 411,102 | `1eeb98ede28a196e84c8656f022c9196bedecfef3d14d1cd521d163291c54edd` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_ash_veneer/KitchenAshVeneer_1K-JPG_AmbientOcclusion.jpg` | 290,082 | `55a6b836ad2be58714ea25c3cc407483616b0ebf29172de11b8f52846544968d` |
 
 ### kitchen_plywood_edge  (`KitchenPlywoodEdge`)
 
 - Group: kitchen
-- Target directory: `assets/materials/kitchen/kitchen_plywood_edge`
+- Target directory: `assets/materials/pbr_library/materials/kitchen/kitchen_plywood_edge`
 - Source: ambientCG, asset `Wood087`
 - Source page: https://ambientcg.com/view?id=Wood087
 - Download used: https://ambientcg.com/get?file=Wood087_1K-PNG.zip
@@ -98,14 +98,14 @@ Plywood edge grain. Carries Color, NormalGL and Roughness. The source publishes 
 
 | File in archive | Bytes | SHA-256 |
 | --- | --- | --- |
-| `assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Color.jpg` | 362,095 | `b783f7614eb4d177c211f1323fb4a34cd099119e34efced067ad2bdb1249d09b` |
-| `assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_NormalGL.jpg` | 1,091,988 | `e386eba3ff6b3afb3dd9550f08d002c4324806ac1ed6b67a2d7e0718040d7445` |
-| `assets/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Roughness.jpg` | 181,617 | `a157d0edc8645987feae1f7ba4846a1d902fcdcb3c4c234aa275a313247ac946` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Color.jpg` | 362,095 | `b783f7614eb4d177c211f1323fb4a34cd099119e34efced067ad2bdb1249d09b` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_NormalGL.jpg` | 1,091,988 | `e386eba3ff6b3afb3dd9550f08d002c4324806ac1ed6b67a2d7e0718040d7445` |
+| `assets/materials/pbr_library/materials/kitchen/kitchen_plywood_edge/KitchenPlywoodEdge_1K-JPG_Roughness.jpg` | 181,617 | `a157d0edc8645987feae1f7ba4846a1d902fcdcb3c4c234aa275a313247ac946` |
 
 ### smudge_overlay  (`SmudgeOverlay`)
 
 - Group: kitchen
-- Target directory: `assets/materials/kitchen/smudge_overlay`
+- Target directory: `assets/materials/pbr_library/materials/kitchen/smudge_overlay`
 - Source: ambientCG, asset `SurfaceImperfections001`
 - Source page: https://ambientcg.com/view?id=SurfaceImperfections001
 - Download used: https://ambientcg.com/get?file=SurfaceImperfections001_1K-PNG.zip
@@ -120,14 +120,14 @@ READ BEFORE USE: this is an OVERLAY of fingerprints, smears and stains. It is NO
 
 | File in archive | Bytes | SHA-256 |
 | --- | --- | --- |
-| `assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Color.jpg` | 336,918 | `2038bd5fa4ff3d449ac9d5d0b0aed00d1edc3d2da54ed2758c2d009245b15a6e` |
-| `assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_NormalGL.jpg` | 400,353 | `f8910aabedb6db5e3b4f14883983dbf009fc03d6ae755652fd8288b7767b585e` |
-| `assets/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Opacity.jpg` | 273,106 | `c6322272a78a88332f8c988db7841251d5b709e44d9ba485f92c3736a720ecb3` |
+| `assets/materials/pbr_library/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Color.jpg` | 336,918 | `2038bd5fa4ff3d449ac9d5d0b0aed00d1edc3d2da54ed2758c2d009245b15a6e` |
+| `assets/materials/pbr_library/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_NormalGL.jpg` | 400,353 | `f8910aabedb6db5e3b4f14883983dbf009fc03d6ae755652fd8288b7767b585e` |
+| `assets/materials/pbr_library/materials/kitchen/smudge_overlay/SmudgeOverlay_1K-JPG_Opacity.jpg` | 273,106 | `c6322272a78a88332f8c988db7841251d5b709e44d9ba485f92c3736a720ecb3` |
 
 ### hive_chipboard  (`HiveChipboard`)
 
 - Group: hive
-- Target directory: `assets/materials/hive/hive_chipboard`
+- Target directory: `assets/materials/pbr_library/materials/hive/hive_chipboard`
 - Source: ambientCG, asset `Chipboard004`
 - Source page: https://ambientcg.com/view?id=Chipboard004
 - Download used: https://ambientcg.com/get?file=Chipboard004_1K-PNG.zip
@@ -142,14 +142,14 @@ Chipboard for abandoned hive walls. Carries Color, NormalGL and Roughness. The s
 
 | File in archive | Bytes | SHA-256 |
 | --- | --- | --- |
-| `assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Color.jpg` | 438,984 | `98a2426e0e6d80ae1ab70c380e5ce486f24cdcaab2aa1967c1e7d5f2e16c1f2f` |
-| `assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_NormalGL.jpg` | 1,155,281 | `440caaf10b97386a51434217e90e1852e7a5f320f45d04413664a1aeabf3ab9e` |
-| `assets/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Roughness.jpg` | 279,776 | `addb234ed1626cc5474c98c66a77ee443b575b7a5d289f99f6145de709547f53` |
+| `assets/materials/pbr_library/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Color.jpg` | 438,984 | `98a2426e0e6d80ae1ab70c380e5ce486f24cdcaab2aa1967c1e7d5f2e16c1f2f` |
+| `assets/materials/pbr_library/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_NormalGL.jpg` | 1,155,281 | `440caaf10b97386a51434217e90e1852e7a5f320f45d04413664a1aeabf3ab9e` |
+| `assets/materials/pbr_library/materials/hive/hive_chipboard/HiveChipboard_1K-JPG_Roughness.jpg` | 279,776 | `addb234ed1626cc5474c98c66a77ee443b575b7a5d289f99f6145de709547f53` |
 
 ### hive_painted_metal  (`HivePaintedMetal`)
 
 - Group: hive
-- Target directory: `assets/materials/hive/hive_painted_metal`
+- Target directory: `assets/materials/pbr_library/materials/hive/hive_painted_metal`
 - Source: ambientCG, asset `PaintedMetal006`
 - Source page: https://ambientcg.com/view?id=PaintedMetal006
 - Download used: https://ambientcg.com/get?file=PaintedMetal006_1K-PNG.zip
@@ -164,11 +164,11 @@ Green painted metal with rust breakthrough, for hive fittings. The only set in t
 
 | File in archive | Bytes | SHA-256 |
 | --- | --- | --- |
-| `assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Color.jpg` | 387,382 | `1f7a43dbb9d46975c6107877fa9f0d438c4f7507b30c7d32e878892dca306e56` |
-| `assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_NormalGL.jpg` | 952,321 | `c77dc1613a79c9cd64bc9b90e01567447f5a47d9a98a0de4bc9c82361987a0f5` |
-| `assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Roughness.jpg` | 315,859 | `60457e6a2df7a8defe65ff831d34524f249120d69f16b7226b3b44ee638f397d` |
-| `assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg` | 442,148 | `c4bc6ec1af4a0bf8c9958b47ed776695804e5ccc5b725f6ace7d57094c492695` |
-| `assets/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Metalness.jpg` | 154,226 | `01c9448045f5a454865ac0f84cb1c2f655574d862b04bc0123638d47b9d8328d` |
+| `assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Color.jpg` | 387,382 | `1f7a43dbb9d46975c6107877fa9f0d438c4f7507b30c7d32e878892dca306e56` |
+| `assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_NormalGL.jpg` | 952,321 | `c77dc1613a79c9cd64bc9b90e01567447f5a47d9a98a0de4bc9c82361987a0f5` |
+| `assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Roughness.jpg` | 315,859 | `60457e6a2df7a8defe65ff831d34524f249120d69f16b7226b3b44ee638f397d` |
+| `assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_AmbientOcclusion.jpg` | 442,148 | `c4bc6ec1af4a0bf8c9958b47ed776695804e5ccc5b725f6ace7d57094c492695` |
+| `assets/materials/pbr_library/materials/hive/hive_painted_metal/HivePaintedMetal_1K-JPG_Metalness.jpg` | 154,226 | `01c9448045f5a454865ac0f84cb1c2f655574d862b04bc0123638d47b9d8328d` |
 
 ## Verification
 
