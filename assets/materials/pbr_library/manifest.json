@@ -5,6 +5,7 @@
     "engine": "Godot 4.4.1, GL Compatibility renderer",
     "target": "Android arm64-v8a, mid-range phone (Honor 200 class)",
     "generated": "2026-12-25",
+  "compression_corrected": "2026-12-26: compression values corrected to match the 119 shipped .import files (compress/mode=0, compress/high_quality=false).",
     "licence_policy": "CC0 1.0 only. No attribution-required material is included.",
     "set_count": 20,
     "file_count": 75,
@@ -23,23 +24,23 @@
     "platform": "Android arm64-v8a",
     "texture_import": {
       "albedo": {
-        "Compression": "VRAM Compressed",
+        "Compression": "Lossless",
         "Mipmaps > Generate": true,
-        "Compress > High Quality": true,
+        "Compress > High Quality": false,
         "Normal Map": "Disable",
         "Detect 3D > Compress To": "Disabled",
         "note": "sRGB. This is the base colour."
       },
       "normal": {
-        "Compression": "VRAM Compressed",
+        "Compression": "Lossless",
         "Mipmaps > Generate": true,
-        "Compress > High Quality": true,
+        "Compress > High Quality": false,
         "Normal Map": "Enable",
         "Detect 3D > Compress To": "Disabled",
         "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
       },
       "roughness": {
-        "Compression": "VRAM Compressed",
+        "Compression": "Lossless",
         "Mipmaps > Generate": true,
         "Compress > High Quality": false,
         "Normal Map": "Disable",
@@ -47,7 +48,7 @@
         "note": "Linear."
       },
       "ao": {
-        "Compression": "VRAM Compressed",
+        "Compression": "Lossless",
         "Mipmaps > Generate": true,
         "Compress > High Quality": false,
         "Normal Map": "Disable",
@@ -55,7 +56,7 @@
         "note": "Linear."
       },
       "metalness": {
-        "Compression": "VRAM Compressed",
+        "Compression": "Lossless",
         "Mipmaps > Generate": true,
         "Compress > High Quality": false,
         "Normal Map": "Disable",
@@ -63,7 +64,7 @@
         "note": "Linear."
       },
       "opacity": {
-        "Compression": "VRAM Compressed",
+        "Compression": "Lossless",
         "Mipmaps > Generate": true,
         "Compress > High Quality": false,
         "Normal Map": "Disable",
@@ -72,7 +73,7 @@
       }
     },
     "import_file_keys": {
-      "compress/mode": "2  (VRAM Compressed, resolves to ETC2 on Android)",
+      "compress/mode": "0  (Lossless; stored without VRAM compression)",
       "compress/normal_map": "1 = Enable (normal map only); 2 = Disable (everything else)",
       "mipmaps/generate": "true",
       "mipmaps/limit": "-1",
@@ -84,7 +85,7 @@
       "Rendering > Textures > Default Filters > Anisotropic Filtering Level: 4x (ground planes are seen at grazing angles and look blurry without it)",
       "Rendering > Textures > Default Filters > Default Filter: Linear Mipmap"
     ],
-    "why_etc2": "GL Compatibility on Android has native ETC2 support, so VRAM Compressed resolves to ETC2 with no runtime decode. A 1024x1024 RGB8 map costs 512 KB of VRAM and a 1024x1024 RGBA8 map costs 1 MB; the matching 512x512 sizes are 128 KB and 256 KB.",
+    "why_etc2": "The maps in this library ship Lossless at compress/mode=0, with their on-disk sizes recorded per set. The ETC2 and VRAM figures previously quoted here do not describe the shipped files. Adopting VRAM compression later would need a re-import and fresh measurements.",
     "uv_note": "Set uv1_scale so one texture tile covers the real-world size listed per material. On a 1 m grid, uv1_scale = grid_size / tile_world_size_m."
   },
   "materials": [
@@ -145,9 +146,9 @@
           "colour_space": "sRGB",
           "sha256": "bed6ab3d972faed7e443eedc8c4cc5bd6ce1b45788fa9c6a067e6dc2ba525d63",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -164,9 +165,9 @@
           "colour_space": "linear",
           "sha256": "1680117d0efa77b38b44bb7a8f3286939559c0c2076340531c368a57e9ed20d6",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -183,7 +184,7 @@
           "colour_space": "linear",
           "sha256": "34622e04cec1df7a28735a3f2b3f4d572db132cff278b16198ec96ec3d3b51db",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -202,7 +203,7 @@
           "colour_space": "linear",
           "sha256": "f07ef258cb7d12f9ed751d93e1258fd9c8e685334ec297e1858fba0dc15ba2cb",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -277,9 +278,9 @@
           "colour_space": "sRGB",
           "sha256": "1f090f7203b3ddb1fa257ad1f8776f0e3370cc2c1b46c0777a02ed9b40fc9e29",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -296,9 +297,9 @@
           "colour_space": "linear",
           "sha256": "2489102365d271ae940a0009600107c6515bb31f8292fc6e1343ff391fac6860",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -315,7 +316,7 @@
           "colour_space": "linear",
           "sha256": "a6a97be7f8f3af6cd50db38995f44570b436b4c2221dc8b32c90625d55294711",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -334,7 +335,7 @@
           "colour_space": "linear",
           "sha256": "e4557dce8b68b2c5910f0c2984bd6d05a142616ec9a00df6e4a4e4635b91cb65",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -401,9 +402,9 @@
           "colour_space": "sRGB",
           "sha256": "095ea03d569f5e3ce6451e99cb833a542c434040cd92e1171d7302da4c72f366",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -420,9 +421,9 @@
           "colour_space": "linear",
           "sha256": "caa900fbc934195aa072506c2d376055510b8ee5c2b4e361353700854a32c0cf",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -439,7 +440,7 @@
           "colour_space": "linear",
           "sha256": "880aafe7c1443c815bcfb2ead63518d92027fb5b7adcf7bae4b61578af6c275e",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -458,7 +459,7 @@
           "colour_space": "linear",
           "sha256": "5427a017c26e5ecc5033e3d3c1fd2dca9f5f745365affc6e147f48954f3d9340",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -524,9 +525,9 @@
           "colour_space": "sRGB",
           "sha256": "03bc0eaef8072d1912b75a0da980f0c46e7dfe3e4448884f14242e10f8e1ce05",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -543,9 +544,9 @@
           "colour_space": "linear",
           "sha256": "e1ef9aa41a67b0ce1ad5d7699c6ac396878a36f3632cf193faa53741e52f6cdc",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -562,7 +563,7 @@
           "colour_space": "linear",
           "sha256": "18e7566800bacdf1f26833fe42e031ca8dd73da601043faf226ecb1efcc981cb",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -581,7 +582,7 @@
           "colour_space": "linear",
           "sha256": "b6ca8747a61afdb5d9548da285225cd110b551d99ea01ba6ddc5b5594e753ec9",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -659,9 +660,9 @@
           "colour_space": "sRGB",
           "sha256": "845ad97321ab890153e6d6ca903cf3f0057055e02f79b58805917d80855b4779",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -678,9 +679,9 @@
           "colour_space": "linear",
           "sha256": "cf66bcdb47d24e2ac5252605534a37263d0cd9e691b525cf3c75dd5f73d44fdc",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -697,7 +698,7 @@
           "colour_space": "linear",
           "sha256": "4dacd6455bbcd7d9ed38a5371685334ef2c344f3f33ffb1e622e6c34a3f0321a",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -716,7 +717,7 @@
           "colour_space": "linear",
           "sha256": "3c8a1b35b6b2e0f5438103cae231a7fcf68445c5d596591a6f982cd3ddc80f46",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -781,9 +782,9 @@
           "colour_space": "sRGB",
           "sha256": "c80a805747ee92bf657b05e491c43892a461010f43c7b8368471dbafc71b803d",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -800,9 +801,9 @@
           "colour_space": "linear",
           "sha256": "3bf08fbcc47e23eef8f4ee7b5e75efe9c01c520a3561a2fa2095a0ec9cefe63e",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -819,7 +820,7 @@
           "colour_space": "linear",
           "sha256": "6444fbcedb9ce555594bb121d804b08d3be3368df6702a6bb9080944c3e39760",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -838,7 +839,7 @@
           "colour_space": "linear",
           "sha256": "c9d5afb3e186bfb653c89b453e4859ee0850094390344302eda0e6155887c0c9",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -901,9 +902,9 @@
           "colour_space": "sRGB",
           "sha256": "3f2a8a1d9b5a79e9c2377aa402a178b5b6c46ac1554ec35f68031f0f3aae725c",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -920,9 +921,9 @@
           "colour_space": "linear",
           "sha256": "7af8463fd75afabafdbe79d4dd7b08f17b01a1561853042a3a2cdf94f43d3648",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -939,7 +940,7 @@
           "colour_space": "linear",
           "sha256": "33cca6e528d2b1d2437c80ee689730d30f15d353d4f8ee971f146842bc50fc21",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -958,7 +959,7 @@
           "colour_space": "linear",
           "sha256": "8bf15dc162362bbdb5d27e8e07cf8023488dfbddf4540bfda17b21b8f8c70564",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1022,9 +1023,9 @@
           "colour_space": "sRGB",
           "sha256": "af43291e308237744cb327505cfa508008c516368eb7a07545497c851ff83aba",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -1041,9 +1042,9 @@
           "colour_space": "linear",
           "sha256": "3d8064bfaf9cf9f020f98941d1167cccac4c537086d05a38326b01cba4f3423f",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -1060,7 +1061,7 @@
           "colour_space": "linear",
           "sha256": "eb484a673b6f783d58d1d0d9dfc2650fb08ac82d0991b4c10e33523c76675c14",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1079,7 +1080,7 @@
           "colour_space": "linear",
           "sha256": "2e069ff25f9c1028b4cb9602166f79ae8af32325fda09de5c85475c2deb2c51d",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1149,9 +1150,9 @@
           "colour_space": "sRGB",
           "sha256": "999cbf38db92086efc4a9facf7062170f76b03bb5e290b53393f9221d91f883b",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -1168,9 +1169,9 @@
           "colour_space": "linear",
           "sha256": "8c7a802127880dbe86712dce3269998b6c7e17afff661c98af1f5fb0fbeec7c4",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -1187,7 +1188,7 @@
           "colour_space": "linear",
           "sha256": "f9086d24c560ec527194ede75801c497d34ab29a005aa5ef1fc1f6ab1d4bae77",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1206,7 +1207,7 @@
           "colour_space": "linear",
           "sha256": "591a26b7ca7045b39bdf9185a82b5bff27cbfe9a0b908288f8c1a0b81f7d5c5f",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1267,9 +1268,9 @@
           "colour_space": "sRGB",
           "sha256": "7e2699adf5deb3cf285a192cdbec3fa893e656eaa88ece355fe3de15d5eabe1b",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -1286,9 +1287,9 @@
           "colour_space": "linear",
           "sha256": "9b6a4532470090d39eadfe6866e87639c9a77b44d664a3e8b7659f2ee8150272",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -1305,7 +1306,7 @@
           "colour_space": "linear",
           "sha256": "feba151971de63ab889df107b686945f5850ce236e907b1d6b076b5062ed12c0",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1324,7 +1325,7 @@
           "colour_space": "linear",
           "sha256": "c610d89560c4886e1d4f2b181a9d92bf84b541e6233a2ca2c07311f6eeb8e430",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1387,9 +1388,9 @@
           "colour_space": "sRGB",
           "sha256": "807f3021334c9e4c959a220eaae99eacd4085b8346b6de228c25ee79c71f9590",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -1406,9 +1407,9 @@
           "colour_space": "linear",
           "sha256": "b76698ab30b792b2472a111f18ec13bd81ef4505adc397f941d7dc11c0fa681e",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -1425,7 +1426,7 @@
           "colour_space": "linear",
           "sha256": "652b987ed179a3e6b7129d7b42ddf3972cf7baf49ccbae18683f903753fd584e",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1444,7 +1445,7 @@
           "colour_space": "linear",
           "sha256": "5cb2292a1c3f813d43a1f447b12bff008ef323649670b20fa06a2d2b97669d52",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1515,9 +1516,9 @@
           "colour_space": "sRGB",
           "sha256": "4d7c4ce4317a5178ab81aaab69b46ee724fe39ac0dda3cc0bdcd3c5bcde19d6b",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -1534,9 +1535,9 @@
           "colour_space": "linear",
           "sha256": "cd69cb37d61786622a78fc3e14fbd8a884f9d4b6d054df2baa55d6368f227459",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -1553,7 +1554,7 @@
           "colour_space": "linear",
           "sha256": "01451c2756b59ff6c10ddc6eb9283e019ed91714d1a5c5959ab29e4ac6eaf232",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1572,7 +1573,7 @@
           "colour_space": "linear",
           "sha256": "1fe11f299ec82aa81118f0a1feb9dc82490951203d1bc1f6de6bb0e574f0c5b7",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1633,9 +1634,9 @@
           "colour_space": "sRGB",
           "sha256": "d70d97a9b8bbd078e66d416eacbd5a1ddb7366a507d66c584f27145caebc9671",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -1652,9 +1653,9 @@
           "colour_space": "linear",
           "sha256": "e49186c271f024cfa260ae99235b544e6966a866751aa1ee4207d2e2afe3efcb",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -1671,7 +1672,7 @@
           "colour_space": "linear",
           "sha256": "60f4e758e8444f03c8c6149741e72fa6484968eee7903dd7ed9ebcb067365427",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1740,9 +1741,9 @@
           "colour_space": "sRGB",
           "sha256": "f6e81f50fe43ab98ba8ab61ce8e98b9c4d1a46548dd72553047a171dd65ad21b",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -1759,9 +1760,9 @@
           "colour_space": "linear",
           "sha256": "e834bb0b4f8ffd4af8d3954cb0eb543779d105f0f9a2661de2386f1a3e639ece",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -1778,7 +1779,7 @@
           "colour_space": "linear",
           "sha256": "4f6a29b9ed35c76dae4d4138e5b7bbc8a9895c0002250993ed08009646c0ff41",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1797,7 +1798,7 @@
           "colour_space": "linear",
           "sha256": "d1ee39b2f97922816de4d67641585147fa62c9d874e9bb4375cf5f27f0341202",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1864,9 +1865,9 @@
           "colour_space": "sRGB",
           "sha256": "1e346338602f090afcbbe0acbb2486f8870c4efc120bbfa848fd191cd9dd90fc",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -1883,9 +1884,9 @@
           "colour_space": "linear",
           "sha256": "c9f4e0989a807eb6c7130150d0a549e4686acf3fe116aaf82a1439759bf31006",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -1902,7 +1903,7 @@
           "colour_space": "linear",
           "sha256": "76ca092a03f08a33ebc07b8aea30fdb433c8064d5fd61e75e614f7834f9cade8",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -1981,9 +1982,9 @@
           "colour_space": "sRGB",
           "sha256": "0c7ac3527c9a7c9758e6a286af8940c11be47c71e9c98cf6d3baf67472d28a05",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -2000,9 +2001,9 @@
           "colour_space": "linear",
           "sha256": "91115620935acff5080de161fa75287036db6ff4e9136cd5a1998dc0dc908c2e",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -2019,7 +2020,7 @@
           "colour_space": "linear",
           "sha256": "50168a2f6b842b1e80559ffb3bbe7e15c10b51a31c878bbdec1148a65e2a8753",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -2038,7 +2039,7 @@
           "colour_space": "linear",
           "sha256": "f7e8826ab6ff5256b6ed8332ae802f3ade2d50940c3fe40f00b4c7d250d77308",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -2105,9 +2106,9 @@
           "colour_space": "sRGB",
           "sha256": "6990266c47fb28542eedb686376786b191c5f8a0ccadf665c31418936cc05804",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -2124,9 +2125,9 @@
           "colour_space": "linear",
           "sha256": "8f43bdd7e7b43895d9509d461073a29ea96b81ce807b4d617ef03d9af01ffe41",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -2143,7 +2144,7 @@
           "colour_space": "linear",
           "sha256": "c953f4ce9694134b8c80d9ee6924707c4639c9624751d948b9f6199b99bf5fea",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -2209,9 +2210,9 @@
           "colour_space": "sRGB",
           "sha256": "9ec45e6de702403aa3723943babb7d948f2ec593cd449d8a9916770eeb90b88a",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -2228,9 +2229,9 @@
           "colour_space": "linear",
           "sha256": "70f0b0f23e8832672064c7920bfff4034dbd158d9993a1fc48a7ab0b57b610b0",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -2247,7 +2248,7 @@
           "colour_space": "linear",
           "sha256": "d6561b97fa320a2cecc80420468d25d7b929858b3333cf74f8633c6827f5ec5c",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -2312,9 +2313,9 @@
           "colour_space": "sRGB",
           "sha256": "79d144ec92b8328422accb9465d62dc1e5fff741c7b91acf87d14d7a62bba300",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -2331,9 +2332,9 @@
           "colour_space": "linear",
           "sha256": "8f43bdd7e7b43895d9509d461073a29ea96b81ce807b4d617ef03d9af01ffe41",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -2350,7 +2351,7 @@
           "colour_space": "linear",
           "sha256": "2aba668a32263d6b48a0d6419f55d8836c05a7ac4fcbf00443c7847d3f9416da",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -2369,7 +2370,7 @@
           "colour_space": "linear",
           "sha256": "8f17ba5b3202fbc7c3af0a2f7750aba86dda927fd082487bb754f27650d73bdc",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
@@ -2435,9 +2436,9 @@
           "colour_space": "sRGB",
           "sha256": "64c9e58d031976551bb43eb70221e0650070cde8cf8ef12229ff89cb76a38704",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Disable",
             "Detect 3D > Compress To": "Disabled",
             "note": "sRGB. This is the base colour."
@@ -2454,9 +2455,9 @@
           "colour_space": "linear",
           "sha256": "40c7841a5d1e16950d1d24946e33b4bdb92573c8cad327a5ba2fd71b9638514e",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
-            "Compress > High Quality": true,
+            "Compress > High Quality": false,
             "Normal Map": "Enable",
             "Detect 3D > Compress To": "Disabled",
             "note": "Linear. Normal Map=Enable stops Godot treating it as sRGB colour."
@@ -2473,7 +2474,7 @@
           "colour_space": "linear",
           "sha256": "ed81fa4829b3b2940381b09acac9423844aa6eb8e08cdabe2674c4d1787e863e",
           "godot_import": {
-            "Compression": "VRAM Compressed",
+            "Compression": "Lossless",
             "Mipmaps > Generate": true,
             "Compress > High Quality": false,
             "Normal Map": "Disable",
