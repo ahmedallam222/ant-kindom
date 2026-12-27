@@ -111,6 +111,8 @@ var cargo := ''
 var items: Array = []
 var energy := 100.0
 var hp := 100.0
+const FAINT_WINDOW: float=0.7
+var faint_left: float=0.0
 var nova := 'crossing'
 var scout := Vector2(8,-2)
 var rescuer := ''
@@ -701,6 +703,14 @@ func walk(dt:float, input:Vector2, sprint:bool) -> void:
 	p=q
 
 func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:float=0.0) -> void:
+	if faint_left>0.0:
+		faint_left=maxf(faint_left-dt,0.0)
+		if faint_left<=0.0:
+			p=HOME
+			hp=100.0
+			dirty=true
+			faint_left=0.0
+		return
 	seconds+=dt
 	ttl-=dt
 	bite=maxf(0,bite-dt)
@@ -760,13 +770,12 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	WxMod.step(self,dt,live)
 	EcoSys.step(self,dt,live)
 	CampMod.step(self,dt,live)
-	if live and hp<=0.0:
+	if live and hp<=0.0 and faint_left<=0.0:
 		note_faint()
 		drop()
-		p=HOME
-		hp=100.0
 		say('ex_down','bell')
 		dirty=true
+		faint_left=FAINT_WINDOW
 	if A.Climb.on(self): LifeMod.gain_skill(life,'climb',dt*0.5)
 	if atlas.sea.active or atlas.sea.swim: LifeMod.gain_skill(life,'swim',dt*0.5)
 	if zone!=0 and hp<=0.0: faint_room()
