@@ -5,6 +5,7 @@ extends Node3D
 ##   a.pose(time, speed, carrying, bite)   # call every frame
 ## kinds: player, nova, worker, red, nurse, queen, guard, spider
 const Models = preload('res://src/ModelLib.gd')
+const AntAnim=preload('res://src/AntAnim.gd')
 const ANT_VINISH_PATH: String = 'res://assets/models/ants/ant_vinish.glb'
 const ANT_VINISH_SCALE: float = 90.0
 
@@ -81,6 +82,11 @@ var _rig_printed: bool = false
 
 var _skel: Skeleton3D = null
 var _bone_head: int = -1
+var _ant_layer: AntAnim = AntAnim.new()
+var _climbing: float = 0.0
+var _carrying: float = 0.0
+var _dying: float = 0.0
+var _bite_was: float = 0.0
 var _bone_ant_l: int = -1
 var _bone_ant_r: int = -1
 
@@ -933,6 +939,22 @@ func pose(time: float, speed: float, carrying: bool, bite: float) -> void:
 	look *= 1.0 - _attn_w * 0.8
 	_head.rotation = Vector3(hp + _attn_pitch, look + _attn_yaw, sin(tt * 0.6) * 0.03)
 	_drive_rig_head()
+	if _ant_layer != null:
+		if bite > 0.5 and _bite_was <= 0.5:
+			_ant_layer.bite()
+		_bite_was = bite
+		_carrying = 1.0 if carrying else 0.0
+		var want: String = "idle"
+		if _dying > 0.5:
+			want = "die"
+		elif _climbing > 0.5:
+			want = "climb"
+		elif carrying:
+			want = "carry"
+		elif speed > 0.05:
+			want = "walk"
+		_ant_layer.update(dt, want, clampf(speed / 0.25, 0.0, 1.0), _climbing, _carrying, _dying)
+		_ant_layer.apply(_skel, 0.0)
 
 	# --- mandibles / fangs
 	var o_idle: float = _open_idle + sin(tt * 3.1) * 0.03 + sin(tt * 0.9) * 0.03
@@ -1006,6 +1028,8 @@ func _drive_rig_head() -> void:
 		_skel.set_bone_pose_rotation(idx, antenna_q)
 func _swing_studio_legs(tt: float, kk: float) -> void:
 	var amp := 0.16 * clampf(kk, 0.0, 1.0) + 0.03
+	if _ant_layer != null:
+		amp *= _ant_layer.swing_scale()
 	for i in _studio_legs.size():
 		var phase := tt * 9.0 + float(i) * 0.85
 		_studio_legs[i].rotation.x = sin(phase) * amp
@@ -1777,3 +1801,22 @@ func _build_spider(c: Dictionary) -> void:
 			var sx2: float = -1.0 + 2.0 * float(si)
 			var ph: float = 0.0 if ((row % 2 == 0) == (sx2 < 0.0)) else 0.5
 			_add_leg(Vector3(sx2 * 0.2, 0.44, hz[row]), Vector3(sx2 * fx[row], 0.0, fz[row]), sx2, ph, 0.6, 0.9, 0.085, 0.055, 8, m_leg, m_or, 0.1, 0.35)
+
+
+func ant_bite() -> void:
+	if _ant_layer != null:
+		_ant_layer.bite()
+
+
+func ant_state(climbing: float, carrying: float, dying: float) -> void:
+	_climbing = climbing
+	_carrying = carrying
+	_dying = dying
+
+
+func ant_climb(climbing: float) -> void:
+	_climbing = climbing
+
+
+func ant_die(dying: float) -> void:
+	_dying = dying
