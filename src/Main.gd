@@ -148,6 +148,7 @@ func _ready() -> void:
 	cam.fov=57
 	cam.near=0.075
 	cam.far=260.0
+	cam.cull_mask=0xFFFFF & ~(1<<19) # warm-up probes live on layer 20; the player camera never draws them
 	add_child(cam)
 	cam.current=true
 	var layer:=CanvasLayer.new()
@@ -653,6 +654,10 @@ func update_scene(dt:float) -> void:
 		hero.position.y+=2.6+0.15*sin(preview*3.5)
 	if s.zone==0 and not s.inside and not s.deep and W.VertMod.climb_on(s):
 		hero.position=Vector3(W.VertMod.TRUNK.x,W.VertMod.climb_y(s),W.VertMod.TRUNK.y)
+	if hero is Critter:
+		var climbing: float = 1.0 if s.zone == 0 and not s.inside and not s.deep and W.VertMod.climb_on(s) else 0.0
+		(hero as Critter).ant_climb(climbing)
+		(hero as Critter).ant_die(1.0 if s.faint_left > 0.0 else 0.0)
 	var convoy:Vector2=s.lake.party
 	for j in 3:
 		var side:=Vector2(-0.72*j,(j%2)*0.43-0.2)

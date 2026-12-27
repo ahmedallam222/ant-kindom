@@ -346,14 +346,14 @@ func _initialize() -> void:
 	s=in_room(6,Vector2(0,0))
 	s.hp=0.0
 	s.cargo='crumb'
-	s.tick(0.016)
+	run(s,0.9)
 	check(s.hp==100.0 and s.p==A.Street.SAFE and s.cargo=='' and s.items.back().zone==6,'safety net: zero hp in a room faints cleanly')
 	s=in_room(5,A.Yard.SAFE)
 	s.cargo='crumb'
 	s.yard.rides=true
 	s.p=A.Yard.can_pos(s.yard)
 	s.hp=0.0
-	s.tick(0.016)
+	run(s,0.9)
 	check(not s.yard.rides and s.items.back().kind=='crumb' and A.travel(s,s.items.back().at).distance_to(s.items.back().at)<0.01,'yard faint while riding drops the cargo beside the can')
 	# the garden spider still bites in the garden (run_all covers the full story)
 	s=out()
