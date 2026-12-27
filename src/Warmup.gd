@@ -13,6 +13,26 @@ var seen:Dictionary={}
 var probes:Array[Node]=[]
 var warmed:=0
 var _quad:QuadMesh
+var warm_viewport:SubViewport
+var warm_camera:Camera3D
+const WARM_LAYER:=1<<19
+
+
+func _ready() -> void:
+	warm_viewport=SubViewport.new()
+	warm_viewport.size=Vector2i(64,64)
+	warm_viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	warm_viewport.transparent_bg=true
+	warm_viewport.disable_3d=false
+	warm_viewport.gui_disable_input=true
+	add_child(warm_viewport)
+	warm_camera=Camera3D.new()
+	warm_camera.cull_mask=WARM_LAYER
+	warm_camera.projection=Camera3D.PROJECTION_PERSPECTIVE
+	warm_viewport.add_child(warm_camera)
+	warm_camera.current=true
+	warm_camera.global_position=global_position+global_basis.z.normalized()*0.05
+	warm_camera.look_at(global_position,global_basis.y.normalized())
 
 func collect(root:Node)->void:
 	if root==null: return
@@ -44,14 +64,16 @@ func pending()->int:
 func step(cam:Camera3D)->void:
 	for p in probes: p.queue_free()
 	probes.clear()
-	if queue.is_empty() or cam==null or not cam.is_inside_tree(): return
+	if queue.is_empty() or cam==null or not cam.is_inside_tree():
+		warm_viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		return
+	warm_viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
 	if _quad==null:
 		_quad=QuadMesh.new()
 		_quad.size=Vector2.ONE*SPECK
-	var xf:=cam.global_transform
 	for k in mini(PER_FRAME,queue.size()):
 		var job:Array=queue.pop_front()
-		var at:=xf*Vector3((k-PER_FRAME*0.5)*SPECK*0.5,0.0,-(cam.near+0.05))
+		var at:=Vector3((k-(PER_FRAME-1)*0.5)*SPECK*0.5,0.0,0.0)
 		var node:GeometryInstance3D
 		if job[1]:
 			var mm:=MultiMesh.new()
@@ -67,9 +89,10 @@ func step(cam:Camera3D)->void:
 			mi.mesh=_quad
 			node=mi
 		node.material_override=job[0]
+		node.layers=WARM_LAYER
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.extra_cull_margin=1.0
 		add_child(node)
-		node.global_transform=Transform3D(xf.basis,at)
+		node.transform=Transform3D(Basis.IDENTITY,at)
 		probes.append(node)
 		warmed+=1
