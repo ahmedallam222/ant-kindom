@@ -25,6 +25,12 @@ const STATE_TAU: float = 0.18
 const BITE_TAU: float = 0.12
 const BITE_DURATION: float = 0.22
 const BITE_PEAK_TIME: float = BITE_DURATION * 0.4
+const SNAP_DURATION: float = 0.10
+const SNAP_ATTACK: float = 0.02
+const SNAP_HOLD: float = 0.02
+const SNAP_TAU: float = 0.012
+const SNAP_HEAD_PITCH: float = 0.55
+const SNAP_ANTENNA: float = 0.28
 const DIE_ROOT_ROLL: float = 0.55
 
 var _bone_indices: Dictionary = {}
@@ -32,6 +38,7 @@ var _cached_skeleton: Skeleton3D = null
 var _weights: Dictionary = {}
 var _targets: Dictionary = {}
 var _bite_age: float = BITE_DURATION
+var _snap_age: float = SNAP_DURATION
 
 
 func _init() -> void:
@@ -42,6 +49,7 @@ func _init() -> void:
 
 func bite() -> void:
 	_bite_age = 0.0
+	_snap_age = 0.0
 
 
 func update(dt: float, want: String, speed01: float, climbing: float, carrying: float, dying: float) -> void:
@@ -70,6 +78,20 @@ func update(dt: float, want: String, speed01: float, climbing: float, carrying: 
 			bite_target = 1.0 - fall
 	_targets["bite"] = clampf(bite_target, 0.0, 1.0)
 
+	# The snap makes the bite read at gameplay scale on top of the slower lean.
+	_snap_age = minf(_snap_age + step, SNAP_DURATION)
+	var snap_target: float = 0.0
+	if _snap_age < SNAP_DURATION:
+		if _snap_age < SNAP_ATTACK:
+			snap_target = _snap_age / SNAP_ATTACK
+		elif _snap_age < SNAP_ATTACK + SNAP_HOLD:
+			snap_target = 1.0
+		else:
+			# Linear attack, full hold, then a quadratic return that decelerates to zero.
+			var snap_return: float = (_snap_age - SNAP_ATTACK - SNAP_HOLD) / (SNAP_DURATION - SNAP_ATTACK - SNAP_HOLD)
+			snap_target = 1.0 - snap_return * snap_return
+	_targets["snap"] = clampf(snap_target, 0.0, 1.0)
+
 	for state: String in STATE_NAMES:
 		var weight: float = float(_weights.get(state, 0.0))
 		var target: float = float(_targets.get(state, 0.0))
@@ -80,6 +102,12 @@ func update(dt: float, want: String, speed01: float, climbing: float, carrying: 
 		else:
 			_weights[state] = lerpf(weight, target, blend)
 
+	# Snap is a channel on top of the bite, not a state, so it stays out of STATE_NAMES.
+	var snap_weight: float = float(_weights.get("snap", 0.0))
+	var snap_weight_target: float = float(_targets.get("snap", 0.0))
+	var snap_blend: float = 1.0 - exp(-step / SNAP_TAU)
+	_weights["snap"] = lerpf(snap_weight, snap_weight_target, snap_blend)
+
 
 func apply(skel: Skeleton3D, head_pitch_extra: float) -> void:
 	if skel == null:
@@ -88,18 +116,21 @@ func apply(skel: Skeleton3D, head_pitch_extra: float) -> void:
 		_build_bone_cache(skel)
 
 	var bite_w: float = _weight("bite")
+	var snap_w: float = _weight("snap")
 	var carry_w: float = _weight("carry")
 	var die_w: float = _weight("die")
 	var climb_w: float = _weight("climb")
 
 	var head_angle: float = head_pitch_extra
 	head_angle -= 0.45 * bite_w
+	head_angle -= SNAP_HEAD_PITCH * snap_w
 	head_angle += 0.32 * carry_w
 	head_angle -= 0.40 * die_w
 	head_angle += 0.20 * climb_w
 	_rotate(skel, "Head", Quaternion(PITCH_AXIS, head_angle))
 
 	var antenna_angle: float = 0.50 * bite_w
+	antenna_angle += SNAP_ANTENNA * snap_w
 	antenna_angle += 0.30 * carry_w
 	antenna_angle -= 0.60 * die_w
 	antenna_angle += 0.30 * climb_w
@@ -111,7 +142,7 @@ func apply(skel: Skeleton3D, head_pitch_extra: float) -> void:
 	_rotate(skel, "Abdomen_1", Quaternion(PITCH_AXIS, 0.32 * carry_w - 0.50 * die_w))
 	_rotate(skel, "Abdomen_2", Quaternion(PITCH_AXIS, -0.35 * die_w))
 
-	var root_offset: Quaternion = Quaternion(PITCH_AXIS, -0.08 * bite_w)
+	var root_offset: Quaternion = Quaternion(PITCH_AXIS, -0.08 * bite_w - 0.06 * snap_w)
 	root_offset = root_offset * Quaternion(ROLL_AXIS, DIE_ROOT_ROLL * die_w)
 	_rotate(skel, "Root", root_offset)
 
