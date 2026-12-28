@@ -6,7 +6,7 @@ static var _shadow_mat:ShaderMaterial
 
 # kind -> [noise frequency, noise type, albedo floor, normal strength]
 const RECIPES:={
-	'chitin':[0.11,FastNoiseLite.TYPE_CELLULAR,0.82,3.0],
+	'chitin':[0.11,FastNoiseLite.TYPE_CELLULAR,0.62,8.0],
 	'wood':[0.035,FastNoiseLite.TYPE_SIMPLEX,0.66,5.0],
 	'stone':[0.03,FastNoiseLite.TYPE_CELLULAR,0.68,7.0],
 	'soft':[0.05,FastNoiseLite.TYPE_SIMPLEX,0.84,2.5],
@@ -81,7 +81,8 @@ static func apply(material:BaseMaterial3D,model_id:String) -> void:
 	material.roughness_texture=tex.rough
 	material.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if kind=='chitin':
-		material.roughness=0.42
+		material.normal_scale=1.0
+		material.roughness=0.34
 		material.metallic=0.08
 		material.metallic_specular=0.65
 
