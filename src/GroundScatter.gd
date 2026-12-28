@@ -1,6 +1,7 @@
 extends Node3D
-## Mid-range ground dressing: the 5 to 20 metre band around the garden used to be bare soil, which is
-## what made the frame read as empty between the ant and the horizon. This scatters small stones,
+## Ground dressing: the 2 to 20 metre band around the garden used to be bare soil, which is what made
+## the frame read as empty between the ant and the horizon. A thinner, larger-scaled far ring carries
+## it out to 32 metres so the band does not stop dead under the skyline. This scatters small stones,
 ## pebbles, twigs and tufts there with MultiMesh, so the cost is a handful of draw calls and the
 ## eye has something to land on between the player and the skyline.
 ##
@@ -16,6 +17,11 @@ const GROUND_TINT := Color(0.484, 0.284, 0.096)
 const CENTRE := Vector2(0.0, 12.0)
 const INNER := 2.5
 const OUTER := 20.0
+## Beyond OUTER the band used to stop dead, which left a bare strip under the skyline. A thinner
+## far ring carries the dressing out to the treeline; pieces there are scaled up, because at 25 m a
+## 20 cm stone is a couple of pixels and would only add noise.
+const FAR_OUTER := 32.0
+const FAR_SHARE := 0.31
 const TOTAL_CAP := 1100   # hard ceiling, never exceeded whatever the fill
 const SCATTER_FILL := 0.26
 
@@ -52,7 +58,8 @@ func _make_model_group(label: String, model_id: String, count: int, scale_min: f
 	if mesh == null:
 		push_warning('GroundScatter: missing model ' + model_id)
 		return
-	_make_group(label, mesh, count, scale_min, scale_max)
+	# The far ring is extra, not a share: the near band keeps the density it was approved at.
+	_make_group(label, mesh, int(ceil(float(count) * 1.45)), scale_min, scale_max)
 
 
 func _make_group(label: String, mesh: Mesh, count: int, size_min: float, size_max: float) -> void:
@@ -84,8 +91,11 @@ func _make_group(label: String, mesh: Mesh, count: int, size_min: float, size_ma
 		var ang: float = _rng.randf() * TAU
 		# Biased towards the camera: pixels per square metre fall off fast, so an even area
 		# distribution spends most instances where they are a few pixels wide.
+		var far: bool = _rng.randf() < FAR_SHARE
 		var t: float = pow(_rng.randf(), 1.35)
 		var r: float = lerpf(INNER, OUTER, t)
+		if far:
+			r = lerpf(OUTER, FAR_OUTER, pow(_rng.randf(), 0.75))
 		var x: float = CENTRE.x + cos(ang) * r
 		var z: float = CENTRE.y + sin(ang) * r
 		# Patchy, not sprinkled: two noise octaves make real bare ground between real clumps.
@@ -96,9 +106,13 @@ func _make_group(label: String, mesh: Mesh, count: int, size_min: float, size_ma
 		var accept: float = smoothstep(0.34, 0.72, field)
 		# Denser close in: the far half of the band keeps only the strongest patches.
 		var near: float = 1.0 - smoothstep(INNER, OUTER, r) * 0.45
+		if far:
+			near = 1.0
 		if _rng.randf() > accept * near:
 			continue
 		var s: float = _rng.randf_range(size_min, size_max)
+		if far:
+			s *= 2.0
 		var sy: float = s * _rng.randf_range(0.85, 1.15)
 		var basis := Basis()
 		basis = basis.rotated(Vector3.UP, _rng.randf() * TAU)
