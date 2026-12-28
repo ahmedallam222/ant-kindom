@@ -1,6 +1,7 @@
 extends Node3D
 const W=preload('res://src/World.gd')
 const Meadow=preload('res://src/Meadow.gd')
+const GroundScatter=preload('res://src/GroundScatter.gd')
 const Look=preload('res://src/MacroLook.gd')
 var field:=Node3D.new()
 var nest:=Node3D.new()
@@ -142,6 +143,10 @@ func build(seed_number:int) -> void:
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
 	for part in [web,paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
+	var scatter:=GroundScatter.new()
+	field.add_child(scatter)
+	scatter.build(seed_number, 1.0, func(q: Vector2) -> float: return W.height(q))
+	print('Ground scatter instances: ',scatter.instance_total())
 	sky=Environment.new()
 	var world:=WorldEnvironment.new()
 	world.environment=sky
