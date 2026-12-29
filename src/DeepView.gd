@@ -54,19 +54,51 @@ void fragment(){
 	node.material_override=mat
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
+var _pool_shader: Shader
+func make_pool(v:Variant,parent:Node,pos:Vector3,tint:String,r:float) -> MeshInstance3D:
+	if _pool_shader==null:
+		_pool_shader=Shader.new()
+		_pool_shader.code="""shader_type spatial;
+render_mode unshaded,blend_add,depth_draw_never,cull_disabled;
+uniform vec4 tint:source_color;
+void fragment(){
+ vec2 p=(UV-vec2(0.5))*2.0;
+ float d=length(p);
+ ALBEDO=tint.rgb;
+ ALPHA=(1.0-smoothstep(0.0,1.0,d))*0.3;
+}
+"""
+	var mesh:=PlaneMesh.new()
+	mesh.size=Vector2.ONE*r*2.0
+	var node:MeshInstance3D=v.piece(parent,mesh,pos,Vector3.ONE,tint,0.0)
+	var mat:=ShaderMaterial.new()
+	mat.shader=_pool_shader
+	mat.set_shader_parameter('tint',Color(tint))
+	node.material_override=mat
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
 func entrance(v:Variant,parent:Node,point:Vector2,tint:String) -> void:
 	var where:=pt(point,0.02)
 	v.cyl(parent,where,1.04,0.08,'081522')
 	make_ring(v,parent,point,tint,1.05)
 	make_ring(v,parent,point,tint,0.7)
+	# The caps were glowing squashed spheres on 0.09 rods, so the eight of them read as flat teal
+	# mushrooms floating over the floor. A lamp is recognised by the light it throws, not by its body,
+	# so each one now lays a pool of its own light on the ground; the body above it is a thin post with
+	# a small shade that is only just wider than the lit seam, because a shade much wider than the
+	# body is exactly the silhouette of a mushroom.
 	for i in 8:
 		var a:=i*PI/7.0
 		var pos:=where+Vector3(1.45*cos(a),0,-sin(a)*1.13)
-		var h:=0.25+sin(a)*1.38
-		v.rod(parent,pos,pos+Vector3.UP*h,0.09,'6a5c47')
-		var cap:MeshInstance3D=v.orb(parent,pos+Vector3.UP*h,Vector3(0.69,0.32,0.65),tint,0.52)
-		cap.rotation.z=cos(a)*0.5
-		lamps.append(cap)
+		var h:=0.15+sin(a)*0.6
+		make_pool(v,parent,pos+Vector3.UP*0.014,tint,0.6)
+		v.cyl(parent,pos+Vector3.UP*0.05,0.15,0.1,'4a3a2c')
+		v.rod(parent,pos+Vector3.UP*0.08,pos+Vector3.UP*h,0.07,'6a5c47')
+		v.cyl(parent,pos+Vector3.UP*(h+0.1),0.12,0.2,'4a3a2c')
+		var seam:MeshInstance3D=v.cyl(parent,pos+Vector3.UP*(h+0.21),0.14,0.04,tint,0.5)
+		lamps.append(seam)
+		var cap:MeshInstance3D=v.orb(parent,pos+Vector3.UP*(h+0.26),Vector3(0.19,0.08,0.19),'5a4634')
+		cap.rotation.z=cos(a)*0.12
 func build(v:Variant) -> void:
 	for obj in [cave,beast,nurse,supplier,lamp,glow,road,track,gate_light]: add_child(obj)
 	cave.build()
