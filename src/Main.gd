@@ -686,7 +686,12 @@ func update_scene(dt:float) -> void:
 		actor('red_scout','red',W.A.Pact.pos(pact),false,W.COOKIE.direction_to(W.RED),2.2 if moving else 0.0)
 	elif actors.has('red_scout'): actors.red_scout.visible=false
 	var care:Dictionary=W.Buddy.Care.get_state(s)
-	actor('nova','nova',s.scout,false,W.Buddy.Care.NURSE-s.scout if care.stage=='leading' else Vector2.ZERO,0.0 if s.nova=='caught' or s.bond.order=='wait' or care.stage=='waiting' else 1.0)
+	# Nova is the one surface actor with a beat inside the nest: she crosses to the web over
+	# World.WEB, which sits in the nest bowl, and is caught there. actor() hides every actor whose
+	# indoor flag disagrees with s.inside, so with a hard false she crossed and was caught without
+	# ever being drawn. Only nova gets this, and only on the stretch where she is at the web.
+	var nova_indoor:bool = s.inside and s.scout.distance_to(W.WEB) < 2.6
+	actor('nova','nova',s.scout,nova_indoor,W.Buddy.Care.NURSE-s.scout if care.stage=='leading' else Vector2.ZERO,0.0 if s.nova=='caught' or s.bond.order=='wait' or care.stage=='waiting' else 1.0)
 	var nurse_seen:bool=s.nova=='injured' and (care.stage!='none' or (s.known.has('alone') and not s.bond.aid))
 	if nurse_seen: actor('nv_nurse','nurse',W.Buddy.Care.NURSE+Vector2(.55,.45),false,W.Buddy.Care.NURSE.direction_to(s.scout),0.0)
 	elif actors.has('nv_nurse'): actors.nv_nurse.visible=false
