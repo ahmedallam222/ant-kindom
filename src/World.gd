@@ -9,6 +9,7 @@ var recap:Dictionary={}
 var surface_trail:Dictionary={}
 var pin:Dictionary={}
 
+const Hunger=preload('res://src/Hunger.gd')
 const Buddy=preload('res://src/Companion.gd')
 const A=preload('res://src/Atlas.gd')
 const Night=preload('res://src/NightCycle.gd')
@@ -102,7 +103,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','volume','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','ecosystem','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','volume','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','ecosystem','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','hunger','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
 var p := Vector2(0,-2.2)
 var face := Vector2.UP
 var inside := true
@@ -122,6 +123,7 @@ var hunt := 0.0
 var stun := 0.0
 var escaped_at := 0.0
 var stocks := 12
+var hunger:Dictionary=Hunger.make()
 var remaining := 12
 var known: Array = []
 var workers: Array = []
@@ -776,6 +778,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	WxMod.step(self,dt,live)
 	EcoSys.step(self,dt,live)
 	CampMod.step(self,dt,live)
+	if live: Hunger.step(self,dt)
 	if live and hp<=0.0 and faint_left<=0.0:
 		note_faint()
 		drop()

@@ -1,5 +1,6 @@
 extends Control
 const W=preload('res://src/World.gd')
+const Hunger=preload('res://src/Hunger.gd')
 const A=preload('res://src/Atlas.gd')
 const Words=preload('res://content/Words.gd')
 const HouseWords=preload('res://src/HouseWords.gd')
@@ -1002,7 +1003,15 @@ func _draw() -> void:
 	else: draw_goal(nx,nw)
 	if s.cargo!='' or s.inside:
 		rect(status+Vector2(-42,69),Vector2(188,42),Color('09221eca'))
-		label('cargo',text(s.cargo) if s.cargo!='' else text('stock')+'   '+str(s.stocks),status+Vector2(-42,69),183,20,GOLD)
+		var stock_txt: String = text(s.cargo) if s.cargo!='' else text('stock')+'   '+str(s.stocks)
+		var stock_col: Color = GOLD
+		# The colony eats, so the pantry number is the hunger meter: it goes amber at WARN_AT and
+		# red at zero, and it carries the seconds until the next ration so the player never has to
+		# go looking for why the colony stopped.
+		if s.cargo=='' and int(s.stocks) <= Hunger.WARN_AT:
+			stock_col = Color('ffb347') if int(s.stocks) > 0 else Color('ff6b5e')
+			stock_txt += '   ·   %d' % int(ceil(Hunger.seconds_left(s)))
+		label('cargo',stock_txt,status+Vector2(-42,69),183,20,stock_col)
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		var caption:=text('n_workers')+' '+str(s.workers.size())
