@@ -143,7 +143,11 @@ func build(seed_number:int) -> void:
 	locations.append_array([W.A.Council.POST,Vector2(6,10),Vector2(6,5),Vector2(7,-1),Vector2(9,-8),Vector2(9,-13),Vector2(19,-11),Vector2(16,-13)])
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
-	for part in [web,paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
+	for part in [paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
+	# The web hangs over World.WEB (1,0), which is inside the nest bowl, but it was parented to the
+	# field: the field is hidden while the player is inside, so the web the spider beat stands on was
+	# never drawn where the player meets it.
+	nest.add_child(web)
 	var scatter:=GroundScatter.new()
 	field.add_child(scatter)
 	scatter.build(seed_number, 1.0, func(q: Vector2) -> float: return W.height(q))
@@ -377,20 +381,37 @@ func make_bridge() -> void:
 		var q:=Vector2(rng.randf_range(-10,-8),rng.randf_range(-18,9))
 		orb(field,xyz(q),Vector3(0.3,0.13,0.88),'a4b946')
 
-func strand(a:float, radius:float) -> Vector3:
-	return Vector3(1+cos(a)*radius*3.55,0.34+radius*maxf(0,-sin(a))*3.4,sin(a)*radius*2.4)
+func web_point(a:float, r:float) -> Vector3:
+	# One sheet hanging between the two posts, square to the way the player walks in. The old web
+	# was a funnel: twelve radials whose height depended on the angle, so the rings were 3D curves
+	# and the whole thing read as scattered lines rather than as a wheel.
+	var c:=Vector3(-0.6,1.75,-1.9)
+	# The camera looks across the nest from the right, so the sheet hangs in the YZ plane: square to
+	# the view the player actually gets, which is what lets the wheel read at play distance.
+	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.35)+Vector3(-0.16*r,0.0,0.0)
 
 func make_web() -> void:
 	for i in [-1,1]:
 		rod(field,Vector3(1+i*3.3,0,-1),Vector3(1+i*2.9,4.7,-2),0.22,'583b2b')
-	for i in 12:
-		var a:=TAU*i/12.0
-		rod(web,strand(a,0),strand(a,1),0.019,'d6eee7',0.18)
-		for j in range(1,6):
-			var r:=float(j)/5.0
-			rod(web,strand(a,r),strand(a+TAU/12.0,r),0.011,'b6d2cc',0.24)
-			if j==4: orb(web,strand(a,r),Vector3.ONE*0.093,'cfe4e2',0.15)
-	rod(web,xyz(W.ANCHOR),strand(0,0),0.054,'dcc08c',0.12)
+	var spokes:=7
+	var rad:=1.5
+	for i in spokes:
+		var a:=TAU*i/spokes+0.2
+		rod(web,web_point(a,0.05),web_point(a,rad),0.019,'d6eee7',0.18)
+	for rv in [0.4,0.85,1.2,1.45]:
+		var r:float=rv
+		for i in spokes:
+			var a0:=TAU*i/spokes+0.2
+			var a1:=TAU*(i+1)/spokes+0.2
+			rod(web,web_point(a0,r),web_point(a1,r),0.011,'b6d2cc',0.24)
+	# Dew hangs on the crossings, where a real web collects it, instead of anywhere along a thread.
+	for i in spokes:
+		var a:=TAU*i/spokes+0.2
+		for j in [1,3]:
+			var r:float=[0.4,0.85,1.2,1.45][j]
+			if (i+j)%3==1: continue
+			orb(web,web_point(a,r),Vector3.ONE*0.1,'cfe4e2',0.15)
+	rod(web,xyz(W.ANCHOR),web_point(PI,rad),0.054,'dcc08c',0.12)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
