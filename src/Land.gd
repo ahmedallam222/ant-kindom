@@ -286,6 +286,18 @@ func make_store_pile() -> void:
 	var tones:=['e6d3b4','f0e2c7','d9c39c','cbb08a']
 	var local:=RandomNumberGenerator.new()
 	local.seed=7717
+	# The spot stays marked when the pile is empty: a bare floor says "nothing here", a worn ring
+	# says "the store is empty". The ring never hides; only the blocks above it follow the stock.
+	var ring:=MeshInstance3D.new()
+	var tm:=TorusMesh.new()
+	tm.inner_radius=0.52
+	tm.outer_radius=0.68
+	tm.rings=10
+	tm.ring_segments=8
+	ring.mesh=tm
+	ring.material_override=mat('5f3325')
+	nest.add_child(ring)
+	ring.position=Vector3(-3.32,0.02,0.97)
 	var y:=0.14
 	for tn in [5,4,3]:
 		var t:int=tn
@@ -300,6 +312,8 @@ func make_store_pile() -> void:
 		y+=0.24
 
 func set_store(count:int) -> void:
+	# store_blocks holds 12 slots because the economy's store cap is 12 (Council.STORE_MAX). If that
+	# cap is ever raised, add slots here too or a fuller nest will keep showing a full-looking pile.
 	var want:=clampi(count,0,store_blocks.size())
 	if want==_store_shown: return
 	_store_shown=want
