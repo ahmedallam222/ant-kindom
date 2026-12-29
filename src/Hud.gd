@@ -704,7 +704,8 @@ func notice_width() -> float:
 # First free y below the top banner; objective, warnings and compasses stack from here.
 func center_stack_top() -> float:
 	if s.ttl>0: return safe.y+5.5+float(measure_notice(notice_width()).h)+10.0
-	return safe.y+50.0
+	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
+	return safe.y+58.0
 
 func draw_goal(x:float,w:float) -> void:
 	var key:=guidance_key()
@@ -899,17 +900,19 @@ func _draw() -> void:
 			stack_y+=40.0
 		var bh:Dictionary=W.BossMod.hud(s)
 		if bool(bh.get('on',false)):
-			var boss_y:=stack_y+23.0
-			rect(Vector2(mid.x,boss_y),Vector2(280,46),Color('09221ecc'),18)
-			label('boss_nm',text(String(bh.name_key)),Vector2(mid.x,boss_y-10),250,15,GOLD)
+			# The panel was 46 tall for three rows, so the phase caption hung over its bottom edge and
+			# into the objective pill. It is 58 tall now and the rows sit inside it.
+			var boss_y:=stack_y+29.0
+			rect(Vector2(mid.x,boss_y),Vector2(280,58),Color('09221ecc'),18)
+			label('boss_nm',text(String(bh.name_key)),Vector2(mid.x,boss_y-14),250,15,GOLD)
 			var ratio:=clampf(float(bh.hp)/maxf(1.0,float(bh.max_hp)),0.0,1.0)
-			draw_line(Vector2(mid.x-110,boss_y+10),Vector2(mid.x+110,boss_y+10),Color('ffffff43'),6,true)
-			draw_line(Vector2(mid.x-110,boss_y+10),Vector2(mid.x-110+220.0*ratio,boss_y+10),Color('ff8c78'),6,true)
+			draw_line(Vector2(mid.x-110,boss_y+6),Vector2(mid.x+110,boss_y+6),Color('ffffff43'),6,true)
+			draw_line(Vector2(mid.x-110,boss_y+6),Vector2(mid.x-110+220.0*ratio,boss_y+6),Color('ff8c78'),6,true)
 			var cue:String=text('ph_'+String(bh.phase))
 			if bool(bh.get('enraged',false)): cue+=' · '+text('boss_enraged')
 			if bool(bh.get('weak',false)): cue+=' · '+text('boss_weak')
-			label('boss_ph',cue,Vector2(mid.x,boss_y+24),260,13,JADE)
-			stack_y+=54.0
+			label('boss_ph',cue,Vector2(mid.x,boss_y+26),260,13,JADE)
+			stack_y+=86.0
 		var wxh:Variant=s.get('world_events')
 		if wxh is Dictionary:
 			if bool(wxh.get('raft',false)):
@@ -978,7 +981,9 @@ func _draw() -> void:
 			round_key('carry',text('btn_carry'),Vector2(safe.x+415 if s.lefty else right-315,bottom-300),48,String(s.squad.get('order',''))=='carry')
 			round_key('rally',text('btn_rally'),Vector2(safe.x+300 if s.lefty else right-200,bottom-300),48,String(s.squad.get('order',''))=='rally')
 			if int(s.mutations.get('acid',0))>0:
-				pill('acid',text('btn_acid'),safe+Vector2(356,128),88,float(s.mutations.get('acid_cd',0.0))<=0.0)
+				# It was left behind at the old top-left row when the squad orders moved, where it sat on
+				# top of the phase caption. It is a round key in the same row now.
+				round_key('acid',text('btn_acid'),Vector2(safe.x+645 if s.lefty else right-545,bottom-300),48,float(s.mutations.get('acid_cd',0.0))<=0.0)
 			var haul_now:=0
 			if s.expedition is Dictionary:
 				for lk2:String in W.ExpMod.LOOT:
@@ -1025,7 +1030,7 @@ func _draw() -> void:
 	stock_txt += '   ·   '+text('hunger_short')+' %d' % int(ceil(Hunger.seconds_left(s)))
 	label('cargo',stock_txt,status+Vector2(-42,69),183,17,stock_col)
 	if s.cargo!='':
-		var cy: float = 113.0
+		var cy: float = 121.0
 		rect(status+Vector2(-42,cy),Vector2(188,34),Color('09221eca'))
 		label('cargo_now',text(s.cargo),status+Vector2(-42,cy),183,17,CREAM)
 	# A thief is an event, not a state, so its badge lives where events go: under the line that tells
@@ -1037,9 +1042,12 @@ func _draw() -> void:
 		var thief_txt: String = text('th_soon')
 		if thief_phase == 'incoming': thief_txt += ' %d' % int(ceil(Thief.seconds_left(s)))
 		var tw: float = F.get_string_size(thief_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+56.0
-		var tcy: float = center_stack_top()+19.0
+		# The badge used to start at the top of the centre stack, which is where the objective pill is,
+		# so the two were drawn on top of each other. It takes its own place in the stack instead.
+		var tcy: float = stack_y+29.0
 		rect(Vector2(nx,tcy),Vector2(tw,38),Color('3a1410ee'),19)
 		label('thief',thief_txt,Vector2(nx,tcy),tw-30.0,17,Color('ffb347'))
+		stack_y+=56.0
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		var caption:=text('n_workers')+' '+str(s.workers.size())
@@ -1048,7 +1056,7 @@ func _draw() -> void:
 		elif n.born<W.A.Nursery.CAPACITY: caption+='  ·  '+text('n_queen')
 		# The colony line drops under the cargo line while carrying, so the pantry and its cargo stay
 		# together instead of a worker count sitting between them.
-		var ny: float = 163.0 if s.cargo!='' else 119.0
+		var ny: float = 172.0 if s.cargo!='' else 119.0
 		rect(status+Vector2(19,ny),Vector2(316,40),Color('09221eca'))
 		label('clutch',caption,status+Vector2(19,ny),310,17,JADE)
 	var base:=origin if fingers.values().has('stick') else Vector2(right-129 if s.lefty else safe.x+129,bottom-119)
