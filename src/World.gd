@@ -448,7 +448,6 @@ func interact() -> void:
 			var first_delivery: bool = not known.has('od_done')
 			if first_delivery:
 				known.append('od_done')
-				stocks+=2
 				say('od_reward')
 			if cargo=='fungus':
 				den.delivered+=1

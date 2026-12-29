@@ -46,7 +46,7 @@ func go() -> void:
 	s.p = W.STORE
 	ok(s.action() == 'deliver', 'standing at the pantry with food offers the delivery action')
 	s.interact()
-	ok(s.stocks == before + 3, 'the first delivery grows the pantry by 3 (%d -> %d)' % [before, s.stocks])
+	ok(s.stocks == before + 1, 'the first delivery banks one ration like every other (%d -> %d)' % [before, s.stocks])
 	ok(s.known.has('od_done'), 'the first delivery is recorded so it never repeats')
 	ok(s.notice == 'od_reward', 'the first delivery says something (%s)' % s.notice)
 	s.p = at_store
