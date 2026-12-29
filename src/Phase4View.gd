@@ -192,7 +192,7 @@ func sync(s: Variant, t: float) -> void:
 	if cam_node != null:
 		var hero_at := Vector3(origin.x, _frog.global_position.y + 0.35, origin.y)
 		var blocked: bool = _frog.visible and CamSolve.blocks(cam_node.global_position, hero_at, _frog.global_position, 1.7)
-		_fade_frog(0.42 if blocked else 1.0, t)
+		_fade_frog(0.12 if blocked else 1.0, t)
 	var engaged := String(bosses.get('engaged', ''))
 	_tele.visible = engaged != ''
 	if engaged == 'mantis':
