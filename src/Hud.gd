@@ -912,7 +912,7 @@ func _draw() -> void:
 			if bool(bh.get('enraged',false)): cue+=' · '+text('boss_enraged')
 			if bool(bh.get('weak',false)): cue+=' · '+text('boss_weak')
 			label('boss_ph',cue,Vector2(mid.x,boss_y+26),260,13,JADE)
-			stack_y+=74.0
+			stack_y+=86.0
 		var wxh:Variant=s.get('world_events')
 		if wxh is Dictionary:
 			if bool(wxh.get('raft',false)):
