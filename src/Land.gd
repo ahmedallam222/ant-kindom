@@ -421,9 +421,18 @@ func make_web() -> void:
 	# A web is stretched between things, never standing in the air: one thread runs to the nearest
 	# lamp post of the descent and one to the rim of the way down, both short enough to end on the
 	# object instead of trailing off across the floor.
-	# No tie threads yet. Measured: nothing tall stands within 2 units of World.WEB - the nearest grass
-	# is 5.5 away at (-4.4,-1.2) - so a thread from here would end in open air. The web goes where the
-	# anchor is, and World.WEB moves with it, rather than the silk growing poles to stand on.
+	# Nothing tall stands within two units of World.WEB - the nearest grass is 5.5 away - so the silk
+	# would have hung on air. Rather than move the web or the catch point, put what a web ties to on the
+	# ground it already spans: a stone and a tuft of grass, both the sizes the meadow already grows.
+	orb(field,Vector3(1.72,0.15,0.26),Vector3(0.64,0.40,0.56),'6b5140')
+	for i in 3:
+		var gx:float=0.35+0.10*(i-1)
+		var gz:float=-1.55+0.07*i
+		rod(field,Vector3(gx,0,gz),Vector3(gx+0.09*(i-1),1.16+0.11*i,gz-0.09),0.024,'4a6f34')
+	# Two threads to the grass, one to the stone: each ends on the body, none crosses open air.
+	rod(web,web_pt(0.85*PI,rad),Vector3(0.45,1.22,-1.60),0.014,'e6dcc4',0.08)
+	rod(web,web_pt(1.15*PI,rad),Vector3(0.38,0.72,-1.58),0.014,'e6dcc4',0.08)
+	rod(web,web_pt(0.10*PI,rad),Vector3(1.62,0.34,0.24),0.012,'e6dcc4',0.08)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
