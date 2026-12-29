@@ -971,9 +971,12 @@ func _draw() -> void:
 			# cannot reach on a phone held in one hand - and they were drawn on top of the pantry line.
 			# They are round keys in a second row of the same cluster as the action buttons, so the hand
 			# finds one group of round keys in one place instead of two kinds of control in two places.
-			round_key('attack',text('btn_attack'),Vector2(right-330,bottom-300),48,String(s.squad.get('order',''))=='attack')
-			round_key('carry',text('btn_carry'),Vector2(right-215,bottom-300),48,String(s.squad.get('order',''))=='carry')
-			round_key('rally',text('btn_rally'),Vector2(right-100,bottom-300),48,String(s.squad.get('order',''))=='rally')
+			# The row is shifted 100 px inward so rally clears the sense key under it. Left-handed play
+			# shifts it further, because outpost stays on the left and rally would otherwise meet it
+			# once the safe-area margin grows.
+			round_key('attack',text('btn_attack'),Vector2(safe.x+530 if s.lefty else right-430,bottom-300),48,String(s.squad.get('order',''))=='attack')
+			round_key('carry',text('btn_carry'),Vector2(safe.x+415 if s.lefty else right-315,bottom-300),48,String(s.squad.get('order',''))=='carry')
+			round_key('rally',text('btn_rally'),Vector2(safe.x+300 if s.lefty else right-200,bottom-300),48,String(s.squad.get('order',''))=='rally')
 			if int(s.mutations.get('acid',0))>0:
 				pill('acid',text('btn_acid'),safe+Vector2(356,128),88,float(s.mutations.get('acid_cd',0.0))<=0.0)
 			var haul_now:=0
