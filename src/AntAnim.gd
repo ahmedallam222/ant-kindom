@@ -37,6 +37,7 @@ var _bone_indices: Dictionary = {}
 var _cached_skeleton: Skeleton3D = null
 var _weights: Dictionary = {}
 var _targets: Dictionary = {}
+var _gait: float = 0.0
 var _bite_age: float = BITE_DURATION
 var _snap_age: float = SNAP_DURATION
 
@@ -67,6 +68,10 @@ func update(dt: float, want: String, speed01: float, climbing: float, carrying: 
 	if requested == "idle" or requested == "walk":
 		base_state = "walk" if speed01 > 0.05 else "idle"
 	_targets[base_state] = 1.0
+
+	# The gait runs on distance travelled, not on time: a slow walk takes short steps and a sprint
+	# takes long ones, and a stopped ant takes none at all.
+	_gait = fmod(_gait + step * (1.0 + 26.0 * clampf(speed01, 0.0, 1.0)), TAU * 1000.0)
 
 	_bite_age = minf(_bite_age + step, BITE_DURATION)
 	var bite_target: float = 0.0
@@ -146,9 +151,20 @@ func apply(skel: Skeleton3D, head_pitch_extra: float) -> void:
 	root_offset = root_offset * Quaternion(ROLL_AXIS, DIE_ROOT_ROLL * die_w)
 	_rotate(skel, "Root", root_offset)
 
+	# --- walk gait
+	# The rig's own legs used to stay at their rest pose: the body glided and the feet never moved,
+	# which reads as a model sliding across the ground rather than an ant walking. The swing is on
+	# the first segment of every leg, in the tripod an ant actually uses: front and back on one side
+	# step together with the middle leg on the other.
+	var walk_w: float = _weight("walk") * swing_scale()
 	var brace_q: Quaternion = Quaternion(PITCH_AXIS, 0.25 * bite_w)
-	_rotate(skel, "Leg_1_La", brace_q * Quaternion(PITCH_AXIS, -0.12 * carry_w))
-	_rotate(skel, "Leg_1_Ra", brace_q * Quaternion(PITCH_AXIS, 0.12 * carry_w))
+	var swing_amp: float = 0.34 * walk_w
+	_rotate(skel, "Leg_1_La", Quaternion(PITCH_AXIS, sin(_gait) * swing_amp) * brace_q * Quaternion(PITCH_AXIS, -0.12 * carry_w))
+	_rotate(skel, "Leg_1_Ra", Quaternion(PITCH_AXIS, sin(_gait + PI) * swing_amp) * brace_q * Quaternion(PITCH_AXIS, 0.12 * carry_w))
+	for leg: int in [2, 3]:
+		for side: String in SIDES:
+			var off: float = PI if ((leg == 2) == (side == "L")) else 0.0
+			_rotate(skel, _leg_bone(leg, side, "a"), Quaternion(PITCH_AXIS, sin(_gait + off) * swing_amp))
 
 	for leg: int in range(1, 4):
 		for side: String in SIDES:
