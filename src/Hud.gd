@@ -925,6 +925,9 @@ func _draw() -> void:
 		if zone==0 and not s.inside and not s.deep:
 			var obj:String=W.CampMod.objective_line(s)
 			if obj!='':
+				# The goal line above ends 10 px inside this pill. Measured from the label boxes: the two
+				# touched, so the objective starts with a gap rather than against the goal.
+				stack_y+=12.0
 				var obj_text:String = text('obj_pill')+' · '+text(obj)
 				var op:Dictionary = measure_pill(obj_text,14,220.0,900.0)
 				rect(Vector2(mid.x,stack_y+float(op['h'])*0.5),Vector2(float(op['w']),float(op['h'])),Color('09221ecc'),13)
