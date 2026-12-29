@@ -716,6 +716,11 @@ func reflect(s:W,dt:float) -> void:
 		fire_glow.light_energy=0.85 if torch_on else (0.35 if phase=='night' and not s.inside else 0.0)
 	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else (Color('ffae42') if torch_on else Color('ffd98a')))
 	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if _raining(s) else 0.9)))
+	# The web follows the spider beat wherever the player meets it, inside the nest as much as out.
+	# It used to sit below the inside branch, which returns early, so indoors the silk was left at
+	# whatever it was when the player walked in: always on, standing across the way down.
+	web.visible=s.nova in ['caught','crossing']
+	web.position.y=sin(tick*28)*0.082 if s.hunt>0 or (s.nova=='caught' and fmod(tick,2.6)<0.42) else 0.0
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		egg.visible=n.stage=='egg'
@@ -723,8 +728,6 @@ func reflect(s:W,dt:float) -> void:
 		cocoon.visible=n.stage=='cocoon'
 		if larva.visible: larva.rotation.y=.18*sin(tick*4.0)
 		return
-	web.visible=s.nova in ['caught','crossing']
-	web.position.y=sin(tick*28)*0.082 if s.hunt>0 or (s.nova=='caught' and fmod(tick,2.6)<0.42) else 0.0
 	seedling.visible=s.lure_time>0
 	paths.visible=s.sense and not s.block_scent
 	paths.get_child(3).visible=s.known.has('found')
