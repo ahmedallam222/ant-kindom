@@ -259,6 +259,8 @@ func scene()->void:
 	check(game.root_view.mesh_triangles()>2000,'organic stem mesh built: '+str(game.root_view.mesh_triangles())+' triangles')
 	check(absf(game.yaw-s.atlas.climb.yaw)<.0001,'joystick mapping uses the live camera yaw')
 	game.ui.queue_redraw()
+	# The opening task owns the line in a fresh colony; this test is about the climb hint.
+	if not s.known.has('od_queen_done'): s.known.append('od_queen_done')
 	check(game.ui.guidance_key().begins_with('rc_') and game.ui.text('rc_leave')!='rc_leave','HUD guidance and action words')
 	s.interact()
 	for j in 30:
