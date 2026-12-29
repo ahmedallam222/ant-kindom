@@ -1021,16 +1021,18 @@ func _draw() -> void:
 		rect(status+Vector2(-42,col_y),Vector2(188,34),Color('09221eca'))
 		label('cargo_now',text(s.cargo),status+Vector2(-42,col_y),183,17,CREAM)
 		col_y += 50.0
-	# A thief is an event, not a state: the badge exists only while one is on its way, and it goes
-	# away the moment the thief leaves or runs. It is drawn outside the nest too, because that is
-	# exactly when the player has to decide whether to come back for the pantry.
+	# A thief is an event, not a state, so its badge lives where events go: under the line that tells
+	# the player what to do, not in the left column. The column is fixed furniture and must never
+	# move because of something that happens every couple of minutes. The badge exists only while a
+	# thief is on its way, and it is drawn outside the nest too, which is when the decision matters.
 	var thief_phase: String = String(s.thief.get('phase','away'))
 	if thief_phase != 'away':
 		var thief_txt: String = text('th_soon')
 		if thief_phase == 'incoming': thief_txt += ' %d' % int(ceil(Thief.seconds_left(s)))
-		rect(status+Vector2(-42,col_y),Vector2(188,34),Color('3a1410e6'))
-		label('thief',thief_txt,status+Vector2(-42,col_y),183,17,Color('ffb347'))
-		col_y += 50.0
+		var tw: float = F.get_string_size(thief_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+56.0
+		var tcy: float = center_stack_top()+19.0
+		rect(Vector2(nx,tcy),Vector2(tw,38),Color('3a1410ee'),19)
+		label('thief',thief_txt,Vector2(nx,tcy),tw-30.0,17,Color('ffb347'))
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		var caption:=text('n_workers')+' '+str(s.workers.size())
