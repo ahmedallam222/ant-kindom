@@ -259,7 +259,7 @@ func make_nest() -> void:
 	orb(nest,Vector3(0,0,-6.45),Vector3(3.1,4.3,0.84),'e8dcc0',0.0)
 	for i in 14:
 		orb(nest,Vector3(3+rng.randf_range(-1,1),0.14,rng.randf_range(-1.5,0.8)),Vector3(0.33,0.31,0.57),'ffdbac',0.2)
-		piece(nest,BoxMesh.new(),Vector3(-3.8+0.3*(i%4),0.15,0.62+0.32*floorf(i/4.0)),Vector3.ONE*0.29,'e6d3b4',0.10).rotation.y=i*0.6
+	make_store_pile()
 	for x in [-3,3,0]:
 		var light:=OmniLight3D.new()
 		nest.add_child(light)
@@ -273,6 +273,38 @@ func make_nest() -> void:
 			if i in [12,13,14]: continue
 			var a:=TAU*i/17.0
 			orb(field,xyz(q)+Vector3(cos(a)*1.5,0.05,sin(a)*1.5),Vector3(0.9,rng.randf_range(0.4,1.15),0.9),'864624' if q==W.RED else '60462f')
+
+var store_blocks: Array = []
+var _store_shown := -1
+
+# The pale blocks in the nest were fourteen identical cubes on a rigid 4x4 grid, each turned by the
+# same step, which read as game blocks rather than as part of the nest. They also sat exactly where
+# the game already sends the player: World.STORE is (-3,1) and the nest hint says the stores are on
+# the left. So the pile is that store, and how much of it the player can see is the stock level, not
+# decoration: a full nest stands tall, a raided one is down to the floor.
+func make_store_pile() -> void:
+	var tones:=['e6d3b4','f0e2c7','d9c39c','cbb08a']
+	var local:=RandomNumberGenerator.new()
+	local.seed=7717
+	var y:=0.14
+	for tn in [5,4,3]:
+		var t:int=tn
+		for i in t:
+			var a:=TAU*i/float(t)+t*0.7
+			var rad:=0.34*(1.0-0.24*(y-0.14)/0.24)
+			var sz:=local.randf_range(0.26,0.38)
+			var p:=Vector3(-3.32+cos(a)*rad,y+local.randf_range(-0.02,0.02),0.97+sin(a)*rad*0.92)
+			var b:=piece(nest,BoxMesh.new(),p,Vector3(sz*local.randf_range(0.86,1.14),sz*local.randf_range(0.72,1.0),sz*local.randf_range(0.86,1.14)),tones[local.randi()%4])
+			b.rotation=Vector3(local.randf_range(-0.08,0.08),local.randf_range(0,TAU),local.randf_range(-0.08,0.08))
+			store_blocks.append(b)
+		y+=0.24
+
+func set_store(count:int) -> void:
+	var want:=clampi(count,0,store_blocks.size())
+	if want==_store_shown: return
+	_store_shown=want
+	for i in store_blocks.size():
+		(store_blocks[i] as Node3D).visible=i<want
 
 var ramp_mat:=ShaderMaterial.new()
 var night_fill:OmniLight3D
