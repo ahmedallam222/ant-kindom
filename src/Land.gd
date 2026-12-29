@@ -144,10 +144,11 @@ func build(seed_number:int) -> void:
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
 	for part in [paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
-	# The web hangs over World.WEB (1,0), which is inside the nest bowl, but it was parented to the
-	# field: the field is hidden while the player is inside, so the web the spider beat stands on was
-	# never drawn where the player meets it.
-	field.add_child(web)
+	# The web hangs over World.WEB (1,0), which is inside the nest bowl. It was parented to the field,
+	# and the field is hidden while the player is inside, so the web the spider beat stands on was
+	# never drawn where the player meets it: nova crossed to it and was caught in an empty nest.
+	# Land itself is never hidden, so the web keeps its position and stays drawable indoors.
+	add_child(web)
 	var scatter:=GroundScatter.new()
 	field.add_child(scatter)
 	scatter.build(seed_number, 1.0, func(q: Vector2) -> float: return W.height(q))
