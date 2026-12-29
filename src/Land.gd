@@ -147,7 +147,7 @@ func build(seed_number:int) -> void:
 	# The web hangs over World.WEB (1,0), which is inside the nest bowl, but it was parented to the
 	# field: the field is hidden while the player is inside, so the web the spider beat stands on was
 	# never drawn where the player meets it.
-	nest.add_child(web)
+	field.add_child(web)
 	var scatter:=GroundScatter.new()
 	field.add_child(scatter)
 	scatter.build(seed_number, 1.0, func(q: Vector2) -> float: return W.height(q))
@@ -384,7 +384,7 @@ func make_bridge() -> void:
 func web_pt(a:float, r:float) -> Vector3:
 	# A small sheet hung between two points, square to the camera the player actually gets: the view
 	# crosses the nest from the right, so the web lies in the YZ plane.
-	var c:=Vector3(-3.35,1.2,-1.85)
+	var c:=Vector3(1.0,1.05,0.0)
 	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.3)+Vector3(-0.14*r,0.0,0.0)
 
 func web_line(a0:float,r0:float,a1:float,r1:float,sag:Vector3,color:String,w:float,glow:float,steps:int) -> void:
@@ -397,8 +397,6 @@ func web_line(a0:float,r0:float,a1:float,r1:float,sag:Vector3,color:String,w:flo
 		prev=p
 
 func make_web() -> void:
-	for i in [-1,1]:
-		rod(field,Vector3(1+i*3.3,0,-1),Vector3(1+i*2.9,4.7,-2),0.22,'583b2b')
 	var spokes:=7
 	var rad:=0.86
 	for i in spokes:
@@ -423,9 +421,6 @@ func make_web() -> void:
 	# A web is stretched between things, never standing in the air: one thread runs to the nearest
 	# lamp post of the descent and one to the rim of the way down, both short enough to end on the
 	# object instead of trailing off across the floor.
-	rod(web,web_pt(0.15*PI,rad),Vector3(-3.12,1.2,-2.62),0.014,'e6dcc4',0.08)
-	rod(web,web_pt(PI,rad),Vector3(-4.35,0.18,-2.45),0.014,'e6dcc4',0.08)
-	rod(web,web_pt(0.72*PI,rad),Vector3(-3.6,2.35,-2.1),0.012,'e6dcc4',0.08)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
