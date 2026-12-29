@@ -1049,7 +1049,7 @@ func _draw() -> void:
 		elif n.born<W.A.Nursery.CAPACITY: caption+='  ·  '+text('n_queen')
 		# The colony line drops under the cargo line while carrying, so the pantry and its cargo stay
 		# together instead of a worker count sitting between them.
-		var ny: float = 163.0 if s.cargo!='' else 119.0
+		var ny: float = 172.0 if s.cargo!='' else 119.0
 		rect(status+Vector2(19,ny),Vector2(316,40),Color('09221eca'))
 		label('clutch',caption,status+Vector2(19,ny),310,17,JADE)
 	var base:=origin if fingers.values().has('stick') else Vector2(right-129 if s.lefty else safe.x+129,bottom-119)
