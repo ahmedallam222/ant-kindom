@@ -8,6 +8,7 @@ const Foes=preload('res://src/EnemyAI.gd')
 const Reeds=preload('res://src/Reeds.gd')
 const Sea=preload('res://src/Sea.gd')
 var ocean:=preload('res://src/BluePass.gd').new()
+const Motion = preload('res://src/Motion.gd')
 var hunt_view:=preload('res://src/HuntView.gd').new()
 var wild_view:=preload("res://src/WildView.gd").new()
 var wild_life:=preload("res://src/WildLife.gd").new()
@@ -522,6 +523,9 @@ func _refresh_attention() -> void:
 		var distance:=origin.distance_to(_attn_target)
 		_attn_weight=clampf((6.0-distance)/2.0,0.0,1.0)
 
+## TURN_TIME is the wall-clock time a 90 degree turn takes to land within 10 degrees.
+const TURN_TIME := 0.15
+
 func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:float,load_item:bool=false,bite:float=0.0,alert:float=0.0) -> void:
 	if not actors.has(id):
 		var a:=Critter.new()
@@ -540,7 +544,13 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 		pos.y=W.A.Yard.can_height(s.yard)+0.12
 	if direction.length_squared()<0.01: direction=Vector2(pos.x-c.position.x,pos.z-c.position.z)
 	if direction.length_squared()>0.000001:
-		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),0.45)
+		# Turning is a time, not a per-frame fraction: a fixed 0.45 per frame turned the body four
+		# times faster on a 120 Hz screen than on a 30 Hz one. TURN_TIME is how long a 90 degree
+		# turn takes to settle within 10 degrees, whatever the frame rate.
+		var turn_k: float = 0.45
+		if dt_last > 0.0:
+			turn_k = Motion.blend(dt_last, TURN_TIME)
+		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),turn_k)
 	if id=='hero' and s.lake.riding: pos.y=0.23+sin(preview*1.6)*0.012
 	c.position=pos
 	c.set_alert(alert)
@@ -573,12 +583,12 @@ func update_scene(dt:float) -> void:
 	if s.zone==0 and not diving:
 		land.reflect(s,dt)
 		if not s.deep and not s.inside:
-			reeds.sync(s,preview)
+			reeds.sync(s,preview,dt)
 			wild_view.visible=s.p.x<33
 			if wild_view.visible: wild_view.sync(s,preview)
 			wild_life.sync(s,preview)
 			eco_view.sync(s,preview)
-			council_view.sync(s,preview)
+			council_view.sync(s,preview,dt)
 			director_view.sync(s,preview)
 			chunk_streamer.sync(s,preview)
 			var boss_fight:bool=s.bosses is Dictionary and String(s.bosses.get('engaged',''))!=''
@@ -595,7 +605,7 @@ func update_scene(dt:float) -> void:
 			dressing.sync(s,preview)
 			ecosystem_view.sync(s,preview)
 			fruit_view.sync(s,preview)
-			hunt_view.sync(s,preview)
+			hunt_view.sync(s,preview,dt)
 	colony_view.sync(s,preview)
 	if s.deep or diving:
 		land.nest.visible=false
@@ -603,7 +613,7 @@ func update_scene(dt:float) -> void:
 		land.sun.visible=false
 		land.mote_mat.set_shader_parameter('amount',0.0)
 	depth_view.sync(s,preview,cam)
-	frontier.sync(s,preview,cam,ui)
+	frontier.sync(s,preview,cam,ui,dt)
 	if diving: frontier.film.visible=false
 	var t:=s.seconds
 	actor('hero','player',s.p,s.inside,s.face,s.velocity.length(),s.cargo in ['crumb','sugar'],maxf(0,s.bite*2.1))

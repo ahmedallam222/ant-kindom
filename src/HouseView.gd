@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload('res://src/Motion.gd')
 # Z2 HOUSE view. Everything is owned by this node. v = Land (helpers orb/rod/cyl/piece only).
 const H=preload('res://src/House.gd')
 const Critter=preload('res://src/Critter.gd')
@@ -483,10 +484,12 @@ func build_light() -> void:
 		add_child(b)
 	lamp(Vector3(2.4,2.4,-3.2),'ffb23a',1.1,7.0)
 
-func face(n:Node3D,d:Vector2,k:float=0.25) -> void:
-	if d.length_squared()>0.0001: n.rotation.y=lerp_angle(n.rotation.y,atan2(-d.x,-d.y),k)
+func face(n:Node3D,d:Vector2,seconds:float=0.15) -> void:
+	if d.length_squared()>0.0001: n.rotation.y=Motion.approach_angle(n.rotation.y,atan2(-d.x,-d.y),_dt,seconds)
 
-func sync(s:Variant,t:float) -> void:
+var _dt: float = 1.0 / 60.0
+func sync(s:Variant,t:float,dt_in:float=1.0/60.0) -> void:
+	_dt = dt_in
 	visible=s.zone==2
 	if not visible or not built: return
 	var h:Dictionary=s.house
@@ -497,7 +500,7 @@ func sync(s:Variant,t:float) -> void:
 	rug_mat.set_shader_parameter('breath',0.5+0.5*sin(t*1.1)+(0.9 if ph=='warn' else 0.0))
 	rug_mat.set_shader_parameter('strip_z',h.strip)
 	vac.position=Vector3(vp.x,0,vp.y)
-	face(vac,Vector2(h.vd,0.0),0.12)
+	face(vac,Vector2(h.vd,0.0),0.29)
 	roller.rotation.x-=dt*(16.0 if ph=='sweep' else (6.0 if ph=='warn' else 0.0))
 	vac.position.y=0.03*sin(t*30.0) if ph=='sweep' else 0.0
 	var power:float=1.0 if ph=='sweep' else (0.4 if ph=='warn' else 0.0)
@@ -519,8 +522,8 @@ func sync(s:Variant,t:float) -> void:
 	var bp:Vector2=h.bp
 	var walking:bool=h.bph=='walk'
 	beetle.position=Vector3(bp.x,0.1 if h.bph=='stuck' else 0.0,bp.y)
-	if walking: face(beetle,bp.direction_to(H.HIDE),0.2)
-	elif h.bph=='hide': face(beetle,Vector2(0,1),0.1)
+	if walking: face(beetle,bp.direction_to(H.HIDE),0.16)
+	elif h.bph=='hide': face(beetle,Vector2(0,1),0.35)
 	for i in bleg.size():
 		var ph2:float=t*(9.0 if walking else 14.0)+(0.0 if (i%2==0)!=((i>>1)%2==0) else PI)
 		var amp:float=0.45 if walking else (0.32 if h.bph=='stuck' else 0.0)
@@ -546,7 +549,7 @@ func sync(s:Variant,t:float) -> void:
 		used[w.id]=true
 		c.visible=true
 		c.position=Vector3(w.at.x,0,w.at.y)
-		face(c,w.dir,0.4)
+		face(c,w.dir,0.07)
 		c.pose(t,0.9,true,0.0)
 	for i in 6:
 		if not used.has(i): walkers[i].visible=false
@@ -566,11 +569,11 @@ func sync(s:Variant,t:float) -> void:
 			var q:Vector2=H.guard(h,i)
 			var nxt:Vector2=H.guard({'t':float(h.t)+0.2},i)
 			g.position=Vector3(q.x,0,q.y)
-			face(g,nxt-q,0.4)
+			face(g,nxt-q,0.07)
 			g.pose(t,1.6,false,0.5)
 		var sv:Critter=survivors[i]
 		sv.visible=true
 		var a:float=t*0.5+i*PI
 		sv.position=Vector3(H.HIVE.x-1.7+cos(a)*0.5,0,H.HIVE.y+1.5+sin(a)*0.4)
-		face(sv,Vector2(-sin(a),cos(a)),0.2)
+		face(sv,Vector2(-sin(a),cos(a)),0.16)
 		sv.pose(t,0.35,false,0.0)

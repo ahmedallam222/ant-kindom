@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload('res://src/Motion.gd')
 # LakeView v0.3: lagoon graphics. API: build(); sync(t,boat,frog,aim,phase,stage,bridge,fruit,rain); respond(t,hero,speed,e); quiet()
 const WaterWake=preload('res://src/WaterWake.gd')
 const ZONES:Array[Vector3]=[Vector3(39.8,0,6.7),Vector3(69,0,3.4),Vector3(54,-15,3.6),Vector3(42,12,3.4),Vector3(54,0,2.8)] # x,z,radius
@@ -377,7 +378,7 @@ func build() -> void:
 	water=mi(self,pl,wmat,Vector3(54,.065,0))
 	water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func sync(t:float,boat:Vector2,frog:Vector2,aim:Vector2,phase:String,stage:float,bridge:bool,fruit:bool,rain:bool) -> void:
+func sync(t:float,boat:Vector2,frog:Vector2,aim:Vector2,phase:String,stage:float,bridge:bool,fruit:bool,rain:bool,dt_in:float=1.0/60.0) -> void:
 	branch.visible=bridge;pearl.visible=fruit;rainm.visible=rain
 	ferry.position=Vector3(boat.x,.19+sin(t*1.6)*.012,boat.y)
 	ferry.rotation=Vector3(sin(t*1.1)*.025,sin(t*.3)*.3,cos(t*1.3)*.025)
@@ -385,7 +386,7 @@ func sync(t:float,boat:Vector2,frog:Vector2,aim:Vector2,phase:String,stage:float
 	halo.scale=Vector3.ONE*(1.0+.15*sin(t*3.0))
 	var d:=aim-frog
 	fr.position=Vector3(frog.x,0,frog.y)
-	if d.length()>.01: fr.rotation.y=lerp_angle(fr.rotation.y,atan2(d.x,d.y),.25)
+	if d.length()>.01: fr.rotation.y=Motion.approach_angle(fr.rotation.y,atan2(d.x,d.y),dt_in,0.15)
 	var b:=sin(t*2.2)*.5+.5
 	var sq:=Vector3(1,1+.03*b,1);var lean:=0.0;var lunge:=0.0;var closed:=maxf(0.0,1.0-absf(fmod(t,3.7)-3.6)*10.0)
 	var amp:=0.0;var th:=.8+.25*b
