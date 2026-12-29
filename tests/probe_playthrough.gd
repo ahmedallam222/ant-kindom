@@ -70,6 +70,9 @@ func go() -> void:
 		if move and s.p.distance_to(target) > 0.5:
 			dir = (target - s.p).normalized() * 0.5
 		s.tick(dt, dir, false)
+		# The rig animates off the scene clock, and this probe drives the scene by hand, so the clock
+		# has to be advanced here too: without this every recorded frame showed a frozen rig.
+		game.preview += dt
 		if not picked and move and s.p.distance_to(crumb) < 1.3 and s.action() == 'pick_crumb':
 			s.interact()
 			picked = true
