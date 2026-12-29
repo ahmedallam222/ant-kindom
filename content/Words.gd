@@ -519,6 +519,8 @@ const TXT={
 "a_trails":["الآثار ظاهرة. كل بوابة تلمع بلون وجهتها.","Trails shown. Each gate glows in its destination colour."],
 "od_gather":["احمل حبة طعام من الأرض","Carry a piece of food from the ground"],
 "od_store":["ودّعها في المخزن جوه العش","Store it in the pantry inside the nest"],
+"od_queen":["روح للملكة واضغط وضع البيضة (بتاخد حصتين)","Go to the queen and lay an egg (costs 2 food)"],
+"od_queen_done":["الملكة وضعت بيضة. أول عاملة جديدة في الطريق.","The queen laid an egg. Your first new worker is on the way."],
 "od_reward":["المخزن كبر. المستعمرة بقت أقوى.","The pantry grew. The colony is stronger."],
 "obj_white":["ابحث في البيت عن الأرض البيضاء خلف الثلاجة.","Look for the White Lands behind the fridge, inside the house."],
 "obj_pass":["أمّن ممرًّا للهواء حول مروحة المبرّد.","Secure a safe air path around the cooling fan."],

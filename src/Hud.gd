@@ -238,6 +238,10 @@ func guidance_key() -> String:
 	# else can claim the line. A new player starts inside the nest with no idea what they are.
 	if not s.known.has('od_done'):
 		return 'od_store' if s.cargo != '' else 'od_gather'
+	# The step after the pantry: the stores the player just filled buy a new worker, which is the
+	# first thing in the game that grows the colony. The story quest can wait for this.
+	if not s.known.has('od_queen_done'):
+		return 'od_queen'
 	if s.inside and s.action()=='cv_supply': return 'cv_pantry'
 	# Indoors used to return nothing at all, so the line vanished the moment the player stepped
 	# back into the nest. The main objective holds the line instead.
@@ -644,7 +648,7 @@ func draw_ending(el:int) -> void:
 	label('end_desc',text('st_'+e),c+Vector2(0,24),w-64,18,fade(CREAM,a),true,58)
 	label('end_next',text('end_all' if n>=3 else 'end_more'),c+Vector2(0,72),w-64,16,fade(JADE,a))
 
-func measure_notice(w:float) -> Dictionary:
+func measure_notice(w:float, dy:float=0.0) -> Dictionary:
 	var t:=text(s.notice)
 	var inner:=w-44.0
 	var px:=20
@@ -658,16 +662,16 @@ func measure_notice(w:float) -> Dictionary:
 			px=16
 			wide=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 			lines=mini(3,maxi(2,ceili(wide*1.08/inner)))
-	return {'text':t,'px':px,'lines':lines,'inner':inner,'h':maxf(61.0,lines*px*1.4+30.0)}
+	return {'text':t,'px':px,'lines':lines,'inner':inner,'h':maxf(61.0,lines*px*1.4+30.0),'dy':dy}
 
-func draw_notice(x:float,w:float) -> void:
-	var m:=measure_notice(w)
+func draw_notice(x:float,w:float,dy:float=0.0) -> void:
+	var m:=measure_notice(w,dy)
 	var t:String=m.text
 	var px:int=m.px
 	var lines:int=m.lines
 	var inner:float=m.inner
 	var h:float=m.h
-	var cy:=safe.y+5.5+h*0.5
+	var cy:=safe.y+5.5+h*0.5+dy
 	rect(Vector2(x,cy),Vector2(w,h),Color('09221ed9'),27 if lines==1 else 24)
 	label('notice',t,Vector2(x,cy),inner,px,CREAM,lines>1,h-16.0 if lines>1 else 0.0)
 
@@ -988,7 +992,13 @@ func _draw() -> void:
 				label('nature',text('bold' if wkr.get('c',1.0)<1.0 else 'careful'),pos+Vector2(0,16),397,17,CREAM)
 	var nw:=notice_width()
 	var nx:=mid.x+48
-	if s.ttl>0: draw_notice(nx,nw)
+	# A notice used to replace the goal line outright, so the one sentence that tells a new player
+	# what to do vanished the moment anything happened. During the opening both are drawn: the goal
+	# on top, the notice under it.
+	if s.ttl>0 and not s.known.has('od_queen_done'):
+		draw_goal(nx,nw)
+		draw_notice(nx,nw,46.0)
+	elif s.ttl>0: draw_notice(nx,nw)
 	else: draw_goal(nx,nw)
 	if s.cargo!='' or s.inside:
 		rect(status+Vector2(-42,69),Vector2(188,42),Color('09221eca'))

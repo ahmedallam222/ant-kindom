@@ -3,6 +3,7 @@ extends SceneTree
 ## task inside the nest, and SEE something change when they do.
 const W = preload('res://src/World.gd')
 const A = preload('res://src/Atlas.gd')
+const Nursery = preload('res://src/Nursery.gd')
 
 var s
 var ui
@@ -50,12 +51,26 @@ func go() -> void:
 	ok(s.notice == 'od_reward', 'the first delivery says something (%s)' % s.notice)
 	s.p = at_store
 
-	# 4. The line never falls back to the first task, and never goes blank indoors.
+	# 4. The next step is the queen, not a story quest: the stores just filled buy a worker.
+	ok(ui.guidance_key() == 'od_queen', 'after the pantry the line asks for the queen (%s)' % ui.guidance_key())
+	var queen: Vector2 = Nursery.QUEEN
+	var back: Vector2 = s.p
+	s.p = queen
+	s.cargo = ''
+	var stocks_before_egg: int = s.stocks
+	ok(s.action() == 'n_lay', 'standing at the queen with 2+ stores offers the egg (%s)' % s.action())
+	s.interact()
+	ok(s.known.has('od_queen_done'), 'laying the first egg is recorded')
+	ok(s.stocks == stocks_before_egg - 2, 'the egg costs 2 stores (%d -> %d)' % [stocks_before_egg, s.stocks])
+	ok(s.notice == 'od_queen_done', 'laying the egg says what happened (%s)' % s.notice)
+	s.p = back
+
+	# 5. The line never falls back to the first task, and never goes blank indoors.
 	ok(not ui.guidance_key().begins_with('od_'), 'after the payoff the first task is done (%s)' % ui.guidance_key())
 	ok(ui.guidance_key() != '', 'the line indoors is never empty after the opening (%s)' % ui.guidance_key())
 	ok(ui.guidance_key() == A.objective(s), 'indoors the line falls through to the main objective')
 
-	# 5. A second delivery pays the normal amount only.
+	# 6. A second delivery pays the normal amount only.
 	s.cargo = 'crumb'
 	s.p = W.STORE
 	var before2: int = s.stocks
