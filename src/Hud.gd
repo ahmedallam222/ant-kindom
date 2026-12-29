@@ -890,7 +890,7 @@ func _draw() -> void:
 	if zone==0 and not s.inside and not s.deep:
 		var ni:Dictionary=W.Night.info(s.seconds,int(s.get('challenge')) if s.get('challenge')!=null else 1)
 		var pk:String='phase_'+String(ni.get('phase','day'))
-		label('phase',text(pk),status+Vector2(0,48),140,14,Color('9cf5cacc'))
+		label('phase',text(pk),status+Vector2(150,48),140,14,Color('9cf5cacc'))
 		var dv:Variant=s.get('director')
 		if dv is Dictionary and String(dv.get('phase','idle')) in ['telegraph','active']:
 			var evk:String='ev_'+String(dv.get('event',''))
@@ -925,6 +925,9 @@ func _draw() -> void:
 		if zone==0 and not s.inside and not s.deep:
 			var obj:String=W.CampMod.objective_line(s)
 			if obj!='':
+				# The goal line above ends 10 px inside this pill. Measured from the label boxes: the two
+				# touched, so the objective starts with a gap rather than against the goal.
+				stack_y+=12.0
 				var obj_text:String = text('obj_pill')+' · '+text(obj)
 				var op:Dictionary = measure_pill(obj_text,14,220.0,900.0)
 				rect(Vector2(mid.x,stack_y+float(op['h'])*0.5),Vector2(float(op['w']),float(op['h'])),Color('09221ecc'),13)
@@ -964,9 +967,13 @@ func _draw() -> void:
 				draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
 				for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
 				label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(0,36),64,13,JADE)
-			pill('attack',text('btn_attack'),safe+Vector2(62,128),96,String(s.squad.get('order',''))=='attack')
-			pill('carry',text('btn_carry'),safe+Vector2(160,128),96,String(s.squad.get('order',''))=='carry')
-			pill('rally',text('btn_rally'),safe+Vector2(258,128),96,String(s.squad.get('order',''))=='rally')
+			# The squad orders used to sit at the top of the left column, which is the one corner a thumb
+			# cannot reach on a phone held in one hand - and they were drawn on top of the pantry line.
+			# They are round keys in a second row of the same cluster as the action buttons, so the hand
+			# finds one group of round keys in one place instead of two kinds of control in two places.
+			round_key('attack',text('btn_attack'),Vector2(right-330,bottom-300),48,String(s.squad.get('order',''))=='attack')
+			round_key('carry',text('btn_carry'),Vector2(right-215,bottom-300),48,String(s.squad.get('order',''))=='carry')
+			round_key('rally',text('btn_rally'),Vector2(right-100,bottom-300),48,String(s.squad.get('order',''))=='rally')
 			if int(s.mutations.get('acid',0))>0:
 				pill('acid',text('btn_acid'),safe+Vector2(356,128),88,float(s.mutations.get('acid_cd',0.0))<=0.0)
 			var haul_now:=0
