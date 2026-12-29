@@ -158,6 +158,7 @@ func checks()->void:
 func parked() -> W:
 	var s := W.new()
 	s.no_eat = true
+	s.no_thief = true
 	return s
 
 func _initialize()->void:

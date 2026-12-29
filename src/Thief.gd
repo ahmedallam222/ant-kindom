@@ -47,6 +47,8 @@ static func _lerp_along(s: Variant, k: float) -> void:
 
 ## Advances the thief. Returns the number of rations stolen this tick (0 normally).
 static func step(s: Variant, dt: float) -> int:
+	if s.get('no_thief') == true:
+		return 0
 	if not (s.thief is Dictionary) or not valid(s.thief):
 		s.thief = make()
 	var ph := String(s.thief.get('phase', 'away'))
@@ -71,6 +73,7 @@ static func step(s: Variant, dt: float) -> int:
 				var have: int = maxi(0, int(s.stocks))
 				var give: int = mini(STEAL, have)
 				s.stocks = have - give
+				if 'stolen' in s: s.stolen += give
 				s.thief['taken'] = give
 				s.thief['phase'] = 'leaving'
 				s.thief['t'] = 0.0

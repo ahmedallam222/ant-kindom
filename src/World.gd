@@ -126,9 +126,15 @@ var escaped_at := 0.0
 var stocks := 12
 var hunger:Dictionary=Hunger.make()
 var rations_eaten:int=0
+var stolen:int=0
 var thief:Dictionary=Thief.make()
 # Test hook: parks the hunger clock so a suite can measure a mechanic without the pantry moving.
 var no_eat:bool=false
+var no_thief:bool=false
+
+## Everything that may lower the pantry without the player doing it.
+func eaten_and_stolen() -> int:
+	return rations_eaten + stolen
 var remaining := 12
 var known: Array = []
 var workers: Array = []
