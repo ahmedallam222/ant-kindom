@@ -384,7 +384,7 @@ func make_bridge() -> void:
 func web_pt(a:float, r:float) -> Vector3:
 	# A small sheet hung between two points, square to the camera the player actually gets: the view
 	# crosses the nest from the right, so the web lies in the YZ plane.
-	var c:=Vector3(1.0,1.05,0.0)
+	var c:=Vector3(1.0,1.0,-0.7)
 	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.3)+Vector3(-0.14*r,0.0,0.0)
 
 func web_line(a0:float,r0:float,a1:float,r1:float,sag:Vector3,color:String,w:float,glow:float,steps:int) -> void:
@@ -421,6 +421,9 @@ func make_web() -> void:
 	# A web is stretched between things, never standing in the air: one thread runs to the nearest
 	# lamp post of the descent and one to the rim of the way down, both short enough to end on the
 	# object instead of trailing off across the floor.
+	# No tie threads yet. Measured: nothing tall stands within 2 units of World.WEB - the nearest grass
+	# is 5.5 away at (-4.4,-1.2) - so a thread from here would end in open air. The web goes where the
+	# anchor is, and World.WEB moves with it, rather than the silk growing poles to stand on.
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
