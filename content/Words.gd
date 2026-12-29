@@ -517,6 +517,7 @@ const TXT={
 "a_heal":["أنقذتَ الخنفساء بنفسك، فتذكّرك الصغار.","You freed the beetle yourself. The small folk remember."],
 "a_all":["زرتَ المناطق الست: الحديقة والبيت والبحيرة والأعماق والساحة والشارع.","All six regions explored: garden, house, lagoon, depths, yard and street."],
 "a_trails":["الآثار ظاهرة. كل بوابة تلمع بلون وجهتها.","Trails shown. Each gate glows in its destination colour."],
+"hunger_short":["جوع","hunger"],
 "hg_empty":["المستعمرة جعانة. المخزن فضي — اجمع أكل.","The colony is hungry. The pantry is empty - gather food."],
 "hg_low":["المخزن هيفضي. المستعمرة محتاجة أكل.","The pantry is nearly empty. The colony needs food."],
 "od_gather":["احمل حبة طعام من الأرض","Carry a piece of food from the ground"],

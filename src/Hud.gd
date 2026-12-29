@@ -1001,25 +1001,33 @@ func _draw() -> void:
 		draw_notice(nx,nw,46.0)
 	elif s.ttl>0: draw_notice(nx,nw)
 	else: draw_goal(nx,nw)
-	if s.cargo!='' or s.inside:
-		rect(status+Vector2(-42,69),Vector2(188,42),Color('09221eca'))
-		var stock_txt: String = text(s.cargo) if s.cargo!='' else text('stock')+'   '+str(s.stocks)
-		var stock_col: Color = GOLD
-		# The colony eats, so the pantry number is the hunger meter: it goes amber at WARN_AT and
-		# red at zero, and it carries the seconds until the next ration so the player never has to
-		# go looking for why the colony stopped.
-		if s.cargo=='' and int(s.stocks) <= Hunger.WARN_AT:
-			stock_col = Color('ffb347') if int(s.stocks) > 0 else Color('ff6b5e')
-			stock_txt += '   ·   %d' % int(ceil(Hunger.seconds_left(s)))
-		label('cargo',stock_txt,status+Vector2(-42,69),183,20,stock_col)
+	# The pantry number never leaves the screen. It is the number the player is managing, and it used
+	# to be replaced by the name of whatever they were carrying, so it vanished exactly when they were
+	# thinking about it. The cargo now gets its own line under it instead.
+	rect(status+Vector2(-42,69),Vector2(188,42),Color('09221eca'))
+	var stock_txt: String = text('stock')+'   '+str(s.stocks)
+	var stock_col: Color = GOLD
+	# The colony eats, so this number is also the hunger meter: amber at WARN_AT, red at zero, with
+	# the seconds to the next ration beside it so the player never has to go looking for why it fell.
+	if int(s.stocks) <= Hunger.WARN_AT:
+		stock_col = Color('ffb347') if int(s.stocks) > 0 else Color('ff6b5e')
+	stock_txt += '   ·   '+text('hunger_short')+' %d' % int(ceil(Hunger.seconds_left(s)))
+	label('cargo',stock_txt,status+Vector2(-42,69),183,17,stock_col)
+	if s.cargo!='':
+		var cy: float = 113.0
+		rect(status+Vector2(-42,cy),Vector2(188,34),Color('09221eca'))
+		label('cargo_now',text(s.cargo),status+Vector2(-42,cy),183,17,CREAM)
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		var caption:=text('n_workers')+' '+str(s.workers.size())
 		if n.stage!='idle':
 			caption+='  ·  '+text('n_'+str(n.stage))+' '+str(ceili(n.left/(2.0 if n.fed else 1.0)))+text('n_seconds')
 		elif n.born<W.A.Nursery.CAPACITY: caption+='  ·  '+text('n_queen')
-		rect(status+Vector2(19,119),Vector2(316,40),Color('09221eca'))
-		label('clutch',caption,status+Vector2(19,119),310,17,JADE)
+		# The colony line drops under the cargo line while carrying, so the pantry and its cargo stay
+		# together instead of a worker count sitting between them.
+		var ny: float = 163.0 if s.cargo!='' else 119.0
+		rect(status+Vector2(19,ny),Vector2(316,40),Color('09221eca'))
+		label('clutch',caption,status+Vector2(19,ny),310,17,JADE)
 	var base:=origin if fingers.values().has('stick') else Vector2(right-129 if s.lefty else safe.x+129,bottom-119)
 	draw_circle(base,85,Color('0a231e66'),true,-1,true)
 	draw_arc(base,84,0,TAU,64,Color('fffbee77'),2,true)
