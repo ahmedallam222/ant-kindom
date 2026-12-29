@@ -2,7 +2,7 @@ extends Node
 ## A small round-robin voice pool with procedurally synthesised sound effects.
 
 const VOICES := 6
-const BASE_DB := -12.0
+const BASE_DB := -3.0
 
 var voices: Array[AudioStreamPlayer] = []
 var sounds: Dictionary = {}
@@ -21,6 +21,13 @@ func setup() -> void:
 	var keys: Array[String] = ["pop", "web", "bell", "chime", "water", "croak", "echo_sfx", "step"]
 	for key in keys:
 		sounds[key] = _make(key)
+	# Six voices plus a bed can land together, and the levels are now loud enough to reach full
+	# scale, so the master bus gets a hard ceiling instead of clipping on the loudest moments.
+	var master := AudioServer.get_bus_index('Master')
+	if master >= 0 and AudioServer.get_bus_effect_count(master) == 0 and ClassDB.class_exists('AudioEffectHardLimiter'):
+		var limiter := AudioEffectHardLimiter.new()
+		limiter.ceiling_db = -0.5
+		AudioServer.add_bus_effect(master, limiter)
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
 		voice.volume_db = BASE_DB + linear_to_db(_gain)
@@ -38,7 +45,7 @@ func play(key: String) -> void:
 	var trim := 0.0
 	match sound_key:
 		"step":
-			trim = -16.0
+			trim = -9.0
 		"water":
 			trim = -3.0
 		"croak":
