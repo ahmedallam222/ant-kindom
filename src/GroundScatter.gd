@@ -26,6 +26,7 @@ const TILE := 8.0            # metres per tile
 const RADIUS := 32.0         # dressing reaches this far from the camera
 const REBUILD_MOVE := 6.0    # hysteresis: rebuild only after travelling this far
 const TOTAL_CAP := 1100      # hard ceiling on instances, never exceeded
+const ACCEPT_FLOOR := 0.30   # the thinnest the patchiness may leave any place in the world
 
 var _height_fn: Callable = Callable()
 var _seed_value: int = 0
@@ -128,10 +129,18 @@ func _rebuild(at: Vector3) -> void:
 						continue
 					# Patchy, not sprinkled: two noise octaves make real bare ground between real
 					# clumps. A uniform rejection gives an even carpet, which reads as noise.
+					#
+					# The patchiness modulates density, it does not switch it off. The field alone
+					# ran from 0 to 1, so wherever the two octaves met in a trough the ground was
+					# completely empty: the boss arena sits in one of those troughs, which is why a
+					# wide open pale plain carried a dozen pieces and read as unfinished. Every place
+					# in the world now keeps at least ACCEPT_FLOOR of the full density, and the rich
+					# patches still get five times that.
 					var broad: float = sin(x * 0.19 + 1.3) * cos(z * 0.15) * 0.5 + 0.5
 					var fine: float = sin(x * 0.57 + z * 0.33) * 0.5 + 0.5
 					var field: float = clampf(broad * 0.72 + fine * 0.28, 0.0, 1.0)
-					if rng.randf() > smoothstep(0.34, 0.72, field):
+					var accept: float = lerpf(ACCEPT_FLOOR, 1.0, smoothstep(0.34, 0.72, field))
+					if rng.randf() > accept:
 						continue
 					var s: float = rng.randf_range(float(spec['size_min']), float(spec['size_max']))
 					var sy: float = s * rng.randf_range(0.85, 1.15)
