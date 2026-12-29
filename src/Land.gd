@@ -608,9 +608,12 @@ func nest_detail() -> void:
 			sx.append(tf(o+Vector3(0,h*0.5,0),Vector3(z*0.3,h,z*0.3)))
 			sc.append(Color('d9ddc8'))
 			cx.append(tf(o+Vector3(0,h,0),Vector3(z,z*0.55,z)))
-			cc.append(Color('5dffd0').lerp(Color('c8ff7a'),rng.randf()*0.5) if i%4 else Color('7fd0ff'))
+			cc.append(Color('3fbf9e').lerp(Color('8fc247'),rng.randf()*0.5) if i%4 else Color('4f9fd8'))
 	batch(nest,rodmesh(),sx,sc)
-	batch(nest,_orb_mesh,cx,cc,Color('6dffd8'),1.5)
+	# These caps were lit at 1.5, which blew every one of them to flat white: 56 pale discs on pale
+	# stalks around the rim, reading as untextured placeholders instead of glowing growths. The light
+	# is what makes them read, not the brightness of the cap, so the emission is down to 0.55.
+	batch(nest,_orb_mesh,cx,cc,Color('3fae90'),0.55)
 
 func make_motes() -> void:
 	var sh:=Shader.new()
