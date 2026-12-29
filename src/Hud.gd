@@ -900,17 +900,19 @@ func _draw() -> void:
 			stack_y+=40.0
 		var bh:Dictionary=W.BossMod.hud(s)
 		if bool(bh.get('on',false)):
-			var boss_y:=stack_y+23.0
-			rect(Vector2(mid.x,boss_y),Vector2(280,46),Color('09221ecc'),18)
-			label('boss_nm',text(String(bh.name_key)),Vector2(mid.x,boss_y-10),250,15,GOLD)
+			# The panel was 46 tall for three rows, so the phase caption hung over its bottom edge and
+			# into the objective pill. It is 58 tall now and the rows sit inside it.
+			var boss_y:=stack_y+29.0
+			rect(Vector2(mid.x,boss_y),Vector2(280,58),Color('09221ecc'),18)
+			label('boss_nm',text(String(bh.name_key)),Vector2(mid.x,boss_y-14),250,15,GOLD)
 			var ratio:=clampf(float(bh.hp)/maxf(1.0,float(bh.max_hp)),0.0,1.0)
-			draw_line(Vector2(mid.x-110,boss_y+10),Vector2(mid.x+110,boss_y+10),Color('ffffff43'),6,true)
-			draw_line(Vector2(mid.x-110,boss_y+10),Vector2(mid.x-110+220.0*ratio,boss_y+10),Color('ff8c78'),6,true)
+			draw_line(Vector2(mid.x-110,boss_y+6),Vector2(mid.x+110,boss_y+6),Color('ffffff43'),6,true)
+			draw_line(Vector2(mid.x-110,boss_y+6),Vector2(mid.x-110+220.0*ratio,boss_y+6),Color('ff8c78'),6,true)
 			var cue:String=text('ph_'+String(bh.phase))
 			if bool(bh.get('enraged',false)): cue+=' · '+text('boss_enraged')
 			if bool(bh.get('weak',false)): cue+=' · '+text('boss_weak')
-			label('boss_ph',cue,Vector2(mid.x,boss_y+24),260,13,JADE)
-			stack_y+=54.0
+			label('boss_ph',cue,Vector2(mid.x,boss_y+26),260,13,JADE)
+			stack_y+=74.0
 		var wxh:Variant=s.get('world_events')
 		if wxh is Dictionary:
 			if bool(wxh.get('raft',false)):
