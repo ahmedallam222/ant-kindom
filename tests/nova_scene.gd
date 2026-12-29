@@ -38,6 +38,9 @@ func test()->void:
 	check(trail.prints.visible and trail.cross.visible,'limping prints and nurse marker shown')
 	check(game.actors.has('nv_nurse') and game.actors.has('nova') and game.actors.nova.visible,'Nova and nurse actors present')
 	game.ui.queue_redraw()
+	# A new colony shows the opening line first; this test is about Nova's guidance, not that.
+	for k in ['od_done', 'od_queen_done']:
+		if not s.known.has(k): s.known.append(k)
 	check(game.ui.text('nv_lead')!='nv_lead' and game.ui.guidance_key().begins_with('nv_'),'HUD shows localized 07B guidance')
 	s.lang='ar'
 	check(game.ui.text('nv_wait')==Care.TXT.nv_wait[0],'Arabic text resolves')

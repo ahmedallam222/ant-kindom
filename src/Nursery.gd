@@ -33,10 +33,14 @@ static func act(s:Variant,key:String)->void:
 	match key:
 		'n_lay':
 			s.stocks-=2
+			var first_egg: bool = not s.known.has('od_queen_done')
+			if first_egg: s.known.append('od_queen_done')
 			n.stage='egg'
 			n.left=EGG_TIME
 			s.fact('n_started')
-			s.say('n_started','pop')
+			# The opening's second step is this egg, so the first one says what it means for the
+			# colony instead of the generic line.
+			s.say('od_queen_done' if first_egg else 'n_started','pop')
 		'n_give':
 			s.cargo=''
 			n.fed=true

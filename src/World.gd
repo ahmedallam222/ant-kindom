@@ -443,6 +443,12 @@ func interact() -> void:
 			ExpMod.bank(self)
 		'deliver':
 			stocks+=1
+			# First delivery of a new colony: the pantry number jumps and the line changes, so the
+			# player sees something happen instead of reading that something happened.
+			var first_delivery: bool = not known.has('od_done')
+			if first_delivery:
+				known.append('od_done')
+				say('od_reward')
 			if cargo=='fungus':
 				den.delivered+=1
 				hp=minf(100,hp+25)
@@ -452,7 +458,7 @@ func interact() -> void:
 			elif cargo=='sugar':
 				trail=true
 				fact('route')
-			else: say('stored')
+			elif not first_delivery: say('stored')
 			ExpMod.grant_forage(self,cargo)
 			cargo=''
 			ExpMod.bank(self)
