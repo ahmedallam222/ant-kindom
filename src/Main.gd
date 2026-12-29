@@ -522,6 +522,11 @@ func _refresh_attention() -> void:
 		var distance:=origin.distance_to(_attn_target)
 		_attn_weight=clampf((6.0-distance)/2.0,0.0,1.0)
 
+## ln(9): the number of time constants in which an exponential approach covers 90% of its error,
+## so TURN_TIME is the wall-clock time a 90 degree turn takes to land within 10 degrees.
+const TURN_SETTLE := 2.197185
+const TURN_TIME := 0.15
+
 func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:float,load_item:bool=false,bite:float=0.0,alert:float=0.0) -> void:
 	if not actors.has(id):
 		var a:=Critter.new()
@@ -540,7 +545,13 @@ func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:f
 		pos.y=W.A.Yard.can_height(s.yard)+0.12
 	if direction.length_squared()<0.01: direction=Vector2(pos.x-c.position.x,pos.z-c.position.z)
 	if direction.length_squared()>0.000001:
-		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),0.45)
+		# Turning is a time, not a per-frame fraction: a fixed 0.45 per frame turned the body four
+		# times faster on a 120 Hz screen than on a 30 Hz one. TURN_TIME is how long a 90 degree
+		# turn takes to settle within 10 degrees, whatever the frame rate.
+		var turn_k: float = 0.45
+		if dt_last > 0.0:
+			turn_k = 1.0 - exp(-dt_last * TURN_SETTLE / TURN_TIME)
+		c.rotation.y=lerp_angle(c.rotation.y,atan2(-direction.x,-direction.y),turn_k)
 	if id=='hero' and s.lake.riding: pos.y=0.23+sin(preview*1.6)*0.012
 	c.position=pos
 	c.set_alert(alert)
