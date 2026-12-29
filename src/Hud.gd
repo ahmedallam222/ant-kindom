@@ -1014,13 +1014,10 @@ func _draw() -> void:
 		stock_col = Color('ffb347') if int(s.stocks) > 0 else Color('ff6b5e')
 	stock_txt += '   ·   '+text('hunger_short')+' %d' % int(ceil(Hunger.seconds_left(s)))
 	label('cargo',stock_txt,status+Vector2(-42,69),183,17,stock_col)
-	# The left column stacks downward: pantry, then what it is carrying, then anything that needs
-	# saying about it, then the colony. Nothing overlaps and nothing moves another line out of the way.
-	var col_y: float = 113.0
 	if s.cargo!='':
-		rect(status+Vector2(-42,col_y),Vector2(188,34),Color('09221eca'))
-		label('cargo_now',text(s.cargo),status+Vector2(-42,col_y),183,17,CREAM)
-		col_y += 50.0
+		var cy: float = 113.0
+		rect(status+Vector2(-42,cy),Vector2(188,34),Color('09221eca'))
+		label('cargo_now',text(s.cargo),status+Vector2(-42,cy),183,17,CREAM)
 	# A thief is an event, not a state, so its badge lives where events go: under the line that tells
 	# the player what to do, not in the left column. The column is fixed furniture and must never
 	# move because of something that happens every couple of minutes. The badge exists only while a
@@ -1041,7 +1038,7 @@ func _draw() -> void:
 		elif n.born<W.A.Nursery.CAPACITY: caption+='  ·  '+text('n_queen')
 		# The colony line drops under the cargo line while carrying, so the pantry and its cargo stay
 		# together instead of a worker count sitting between them.
-		var ny: float = maxf(col_y, 119.0)
+		var ny: float = 163.0 if s.cargo!='' else 119.0
 		rect(status+Vector2(19,ny),Vector2(316,40),Color('09221eca'))
 		label('clutch',caption,status+Vector2(19,ny),310,17,JADE)
 	var base:=origin if fingers.values().has('stick') else Vector2(right-129 if s.lefty else safe.x+129,bottom-119)
