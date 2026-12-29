@@ -4,6 +4,7 @@ const Landmarks = preload('res://src/Landmarks.gd')
 const Look = preload('res://src/MacroLook.gd')
 const Night = preload('res://src/NightCycle.gd')
 const Models = preload('res://src/ModelLib.gd')
+const SurfaceScatter = preload('res://src/SurfaceScatter.gd')
 var built := false
 var _honey: Node3D
 var _watch: Node3D
@@ -12,6 +13,7 @@ var _minute: Node3D
 var _second: Node3D
 var _cap: Node3D
 var _toy: Node3D
+var _toy_tops: Node3D
 var _pool: MeshInstance3D
 var _rivals: Array[Node3D] = []
 var _props: Node3D
@@ -46,6 +48,15 @@ func build(land: Variant) -> void:
 	_toy = Models.instantiate('toy_blocks')
 	_toy.position = Vector3(Landmarks.TOY.x, _ground(Landmarks.TOY), Landmarks.TOY.y)
 	add_child(_toy)
+	# The blocks stand 2.3 m tall, so their tops are a surface of their own and the ground scatter
+	# never reaches them: from the top of a block the frame was bare plate while the soil under it
+	# was full of leaves. Dress the tops as a separate unit, off the prop's own triangles.
+	_toy_tops = SurfaceScatter.new()
+	_toy_tops.name = 'ToyTops'
+	add_child(_toy_tops)
+	_toy_tops.scan(_toy, Callable(self, '_ground'))
+	_toy_tops.build(0x7079, 1.0)
+	print('Toy top cells: ', _toy_tops.cell_total(), ' pieces: ', _toy_tops.instance_total())
 
 	_props = Node3D.new()
 	_props.name = 'HeroProps'
