@@ -224,7 +224,10 @@ func make_nest() -> void:
 	# texture back without touching a single source asset.
 	var soil: Dictionary = Tex.maps('soil')
 	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color('7d4735')
+	# The detail map multiplies the colour, so a mid-grey photo against the old flat brown lands
+	# about 2.5x darker than the floor used to be and the ground stops matching its own walls. The
+	# colour is scaled back up so the texture changes the surface, not the tone of the room.
+	fm.albedo_color = Color('7d4735') * 3.9
 	fm.albedo_texture = soil.albedo
 	fm.roughness = 0.92
 	fm.roughness_texture = soil.rough
