@@ -142,11 +142,24 @@ func _rebuild(at: Vector3) -> void:
 					var accept: float = lerpf(ACCEPT_FLOOR, 1.0, smoothstep(0.34, 0.72, field))
 					if rng.randf() > accept:
 						continue
-					var s: float = rng.randf_range(float(spec['size_min']), float(spec['size_max']))
-					var sy: float = s * rng.randf_range(0.85, 1.15)
+					# Uniform size in a range is what makes scattered props read as generated: every
+					# pebble lands in the same narrow band and the eye sees one object repeated. A
+					# skewed distribution gives mostly small stones and a few that stand out, the
+					# silhouette varies per instance, and the odd one leans instead of lying flat.
+					var lo: float = float(spec['size_min'])
+					var hi: float = float(spec['size_max'])
+					var s: float = lerpf(lo, hi, pow(rng.randf(), 2.1))
+					if rng.randf() < 0.08:
+						s = lerpf(hi, hi * 1.9, rng.randf())
+					var sx: float = s * rng.randf_range(0.78, 1.28)
+					var sz: float = s * rng.randf_range(0.78, 1.28)
+					var sy: float = s * rng.randf_range(0.62, 1.18)
 					var basis := Basis()
 					basis = basis.rotated(Vector3.UP, rng.randf() * TAU)
-					basis = basis.scaled(Vector3(s, sy, s))
+					if rng.randf() < 0.35:
+						var lean: float = rng.randf_range(-0.22, 0.22)
+						basis = basis.rotated(Vector3.RIGHT, lean).rotated(Vector3.FORWARD, rng.randf_range(-0.22, 0.22))
+					basis = basis.scaled(Vector3(sx, sy, sz))
 					var gy: float = 0.0
 					if _height_fn.is_valid():
 						gy = float(_height_fn.call(Vector2(x, z)))

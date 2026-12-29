@@ -3,6 +3,7 @@ const W=preload('res://src/World.gd')
 const Meadow=preload('res://src/Meadow.gd')
 const GroundScatter=preload('res://src/GroundScatter.gd')
 const Look=preload('res://src/MacroLook.gd')
+const Tex=preload('res://src/MacroTex.gd')
 var field:=Node3D.new()
 var nest:=Node3D.new()
 var clutch:=Node3D.new()
@@ -216,7 +217,27 @@ func arch(parent:Node,pos:Vector3,stone:String) -> void:
 		for k in 3: orb(parent,pos+Vector3(i*(1.75+0.24*k),0.55+0.23*k,0.66),Vector3(0.26,0.46,0.24),'c8e07a',0.35)
 
 func make_nest() -> void:
-	cyl(nest,Vector3(0,-0.2,0),12,0.4,'7d4735')
+	var floor_mi := cyl(nest,Vector3(0,-0.2,0),12,0.4,'7d4735')
+	# The nest floor is most of what the player sees in the first frame, and it used to be one flat
+	# brown colour with no grain at all: at gameplay distance the ground read as paint rather than
+	# soil. A triplanar detail map, at a scale that survives the mip chain at that distance, puts the
+	# texture back without touching a single source asset.
+	var soil: Dictionary = Tex.maps('soil')
+	var fm := StandardMaterial3D.new()
+	# The detail map multiplies the colour, so a mid-grey photo against the old flat brown lands
+	# about 2.5x darker than the floor used to be and the ground stops matching its own walls. The
+	# colour is scaled back up so the texture changes the surface, not the tone of the room.
+	fm.albedo_color = Color('7d4735') * 3.9
+	fm.albedo_texture = soil.albedo
+	fm.roughness = 0.92
+	fm.roughness_texture = soil.rough
+	fm.normal_enabled = true
+	fm.normal_texture = soil.normal
+	fm.normal_scale = 0.9
+	fm.uv1_triplanar = true
+	fm.uv1_scale = Vector3(11.0, 11.0, 11.0)
+	fm.uv1_triplanar_sharpness = 5.0
+	floor_mi.material_override = fm
 	for i in 52:
 		var a:=TAU*i/52.0
 		var pos:=Vector3(8.5*cos(a),0,8.2*sin(a))
