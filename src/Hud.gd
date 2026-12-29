@@ -704,7 +704,8 @@ func notice_width() -> float:
 # First free y below the top banner; objective, warnings and compasses stack from here.
 func center_stack_top() -> float:
 	if s.ttl>0: return safe.y+5.5+float(measure_notice(notice_width()).h)+10.0
-	return safe.y+50.0
+	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
+	return safe.y+58.0
 
 func draw_goal(x:float,w:float) -> void:
 	var key:=guidance_key()
@@ -1022,7 +1023,7 @@ func _draw() -> void:
 	stock_txt += '   ·   '+text('hunger_short')+' %d' % int(ceil(Hunger.seconds_left(s)))
 	label('cargo',stock_txt,status+Vector2(-42,69),183,17,stock_col)
 	if s.cargo!='':
-		var cy: float = 113.0
+		var cy: float = 121.0
 		rect(status+Vector2(-42,cy),Vector2(188,34),Color('09221eca'))
 		label('cargo_now',text(s.cargo),status+Vector2(-42,cy),183,17,CREAM)
 	# A thief is an event, not a state, so its badge lives where events go: under the line that tells
@@ -1034,9 +1035,12 @@ func _draw() -> void:
 		var thief_txt: String = text('th_soon')
 		if thief_phase == 'incoming': thief_txt += ' %d' % int(ceil(Thief.seconds_left(s)))
 		var tw: float = F.get_string_size(thief_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+56.0
-		var tcy: float = center_stack_top()+19.0
+		# The badge used to start at the top of the centre stack, which is where the objective pill is,
+		# so the two were drawn on top of each other. It takes its own place in the stack instead.
+		var tcy: float = stack_y+29.0
 		rect(Vector2(nx,tcy),Vector2(tw,38),Color('3a1410ee'),19)
 		label('thief',thief_txt,Vector2(nx,tcy),tw-30.0,17,Color('ffb347'))
+		stack_y+=56.0
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		var caption:=text('n_workers')+' '+str(s.workers.size())
