@@ -129,5 +129,34 @@ func go() -> void:
 	check((thi - tlo) / maxf(tlo, 0.000001) <= TOLERANCE, 'hero body turn leaves the same remaining angle at every frame rate (spread %.1f %%)' % [100.0 * (thi - tlo) / maxf(tlo, 0.000001)])
 	check(rad_to_deg(float(turn_errs[1])) <= 12.0, 'hero body turn is within 12 deg of the target after 0.15 s (%.1f deg)' % rad_to_deg(float(turn_errs[1])))
 
+	# 3. The camera's swing around the honey jar, walking in at each frame rate.
+	var Landmarks = preload('res://src/Landmarks.gd')
+	var yaws: Array = []
+	for fps in FRAMES:
+		var dt := 1.0 / float(fps)
+		game.dt_last = dt
+		s.p = Landmarks.HONEY + Vector2(6.0, -6.0)
+		for i in 60:
+			game.last_focus = Vector3.ONE * 400.0
+			game.update_scene(0.05)
+		var goal: Vector2 = Landmarks.HONEY + Vector2(3.2, -3.2)
+		var t := 0.0
+		while t < 1.2:
+			var dir: Vector2 = (goal - s.p).normalized() if s.p.distance_to(goal) > 0.4 else Vector2.ZERO
+			s.tick(dt, dir * 0.9, false)
+			game.last_focus = Vector3.ONE * 400.0
+			game.update_scene(dt)
+			t += dt
+		yaws.append(rad_to_deg(atan2(game.cam.global_position.x - s.p.x, game.cam.global_position.z - s.p.y)))
+	var ylo: float = yaws[0]
+	var yhi: float = yaws[0]
+	var yline := PackedStringArray()
+	for i in yaws.size():
+		yline.append('%d fps %.0f deg' % [FRAMES[i], float(yaws[i])])
+		ylo = minf(ylo, float(yaws[i]))
+		yhi = maxf(yhi, float(yaws[i]))
+	print('MOTION | honey-jar camera swing after 1.2 s: %s' % ', '.join(yline))
+	check(absf(yhi - ylo) <= 5.0, 'the camera ends in the same place around the jar at every frame rate (%.1f deg apart)' % absf(yhi - ylo))
+
 	print('motion_dt: %d passed, %d failed' % [passed, fails])
 	quit(1 if fails > 0 else 0)

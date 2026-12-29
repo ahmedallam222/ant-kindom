@@ -525,6 +525,8 @@ func _refresh_attention() -> void:
 
 ## TURN_TIME is the wall-clock time a 90 degree turn takes to land within 10 degrees.
 const TURN_TIME := 0.15
+## Seconds for the honey-jar camera swing to settle at full pull: the old 0.85 per frame at 60 fps.
+const JAR_SWING := 0.019
 
 func actor(id:String,kind:String,q:Vector2,indoor:bool,direction:Vector2,speed:float,load_item:bool=false,bite:float=0.0,alert:float=0.0) -> void:
 	if not actors.has(id):
@@ -746,7 +748,9 @@ func update_scene(dt:float) -> void:
 			var away:Vector2=s.p-Landmarks.HONEY
 			if away.length_squared()>0.0001:
 				away=away.normalized()
-				yaw=lerp_angle(yaw,atan2(away.x,away.y),0.85*near_jar)
+				# A swing that settles in a time, not in a fraction of the angle per frame: the old
+				# 0.85 per frame put the camera 19 degrees apart at 30 and 144 fps while walking in.
+				yaw=Motion.approach_angle(yaw,atan2(away.x,away.y),dt,JAR_SWING/maxf(near_jar,0.001))
 	var offset:=Vector3(0,sin(height_angle),cos(height_angle)).rotated(Vector3.UP,yaw)
 	var desired:=center+offset*dist
 	if s.inside:
