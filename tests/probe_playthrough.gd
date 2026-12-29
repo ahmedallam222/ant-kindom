@@ -4,7 +4,7 @@ extends SceneTree
 #     --path <repo> --script res://tests/probe_playthrough.gd
 # The whole run is simulated from t=0 in every invocation; only the frames inside [FROM, TO) are
 # written, so a long recording can be produced in pieces without the sim drifting.
-const FPS := 5.0
+var FPS := 5.0
 const DURATION := 40.0
 var game: Node
 
@@ -14,6 +14,9 @@ func _initialize() -> void:
 func go() -> void:
 	var shots: String = OS.get_environment('SHOTS')
 	var from_t: float = float(OS.get_environment('FROM')) if not OS.get_environment('FROM').is_empty() else 0.0
+	var fps_env: String = OS.get_environment('FPS')
+	if not fps_env.is_empty():
+		FPS = float(fps_env)
 	var to_t: float = float(OS.get_environment('TO')) if not OS.get_environment('TO').is_empty() else DURATION
 	var W = preload('res://src/World.gd')
 	var s = W.new()
