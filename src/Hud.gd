@@ -1,6 +1,7 @@
 extends Control
 const W=preload('res://src/World.gd')
 const Hunger=preload('res://src/Hunger.gd')
+const Thief=preload('res://src/Thief.gd')
 const A=preload('res://src/Atlas.gd')
 const Words=preload('res://content/Words.gd')
 const HouseWords=preload('res://src/HouseWords.gd')
@@ -1017,6 +1018,18 @@ func _draw() -> void:
 		var cy: float = 113.0
 		rect(status+Vector2(-42,cy),Vector2(188,34),Color('09221eca'))
 		label('cargo_now',text(s.cargo),status+Vector2(-42,cy),183,17,CREAM)
+	# A thief is an event, not a state, so its badge lives where events go: under the line that tells
+	# the player what to do, not in the left column. The column is fixed furniture and must never
+	# move because of something that happens every couple of minutes. The badge exists only while a
+	# thief is on its way, and it is drawn outside the nest too, which is when the decision matters.
+	var thief_phase: String = String(s.thief.get('phase','away'))
+	if thief_phase != 'away':
+		var thief_txt: String = text('th_soon')
+		if thief_phase == 'incoming': thief_txt += ' %d' % int(ceil(Thief.seconds_left(s)))
+		var tw: float = F.get_string_size(thief_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+56.0
+		var tcy: float = center_stack_top()+19.0
+		rect(Vector2(nx,tcy),Vector2(tw,38),Color('3a1410ee'),19)
+		label('thief',thief_txt,Vector2(nx,tcy),tw-30.0,17,Color('ffb347'))
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		var caption:=text('n_workers')+' '+str(s.workers.size())
