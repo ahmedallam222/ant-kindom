@@ -52,7 +52,8 @@ static func apply_quality(fx: int) -> void:
 	var p := preset(_fx)
 	for kind in Tex.KINDS:
 		var m := pbr_material(kind, _fx)
-		m.set_shader_parameter('use_maps', 1.0 if p.pbr else 0.0)
+		# Same rule as pbr_material(): the terrain keeps its albedo maps at every quality level.
+		m.set_shader_parameter('use_maps', 1.0 if (p.pbr or kind == 'soil') else 0.0)
 		m.set_shader_parameter('use_normal', 1.0 if p.normals else 0.0)
 		m.set_shader_parameter('use_rough', 1.0 if p.roughness_maps else 0.0)
 	if _water != null:
@@ -76,7 +77,13 @@ static func pbr_material(kind: String, fx: int = -1) -> ShaderMaterial:
 	m.set_shader_parameter('normal_map', maps.normal)
 	m.set_shader_parameter('rough_map', maps.rough)
 	var p := preset(q)
-	m.set_shader_parameter('use_maps', 1.0 if p.pbr else 0.0)
+	# Albedo maps and normal maps are not the same cost, and the terrain cannot afford to lose the
+	# first one. At fx=0 the whole map path used to switch off, so every biome ground collapsed to a
+	# single flat vertex colour: on the same device the garden (its own shader) kept its detail and
+	# the arena did not. A weak device should see the same world with less detail, not a different
+	# one. One albedo sample is cheap; the normal map is what costs, and it stays off at fx=0.
+	var keep_maps: bool = p.pbr or kind == 'soil'
+	m.set_shader_parameter('use_maps', 1.0 if keep_maps else 0.0)
 	m.set_shader_parameter('use_normal', 1.0 if p.normals else 0.0)
 	m.set_shader_parameter('use_rough', 1.0 if p.roughness_maps else 0.0)
 	m.set_shader_parameter('vertex_tint', 1.0 if kind == 'soil' else 0.0)
