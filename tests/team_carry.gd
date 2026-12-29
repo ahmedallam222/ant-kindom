@@ -9,8 +9,15 @@ func check(ok:bool,label:String)->void:
 	print(('PASS' if ok else 'FAIL')+' | '+label)
 	if not ok: errors+=1
 
+## These suites measure a mechanic, not the pantry. The hunger clock is parked so a ration eaten
+## mid-test cannot be mistaken for the mechanic moving stock; hunger has its own suite.
+func parked() -> W:
+	var s := W.new()
+	s.no_eat = true
+	return s
+
 func fresh(cool:float=1000000.0)->W:
-	var s:=W.new()
+	var s:=parked()
 	s.inside=false
 	s.overcast=0
 	s.p=Vector2(0,15)
@@ -55,10 +62,10 @@ func haul_world()->W:
 	return s
 
 func _initialize()->void:
-	var ws:Array=W.new().workers
+	var ws:Array=parked().workers
 	var good:Dictionary=T.make()
 	check(good.pos==T.START and good.stage=='idle' and good.members.is_empty() and T.valid(good,ws),'make is a valid idle berry at (-47,13)')
-	check(W.new().atlas.team==good and W.A.Team==T,'Atlas.make carries the team state')
+	check(parked().atlas.team==good and W.A.Team==T,'Atlas.make carries the team state')
 	var bad_cases:Dictionary={}
 	var c:Dictionary=T.make(); c.stage='flying'; bad_cases['stage']=c
 	c=T.make(); c.stage='hauling'; c.members=[0,0]; c.lag=[0.0,0.0]; c.ph=[0,0]; c.wait=[0.0,0.0]; bad_cases['duplicate member']=c
@@ -73,13 +80,13 @@ func _initialize()->void:
 	for k:String in bad_cases:
 		if T.valid(bad_cases[k],ws): rejected=false; print('  accepted bad case: '+k)
 	check(rejected,'valid rejects malformed team states')
-	var laden:=W.new().workers
+	var laden:=parked().workers
 	laden[0].load=true
 	c=T.make(); c.stage='hauling'; c.members=[0,1]; c.lag=[0.0,0.0]; c.ph=[0,0]; c.wait=[0.0,0.0]
 	check(not T.valid(c,laden),'valid rejects a carrier holding private cargo')
 
 	# patrol: workers find the berry by themselves; the player never chases them and learns nothing remotely
-	var s:=W.new()
+	var s:=parked()
 	s.inside=false; s.overcast=0; s.p=Vector2(0,15); s.remaining=0
 	var close:=999.0
 	var stocks:=s.stocks
@@ -101,7 +108,7 @@ func _initialize()->void:
 	check(sane_pos,'patrols stay inside the expanded west')
 
 	# end to end, calling at the berry, player walks the whole way
-	s=W.new()
+	s=parked()
 	s.inside=false; s.overcast=0; s.p=Vector2(0,15); s.remaining=0
 	var base:=s.stocks
 	var waited:=0.0
@@ -201,7 +208,7 @@ func _initialize()->void:
 	run(s,4.0)
 	check(store.commit(s),'save mid-transport')
 	var snap:Dictionary=store.load_best()
-	var back:=W.new()
+	var back:=parked()
 	back.restore(snap)
 	check(back.snapshot()==s.snapshot() and T.valid(team(back),back.workers),'exact disk round trip of the carry')
 	var pay_a:int=s.stocks
@@ -215,7 +222,7 @@ func _initialize()->void:
 		check(world.stocks==pay_a+T.REWARD+3,'exact balance: one berry plus three pods')
 	check(s.snapshot()==back.snapshot(),'original and restored timelines match after garden recruitment')
 	check(store.commit(back) and store.load_best().atlas.team.stage=='done','delivered state saves')
-	var after:=W.new()
+	var after:=parked()
 	after.restore(store.load_best())
 	var st:int=after.stocks
 	run(after,10.0)

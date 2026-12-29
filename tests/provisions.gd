@@ -13,8 +13,15 @@ func walk(s:W,q:Vector2)->bool:
 			return true
 		s.tick(.05,(q-s.p).limit_length())
 	return false
+## These suites measure a mechanic, not the pantry. The hunger clock is parked so a ration eaten
+## mid-test cannot be mistaken for the mechanic moving stock; hunger has its own suite.
+func parked() -> W:
+	var s := W.new()
+	s.no_eat = true
+	return s
+
 func _initialize()->void:
-	var s:=W.new()
+	var s:=parked()
 	s.overcast=0
 	s.stocks=1
 	check(walk(s,W.EXIT),'walk from nest floor to the exit')
@@ -46,7 +53,7 @@ func _initialize()->void:
 	check(s.atlas.nursery.stage=='egg' and s.stocks==0,'the caravan ration pays for an egg')
 	for i in 2420: s.tick(.05)
 	check(s.workers.size()==11 and s.atlas.nursery.born==1,'the new worker joins after the entire nursery cycle')
-	var a:=W.new()
+	var a:=parked()
 	a.inside=false
 	a.p=C.RED_HOME
 	a.cargo='fungus'
