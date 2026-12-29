@@ -13,6 +13,8 @@ func go() -> void:
 	game.ui.s = s
 	game.ui.mode = 'play'
 	game.quality()
+	if OS.get_environment('STOCKS') != '':
+		game.s.stocks = int(OS.get_environment('STOCKS'))
 	game.set_physics_process(false)
 	game.set_process(false)
 	for i in 90:
