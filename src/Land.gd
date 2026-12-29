@@ -384,7 +384,7 @@ func make_bridge() -> void:
 func web_pt(a:float, r:float) -> Vector3:
 	# A small sheet hung between two points, square to the camera the player actually gets: the view
 	# crosses the nest from the right, so the web lies in the YZ plane.
-	var c:=Vector3(-0.55,1.35,-1.45)
+	var c:=Vector3(-3.35,1.2,-1.85)
 	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.3)+Vector3(-0.14*r,0.0,0.0)
 
 func web_line(a0:float,r0:float,a1:float,r1:float,sag:Vector3,color:String,w:float,glow:float,steps:int) -> void:
@@ -420,12 +420,12 @@ func make_web() -> void:
 			var r:float=[0.26,0.5,0.7,0.84][j]
 			if (i+j)%3==1: continue
 			orb(web,web_pt(a,r),Vector3.ONE*0.075,'cfe4e2',0.15)
-	# A web is stretched between things, never standing in the air: three threads tie it down to the
-	# store rim on one side, the descent rim on the other, and the anchor point the player cuts.
-	rod(web,xyz(W.ANCHOR),web_pt(PI,rad),0.016,'e6dcc4',0.08)
-	rod(web,web_pt(0.0,rad),Vector3(1.5,0.12,-1.05),0.014,'e6dcc4',0.08)
-	rod(web,web_pt(PI,rad),Vector3(-2.25,0.16,0.35),0.014,'e6dcc4',0.08)
-	rod(web,web_pt(1.35*PI,rad),Vector3(-1.35,0.1,-0.55),0.012,'e6dcc4',0.08)
+	# A web is stretched between things, never standing in the air: one thread runs to the nearest
+	# lamp post of the descent and one to the rim of the way down, both short enough to end on the
+	# object instead of trailing off across the floor.
+	rod(web,web_pt(0.15*PI,rad),Vector3(-3.12,1.2,-2.62),0.014,'e6dcc4',0.08)
+	rod(web,web_pt(PI,rad),Vector3(-4.35,0.18,-2.45),0.014,'e6dcc4',0.08)
+	rod(web,web_pt(0.72*PI,rad),Vector3(-3.6,2.35,-2.1),0.012,'e6dcc4',0.08)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
