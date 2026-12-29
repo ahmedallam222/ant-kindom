@@ -234,7 +234,14 @@ func local(key:String) -> bool:
 	return true
 
 func guidance_key() -> String:
+	# The first minute: one sentence that says what to do, from the first frame, before anything
+	# else can claim the line. A new player starts inside the nest with no idea what they are.
+	if not s.known.has('od_done'):
+		return 'od_store' if s.cargo != '' else 'od_gather'
 	if s.inside and s.action()=='cv_supply': return 'cv_pantry'
+	# Indoors used to return nothing at all, so the line vanished the moment the player stepped
+	# back into the nest. The main objective holds the line instead.
+	if s.inside and not s.deep and not pending_ending(): return A.objective(s)
 	if s.inside or s.deep or pending_ending(): return ''
 	if s.zone==0:
 		if s.atlas.sea.active and s.atlas.sea.aim>=0 and not s.atlas.sea.alarm: return A.Sea.KEYS[s.atlas.sea.aim]
