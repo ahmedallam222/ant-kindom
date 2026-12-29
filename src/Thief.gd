@@ -62,7 +62,7 @@ static func step(s: Variant, dt: float) -> int:
 			if _blocked(s):
 				s.thief['phase'] = 'fleeing'
 				s.thief['t'] = 0.0
-				s.notice = 'th_blocked'
+				s.say('th_blocked')
 				return 0
 			var t := float(s.thief.get('t', 0.0)) + dt
 			s.thief['t'] = t
@@ -75,7 +75,7 @@ static func step(s: Variant, dt: float) -> int:
 				s.thief['phase'] = 'leaving'
 				s.thief['t'] = 0.0
 				taken = give
-				s.notice = 'th_steal'
+				s.say('th_steal')
 		'leaving', 'fleeing':
 			var t2 := float(s.thief.get('t', 0.0)) + dt
 			s.thief['t'] = t2

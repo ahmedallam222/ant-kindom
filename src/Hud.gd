@@ -1015,7 +1015,7 @@ func _draw() -> void:
 		# And someone is coming for it: the countdown sits on the same line as the pantry, not in a
 		# corner, so the player can time a foraging trip around the visit.
 		if Thief.seconds_left(s) <= Thief.SHOW_AT or String(s.thief.get('phase','away')) != 'away':
-			stock_txt += '   ·   %d' % int(ceil(Thief.seconds_left(s)))
+			stock_txt += '   ·   ' + text('th_soon') + ' %d' % int(ceil(Thief.seconds_left(s)))
 		label('cargo',stock_txt,status+Vector2(-42,69),183,20,stock_col)
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
