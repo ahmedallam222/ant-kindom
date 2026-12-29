@@ -148,8 +148,9 @@ func test_gating()->void:
 	check(E.eligible(cut) and not E.eligible(W.new()),'cutting the berry also counts as the milestone')
 	var food:=world(false)
 	var before:=food.stocks
+	var rb2:int=food.rations_eaten
 	run(food,120.0)
-	check(food.stocks==before and food.remaining==12,'early-game food is untouched')
+	check(food.stocks+(food.rations_eaten-rb2)==before and food.remaining==12,'early-game food is untouched (the only fall is the rations the colony ate)')
 
 func test_discovery()->void:
 	# far from the nest: nobody scouts on the player's behalf
@@ -201,18 +202,20 @@ func test_forage()->void:
 	check(well_fed_peak==1,'planning twice cannot bypass the one-forager limit with twelve rations')
 	var s:=opened()
 	var stocks0:int=s.stocks
+	var r0:int=s.rations_eaten
 	var at_start:int=eco(s).stock
 	run(s,200.0)
 	var e:=eco(s)
 	check(at_start==E.PER and e.stock==0 and e.taken==E.PER and e['yield']==E.PER,'workers carried all three pods: stock '+str(e.stock)+' yield '+str(e['yield']))
-	check(s.stocks==stocks0+E.PER,'rations rose by exactly the garden yield, once each')
+	check(s.stocks+(s.rations_eaten-r0)==stocks0+E.PER,'rations rose by exactly the garden yield, once each')
 	check(carried(s)==0 and loads(s)==0,'nobody keeps a phantom load')
 	check(crew_max<=E.MAX_CREW,'crew never exceeds the cap ('+str(crew_max)+')')
 	check(max_jump<=3.2*DT+0.0001,'crew move at walking speed ('+str(snappedf(max_jump,0.001))+')')
 	check(bad=="",'invariants held while foraging '+bad)
 	var after:int=s.stocks
+	var r1:int=s.rations_eaten
 	run(s,300.0)
-	check(s.stocks==after and eco(s).stock==0,'a dry garden stays empty and nothing is invented')
+	check(s.stocks+(s.rations_eaten-r1)==after and eco(s).stock==0,'a dry garden stays empty and nothing is invented')
 
 func test_regrowth()->void:
 	var s:=opened()
@@ -240,6 +243,7 @@ func test_regrowth()->void:
 	# finite: exhaust every cycle through alternating weather
 	var f:=opened()
 	var base:int=f.stocks
+	var rb:int=f.rations_eaten
 	var guard:=0
 	while guard<200 and not (eco(f).cycles==E.MAX_CYCLES and eco(f).stock==0 and eco(f).crew.is_empty()):
 		f.overcast=1
@@ -249,13 +253,14 @@ func test_regrowth()->void:
 		guard+=1
 	var e:=eco(f)
 	check(e.cycles==E.MAX_CYCLES and e['yield']==E.PER*(E.MAX_CYCLES+1) and E.state(e)=='spent','garden is finite: '+str(e['yield'])+' rations over '+str(e.cycles)+' regrowths')
-	check(f.stocks==base+e['yield'],'food gained equals worker yield exactly (no inflation)')
+	check(f.stocks+(f.rations_eaten-rb)==base+e['yield'],'food gained equals worker yield exactly (no inflation)')
 	var gained:int=f.stocks
+	var rg:int=f.rations_eaten
 	f.overcast=1
 	run(f,150.0)
 	f.overcast=0
 	run(f,150.0)
-	check(f.stocks==gained and eco(f).stock==0 and eco(f).growth==0.0,'a spent garden never bears again')
+	check(f.stocks+(f.rations_eaten-rg)==gained and eco(f).stock==0 and eco(f).growth==0.0,'a spent garden never bears again')
 	check(bad=="",'invariants held over every cycle '+bad)
 
 func test_danger()->void:
@@ -343,7 +348,7 @@ func test_booking()->void:
 		for c:Dictionary in eco(m).crew:
 			var w:Dictionary=m.workers[int(c.id)]
 			if w.mission=='haul': both=true
-		if m.remaining+loads(m)+m.stocks-eco(m)['yield']-carried(m)!=24: ok=false
+		if m.remaining+loads(m)+m.stocks+m.rations_eaten-eco(m)['yield']-carried(m)!=24: ok=false
 	check(not both and ok,'sugar hauling and garden crews never share a worker and food is conserved')
 	check(m.remaining<12 and eco(m)['yield']>=0,'the sugar route still works (remaining '+str(m.remaining)+')')
 	check(bad=="",'invariants held in the booking runs '+bad)
@@ -405,6 +410,7 @@ func test_allocation()->void:
 func test_away()->void:
 	var s:=opened()
 	var stocks0:int=s.stocks
+	var r0:int=s.rations_eaten
 	var known0:Array=s.known.duplicate()
 	s.clock_base=0
 	var t0:=Time.get_ticks_msec()
@@ -413,7 +419,7 @@ func test_away()->void:
 	var ms:=Time.get_ticks_msec()-t0
 	var e:=eco(s)
 	check(e['yield']>0 and e['yield']<=E.PER*(E.MAX_CYCLES+1) and s.stocks<=stocks0+E.PER*(E.MAX_CYCLES+1),'8 h away: garden yield is bounded ('+str(e['yield'])+')')
-	check(s.stocks-stocks0==e['yield'] and carried(s)==0 and loads(s)==0,'8 h away: rations equal yield, nothing stuck in a worker\'s arms')
+	check(s.stocks+(s.rations_eaten-r0)-stocks0==e['yield'] and carried(s)==0 and loads(s)==0,'8 h away: rations equal yield plus what the colony ate, nothing stuck in a worker\'s arms')
 	check(E.valid(e,s.workers,s.atlas.team) and s.known==known0,'8 h away: valid state and no knowledge granted')
 	print('  8 h absence with garden took %d ms'%ms)
 	check(ms<20000,'absence simulation stays fast')
@@ -428,11 +434,15 @@ func test_away()->void:
 	check(eco(one)==eco(two) and one.stocks==two.stocks,'one absence equals the same absence split in three')
 	# idle crew do not starve anyone: nothing is ever subtracted
 	var m:=opened()
-	var lowest:int=m.stocks
+	var start_stocks:int=m.stocks
+	var lowest:int=start_stocks
+	var r_m:int=m.rations_eaten
 	for i in 40:
 		m.advance_absent(30.0)
 		lowest=mini(lowest,m.stocks)
-	check(lowest>=12,'no punishment while away: stocks never fell')
+	# Absence has no clock, so the only thing that may ever lower the pantry while away is nothing at
+	# all: no ration is eaten offline, and no worker is charged for standing still.
+	check(lowest>=start_stocks and m.rations_eaten==r_m,'no punishment while away: stocks never fell (from %d, lowest %d)'%[start_stocks,lowest])
 
 func test_saves()->void:
 	var s:=opened()

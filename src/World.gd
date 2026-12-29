@@ -124,6 +124,9 @@ var stun := 0.0
 var escaped_at := 0.0
 var stocks := 12
 var hunger:Dictionary=Hunger.make()
+var rations_eaten:int=0
+# Test hook: parks the hunger clock so a suite can measure a mechanic without the pantry moving.
+var no_eat:bool=false
 var remaining := 12
 var known: Array = []
 var workers: Array = []

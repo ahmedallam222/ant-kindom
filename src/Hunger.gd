@@ -26,6 +26,8 @@ static func valid(d: Variant) -> bool:
 
 ## Advances the clock. Returns the ration eaten this tick, or 0.
 static func step(s: Variant, dt: float) -> int:
+	if s.get('no_eat') == true:
+		return 0
 	if not (s.hunger is Dictionary):
 		s.hunger = make()
 	# Coming back from a famine: the first ration is not eaten on the same tick it arrives, or the
@@ -39,6 +41,7 @@ static func step(s: Variant, dt: float) -> int:
 	while left <= 0.0:
 		if int(s.stocks) > 0:
 			s.stocks -= 1
+			if 'rations_eaten' in s: s.rations_eaten += 1
 			eaten += 1
 			s.dirty = true
 		else:

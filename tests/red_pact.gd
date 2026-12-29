@@ -1,7 +1,7 @@
 extends SceneTree
 const W=preload('res://src/World.gd')
 const Store=preload('res://src/Save.gd')
-var s:=W.new()
+var s:=parked()
 var errors:=0
 func check(ok:bool,label:String)->void:
 	print(('PASS' if ok else 'FAIL')+' | '+label)
@@ -14,7 +14,7 @@ func walk(q:Vector2,fast:bool=false)->bool:
 	return false
 
 func late()->void:
-	s=W.new()
+	s=parked()
 	for j in 3600: s.tick(.05)
 	check(s.taken==6 and not s.share and s.known.is_empty(),'unattended caravan takes the last crumb without teaching the player')
 	check(walk(W.EXIT) and s.action()=='exit','walk to nest exit')
@@ -29,7 +29,7 @@ func roundtrip()->void:
 	var ok:=store.commit(s)
 	check(ok,'commit slot with valid A03 progress')
 	if not ok: return
-	var copy:=W.new()
+	var copy:=parked()
 	copy.restore(store.load_best())
 	check(copy.p==s.p and copy.share==s.share and copy.atlas.pact==s.atlas.pact and s.cargo==copy.cargo,'restore complete pact and cargo')
 	s=copy
@@ -45,7 +45,7 @@ func escort()->void:
 	var saved:Dictionary=s.atlas.pact.duplicate()
 	var notes:=s.known.duplicate()
 	s.resume_at(1000)
-	var twin:=W.new()
+	var twin:=parked()
 	twin.restore(s.snapshot())
 	twin.resume_at(1200)
 	twin.resume_at(1800)
@@ -83,7 +83,7 @@ func escort()->void:
 
 func offer()->void:
 	for kind in ['crumb','sugar','fungus']:
-		s=W.new()
+		s=parked()
 		s.inside=false
 		s.taken=6
 		s.p=W.RED
@@ -107,14 +107,14 @@ func offer()->void:
 	check(s.stocks==14 and s.action()!='h_mark','no repeat trade after loading')
 
 func checks()->void:
-	s=W.new()
+	s=parked()
 	s.inside=false
 	s.p=W.COOKIE
 	check(s.action()=='split','early sharing remains available')
 	s.interact()
 	s.taken=6
 	check(not W.A.Pact.pending(s),'early ally gets no duplicate pact')
-	s=W.new()
+	s=parked()
 	s.inside=false
 	s.taken=5
 	s.p=W.COOKIE
@@ -129,7 +129,7 @@ func checks()->void:
 	check(s.action()=='drop','seed protected')
 	s.cargo='fungus'
 	for layer in ['deep','inside','house','sea','swim']:
-		var other:=W.new()
+		var other:=parked()
 		other.restore(s.snapshot())
 		match layer:
 			'deep': other.deep=true
@@ -152,6 +152,13 @@ func checks()->void:
 		var pair:Array=W.A.Pact.TXT[key]
 		if pair.size()!=2 or pair[0].is_empty() or pair[1].is_empty(): bilingual=false
 	check(bilingual,'Arabic and English text for every new key')
+
+## These suites measure a mechanic, not the pantry. The hunger clock is parked so a ration eaten
+## mid-test cannot be mistaken for the mechanic moving stock; hunger has its own suite.
+func parked() -> W:
+	var s := W.new()
+	s.no_eat = true
+	return s
 
 func _initialize()->void:
 	late()
