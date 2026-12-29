@@ -279,7 +279,7 @@ func markers(z:int,c:Node3D)->void:
 			var pos:=via.lerp(q,(j+.5)/18)
 			ground.orb(all,Vector3(pos.x,.16,pos.y),Vector3(.18,.14,.18),col,.56)
 
-func sync(s:Variant,t:float,cam:Camera3D,ui:Variant)->void:
+func sync(s:Variant,t:float,cam:Camera3D,ui:Variant,dt:float=1.0/60.0)->void:
 	var z:int=s.zone
 	var cap:=(0 if z==0 else 1)+(0 if s.low_fx or s.inside or s.deep or s.atlas.sea.active else 1)
 	if current!=z or budget!=cap:
@@ -317,4 +317,4 @@ func sync(s:Variant,t:float,cam:Camera3D,ui:Variant)->void:
 	light.rotation_degrees=Vector3(-39,-26 if z==2 else 32,0)
 	light.light_color=Color({2:'fff1d2',5:'ffd299',6:'ffbf94'}[z])
 	light.light_energy={2:0.81,5:1.08-.8*A.Yard.dark(s.seconds),6:.68}[z]
-	rooms[z].sync(s,t)
+	rooms[z].sync(s,t,dt)

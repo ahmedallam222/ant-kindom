@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload('res://src/Motion.gd')
 # Z6 street vista. build(v) with v=Land (helpers orb/rod/cyl/piece/batch/mat/rodmesh), sync(s,t) each frame.
 # Everything is a child of this node. World-space XZ matches Street.gd; floor y=0, curb drops to y=-3.6.
 const Street=preload('res://src/Street.gd')
@@ -533,19 +534,19 @@ func ant(id:String,kind:String) -> Critter:
 		prev[id]=Vector2(1e5,1e5)
 	return ants[id]
 
-func place(s:Variant,id:String,kind:String,q:Vector2,t:float,moving:bool,carry:bool=false,face:Vector2=Vector2.ZERO) -> void:
+func place(s:Variant,id:String,kind:String,q:Vector2,t:float,moving:bool,carry:bool=false,face:Vector2=Vector2.ZERO,dt:float=1.0/60.0) -> void:
 	var a:Critter=ant(id,kind)
 	a.visible=q.distance_squared_to(s.p)<900.0
 	if not a.visible: return
 	var old:Vector2=prev[id]
 	var dir:Vector2=q-old if old.x<1e4 else Vector2.ZERO
 	if face!=Vector2.ZERO: dir=face
-	if dir.length_squared()>0.00001 and (old.distance_to(q)<3.0 or face!=Vector2.ZERO): a.rotation.y=lerp_angle(a.rotation.y,atan2(-dir.x,-dir.y),0.35)
+	if dir.length_squared()>0.00001 and (old.distance_to(q)<3.0 or face!=Vector2.ZERO): a.rotation.y=Motion.approach_angle(a.rotation.y,atan2(-dir.x,-dir.y),dt,0.087)
 	prev[id]=q
 	a.position=Vector3(q.x,0,q.y)
 	a.pose(t,1.8 if moving else 0.0,carry,0.0)
 
-func sync(s:Variant,t:float) -> void:
+func sync(s:Variant,t:float,dt_in:float=1.0/60.0) -> void:
 	visible=s.zone==6
 	if not visible: return
 	var st:Dictionary=Street.fix(s)
@@ -611,7 +612,7 @@ func sync(s:Variant,t:float) -> void:
 			flap=1.0
 	bird.position=Vector3(bp.x,h,bp.y)
 	var look:Vector2=(b.aim-bp) if b.ph in ['warn','dive'] else (Vector2(0,1) if b.ph=='perch' else (Vector2(-4,-28)-bp))
-	if look.length_squared()>0.01: bird.rotation.y=lerp_angle(bird.rotation.y,atan2(-look.x,-look.y),0.2)
+	if look.length_squared()>0.01: bird.rotation.y=Motion.approach_angle(bird.rotation.y,atan2(-look.x,-look.y),dt_in,0.16)
 	var wa:float=0.1+(sin(t*24.0)*0.9 if b.ph in ['rest','away','dive','warn'] else sin(t*1.2)*0.04)
 	wing_l.rotation.z=wa*(0.5+flap)
 	wing_r.rotation.z=-wa*(0.5+flap)
@@ -624,17 +625,17 @@ func sync(s:Variant,t:float) -> void:
 		var pts:Array=Street.PATH_LEAF if st.shade=='leaf' else Street.PATH_LINE
 		var nx:Vector2=pts[mini(int(car.wp),pts.size()-1)]
 		qd=nx-car.p
-	place(s,'qn','queen',qpos,t,moving,false,qd)
+	place(s,'qn','queen',qpos,t,moving,false,qd,dt_in)
 	for i in 2:
 		var eq:Vector2
 		if car.st=='arrived': eq=Street.patrol(st,i)
 		else: eq=car.p+Vector2(-1.2-0.6*i,0.9-1.8*i)
-		place(s,'e'+str(i),'guard',eq,t,car.st=='march' or car.st=='arrived',false,(s.p-eq) if (car.st=='arrived' and s.at(eq,5.0)) else Vector2.ZERO)
+		place(s,'e'+str(i),'guard',eq,t,car.st=='march' or car.st=='arrived',false,(s.p-eq) if (car.st=='arrived' and s.at(eq,5.0)) else Vector2.ZERO,dt_in)
 	for g:Array in [['cy','y','worker',4],['cr','r','red',3]]:
 		var c:Dictionary=st[g[0]]
 		for i in int(g[3]):
 			var x:float=clampf(float(c.x)-float(c.dir)*i*0.9,Street.ST_W.x,Street.ST_E.x)
 			var q:=Vector2(x,Street.lane_z(st,x))
 			var go:bool=float(c.hold)<=0.0 and not st.cut
-			place(s,str(g[1])+str(i),str(g[2]),q,t,go,(c.dir<0)==(g[0]=='cy'),Vector2(float(c.dir),0)*1.0)
+			place(s,str(g[1])+str(i),str(g[2]),q,t,go,(c.dir<0)==(g[0]=='cy'),Vector2(float(c.dir),0)*1.0,dt_in)
 			ants[str(g[1])+str(i)].visible=ants[str(g[1])+str(i)].visible and i<int(c.n)

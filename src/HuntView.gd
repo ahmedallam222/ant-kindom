@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload('res://src/Motion.gd')
 # Original stylized orchid mantis: pale pink petals and teal accents, articulated legs and raptorial claws.
 const H=preload('res://src/WildHunter.gd')
 var land:Variant
@@ -150,7 +151,7 @@ func _build_telegraph()->void:
 	line.visible=false
 	mark.visible=false
 
-func sync(s:Variant,t:float)->void:
+func sync(s:Variant,t:float,dt_in:float=1.0/60.0)->void:
 	if not _built: return
 	var west:bool=not s.inside and not s.deep and s.zone==0 and s.p.x<-45.0
 	visible=west
@@ -159,7 +160,7 @@ func sync(s:Variant,t:float)->void:
 	var pos:Vector2=h.pos
 	var dt:=1.0/60.0
 	mantis.position=land.xyz(pos)
-	mantis.rotation.y=lerp_angle(mantis.rotation.y,atan2(h.face.x,h.face.y),.25)
+	mantis.rotation.y=Motion.approach_angle(mantis.rotation.y,atan2(h.face.x,h.face.y),dt_in,0.15)
 	var moved:float=pos.distance_to(_last)
 	_last=pos
 	_gait+=minf(moved,1.0)*5.0

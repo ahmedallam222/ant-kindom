@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload('res://src/Motion.gd')
 # Render only. The shell's radial coordinate drives veins, rim coloration and rain gloss.
 const E=preload('res://src/Envoy.gd')
 const Critter=preload('res://src/Critter.gd')
@@ -98,7 +99,7 @@ func build(p_land:Variant)->void:
 	silk=land.orb(messenger,Vector3(0,.5,.28),Vector3(.27,.26,.38),'fff2b2',.28)
 	land.rod(messenger,Vector3(0,.31,.21),Vector3(.06,.88,.44),.023,'efe2b5')
 	land.orb(messenger,Vector3(.21,.86,.44),Vector3(.42,.2,.05),'f9f0ce',.14)
-func sync(s:Variant,t:float)->void:
+func sync(s:Variant,t:float,dt_in:float=1.0/60.0)->void:
 	var e:Dictionary=s.atlas.council.envoy
 	var q:=E.location(e)
 	var reach:=18.0 if s.low_fx else 34.0
@@ -126,6 +127,6 @@ func sync(s:Variant,t:float)->void:
 	# Keep a free interaction point at the base of the council stone.
 	var offset:=Vector2(.5,1.05)*smoothstep(E.end()-2.0,E.end(),e.u)
 	messenger.position=land.xyz(q+offset)
-	if face.length_squared()>.01: messenger.rotation.y=lerp_angle(messenger.rotation.y,atan2(-face.x,-face.y),.45)
+	if face.length_squared()>.01: messenger.rotation.y=Motion.approach_angle(messenger.rotation.y,atan2(-face.x,-face.y),dt_in,0.15)
 	messenger.pose(t,1.28 if move else 0.0,false,0.0)
 	silk.position.y=.5+.035*sin(t*5.0)

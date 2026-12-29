@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload('res://src/Motion.gd')
 # 08 view only: reads atlas.council, never writes it. Spring, council stone, scent routes, ridge twig, signpost,
 # clash scars, both colonies' honeydew piles and two three-ant caravans that walk their real route positions.
 const C=preload('res://src/Council.gd')
@@ -147,8 +148,8 @@ func dots(path:Array[Vector2],color:String)->Array[MeshInstance3D]:
 		u+=1.6
 	return out
 
-func sync(s:Variant,t:float)->void:
-	envoy.sync(s,t)
+func sync(s:Variant,t:float,dt_in:float=1.0/60.0)->void:
+	envoy.sync(s,t,dt_in)
 	var c:Dictionary=s.atlas.council
 	var reach:=24.0 if s.low_fx else 40.0
 	spring_root.visible=s.at(C.SPRING,reach)
@@ -201,7 +202,7 @@ func sync(s:Variant,t:float)->void:
 			var face:Vector2=C.heading(path,u)*dir
 			if v.leg in ['draw','wait','guard']: face=q.direction_to(C.SPRING if v.leg!='guard' else C.SOUTH+Vector2(-3,2))
 			if v.route=='leaf' and v.leg=='draw': face=q.direction_to(C.Envoy.FOLD+Vector2(0,-1.25))
-			if face.length_squared()>.0001: a.rotation.y=lerp_angle(a.rotation.y,atan2(-face.x,-face.y),.35)
+			if face.length_squared()>.0001: a.rotation.y=Motion.approach_angle(a.rotation.y,atan2(-face.x,-face.y),dt_in,0.15)
 			a.pose(t+i*.37,1.4 if moving else (.5 if v.leg=='draw' else 0.0),false,.6 if v.leg=='guard' else 0.0)
 		var bead:MeshInstance3D=beads[side]
 		bead.visible=int(v.load)>0

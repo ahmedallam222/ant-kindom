@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload('res://src/Motion.gd')
 # Z5 scrap yard visuals. build(land) once, sync(s,t) every frame. Everything here is a child of this node.
 const Y=preload('res://src/Yard.gd')
 const Critter=preload('res://src/Critter.gd')
@@ -716,10 +717,10 @@ func seg(nd:MeshInstance3D,a:Vector3,b:Vector3,r:float) -> void:
 	nd.position=(a+b)*0.5
 	nd.basis=Basis(Quaternion(Vector3.UP,d/ln))*Basis.from_scale(Vector3(r*20.0,ln,r*20.0))
 
-func face(nd:Node3D,dir:Vector2) -> void:
-	if dir.length_squared()>0.0004: nd.rotation.y=lerp_angle(nd.rotation.y,atan2(-dir.x,-dir.y),0.25)
+func face(nd:Node3D,dir:Vector2,dt:float=1.0/60.0) -> void:
+	if dir.length_squared()>0.0004: nd.rotation.y=Motion.approach_angle(nd.rotation.y,atan2(-dir.x,-dir.y),dt,0.13)
 
-func sync(s:Variant,t:float) -> void:
+func sync(s:Variant,t:float,dt_in:float=1.0/60.0) -> void:
 	var y:Dictionary=s.yard
 	var dt:=clampf(t-last_t,0.0,0.1)
 	last_t=t
@@ -836,14 +837,14 @@ func sync(s:Variant,t:float) -> void:
 			ap=Vector2(n.market.position.x,n.market.position.z)+Vector2(cos(a),sin(a))*2.3
 			carry=fmod(a,TAU)<PI
 			var dir:=Vector2(-sin(a),cos(a))*(1.0 if k==0 else -1.0)
-			face(c,dir)
+			face(c,dir,dt)
 			c.position=Vector3(ap.x,0,ap.y)
 			c.pose(t,1.0,carry,0.0)
 		else:
 			var tr:Vector2=y.tr
 			var mv:=tr-trader_prev
 			trader_prev=tr
-			face(c,mv)
+			face(c,mv,dt)
 			c.position=Vector3(tr.x,0,tr.y)
 			c.pose(t,1.7 if y.ts=='go' or y.ts=='back' else 0.0,y.ts=='back',0.0)
 	var known:bool=s.known.has('y_resin')

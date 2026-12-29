@@ -82,13 +82,13 @@ func build(v:Variant) -> void:
 		for j in 3:
 			v.orb(self,stone+Vector3(j*0.27-0.27,0.52+0.1*j,0),Vector3(0.22,0.7+0.4*j,0.24),'73ecd3',0.55).rotation.z=0.19-0.25*j
 
-func sync(s:W,t:float) -> void:
+func sync(s:W,t:float,dt:float=1.0/60.0) -> void:
 	visible=not s.inside
 	if not visible: return
 	var l:=s.lake
 	lake.visible=s.p.x>0.0
 	if lake.visible:
-		lake.sync(t,l.boat,l.frog,l.aim,l.phase,clampf(l.age/L.DUR.get(l.phase,1.0),0,1),l.bridge,l.fruit,s.rain())
+		lake.sync(t,l.boat,l.frog,l.aim,l.phase,clampf(l.age/L.DUR.get(l.phase,1.0),0,1),l.bridge,l.fruit,s.rain(),dt)
 		lake.respond(t,s.p,s.velocity.length(),water_env(s))
 	else: lake.quiet()
 	logs.visible=not l.bridge
