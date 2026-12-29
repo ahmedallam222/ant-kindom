@@ -381,37 +381,51 @@ func make_bridge() -> void:
 		var q:=Vector2(rng.randf_range(-10,-8),rng.randf_range(-18,9))
 		orb(field,xyz(q),Vector3(0.3,0.13,0.88),'a4b946')
 
-func web_point(a:float, r:float) -> Vector3:
-	# One sheet hanging between the two posts, square to the way the player walks in. The old web
-	# was a funnel: twelve radials whose height depended on the angle, so the rings were 3D curves
-	# and the whole thing read as scattered lines rather than as a wheel.
-	var c:=Vector3(-0.6,1.75,-1.9)
-	# The camera looks across the nest from the right, so the sheet hangs in the YZ plane: square to
-	# the view the player actually gets, which is what lets the wheel read at play distance.
-	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.35)+Vector3(-0.16*r,0.0,0.0)
+func web_pt(a:float, r:float) -> Vector3:
+	# A small sheet hung between two points, square to the camera the player actually gets: the view
+	# crosses the nest from the right, so the web lies in the YZ plane.
+	var c:=Vector3(-0.55,1.35,-1.45)
+	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.3)+Vector3(-0.14*r,0.0,0.0)
+
+func web_line(a0:float,r0:float,a1:float,r1:float,sag:Vector3,color:String,w:float,glow:float,steps:int) -> void:
+	# Silk sags. A straight rod between two points reads as scaffold; the curve is what makes it a web.
+	var prev:=web_pt(a0,r0)
+	for i in range(1,steps+1):
+		var t:=float(i)/float(steps)
+		var p:=web_pt(lerpf(a0,a1,t),lerpf(r0,r1,t))+sag*sin(t*PI)
+		rod(web,prev,p,w,color,glow)
+		prev=p
 
 func make_web() -> void:
 	for i in [-1,1]:
 		rod(field,Vector3(1+i*3.3,0,-1),Vector3(1+i*2.9,4.7,-2),0.22,'583b2b')
 	var spokes:=7
-	var rad:=1.5
+	var rad:=0.86
 	for i in spokes:
 		var a:=TAU*i/spokes+0.2
-		rod(web,web_point(a,0.05),web_point(a,rad),0.019,'d6eee7',0.18)
-	for rv in [0.4,0.85,1.2,1.45]:
+		web_line(a,0.03,a,rad,Vector3(0,-0.05,0),'ece2cc',0.016,0.1,4)
+	var rings:=[0.26,0.5,0.7,0.84]
+	for rv in rings:
 		var r:float=rv
 		for i in spokes:
 			var a0:=TAU*i/spokes+0.2
 			var a1:=TAU*(i+1)/spokes+0.2
-			rod(web,web_point(a0,r),web_point(a1,r),0.011,'b6d2cc',0.24)
-	# Dew hangs on the crossings, where a real web collects it, instead of anywhere along a thread.
+			var mid:=web_pt((a0+a1)*0.5,r)
+			var sag:Vector3=(web_pt((a0+a1)*0.5,0.0)-mid)*0.06
+			web_line(a0,r,a1,r,sag,'dcd3bd',0.011,0.12,3)
+	# Dew hangs on the crossings, where a real web collects it.
 	for i in spokes:
 		var a:=TAU*i/spokes+0.2
 		for j in [1,3]:
-			var r:float=[0.4,0.85,1.2,1.45][j]
+			var r:float=[0.26,0.5,0.7,0.84][j]
 			if (i+j)%3==1: continue
-			orb(web,web_point(a,r),Vector3.ONE*0.1,'cfe4e2',0.15)
-	rod(web,xyz(W.ANCHOR),web_point(PI,rad),0.054,'dcc08c',0.12)
+			orb(web,web_pt(a,r),Vector3.ONE*0.075,'cfe4e2',0.15)
+	# A web is stretched between things, never standing in the air: three threads tie it down to the
+	# store rim on one side, the descent rim on the other, and the anchor point the player cuts.
+	rod(web,xyz(W.ANCHOR),web_pt(PI,rad),0.016,'e6dcc4',0.08)
+	rod(web,web_pt(0.0,rad),Vector3(1.5,0.12,-1.05),0.014,'e6dcc4',0.08)
+	rod(web,web_pt(PI,rad),Vector3(-2.25,0.16,0.35),0.014,'e6dcc4',0.08)
+	rod(web,web_pt(1.35*PI,rad),Vector3(-1.35,0.1,-0.55),0.012,'e6dcc4',0.08)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
