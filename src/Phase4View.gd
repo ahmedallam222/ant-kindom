@@ -1,4 +1,5 @@
 extends Node3D
+const CamSolve = preload('res://src/CamSolve.gd')
 # View-only meshes for Phase 4 bosses, territory markers, rain, flood sheet, and the living raft.
 const Bosses = preload('res://src/Bosses.gd')
 const Territory = preload('res://src/Territory.gd')
@@ -40,6 +41,32 @@ func _ground(q: Vector2) -> Vector3:
 func _mantis_mesh() -> Node3D:
 	var n: Node3D = Models.instantiate('boss_orchid_mantis', 2.15)
 	return n
+
+var _frog_alpha: float = 1.0
+
+## Ease the frog's alpha towards the wanted value so it does not pop between frames.
+func _fade_frog(want: float, t: float) -> void:
+	if absf(want - _frog_alpha) < 0.004:
+		return
+	_frog_alpha = lerpf(_frog_alpha, want, clampf(maxf(t, 0.016) * 8.0, 0.0, 1.0))
+	if absf(_frog_alpha - want) < 0.01:
+		_frog_alpha = want
+	for n in _frog.find_children('*', '', true, false):
+		if not (n is MeshInstance3D) or n.mesh == null:
+			continue
+		for i in n.mesh.get_surface_count():
+			var base: BaseMaterial3D = n.mesh.surface_get_material(i) as BaseMaterial3D
+			if base == null:
+				continue
+			var m: StandardMaterial3D = base.duplicate() as StandardMaterial3D
+			if m == null:
+				continue
+			var faded: bool = _frog_alpha < 0.999
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if faded else BaseMaterial3D.TRANSPARENCY_DISABLED
+			m.albedo_color.a = _frog_alpha
+			m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS if faded else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+			n.set_surface_override_material(i, m)
+
 
 func _frog_mesh() -> Node3D:
 	var n: Node3D = Models.instantiate('boss_pond_frog', 2.05)
@@ -156,6 +183,16 @@ func sync(s: Variant, t: float) -> void:
 	if _frog_throat != null:
 		var swell := 1.55 if String(frog.phase) == 'throat_swell_telegraph' else 1.0
 		_frog_throat.scale = Vector3.ONE * swell
+	# The player must always be able to see itself. When the frog stands between the lens and the
+	# hero, the frog fades instead of hiding the player behind a green wall. The alternative, swinging
+	# the camera around the hero until the line clears, was built and compared: it works, but it moves
+	# the whole view forty degrees in the middle of a fight. Fading keeps the framing the player is
+	# steering by and still shows the boss as a shape.
+	var cam_node: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam_node != null:
+		var hero_at := Vector3(origin.x, _frog.global_position.y + 0.35, origin.y)
+		var blocked: bool = _frog.visible and CamSolve.blocks(cam_node.global_position, hero_at, _frog.global_position, 1.7)
+		_fade_frog(0.42 if blocked else 1.0, t)
 	var engaged := String(bosses.get('engaged', ''))
 	_tele.visible = engaged != ''
 	if engaged == 'mantis':

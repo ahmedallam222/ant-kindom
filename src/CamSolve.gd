@@ -164,6 +164,21 @@ static func solve(focus: Vector3, desired: Vector3, height_fn: Callable, extra: 
 	result.y = maxf(result.y, float(height_fn.call(Vector2(result.x, result.z))) + 0.42)
 	return result
 
+## Distance from a point to the horizontal segment a-b: the test for "is the boss in the way".
+static func _seg_point_dist(a: Vector2, b: Vector2, p: Vector2) -> float:
+	var ab := b - a
+	var len_sq := ab.length_squared()
+	if len_sq < 0.0001:
+		return p.distance_to(a)
+	var t: float = clampf((p - a).dot(ab) / len_sq, 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+## True when a body of the given radius at `boss` sits on the horizontal line between lens and hero.
+static func blocks(cam: Vector3, hero: Vector3, boss: Vector3, radius: float) -> bool:
+	return _seg_point_dist(Vector2(cam.x, cam.z), Vector2(hero.x, hero.z), Vector2(boss.x, boss.z)) < radius
+
+
 static func los_clear(focus: Vector3, cam: Vector3, height_fn: Callable, extra: Array = []) -> bool:
 	var solved := solve(focus, cam, height_fn, extra)
 	if solved.y < float(height_fn.call(Vector2(solved.x, solved.z))) + 0.28:
