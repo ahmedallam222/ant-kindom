@@ -1069,7 +1069,9 @@ func _draw() -> void:
 	var col:=safe.x+229 if s.lefty else right-229
 	if s.atlas.sea.active:
 		var a:Dictionary=s.atlas.sea
-		var meter:=status+Vector2(17,119 if s.cargo!='' else 72)
+		# The air meter used to start at y 72, on top of the pantry line and the phase caption. It sits
+		# in the band under them now, above the outpost key.
+		var meter:=status+Vector2(17,196 if s.cargo!='' else 148)
 		var air_color:=Color('ff8c71') if a.alarm else Color('70e6ff')
 		rect(meter,Vector2(315,62),Color('071d32df'),19)
 		var caption:=text('sea_air')+' '+str(ceili(a.air*100.0/A.Sea.MAX_AIR))+'%   ·   '+text('sea_depth')+' '+str(snappedf(a.depth,.1))
