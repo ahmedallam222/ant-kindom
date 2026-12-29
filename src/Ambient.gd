@@ -67,7 +67,7 @@ func mix_scene(s:Variant,dt:float,quiet:bool) -> void:
 		if String(ninfo.get('phase','day'))=='night': gains[1]=float(gains[1])*0.45
 	if s.atlas.sea.active: gains=[0.0,0.0,.42,0.0,.69]
 	for i in 5:
-		var db:float=-66.0 if quiet or gains[i]<=0.01 else linear_to_db(float(gains[i]))-22.0-(4.0 if i>=2 else 0.0)
+		var db:float=-66.0 if quiet or gains[i]<=0.01 else linear_to_db(float(gains[i]))-10.0-(2.0 if i>=2 else 0.0)
 		beds[i].volume_db=move_toward(beds[i].volume_db,db,dt*62)
 func resume() -> void:
 	for a in beds:
