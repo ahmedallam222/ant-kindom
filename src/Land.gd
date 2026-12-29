@@ -143,7 +143,11 @@ func build(seed_number:int) -> void:
 	locations.append_array([W.A.Council.POST,Vector2(6,10),Vector2(6,5),Vector2(7,-1),Vector2(9,-8),Vector2(9,-13),Vector2(19,-11),Vector2(16,-13)])
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
-	for part in [web,paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
+	for part in [paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
+	# The web hangs over World.WEB (1,0), which is inside the nest bowl, but it was parented to the
+	# field: the field is hidden while the player is inside, so the web the spider beat stands on was
+	# never drawn where the player meets it.
+	field.add_child(web)
 	var scatter:=GroundScatter.new()
 	field.add_child(scatter)
 	scatter.build(seed_number, 1.0, func(q: Vector2) -> float: return W.height(q))
@@ -377,20 +381,58 @@ func make_bridge() -> void:
 		var q:=Vector2(rng.randf_range(-10,-8),rng.randf_range(-18,9))
 		orb(field,xyz(q),Vector3(0.3,0.13,0.88),'a4b946')
 
-func strand(a:float, radius:float) -> Vector3:
-	return Vector3(1+cos(a)*radius*3.55,0.34+radius*maxf(0,-sin(a))*3.4,sin(a)*radius*2.4)
+func web_pt(a:float, r:float) -> Vector3:
+	# A small sheet hung between two points, square to the camera the player actually gets: the view
+	# crosses the nest from the right, so the web lies in the YZ plane.
+	var c:=Vector3(1.0,1.0,-0.7)
+	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.3)+Vector3(-0.14*r,0.0,0.0)
+
+func web_line(a0:float,r0:float,a1:float,r1:float,sag:Vector3,color:String,w:float,glow:float,steps:int) -> void:
+	# Silk sags. A straight rod between two points reads as scaffold; the curve is what makes it a web.
+	var prev:=web_pt(a0,r0)
+	for i in range(1,steps+1):
+		var t:=float(i)/float(steps)
+		var p:=web_pt(lerpf(a0,a1,t),lerpf(r0,r1,t))+sag*sin(t*PI)
+		rod(web,prev,p,w,color,glow)
+		prev=p
 
 func make_web() -> void:
-	for i in [-1,1]:
-		rod(field,Vector3(1+i*3.3,0,-1),Vector3(1+i*2.9,4.7,-2),0.22,'583b2b')
-	for i in 12:
-		var a:=TAU*i/12.0
-		rod(web,strand(a,0),strand(a,1),0.019,'d6eee7',0.18)
-		for j in range(1,6):
-			var r:=float(j)/5.0
-			rod(web,strand(a,r),strand(a+TAU/12.0,r),0.011,'b6d2cc',0.24)
-			if j==4: orb(web,strand(a,r),Vector3.ONE*0.093,'cfe4e2',0.15)
-	rod(web,xyz(W.ANCHOR),strand(0,0),0.054,'dcc08c',0.12)
+	var spokes:=7
+	var rad:=0.86
+	for i in spokes:
+		var a:=TAU*i/spokes+0.2
+		web_line(a,0.03,a,rad,Vector3(0,-0.05,0),'ece2cc',0.016,0.1,4)
+	var rings:=[0.26,0.5,0.7,0.84]
+	for rv in rings:
+		var r:float=rv
+		for i in spokes:
+			var a0:=TAU*i/spokes+0.2
+			var a1:=TAU*(i+1)/spokes+0.2
+			var mid:=web_pt((a0+a1)*0.5,r)
+			var sag:Vector3=(web_pt((a0+a1)*0.5,0.0)-mid)*0.06
+			web_line(a0,r,a1,r,sag,'dcd3bd',0.011,0.12,3)
+	# Dew hangs on the crossings, where a real web collects it.
+	for i in spokes:
+		var a:=TAU*i/spokes+0.2
+		for j in [1,3]:
+			var r:float=[0.26,0.5,0.7,0.84][j]
+			if (i+j)%3==1: continue
+			orb(web,web_pt(a,r),Vector3.ONE*0.075,'cfe4e2',0.15)
+	# A web is stretched between things, never standing in the air: one thread runs to the nearest
+	# lamp post of the descent and one to the rim of the way down, both short enough to end on the
+	# object instead of trailing off across the floor.
+	# Nothing tall stands within two units of World.WEB - the nearest grass is 5.5 away - so the silk
+	# would have hung on air. Rather than move the web or the catch point, put what a web ties to on the
+	# ground it already spans: a stone and a tuft of grass, both the sizes the meadow already grows.
+	orb(field,Vector3(1.72,0.15,0.26),Vector3(0.64,0.40,0.56),'6b5140')
+	for i in 3:
+		var gx:float=0.35+0.10*(i-1)
+		var gz:float=-1.55+0.07*i
+		rod(field,Vector3(gx,0,gz),Vector3(gx+0.09*(i-1),1.16+0.11*i,gz-0.09),0.024,'4a6f34')
+	# Two threads to the grass, one to the stone: each ends on the body, none crosses open air.
+	rod(web,web_pt(0.85*PI,rad),Vector3(0.45,1.22,-1.60),0.014,'e6dcc4',0.08)
+	rod(web,web_pt(1.15*PI,rad),Vector3(0.38,0.72,-1.58),0.014,'e6dcc4',0.08)
+	rod(web,web_pt(0.10*PI,rad),Vector3(1.62,0.34,0.24),0.012,'e6dcc4',0.08)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
@@ -681,6 +723,11 @@ func reflect(s:W,dt:float) -> void:
 		fire_glow.light_energy=0.85 if torch_on else (0.35 if phase=='night' and not s.inside else 0.0)
 	mote_mat.set_shader_parameter('tint',Color('8dffd0') if s.inside else (Color('ffae42') if torch_on else Color('ffd98a')))
 	mote_mat.set_shader_parameter('amount',0.45 if s.inside else (1.0 if torch_on else (0.2 if _raining(s) else 0.9)))
+	# The web follows the spider beat wherever the player meets it, inside the nest as much as out.
+	# It used to sit below the inside branch, which returns early, so indoors the silk was left at
+	# whatever it was when the player walked in: always on, standing across the way down.
+	web.visible=s.nova in ['caught','crossing']
+	web.position.y=sin(tick*28)*0.082 if s.hunt>0 or (s.nova=='caught' and fmod(tick,2.6)<0.42) else 0.0
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		egg.visible=n.stage=='egg'
@@ -688,8 +735,6 @@ func reflect(s:W,dt:float) -> void:
 		cocoon.visible=n.stage=='cocoon'
 		if larva.visible: larva.rotation.y=.18*sin(tick*4.0)
 		return
-	web.visible=s.nova in ['caught','crossing']
-	web.position.y=sin(tick*28)*0.082 if s.hunt>0 or (s.nova=='caught' and fmod(tick,2.6)<0.42) else 0.0
 	seedling.visible=s.lure_time>0
 	paths.visible=s.sense and not s.block_scent
 	paths.get_child(3).visible=s.known.has('found')
