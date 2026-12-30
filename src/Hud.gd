@@ -289,6 +289,17 @@ func objective_pos() -> Vector2:
 	if s.deep: return depth_pos()
 	if s.zone==0 and W.Biomes.biome_at(s.p)=='river' and not bool(s.river.get('riding',false)):
 		return W.RiverMod.RAFT_START
+	# The line names the house; the arrow pointed at the tracked quest in the river 148 m the other
+	# way. While the Atlas chain is the objective, the arrow goes to the way into the house.
+	var atlas_key:String=A.objective(s)
+	if atlas_key=='obj_white' or atlas_key=='obj_pass':
+		if s.zone==0: return A.HOUSE
+		# Inside a room the house entrance is in another layer: point at the spot the objective names
+		# in this room instead, or the arrow leads back out of the door the player just came through.
+		if A.ROOMS.has(s.zone):
+			var spots:Dictionary=A.ROOMS[s.zone].SPOTS
+			var want:String='h_white' if atlas_key=='obj_white' else 'h_pass'
+			if spots.has(want): return spots[want]
 	# Past the opening the arrow goes back to the tracked quest.
 	return W.QuestMod.target_pos(s)
 
@@ -364,9 +375,10 @@ func guidance_key() -> String:
 			if w.trust>0 and w.route<4 and not w.open:
 				return 'wx_wait' if w.trust==1 and s.rain() and w.route>0 else 'wx_buddy'
 			if w.seen.size()<8: return 'wx_seek'
-			return ''
 		if not s.atlas.team.found and s.at(W.HOME,10): return 'wx_start'
-		if not visited(2): return ''
+		# The line used to go blank here until the player had been inside the house once, so the whole
+		# walk from the nest to the house had no instruction at all - only an arrow, and that arrow
+		# pointed at the tracked quest in the river. It falls through to the objective now.
 	if s.zone==2 and s.atlas.pact.truce and s.house.a7=='secret': return 'rp_repair'
 	var k:=A.objective(s)
 	return '' if k=='obj_full' else k
