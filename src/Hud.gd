@@ -987,17 +987,28 @@ func _draw() -> void:
 			var active_q:=String(s.quests.get('active',''))
 			var done_q:Dictionary=s.quests.get('done',{})
 			var claimed_q:Dictionary=s.quests.get('claimed',{})
-			label('c_qt',text('q_title'),mid+Vector2(290,4),220,17,GOLD)
-			for i in mini(3,cat.size()):
+			label('c_qt',text('q_title'),mid+Vector2(290,-58),220,17,GOLD,false,20.0)
+			# All ten quests, not the first three. The list stopped at three, so seven of them could not
+			# be tracked or claimed at all: their pills were never drawn and there is no other way to
+			# switch the tracked quest. Compact rows because ten of them have to fit the panel.
+			# Two columns of five, because a Label's minimum height follows the font (42 px at 14) and ten
+			# of them in one column do not fit the panel. Tapping a finished quest claims it, tapping any
+			# other tracks it, so both actions stay reachable without a second row of buttons.
+			for i in cat.size():
 				var qd:Dictionary=cat[i]
 				var qid:String=String(qd.id)
 				var is_done:bool=bool(done_q.get(qid,false))
 				var is_claimed:bool=bool(claimed_q.get(qid,false))
-				if is_done and not is_claimed:
-					pill('qt_'+qid,text(qid)+' ✓',mid+Vector2(205,52+68*i),205,qid==active_q)
-					pill('qc_'+qid,text('q_claim'),mid+Vector2(372,52+68*i),112,true)
-				else:
-					pill('qt_'+qid,text(qid)+(' ✓' if is_done else ''),mid+Vector2(260,52+68*i),300,qid==active_q)
+				var claimable:bool=is_done and not is_claimed
+				var on:bool=qid==active_q
+				var cx:=212.0+214.0*float(i%2)
+				var ry:=8.0+52.0*float(i/2)
+				var rid:String=('qc_' if claimable else 'qt_')+qid
+				rect(mid+Vector2(cx,ry),Vector2(200,42),GOLD if on else Color('26483f'),13)
+				hit(rid,mid+Vector2(cx,ry),Vector2(200,42))
+				var row_txt:String=text(qid)+(' ✓' if is_done else '')
+				if claimable: row_txt+=' · '+text('q_claim')
+				label(rid,row_txt,mid+Vector2(cx,ry),190,13,INK if on else CREAM,false,40.0)
 			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)
