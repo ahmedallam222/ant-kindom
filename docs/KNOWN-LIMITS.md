@@ -65,3 +65,27 @@ log printed `compress/mode=0`, `vram_texture: false`, `size_limit=0` from the ch
 
 A build that depends on settings outside the repository does not reflect what you see locally - in
 format, filtering and mipmaps as much as in size. Track the `.import` files.
+
+## targetSdk is 34 until the gradle build is fixed - settle it before publishing
+
+The export uses the prebuilt Android template (`gradle_build/use_gradle_build=false`), and Godot
+only accepts `gradle_build/min_sdk` and `gradle_build/target_sdk` on a gradle build: with the
+prebuilt template the export refuses to run while either override is set. So the APK carries the
+values compiled into Godot 4.4.1's template, `minSdk 24` and `targetSdk 34`, not the pinned
+`24 / 36` this project used to declare.
+
+`34` is fine for the test builds. It is not fine for publishing: Google Play requires a current
+target API level for new uploads, and that number moves every year. Before the first store upload,
+look up the level Play asks for at that time on the official Play Console requirements page - not
+from memory - and raise it.
+
+Raising it means fixing the gradle build in CI, not changing a number in the project. The attempt
+in run 52658470383 turned gradle on and the export aborted before gradle ran: the export reads the
+Android build template's version stamp (`res://android/build/.build_version`) and reported it
+missing, because the template had been written into the checkout by hand instead of installed by
+the editor for the exact 4.4.1-stable build. `android/build/` is also in `.gitignore`, so nothing
+about the template is in the repository.
+
+When this comes back: install the template with
+`godot --headless --install-android-build-template --path .` using the same editor build that
+exports, let Godot write the version stamp itself, and only then set `min_sdk`/`target_sdk`.
