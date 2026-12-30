@@ -139,7 +139,13 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		checks['q_border_intel'] = float(atlas.council.get('leaf_report_at', -1.0)) >= 0.0
 	for item in CATALOG:
 		var qid := String(item.id)
-		if bool(checks.get(qid, false)):
+		if bool(checks.get(qid, false)) and not bool(qd.done.get(qid, false)):
+			qd.done[qid] = true
+			# A quest used to finish in silence: nothing on screen said so and the reward sat locked in
+			# the journal until the player happened to open it. Say it once, at the moment it happens.
+			if s != null and not (s is Dictionary) and s.has_method('say'):
+				s.say('q_done_cue')
+		elif bool(checks.get(qid, false)):
 			qd.done[qid] = true
 	Camp.ensure_quests(qd)
 	Camp.step(s, dt, live)

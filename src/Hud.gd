@@ -874,6 +874,21 @@ func center_stack_top() -> float:
 	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
 	return safe.y+58.0
 
+# The first quest that is finished and not yet paid, or '' when there is nothing to collect. A finished
+# quest keeps its reward until it is claimed, and the journal used to be the only place to do it.
+func claimable_quest() -> String:
+	if not s: return ''
+	var qd:Variant=s.get('quests')
+	if not (qd is Dictionary): return ''
+	var done:Variant=qd.get('done',{})
+	var claimed:Variant=qd.get('claimed',{})
+	if not (done is Dictionary) or not (claimed is Dictionary): return ''
+	for item in W.QuestMod.catalog():
+		var qid:String=String(item.id)
+		if bool(done.get(qid,false)) and not bool(claimed.get(qid,false)):
+			return qid
+	return ''
+
 # The quest the player last tracked in the journal, or '' when nothing worth showing is tracked: the
 # default quest is the one the game starts on, and a finished quest has nothing left to point at.
 func tracked_quest() -> String:
@@ -1144,6 +1159,17 @@ func _draw() -> void:
 			var ty:float=quest_pill_top()+float(tp['h'])*0.5
 			rect(Vector2(mid.x,ty),Vector2(float(tp['w']),float(tp['h'])),Color('09221ecc'),13)
 			label('quest_pill',tt,Vector2(mid.x,ty),float(tp['w'])-16.0,14,GOLD,int(tp['lines'])>1,float(tp['h']))
+	var claim_q:String=claimable_quest()
+	if claim_q!='':
+		# Sized from the words, not a fixed width: the first version was 270 px wide and the quest's own
+		# name ran off the right edge of the screen, cut off mid-word.
+		var ct:String=text('q_claim')+' · '+text(claim_q)
+		var cp:Dictionary=measure_pill(ct,16,200.0,400.0)
+		var cw:float=float(cp['w'])
+		var cc:=Vector2(right-cw*0.5-14.0,safe.y+240.0+float(cp['h'])*0.5)
+		rect(cc,Vector2(cw,float(cp['h'])),GOLD,16)
+		hit('qc_'+claim_q,cc,Vector2(cw,float(cp['h'])))
+		label('qc_'+claim_q,ct,cc,cw-16.0,16,INK,false,float(cp['h']))
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	draw_objective_arrow(mid,stack_y,bearing,zone,map_layer())
 	# Watching the wall is nine silent seconds with nothing on screen. The line already says to watch;
