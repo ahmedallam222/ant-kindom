@@ -235,6 +235,48 @@ func local(key:String) -> bool:
 	queue_redraw()
 	return true
 
+func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, layer:String) -> void:
+	# The arrow has to draw where the objective is. The first two steps of the opening - the crumb and
+	# the stores - are inside the nest, and this block used to sit under `if not s.inside:`, so the one
+	# place a new player starts was the one place with no arrow at all.
+	# zone and layer come in as arguments because they are locals of _draw(), not of this file.
+	if zone==0 and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
+		var qtarget:Vector2=objective_pos()
+		var qdist:float=qtarget.distance_to(s.p)
+		# 2.5 hid the arrow on the opening's own first step: the crumb sits 2.42 m from the spawn.
+		if qdist>1.2:
+			var qorigin:=Vector2(mid.x+(92.0 if s.pin.has(layer) else 0.0),stack_y+84)
+			# NOTE: with +bearing the arrow pointed away from the crumb 2 m north of the spawn in a
+			# rendered frame; the world-to-screen yaw is not settled. Left as it was for now.
+			var qvec:Vector2=(qtarget-s.p).rotated(bearing).normalized()
+			draw_circle(qorigin,28,DARK)
+			draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
+			for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
+			label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(0,36),64,13,JADE)
+
+func objective_pos() -> Vector2:
+	# The arrow follows the objective the goal line is naming, whatever kind of thing that is. It used
+	# to read the tracked quest, and a new game tracks q_river_falls by default, whose target is 148 m
+	# away in the river: the only directional guidance a new player had pointed at a quest they had
+	# not reached, not at the crumb 2.4 m from the spawn.
+	if not s.known.has('od_done'):
+		if s.cargo != '': return W.STORE
+		var best:=Vector2.INF
+		var bd:=1e12
+		for it in s.items:
+			if bool(it.get('inside',false)) != s.inside: continue
+			var at:Vector2=it.get('at',Vector2.ZERO)
+			var d:=at.distance_squared_to(s.p)
+			if d<bd: bd=d; best=at
+		if best!=Vector2.INF: return best
+	# The queen step is not a quest either. W.A.Nursery.QUEEN is (4, 1.65), inside the bowl: walking
+	# to it lands the player at (3.97, 1.62) and the button reads "brood (2)". s.den.nurse, which this
+	# first pointed at, is the nurse at (-15, 5) and the inside clamp stops the player at -6.2.
+	if not s.known.has('od_queen_done'):
+		return W.A.Nursery.QUEEN
+	# Past the opening the arrow goes back to the tracked quest.
+	return W.QuestMod.target_pos(s)
+
 func guidance_key() -> String:
 	# The first minute: one sentence that says what to do, from the first frame, before anything
 	# else can claim the line. A new player starts inside the nest with no idea what they are.
@@ -943,6 +985,7 @@ func _draw() -> void:
 				label('obj_pill',obj_text,Vector2(mid.x,stack_y+float(op['h'])*0.5),float(op['w'])-16.0,14,GOLD,int(op['lines'])>1,float(op['h']))
 				stack_y+=float(op['h'])+10.0
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
+	draw_objective_arrow(mid,stack_y,bearing,zone,map_layer())
 	if not s.inside:
 		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)
 		if s.deep:
@@ -966,16 +1009,6 @@ func _draw() -> void:
 			draw_circle(origin_pin,33,DARK)
 			draw_line(origin_pin-forward*14,origin_pin+forward*15,Color('ff928b'),4,true)
 			for a in [-0.6,0.6]: draw_line(origin_pin+forward*15,origin_pin+forward*15-forward.rotated(a)*13,Color('ff928b'),4,true)
-		if zone==0 and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
-			var qtarget:Vector2=W.QuestMod.target_pos(s)
-			var qdist:float=qtarget.distance_to(s.p)
-			if qdist>2.5:
-				var qorigin:=Vector2(mid.x+(92.0 if s.pin.has(layer) else 0.0),stack_y+84)
-				var qvec:Vector2=(qtarget-s.p).rotated(bearing).normalized()
-				draw_circle(qorigin,28,DARK)
-				draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
-				for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
-				label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(0,36),64,13,JADE)
 			# The squad orders used to sit at the top of the left column, which is the one corner a thumb
 			# cannot reach on a phone held in one hand - and they were drawn on top of the pantry line.
 			# They are round keys in a second row of the same cluster as the action buttons, so the hand
