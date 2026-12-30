@@ -32,3 +32,13 @@ than the label's rect, the text may be scaled, and a 3D element may sit on top. 
 rule a collision out for the elements it sees; only the frame shows what a player sees.
 
 Measure, then look, then say it is done.
+
+## A thumbnail is not readable evidence
+
+Reading text off a downscaled frame is not evidence. A 640x360 frame of the way down appeared to
+show a bar reading "the opening is 15.4 m away"; a dump of every visible `Label` and `Label3D` in
+that scene contained no such element - the only distance readout was the quest marker `152m`. The
+text was invented by the eye, not drawn by the game.
+
+The same rule as the flag: a human review of a small image can read a string that is not there.
+When the exact text matters, dump the nodes; when the layout matters, render at play size.
