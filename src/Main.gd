@@ -734,7 +734,7 @@ func update_scene(dt:float) -> void:
 			mesh.position=Vector3(q.x,.21,q.y) if s.deep or s.inside or s.zone!=0 else land.xyz(q,0.21)
 			var is_goal:bool=q.distance_to(goal_at)<0.05
 			var base:Vector3=Vector3(0.43,0.44,0.8) if is_seed else Vector3.ONE*0.45
-			mesh.scale=base*2.1*(1.0+0.18*breath) if is_goal else base
+			mesh.scale=base*1.35*(1.0+0.12*breath) if is_goal else base
 			var glow:float=1.4+0.6*breath if is_goal else 0.34
 			mesh.material_override=land.mat('60ffe0' if s.items[i].kind=='fungus' else 'ffd277' if s.items[i].kind=='pearl' else ('ffb737' if is_seed else ('fff2c2' if is_goal else 'fff8db')),glow)
 	var center:=hero.position+Vector3.UP*0.26
