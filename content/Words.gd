@@ -563,7 +563,7 @@ const TXT={
 "hunger_short":["الجوع","hunger"],
 "hg_empty":["المستعمرة جعانة. المخزن فضي — اجمع أكل.","The colony is hungry. The pantry is empty - gather food."],
 "hg_low":["المخزن هيفضي. المستعمرة محتاجة أكل.","The pantry is nearly empty. The colony needs food."],
-"od_gather":["روح للحبة ودوس عضّ","Go to the crumb and tap Bite"],
+"od_gather":["روح للحبة واحملها","Go to the crumb and carry it"],
 "od_store":["ودّعها في المخزن جوه العش","Store it in the pantry inside the nest"],
 "od_queen":["روح للملكة واضغط وضع البيضة (بتاخد حصتين)","Go to the queen and lay an egg (costs 2 food)"],
 "od_queen_done":["الملكة وضعت بيضة. أول عاملة جديدة في الطريق.","The queen laid an egg. Your first new worker is on the way."],
