@@ -235,6 +235,26 @@ func local(key:String) -> bool:
 	queue_redraw()
 	return true
 
+func objective_pos() -> Vector2:
+	# The arrow follows the objective the goal line is naming, whatever kind of thing that is. It used
+	# to read the tracked quest, and a new game tracks q_river_falls by default, whose target is 148 m
+	# away in the river: the only directional guidance a new player had pointed at a quest they had
+	# not reached, not at the crumb 2.4 m from the spawn.
+	if not s.known.has('od_done'):
+		if s.cargo != '': return W.STORE
+		var best:=Vector2.INF
+		var bd:=1e12
+		for it in s.items:
+			if bool(it.get('inside',false)) != s.inside: continue
+			var at:Vector2=it.get('at',Vector2.ZERO)
+			var d:=at.distance_squared_to(s.p)
+			if d<bd: bd=d; best=at
+		if best!=Vector2.INF: return best
+	# Past the first delivery the arrow goes back to the tracked quest. The queen step is left alone on
+	# purpose: s.den.nurse sits outside the bowl the player can walk in (inside is clamped to +-6.2),
+	# so pointing at it needs its own check before it can be trusted.
+	return W.QuestMod.target_pos(s)
+
 func guidance_key() -> String:
 	# The first minute: one sentence that says what to do, from the first frame, before anything
 	# else can claim the line. A new player starts inside the nest with no idea what they are.
@@ -967,7 +987,7 @@ func _draw() -> void:
 			draw_line(origin_pin-forward*14,origin_pin+forward*15,Color('ff928b'),4,true)
 			for a in [-0.6,0.6]: draw_line(origin_pin+forward*15,origin_pin+forward*15-forward.rotated(a)*13,Color('ff928b'),4,true)
 		if zone==0 and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
-			var qtarget:Vector2=W.QuestMod.target_pos(s)
+			var qtarget:Vector2=objective_pos()
 			var qdist:float=qtarget.distance_to(s.p)
 			if qdist>2.5:
 				var qorigin:=Vector2(mid.x+(92.0 if s.pin.has(layer) else 0.0),stack_y+84)
