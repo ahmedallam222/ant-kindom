@@ -71,13 +71,13 @@ func _initialize() -> void:
 	s.p=A.HOUSE
 	check(s.action()=='to_house','garden gate action to_house')
 	s.interact()
-	check(s.zone==2 and not s.inside and not s.deep and s.cargo=='crumb' and s.p==Vector2(0,11.6),'to_house: zone 2, cargo kept, arrival point')
+	check(s.zone==2 and not s.inside and not s.deep and s.cargo=='crumb' and s.p==A.GATES[1][0][3],'to_house: zone 2, cargo kept, lands on the arrival the gate declares')
 	check(s.atlas.visited.has(2) and s.atlas.log.size()==1,'atlas remembers visit and trip')
 	s.injury=0.0
 	s.p=Vector2(0,14)
 	check(s.action()=='to_garden','house south exit action')
 	s.interact()
-	check(s.zone==0 and s.cargo=='crumb' and s.p==Vector2(-5,20.65),'house -> garden keeps cargo')
+	check(s.zone==0 and s.cargo=='crumb' and s.p==A.GATES[2][0][3],'house -> garden keeps cargo and lands on the declared arrival')
 	var gate_ok:=true
 	for zid in [1,2,4,5,6]:
 		for g:Array in A.GATES[zid]:
@@ -96,7 +96,7 @@ func _initialize() -> void:
 	s.p=A.PIPE
 	check(s.action()=='to_house','cave pipe gate beats cave actions')
 	s.interact()
-	check(not s.deep and s.zone==2 and not s.inside and s.p==Vector2(-18.45,0),'cave -> house leaves deep layer')
+	check(not s.deep and s.zone==2 and not s.inside and s.p==A.GATES[4][0][3],'cave -> house leaves deep layer and lands on the declared arrival')
 	s=out()
 	s.p=A.BELL
 	check(s.action()=='a_bell','bell outside')
@@ -161,7 +161,9 @@ func _initialize() -> void:
 	check(s.action()=='drop','room: drop with cargo')
 	s.interact()
 	var it:Dictionary=s.items.back()
-	check(s.cargo=='' and it.zone==2 and it.at==Vector2(3,3),'drop in room tags the item with its zone')
+	# The item lands where she stands, so the test reads the spot from her rather than pinning the
+	# number the helper happened to place her on. A drop that moves the item still fails.
+	check(s.cargo=='' and it.zone==2 and it.at==s.p,'drop in room tags the item with its zone and leaves it where she stood')
 	check(s.action()=='pick_crumb','room item can be picked up again')
 	s.zone=5
 	check(s.item_index()==-1,'room item invisible from another room')
@@ -313,9 +315,10 @@ func _initialize() -> void:
 	two.resume_at(500+7200)
 	check(one.street==two.street and one.yard==two.yard and one.house==two.house and one.p==two.p,'one absence == any partition, rooms included')
 	var short:=in_room(2,Vector2(2,3))
+	var stood:=short.p
 	short.resume_at(10)
 	short.resume_at(40)
-	check(short.p==Vector2(2,3),'short absence leaves the ant where she stood')
+	check(short.p==stood,'short absence leaves the ant where she stood')
 	# outdoors and nest layers still behave
 	var nest:=W.new()
 	nest.resume_at(100)
@@ -402,16 +405,17 @@ func _initialize() -> void:
 			check(back.snapshot()==tour.snapshot() and back.deep and back.zone==0,'cave state restores identical')
 			wipe(g)
 	check(trace==['to_house','to_deep','to_house','to_yard','to_street','to_lake'],'tour passes every gate: '+str(trace))
-	check(tour.cargo=='fungus' and tour.hp==88.0 and tour.zone==0 and not tour.deep and tour.p==Vector2(69,-14.5),'tour ends at the lake with cargo and health untouched')
+	check(tour.cargo=='fungus' and tour.hp==88.0 and tour.zone==0 and not tour.deep and tour.p==A.GATES[6][0][3],'tour ends at the lake gate with cargo and health untouched')
 	check(tour.atlas.visited.size()==6 and tour.known.has('a_all') and tour.atlas.awards.has('traveller') and tour.atlas.visited.has(3) and tour.atlas.visited.has(4) and tour.atlas.visited.has(5) and tour.atlas.visited.has(6) and tour.atlas.visited.has(2),'atlas remembers each region')
 	var cave:=out()
 	cave.zone=0
 	cave.deep=true
 	cave.p=Vector2(-16.7,-10)
+	var cave_was:=cave.p
 	for z in [2,5,6]: cave.atlas.visited[z]=true
 	cave.resume_at(1000)
 	cave.resume_at(1000+86400)
-	check(cave.deep and cave.zone==0 and cave.p==Vector2(-16.7,-10) and cave.den.grace>3.0,'absence in the cave with rooms visited keeps the ant in the cave')
+	check(cave.deep and cave.zone==0 and cave.p==cave_was and cave.den.grace>3.0,'absence in the cave with rooms visited keeps the ant in the cave')
 	run(cave,3.0)
 	check(cave.hp==100.0,'cave play after absence is safe during grace')
 
