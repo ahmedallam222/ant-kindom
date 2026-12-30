@@ -23,6 +23,7 @@ func parked() -> W:
 
 func _initialize()->void:
 	var s:=parked()
+	var crew:=s.workers.size()
 	s.overcast=0
 	s.stocks=1
 	check(walk(s,W.EXIT),'walk from nest floor to the exit')
@@ -53,7 +54,7 @@ func _initialize()->void:
 	s.interact()
 	check(s.atlas.nursery.stage=='egg' and s.stocks==0,'the caravan ration pays for an egg')
 	for i in 2420: s.tick(.05)
-	check(s.workers.size()==11 and s.atlas.nursery.born==1,'the new worker joins after the entire nursery cycle')
+	check(s.workers.size()==crew+1 and s.atlas.nursery.born==1,'the new worker joins after the entire nursery cycle')
 	var a:=parked()
 	a.inside=false
 	a.p=C.RED_HOME

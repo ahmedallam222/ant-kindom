@@ -13,6 +13,7 @@ const Yard=preload('res://src/Yard.gd')
 const Street=preload('res://src/Street.gd')
 const Climb=preload('res://src/RootClimb.gd')
 const ROOMS={2:House,5:Yard,6:Street}
+const LOG_CAP:=36
 const NAMES={1:'z_garden',2:'z_house',3:'z_lake',4:'z_cave',5:'z_yard',6:'z_street'}
 const SOUTH:=Vector2(0,14)
 const LEFT:=Vector2(-21,0)
@@ -71,7 +72,7 @@ static func act(s:Variant,k:String)->void:
 		if g.is_empty() or g[0]!=k: return
 		var dest:int=g[2]
 		s.atlas.log.append([area(s),dest,s.seconds])
-		if s.atlas.log.size()>36: s.atlas.log.pop_front()
+		if s.atlas.log.size()>LOG_CAP: s.atlas.log.pop_front()
 		s.deep=dest==4
 		# Zone 1 is the garden under another name, and 3/4 are the lake shore and the cave mouth: they
 		# sit in the garden's expanded world, not in a room. Any other zone has nowhere to land, so the

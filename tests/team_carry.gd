@@ -129,8 +129,9 @@ func _initialize()->void:
 	check(team(s).stage=='calling' and team(s).members.size()==2 and team(s).members[0]!=team(s).members[1],'call recruits exactly two distinct workers')
 	check(s.cargo=='' and s.stocks==base,'recruiting touches no inventory or stock')
 	check(team(s).lag[0]!=team(s).lag[1],'the two workers react at different speeds')
+	var crew_before:=s.workers.size()
 	s.interact()
-	check(team(s).members.size()==2 and s.workers.size()==10,'a second interact does not recruit again')
+	check(team(s).members.size()==2 and s.workers.size()==crew_before,'a second interact does not recruit again')
 	s.tick(DT)
 	var moved:=true
 	for k in 2: if (s.workers[team(s).members[k]].at as Vector2).distance_to(before[k])>speed_cap(team(s).members[k])+0.001: moved=false

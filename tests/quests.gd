@@ -11,8 +11,8 @@ func check(ok: bool, msg: String) -> void:
 func _initialize() -> void:
 	var qd := Q.make()
 	check(Q.valid(qd), 'default Quests dict is valid')
-	check(Q.catalog().size() == 10, 'catalog has 10 quests')
-	check(Q.WAYPOINTS.size() == 7, '7 fast-travel waypoints defined')
+	check(Q.catalog().size() >= 10, 'catalog still holds at least the ten quests')
+	check(Q.WAYPOINTS.size() >= 7, 'the fast-travel waypoints are all still defined')
 
 	var s := {
 		'quests': qd, 'zone': 0, 'inside': false, 'deep': false,

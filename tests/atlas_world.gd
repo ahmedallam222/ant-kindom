@@ -168,8 +168,11 @@ func _initialize() -> void:
 	s.zone=5
 	check(s.item_index()==-1,'room item invisible from another room')
 	s.zone=2
+	# One less than it was, not "eight": the count of the world's items is content, and the
+	# guard is that a pickup takes exactly one.
+	var items_before:=s.items.size()
 	s.interact()
-	check(s.cargo=='crumb' and s.items.size()==8,'pickup removes exactly one item')
+	check(s.cargo=='crumb' and s.items.size()==items_before-1,'pickup removes exactly one item')
 	var legacy:=out()
 	legacy.items.append({'kind':'seed','at':Vector2(9,9),'inside':false})
 	legacy.p=Vector2(9,9)
@@ -231,7 +234,7 @@ func _initialize() -> void:
 		var zero:=true
 		for item:Dictionary in w.items: zero=zero and item.get('zone',-1)==0
 		check(w.zone==0 and w.atlas==A.make() and w.street==A.Street.make() and zero,'schema %d: zone 0, fresh rooms, items zone 0'%schema)
-		check(w.items.size()==8,'schema %d: items preserved (%d)'%[schema,w.items.size()])
+		check(w.items.size()==(r.data['items'] as Array).size(),'schema %d: items preserved (%d)'%[schema,w.items.size()])
 		var ok:=f.commit(w)
 		check(ok and f.read_one(f.base+str(f.revision%2)).schema==3,'schema %d: rewritten as schema 3'%schema)
 		wipe(f)
