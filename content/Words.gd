@@ -573,6 +573,7 @@ const TXT={
 "obj_pass_crumb":["هات فتاتة من الأرض واحشرها تحت المروحة.","Pick up a crumb and wedge it under the fan."],
 "obj_full":["وجدتَ الطرق الثلاثة. أعد الأهداف من الدفتر لتجرّب طريقًا آخر.","All three roads found. Replay the goals from the journal to try another."],
 "obj_trade":["راقب التبادل السري بين المملكتين داخل الحائط.","Watch the secret trade between two kingdoms inside the wall."],
+"watch_now":["تراقب الحائط","Watching the wall"],
 "obj_posts":["اربط محطتي الشارع، الشرقية والغربية، بأثرك.","Link the street's east and west stations to your trail."],
 "obj_cross":["انتظر حتى تعبر قافلتا الجماعتين عند المحطة.","Wait for both groups' columns to cross at the station."],
 "obj_feed":["احمل فطرًا من الأعماق إلى حضنة المستعمرة الابنة.","Carry fungus from the depths to the daughter colony's brood."],

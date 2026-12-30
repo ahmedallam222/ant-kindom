@@ -45,5 +45,16 @@ func _initialize() -> void:
 	s.interact()
 	ok(s.known.has('h_pass'),'wedging it secures the air path')
 	ok(ui.guidance_key()=='obj_trade','and the line moves on (%s)' % ui.guidance_key())
+	ok(ui.objective_pos()==H.SLC,'the arrow points at the wall the trade happens behind (%s)' % str(ui.objective_pos()))
+	# Nine seconds of standing still with nothing on screen reads as a broken control, so the pill
+	# counts them. It is drawn from _draw, so this checks the value the draw reads.
+	s.p=H.SLC
+	s.tick(1.0/60.0,Vector2.ZERO)
+	ok(float(s.house.get('watch',0.0))>0.0,'standing at the wall starts the watch (%.1f)' % float(s.house.get('watch',0.0)))
+	ok(String(s.house.get('a7',''))=='','nothing is revealed before the watch completes')
+	for i in 660: s.tick(1.0/60.0,Vector2.ZERO)
+	ok(String(s.house.get('a7',''))=='secret','watching it through reveals the trade (a7=%s)' % str(s.house.get('a7','')))
+	ok(s.known.has('h_trade'),'and records h_trade')
+	ok(ui.guidance_key()=='obj_posts','and the line moves on (%s)' % ui.guidance_key())
 	print('house_chain: %d failed' % bad)
 	quit(1 if bad>0 else 0)

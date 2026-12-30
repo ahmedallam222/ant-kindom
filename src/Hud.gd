@@ -292,17 +292,17 @@ func objective_pos() -> Vector2:
 	# The line names the house; the arrow pointed at the tracked quest in the river 148 m the other
 	# way. While the Atlas chain is the objective, the arrow goes to the way into the house.
 	var atlas_key:String=A.objective(s)
-	if atlas_key=='obj_white' or atlas_key=='obj_pass':
+	if atlas_key=='obj_white' or atlas_key=='obj_pass' or atlas_key=='obj_trade':
 		if s.zone==0: return A.HOUSE
 		# Inside a room the house entrance is in another layer: point at the spot the objective names
 		# in this room instead, or the arrow leads back out of the door the player just came through.
 		if A.ROOMS.has(s.zone):
 			var spots:Dictionary=A.ROOMS[s.zone].SPOTS
-			var want:String='h_white' if atlas_key=='obj_white' else 'h_pass'
 			# The air path needs a crumb in hand, so the arrow goes to the crumb first, not to a wedge
 			# the player cannot use yet.
 			if atlas_key=='obj_pass' and s.cargo=='' and s.zone==2:
 				return A.ROOMS[2].crumb_at(s.house)
+			var want:String={'obj_white':'h_white','obj_pass':'h_pass','obj_trade':'h_trade'}[atlas_key]
 			if spots.has(want): return spots[want]
 	# Past the opening the arrow goes back to the tracked quest.
 	return W.QuestMod.target_pos(s)
@@ -1055,6 +1055,10 @@ func _draw() -> void:
 				stack_y+=float(op['h'])+10.0
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	draw_objective_arrow(mid,stack_y,bearing,zone,map_layer())
+	# Watching the wall is nine silent seconds with nothing on screen. The line already says to watch;
+	# the pill says how far in the player is, so standing still does not read as a broken control.
+	if s.zone==2 and String(s.house.get('a7',''))=='' and float(s.house.get('watch',0.0))>0.0:
+		pill('watch_now',text('watch_now')+' '+str(mini(9,int(float(s.house.watch))))+'/9',Vector2(mid.x,safe.y+120),240)
 	if not s.inside:
 		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)
 		if s.deep:
