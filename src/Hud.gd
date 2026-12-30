@@ -305,6 +305,11 @@ func objective_pos() -> Vector2:
 	var atlas_key:String=A.objective(s)
 	# The street posts are three link points, and the arrow pointed at the tracked quest in the river
 	# while the player stood in the street with the work under their feet.
+	# While the escort line is showing, the arrow points at the caravan. It used to point at the west
+	# post, so the line said "escort the caravan" and the arrow said "go somewhere else".
+	if s.zone==6 and String(s.street.get('car',{}).get('st',''))=='march':
+		var cvp:Vector2=s.street.get('car',{}).get('p',Vector2.INF)
+		if cvp!=Vector2.INF and s.p.distance_to(cvp)<=16.0: return cvp
 	if atlas_key=='obj_posts' and s.zone==6:
 		var lk:Dictionary=s.street.get('link',{})
 		if not bool(lk.get('w',false)): return A.ROOMS[6].ST_W
@@ -420,9 +425,9 @@ func guidance_key() -> String:
 	# Walking the caravan is the slowest gate in the game, and the line said obj_posts the whole way,
 	# so the player had no sign that the caravan was the thing that opens the street. Near the marching
 	# caravan the line says what they are doing.
-	if s.zone==6 and String(s.street.get('chamber',''))=='' and String(s.street.get('car',{}).get('st',''))!='arrived':
+	if s.zone==6 and String(s.street.get('car',{}).get('st',''))=='march':
 		var cp:Vector2=s.street.get('car',{}).get('p',Vector2.INF)
-		if cp!=Vector2.INF and s.p.distance_to(cp)<=16.0: return "st_escort"
+		if cp!=Vector2.INF and s.p.distance_to(cp)<=16.0: return 'st_escort'
 	var k:=A.objective(s)
 	return '' if k=='obj_full' else k
 

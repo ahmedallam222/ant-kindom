@@ -29,7 +29,13 @@ func _initialize() -> void:
 	ok(s.action()=='st_lead','the caravan can be led from its lead spot (action=%s)' % s.action())
 	s.interact()
 	ok(String(s.street.mode)=='chain','leading it starts the march (%s)' % str(s.street.mode))
+	# While the caravan is still waiting the line stays on the posts, which are real work; it becomes
+	# the escort line once the caravan actually marches.
+	for i in 1900:
+		s.p=Vector2(float(s.street.car.p.x),float(s.street.car.p.y))
+		s.tick(1.0/60.0,Vector2.ZERO)
 	ok(ui.guidance_key()=='st_escort','near the marching caravan the line says to escort it (%s)' % ui.guidance_key())
+	ok(ui.objective_pos()==Vector2(float(s.street.car.p.x),float(s.street.car.p.y)),'and the arrow points at the caravan (%s)' % str(ui.objective_pos()))
 	var t:=0
 	while s.street.chamber=='' and t<400*60:
 		s.p=Vector2(float(s.street.car.p.x),float(s.street.car.p.y))
