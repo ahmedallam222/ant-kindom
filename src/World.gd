@@ -732,6 +732,10 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 		return
 	seconds+=dt
 	ttl-=dt
+	# The opening instruction is the one line that tells a new player what to do, and it used to end
+	# on a 6 s timer: it was gone before most players took a first step, and nothing replaced it.
+	# It now lasts until the player acts on it, because leaving the nest says 'outside' over it.
+	if notice=='open' and ttl<1.0: ttl=1.0
 	bite=maxf(0,bite-dt)
 	injury=maxf(0,injury-dt)
 	if atlas.sea.active or atlas.sea.swim:
