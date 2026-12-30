@@ -13,10 +13,11 @@ func test()->void:
 	game.set_process(false)
 	await process_frame
 	await process_frame
-	if game.ui.slot_names[1]!='':
+	# World 2 is closed until World 1 has a save, so a new game starts on the first slot.
+	if game.ui.slot_names[0]!='':
 		quit(2)
 		return
-	tap('slot1')
+	tap('slot0')
 	var s:Variant=game.s
 	s.inside=false
 	s.p=s.L.DOCK
@@ -74,7 +75,7 @@ func test()->void:
 	check(game.ui.centers.rise.get_center().x<400 and game.ocean.reef._low,'left-handed air control and low FX')
 	game.command('book')
 	game.command('menu')
-	game.play(2)
+	game.play(1)
 	s=game.s
 	await refresh()
 	check(s.atlas.sea.active and S.where(s).is_equal_approx(pos) and s.cargo=='seed' and s.atlas.sea.aim==5,'reopen diver with depth, target and cargo')
