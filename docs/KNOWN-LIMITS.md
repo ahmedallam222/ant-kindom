@@ -52,3 +52,16 @@ biomes. Placing the player at (148, 0) and ticking leaves them standing there.
 
 A coordinate outside the garden rectangle is not a broken coordinate. Check `in_expanded()` and the
 `*_RECT` constants before calling a position impossible.
+
+## Import settings have to be in the repository
+
+`.gitignore` carried `*.import` with a single exception for `assets/models/**`. That made every
+texture import setting local-only: the CI checkout had no `.import` for `assets/environment/**`,
+`assets/materials/**` or `assets/textures/**`, so it imported those with the defaults and shipped
+them lossless no matter what the working copy said.
+
+The size work measured nothing for weeks because of it: 262 files were rewritten locally, and the CI
+log printed `compress/mode=0`, `vram_texture: false`, `size_limit=0` from the checkout.
+
+A build that depends on settings outside the repository does not reflect what you see locally - in
+format, filtering and mipmaps as much as in size. Track the `.import` files.
