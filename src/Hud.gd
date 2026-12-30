@@ -287,6 +287,8 @@ func objective_pos() -> Vector2:
 	# task instead, in the order the tunnels allow it.
 	if not s.known.has('d_shaft') and s.inside: return W.D.NEST
 	if s.deep: return depth_pos()
+	if s.zone==0 and W.Biomes.biome_at(s.p)=='river' and not bool(s.river.get('riding',false)):
+		return W.RiverMod.RAFT_START
 	# Past the opening the arrow goes back to the tracked quest.
 	return W.QuestMod.target_pos(s)
 
@@ -336,6 +338,11 @@ func guidance_key() -> String:
 		if s.atlas.sea.active: return 'sea_low' if s.atlas.sea.alarm else 'sea_guide'
 		if s.atlas.sea.swim: return 'sea_float'
 		if A.Sea.can_swim(s): return 'sea_coast'
+		# The tracked quest ends at the waterfall, which is only reachable by the raft upstream, and
+		# nothing named the raft: walking east into the current just pushes the player back. The line
+		# names the boat, then the ride.
+		if W.Biomes.biome_at(s.p)=='river':
+			return 'rv_go_ride' if bool(s.river.get('riding',false)) else 'rv_go_raft'
 		if A.Climb.on(s): return A.Climb.hint(s)
 		var fruit_hint:=A.Storm.hint(s)
 		if fruit_hint!='': return fruit_hint
