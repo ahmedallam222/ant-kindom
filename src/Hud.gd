@@ -1474,6 +1474,12 @@ func _draw() -> void:
 	var build:=String(ProjectSettings.get_setting('application/config/version',''))
 	if build!='':
 		label('build','v'+build,Vector2((right-45.0) if s.lefty else (safe.x+45.0),bottom-2.0),90,12,Color('fffbee4d'))
+		# A 1 px dark rim, not more alpha. Raising the alpha to survive pale sand made the number
+		# loud on the dark wood instead, which is the same problem the other way round. The rim is
+		# what lets one faint colour read on both: the text stays quiet, the edge does the work.
+		var bl:Label=labels['build']
+		bl.add_theme_constant_override('outline_size',3)
+		bl.add_theme_color_override('font_outline_color',Color('04100c9e'))
 	if pending_ending():
 		var n:=ends_n()
 		if ending_seen!=n:
