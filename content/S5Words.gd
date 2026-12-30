@@ -22,6 +22,7 @@ const TXT := {
 	'q_title': ['المهام', 'Quests'],
 	'q_claim': ['استلام المكافأة', 'Claim reward'],
 	'q_done': ['مكتملة', 'Completed'],
+	'q_done_cue': ['خلصت مهمة · استلم المكافأة', 'Quest complete · claim the reward'],
 	'q_track': ['تتبّع', 'Track'],
 	'q_river_falls': ['رحلة الشلال', 'River falls'],
 	'q_desert_oasis': ['نداء الواحة', 'Desert oasis'],
