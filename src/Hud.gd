@@ -147,16 +147,25 @@ func pill(id:String,t:String,pt:Vector2,w:float,active:bool=false) -> void:
 	rect(pt,wh,GOLD if active else Color('26483f'),30)
 	label(id,t,pt,w-14,23,INK if active else CREAM)
 
-func round_key(id:String,t:String,pt:Vector2,rad:float,active:bool=false,tint:Color=GOLD) -> void:
+func round_key(id:String,t:String,pt:Vector2,rad:float,active:bool=false,tint:Color=GOLD,hold:bool=false) -> void:
 	hit(id,pt,Vector2.ONE*(rad*2+4))
 	var on:=active or fingers.values().has(id)
 	draw_circle(pt,rad,tint if on else Color('092522c9'),true,-1,true)
-	draw_arc(pt,rad-2,0,TAU,56,CREAM if on else Color('ffefbc99'),2,true)
+	# A tap key and a key you keep your finger on looked identical, so "Dash" read as a dead
+	# button: one quick tap and nothing happened. The held key now has a broken edge and three
+	# dots under the word - the shape of a press that stays down - with no extra caption.
+	if hold:
+		for k in 9:
+			var a0:=TAU*float(k)/9.0+0.12
+			draw_arc(pt,rad-2,a0,a0+TAU/9.0-0.24,6,CREAM if on else Color('ffefbc99'),2,true)
+		for k in 3: draw_circle(pt+Vector2((float(k)-1.0)*11.0,rad*0.5),2.6,INK if on else CREAM)
+	else:
+		draw_arc(pt,rad-2,0,TAU,56,CREAM if on else Color('ffefbc99'),2,true)
 	var base_px:=22 if rad>52 else 19
 	var max_w:=2*rad-10
 	var tw:float=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,base_px).x
 	var px:=base_px if tw<=max_w else maxi(12,floori(base_px*max_w/maxf(1.0,tw)))
-	label(id,t,pt,2*rad-6,px,INK if on else CREAM)
+	label(id,t,pt+Vector2(0,-4.0 if hold else 0.0),2*rad-6,px,INK if on else CREAM)
 
 func reset() -> void:
 	stick=Vector2.ZERO
@@ -1398,9 +1407,13 @@ func _draw() -> void:
 		round_key('sink',text('sea_down'),Vector2(col,bottom-65),47, false,JADE)
 		round_key('rise',text('sea_up'),Vector2(col,bottom-297),47, false,JADE)
 	elif A.Sea.can_swim(s): round_key('swim',text('sea_swim'),Vector2(col,bottom-65),47,true,JADE)
-	elif not s.atlas.sea.swim: round_key('bite',text('bite'),Vector2(col,bottom-65),47)
-	round_key('run',text('run'),Vector2(safe.x+217 if s.lefty else right-217,bottom-183),49)
-	if act not in ['look','sea_sonar','sea_dive']: round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-244),49,s.sense)
+	elif not s.atlas.sea.swim and not s.inside: round_key('bite',text('bite'),Vector2(col,bottom-65),47)
+	# Bite does nothing in the nest: World.chomp() sets the bite and returns at
+	# `if inside or zone!=0: return`, so the key sat there with no result. It comes back on the
+	# surface; indoors the two keys above it drop into the freed slot so no hole is left.
+	var run_y:=bottom-65 if s.inside else bottom-183
+	round_key('run',text('run'),Vector2(safe.x+217 if s.lefty else right-217,run_y),49,false,GOLD,true)
+	if act not in ['look','sea_sonar','sea_dive']: round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-183 if s.inside else bottom-244),49,s.sense)
 	if pending_ending():
 		var n:=ends_n()
 		if ending_seen!=n:
