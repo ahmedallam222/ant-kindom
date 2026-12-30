@@ -43,5 +43,13 @@ func _initialize() -> void:
 	s.street.link.r=true
 	s.street.net=true
 	ok(absf(ui.objective_pos().y+2.2)<0.01 and absf(ui.objective_pos().x)<25.0,'obj_cross points into the street, not the river (%s)' % str(ui.objective_pos()))
+	s.street.ends=['shared']
+	ok(ui.objective_pos()==St.post(s.street),'obj_feed points at the post the fungus goes to (%s)' % str(ui.objective_pos()))
+	s.street.fed=true
+	ok(ui.objective_pos()==St.REF,'obj_root points at the refuge link (%s)' % str(ui.objective_pos()))
+	s.street.ends=['shared','refuge']
+	ok(ui.objective_pos()==A.SCRAP,'obj_resin points at the yard entrance from the garden (%s)' % str(ui.objective_pos()))
+	s.zone=5
+	ok(ui.objective_pos()==A.ROOMS[5].SPOTS['y_market'],'and at the yard market once inside (%s)' % str(ui.objective_pos()))
 	print('atlas_arrow: %d failed' % bad)
 	quit(1 if bad>0 else 0)

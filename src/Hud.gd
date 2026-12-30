@@ -299,6 +299,11 @@ func objective_pos() -> Vector2:
 		if not bool(lk.get('w',false)): return A.ROOMS[6].ST_W
 		if not bool(lk.get('e',false)): return A.ROOMS[6].ST_E
 		if not bool(lk.get('r',false)): return A.ROOMS[6].REF
+	# Feeding the refuge and linking the damp root are the last two street steps, and the resin the
+	# secret line needs comes from the yard market.
+	if atlas_key=='obj_feed' and s.zone==6: return A.ROOMS[6].post(s.street)
+	if atlas_key=='obj_root' and s.zone==6: return A.ROOMS[6].REF
+	if atlas_key=='obj_resin': return A.ROOMS[5].SPOTS['y_market'] if s.zone==5 else A.SCRAP
 	# The crossing is made where the two columns meet in the middle of the street, and that is what
 	# the standoff fact watches.
 	if atlas_key=='obj_cross' and s.zone==6:
