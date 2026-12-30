@@ -140,7 +140,7 @@ jobs:
           set -euo pipefail
           # gradle_build=true needs res://android/build, which Godot's "Install Android Build
           # Template" copies out of the export templates. The repo does not carry it.
-          TPL="$HOME/.local/share/godot/export_templates/4.4.1.stable/android"
+          TPL="$HOME/.local/share/godot/export_templates/4.4.1.stable"
           rm -rf android
           mkdir -p android/build
           # android_source.zip is the build template itself: its root is the content of android/build.
