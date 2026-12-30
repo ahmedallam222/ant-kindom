@@ -406,8 +406,7 @@ func command(k:String) -> void:
 			W.LifeMod.upgrade_aphids(s)
 			s.dirty=true
 		if k=='found_daughter':
-			W.LifeMod.found_daughter(s.life)
-			s.dirty=true
+			W.LifeMod.found_daughter_colony(s)
 		if k=='torch':
 			W.LifeMod.light_torch(s.life)
 			s.dirty=true

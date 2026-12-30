@@ -973,7 +973,10 @@ func _draw() -> void:
 			pill('collect_dew',text('lf_collect'),mid+Vector2(230,-132),150)
 			pill('add_aphid',text('lf_add_aphid'),mid+Vector2(395,-132),150)
 			pill('torch',text('lf_torch')+' '+str(int(s.life.get('torch',0))),mid+Vector2(-280,-64),190,float(s.life.get('torch',0))>0.0)
-			pill('found_daughter',text('lf_daughter'),mid+Vector2(-60,-64),210,bool(s.life.get('daughter_colony',false)))
+			# Only once the colony can actually do it: the pill used to be there from the first minute and
+			# founding the daughter colony was one free tap worth the biggest reward in the game.
+			if W.LifeMod.can_found_daughter(s) or bool(s.life.get('daughter_colony',false)):
+				pill('found_daughter',text('lf_found_daughter'),mid+Vector2(-60,-64),210,bool(s.life.get('daughter_colony',false)))
 			if bool(s.life.get('fly_mount',false)):
 				pill('fly',text('lf_flying'),mid+Vector2(170,-64),180,bool(s.life.get('flying',false)))
 			label('c_wpt',text('wp_title'),mid+Vector2(-370,4),200,17,GOLD)
