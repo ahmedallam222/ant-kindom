@@ -253,7 +253,7 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 			# The way down is a hole in the floor a few metres away, so a bearing arrow drawn over it
 			# reads as "climb". While the descent is the task, the arrow points into the hole instead:
 			# the verb is descending, not a direction along the ground.
-			if s.known.has('od_queen_done') and not s.known.has('d_shaft'):
+			if s.inside and s.known.has('od_queen_done') and not s.known.has('d_shaft'):
 				var tip:=qorigin+Vector2(0,13)
 				draw_line(qorigin+Vector2(0,-11),tip,JADE,3,true)
 				for qa in [-0.72,0.72]: draw_line(tip,tip+Vector2(0,-1).rotated(qa)*14,JADE,3,true)
@@ -285,7 +285,7 @@ func objective_pos() -> Vector2:
 	# Underground the tracked quest is a surface point 150 m away through rock: the arrow pointed at a
 	# place the player cannot walk to from here, and the goal line was empty. Both name the next depth
 	# task instead, in the order the tunnels allow it.
-	if not s.known.has('d_shaft'): return W.D.NEST
+	if not s.known.has('d_shaft') and s.inside: return W.D.NEST
 	if s.deep: return depth_pos()
 	# Past the opening the arrow goes back to the tracked quest.
 	return W.QuestMod.target_pos(s)
@@ -320,14 +320,15 @@ func guidance_key() -> String:
 	if not s.known.has('od_queen_done'):
 		return 'od_queen'
 	if s.inside and s.action()=='cv_supply': return 'cv_pantry'
-	# The depths are the content the player can reach in one step: the opening is 1.6 m from the spawn
-	# and holds a working nurse, hunter, knot, farm and supply runs. The house quest is 148 m away and
-	# was named first, so the best thing in the game waited behind silence. The descent is the next
-	# task now, and the house opens up after the player has been below once.
-	if not s.known.has('d_shaft'): return 'od_descend'
 	# Indoors used to return nothing at all, so the line vanished the moment the player stepped
 	# back into the nest. The main objective holds the line instead.
-	if s.inside and not s.deep and not pending_ending(): return A.objective(s)
+	# Inside the nest the line asks for the way down first. The opening is 1.6 m from the spawn and
+	# holds a working nurse, hunter, knot, farm and supply runs; the house quest is 148 m away and used
+	# to be named first, so the best thing in the game waited behind silence. It stays scoped to the
+	# nest: out in the garden the other systems (Nova, the climb, the quests) keep their own lines.
+	if s.inside and not s.deep and not pending_ending():
+		if not s.known.has('d_shaft'): return 'od_descend'
+		return A.objective(s)
 	if s.deep: return '' if pending_ending() else depth_key()
 	if s.inside or pending_ending(): return ''
 	if s.zone==0:
