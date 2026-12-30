@@ -876,6 +876,20 @@ func center_stack_top() -> float:
 
 # The first quest that is finished and not yet paid, or '' when there is nothing to collect. A finished
 # quest keeps its reward until it is claimed, and the journal used to be the only place to do it.
+# The first quest in the catalog that is neither done nor claimed, for the journal's hint line when
+# nothing is tracked yet.
+func first_open_quest() -> String:
+	if not s: return ''
+	var qd:Variant=s.get('quests')
+	if not (qd is Dictionary): return ''
+	var done:Variant=qd.get('done',{})
+	if not (done is Dictionary): return ''
+	for item in W.QuestMod.catalog():
+		var qid:String=String(item.id)
+		if not bool(done.get(qid,false)):
+			return qid
+	return ''
+
 func claimable_quest() -> String:
 	if not s: return ''
 	var qd:Variant=s.get('quests')
@@ -1048,6 +1062,12 @@ func _draw() -> void:
 				var row_txt:String=text(qid)+(' ✓' if is_done else '')
 				if claimable: row_txt+=' · '+text('q_claim')
 				label(rid,row_txt,mid+Vector2(cx,ry),190,13,INK if on else CREAM,false,40.0)
+			# Ten names and nothing else: a player could read «رعي المن» and still not know what the game
+			# wanted. The line beside the way back says what the tracked quest asks for.
+			var hint_q:String=tracked_quest()
+			if hint_q=='': hint_q=first_open_quest()
+			if hint_q!='':
+				label('q_hint',text('q_hint')+' · '+text('qh_'+hint_q),mid+Vector2(-160,278),420,15,CREAM)
 			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
 		label('journal',text('journal')+'   /   '+s.ant_name,mid+Vector2(0,-268),424,27,GOLD)
