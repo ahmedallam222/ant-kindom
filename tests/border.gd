@@ -1,10 +1,16 @@
 extends 'res://tests/provisions.gd'
 # Two live journeys via the real movement and contextual input. No fixture positions on either path.
 const E=preload('res://src/Envoy.gd')
+func nest_crumb(s:W) -> Vector2:
+	for it in s.items:
+		if String(it.kind)=='crumb' and bool(it.inside) and int(it.get('zone',0))==0:
+			return it.at
+	return Vector2.ZERO
+
 func from_nest(food:bool)->W:
 	var s:=W.new()
 	if food:
-		check(walk(s,Vector2(1,0)) and s.action()=='pick_crumb','pick up a real crumb in the nest')
+		check(walk(s,nest_crumb(s)) and s.action()=='pick_crumb','pick up a real crumb in the nest')
 		s.interact()
 	check(walk(s,W.EXIT),'reach nest exit')
 	s.interact()

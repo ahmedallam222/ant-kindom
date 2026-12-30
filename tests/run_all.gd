@@ -12,9 +12,15 @@ func check(value:bool,test:String) -> void:
 		print('FAIL | ',test)
 func run_for(s:W,t:float,move:Vector2=Vector2.ZERO) -> void:
 	for _i in roundi(t*60): s.tick(1.0/60,move)
+func nest_crumb(s:W) -> Vector2:
+	for it in s.items:
+		if String(it.kind)=='crumb' and bool(it.inside) and int(it.get('zone',0))==0:
+			return it.at
+	return Vector2.ZERO
+
 func _initialize() -> void:
 	var s:=W.new()
-	s.p=Vector2(1,0)
+	s.p=nest_crumb(s)
 	s.interact()
 	check(s.cargo=='crumb','M0 nest pickup')
 	s.p=W.EXIT

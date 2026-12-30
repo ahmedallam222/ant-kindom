@@ -15,9 +15,15 @@ func start() -> W:
 	s.p=D.NEST
 	s.interact()
 	return s
+func nest_crumb(s:W) -> Vector2:
+	for it in s.items:
+		if String(it.kind)=='crumb' and bool(it.inside) and int(it.get('zone',0))==0:
+			return it.at
+	return Vector2.ZERO
+
 func _initialize() -> void:
 	var s:=W.new()
-	s.p=Vector2(1,0)
+	s.p=nest_crumb(s)
 	s.interact()
 	s.p=D.NEST
 	s.interact()

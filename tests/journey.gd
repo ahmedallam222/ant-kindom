@@ -21,9 +21,15 @@ func use(q:Vector2,key:String)->bool:
 	if ok: s.interact()
 	return ok
 
+func nest_crumb() -> Vector2:
+	for it in s.items:
+		if String(it.kind)=='crumb' and bool(it.inside) and int(it.get('zone',0))==0:
+			return it.at
+	return Vector2.ZERO
+
 func trip()->void:
 	# No teleport, cheats, direct zone assignment or forced inventory.
-	if not use(Vector2(1,0),'pick_crumb'): return
+	if not use(nest_crumb(),'pick_crumb'): return
 	if not use(W.EXIT,'exit'): return
 	if not use(A.HOUSE,'to_house'): return
 	if not use(A.RIGHT,'to_yard'): return
