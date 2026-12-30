@@ -168,7 +168,7 @@ var skip_spider := false
 var block_scent := false
 
 func _init() -> void:
-	items = [{'kind':'seed','at':Vector2(-1,5),'inside':false,'zone':0},{'kind':'seed','at':Vector2(3,4),'inside':false,'zone':0},{'kind':'crumb','at':Vector2(1,-4.2),'inside':true,'zone':0},{'kind':'crumb','at':Vector2(-2.4,14),'inside':false,'zone':0}]
+	items = [{'kind':'seed','at':Vector2(-1,5),'inside':false,'zone':0},{'kind':'seed','at':Vector2(3,4),'inside':false,'zone':0},{'kind':'crumb','at':Vector2(1.8,-3.0),'inside':true,'zone':0},{'kind':'crumb','at':Vector2(-2.4,14),'inside':false,'zone':0}]
 	for pos in [Vector2(-5.8,7.9),Vector2(5.8,7.9),Vector2(-4,-6.1),Vector2(4,-6.1)]:
 		items.append({'kind':'seed','at':pos,'inside':false,'deep':true,'zone':0})
 	for i in 10:
