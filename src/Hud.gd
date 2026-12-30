@@ -847,6 +847,15 @@ func measure_pill(t:String, px:int, min_w:float, max_w:float) -> Dictionary:
 	var h:float=maxf(26.0,lines*(px+4.0)+8.0)
 	return {'w':w,'lines':lines,'h':h}
 
+# Where the tracked-quest pill starts in a room. The room notice sits 46 px under the goal line, and
+# the first version of this pill was drawn straight on top of it: the two texts overlapped and neither
+# could be read. Below the notice when there is one, otherwise below the goal line.
+func quest_pill_top() -> float:
+	var top:float=safe.y+78.0
+	if s and s.ttl>0:
+		top=maxf(top,safe.y+51.5+float(measure_notice(notice_width()).h)+10.0)
+	return top
+
 func notice_width() -> float:
 	return minf(645,size.x-2*safe.x-590)
 
@@ -864,6 +873,18 @@ func center_stack_top() -> float:
 		return safe.y+5.5+h+10.0
 	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
 	return safe.y+58.0
+
+# The quest the player last tracked in the journal, or '' when nothing worth showing is tracked: the
+# default quest is the one the game starts on, and a finished quest has nothing left to point at.
+func tracked_quest() -> String:
+	if not s: return ''
+	var qd:Variant=s.get('quests')
+	if not (qd is Dictionary): return ''
+	var tracked:String=String(qd.get('active','q_river_falls'))
+	if tracked=='' or tracked=='q_river_falls': return ''
+	var done:Variant=qd.get('done',{})
+	if done is Dictionary and done.has(tracked): return ''
+	return tracked
 
 func draw_goal(x:float,w:float) -> void:
 	var key:=guidance_key()
@@ -1097,8 +1118,13 @@ func _draw() -> void:
 				rect(Vector2(mid.x,stack_y+float(wp['h'])*0.5),Vector2(float(wp['w']),float(wp['h'])),Color('09221ef2'),13)
 				label('wx_warn',warn,Vector2(mid.x,stack_y+float(wp['h'])*0.5),float(wp['w'])-16.0,17,Color('ffb2a0'),int(wp['lines'])>1,float(wp['h']))
 				stack_y+=float(wp['h'])+12.0
-		if zone==0 and not s.inside and not s.deep:
-			var obj:String=W.CampMod.objective_line(s)
+		# Tracking a quest in the journal used to change nothing the player could see: the pill under the
+		# goal kept showing the campaign bounty, so the quest they had just tracked never appeared again
+		# and two quests sharing one target were indistinguishable. The tracked quest wins, and it follows
+		# the player into the rooms as well, because the journal can be opened anywhere.
+		var tracked:String=tracked_quest()
+		if (zone==0 and not s.inside and not s.deep) or tracked!='':
+			var obj:String=tracked if tracked!='' else W.CampMod.objective_line(s)
 			if obj!='':
 				# The goal line above ends 10 px inside this pill. Measured from the label boxes: the two
 				# touched, so the objective starts with a gap rather than against the goal.
@@ -1108,6 +1134,16 @@ func _draw() -> void:
 				rect(Vector2(mid.x,stack_y+float(op['h'])*0.5),Vector2(float(op['w']),float(op['h'])),Color('09221ecc'),13)
 				label('obj_pill',obj_text,Vector2(mid.x,stack_y+float(op['h'])*0.5),float(op['w'])-16.0,14,GOLD,int(op['lines'])>1,float(op['h']))
 				stack_y+=float(op['h'])+10.0
+	# The journal opens in any room, so a tracked quest has to stay on screen there too. The garden pill
+	# above already carries it; this is the same line for the rooms, directly under the goal.
+	if not s.inside and not (zone==0 and not s.deep):
+		var tq:String=tracked_quest()
+		if tq!='':
+			var tt:String=text('obj_pill')+' · '+text(tq)
+			var tp:Dictionary=measure_pill(tt,14,220.0,900.0)
+			var ty:float=quest_pill_top()+float(tp['h'])*0.5
+			rect(Vector2(mid.x,ty),Vector2(float(tp['w']),float(tp['h'])),Color('09221ecc'),13)
+			label('quest_pill',tt,Vector2(mid.x,ty),float(tp['w'])-16.0,14,GOLD,int(tp['lines'])>1,float(tp['h']))
 	round_key('book',text('book'),Vector2(right-43,safe.y+44),42)
 	draw_objective_arrow(mid,stack_y,bearing,zone,map_layer())
 	# Watching the wall is nine silent seconds with nothing on screen. The line already says to watch;
