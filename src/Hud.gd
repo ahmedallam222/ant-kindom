@@ -985,8 +985,8 @@ func _draw() -> void:
 					else:
 						cost_txt=' · '.join(parts)
 				if cost_txt!='':
-					label('rc_'+rm,cost_txt,mid+Vector2(230,room_y+34),380,14,cost_col)
-				room_y+=78.0
+					label('rc_'+rm,cost_txt,mid+Vector2(230,room_y+31),380,14,cost_col)
+				room_y+=80.0
 			pill('ru_collect',text('cr_collect'),mid+Vector2(230,170),280)
 			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
