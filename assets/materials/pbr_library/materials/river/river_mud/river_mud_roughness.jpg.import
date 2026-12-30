@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dcdl5i5frcnyh"
 path="res://.godot/imported/river_mud_roughness.jpg-2aeeac45ae8bdd127d8ad6651822ebed.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

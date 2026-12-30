@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cpj84acdr8nc0"
 path="res://.godot/imported/pebble_04_2.jpg-eca089f7f37126f099822436dbd58753.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c76683f683858b4089bd9cf9d2596500"

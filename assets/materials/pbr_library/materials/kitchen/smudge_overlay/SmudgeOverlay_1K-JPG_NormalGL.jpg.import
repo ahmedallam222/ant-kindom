@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://imvra03ln670"
 path="res://.godot/imported/SmudgeOverlay_1K-JPG_NormalGL.jpg-b0e3dd4394f7b74466ab2fc2e160c8cf.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

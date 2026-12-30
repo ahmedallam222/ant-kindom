@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b3ac6xaeei2nr"
 path="res://.godot/imported/mushroom_cap_normal.jpg-a3e8baf283ba96d4dc686ff307956519.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

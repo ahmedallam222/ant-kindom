@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://ui8op21urd2d"
 path="res://.godot/imported/forest_bark_roughness.jpg-0433b0e28e096e4334392a4e64bf20b6.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

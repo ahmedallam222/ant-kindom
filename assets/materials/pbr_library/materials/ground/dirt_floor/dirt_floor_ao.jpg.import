@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cvkveplh24nug"
 path="res://.godot/imported/dirt_floor_ao.jpg-1cf4a8a6226257739c864cc07f866120.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

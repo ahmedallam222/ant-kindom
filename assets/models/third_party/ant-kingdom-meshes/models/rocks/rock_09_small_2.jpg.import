@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://c6oa52rhn2m6m"
 path="res://.godot/imported/rock_09_small_2.jpg-dd41591ea582e9936282d91b4e5964f0.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e631cb4516700372a4becc648f6dcb5e"

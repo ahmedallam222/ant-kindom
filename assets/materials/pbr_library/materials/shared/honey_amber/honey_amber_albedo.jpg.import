@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://big1uas3tpwoh"
 path="res://.godot/imported/honey_amber_albedo.jpg-f128356da59bdc10312ef4b5f1ecb1dc.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

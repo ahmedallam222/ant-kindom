@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://d21e58c80qeps"
 path="res://.godot/imported/metal_watch_case_roughness.jpg-68a9d1b26717b52bf679c5be87423ae4.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

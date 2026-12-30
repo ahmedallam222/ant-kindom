@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bfqf8a73tjvuw"
 path="res://.godot/imported/desert_dry_stone_ao.jpg-e19a392ad513444f1a4fd800e67f9a8c.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

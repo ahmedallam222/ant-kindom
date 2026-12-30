@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b4rg7uiqudo4y"
 path="res://.godot/imported/river_pebbles_normal.jpg-d9be2319d988ff995e010fc60fb9a6d6.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

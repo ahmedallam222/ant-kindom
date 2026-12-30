@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bjg0wvy5tqrcc"
 path="res://.godot/imported/mushroom_gills_ao.jpg-b90c7c0a5e9853cdecdc6fd57ce543d1.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

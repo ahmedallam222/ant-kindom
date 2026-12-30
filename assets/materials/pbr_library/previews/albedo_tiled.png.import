@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://c1ju6idle5utv"
 path="res://.godot/imported/albedo_tiled.png-595d8aae74fd14694c69d436c0fbed84.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

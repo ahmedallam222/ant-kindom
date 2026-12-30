@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://ccgpfgde45yi3"
 path="res://.godot/imported/reeds_closeup.png-5615f6ccff6ce0727459af4e823b4b88.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

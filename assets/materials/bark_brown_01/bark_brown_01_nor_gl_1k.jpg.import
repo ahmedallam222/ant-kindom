@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://do7vbsp4b0cas"
 path="res://.godot/imported/bark_brown_01_nor_gl_1k.jpg-a2acd34303dc92271bdf05196b07f76b.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

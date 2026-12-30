@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bnp1kwlo7ujwq"
 path="res://.godot/imported/desert_cracked_earth_roughness.jpg-6dde4f183d867e45a2b38d2010a32d6d.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://d2a1w076ux1ne"
 path="res://.godot/imported/honey_amber_roughness.jpg-9fd8de3a7179c3fdcdc41e3baa6fd7a8.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

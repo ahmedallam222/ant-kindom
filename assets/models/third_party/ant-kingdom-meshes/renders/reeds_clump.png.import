@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bkdergj1eb1f7"
 path="res://.godot/imported/reeds_clump.png-1e4d2d4794936a90180a25b6330f510a.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

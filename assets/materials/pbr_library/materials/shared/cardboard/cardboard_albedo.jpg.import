@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://v4tyjardy7e1"
 path="res://.godot/imported/cardboard_albedo.jpg-a06fd229c508a7e909e05469dcc6ccb8.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

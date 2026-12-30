@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://butqo810iy2gx"
 path="res://.godot/imported/mushroom_quaternius_b_0.png-b482c84ad0709011d7c015193fa5d89a.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d2079a54b51cd57c0753889213d00e7d"

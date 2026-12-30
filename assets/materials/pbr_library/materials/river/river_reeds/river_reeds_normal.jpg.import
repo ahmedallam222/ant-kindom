@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://btmi1kjor3mbo"
 path="res://.godot/imported/river_reeds_normal.jpg-fa68d7fe686310d065d2d4e2b192eee7.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

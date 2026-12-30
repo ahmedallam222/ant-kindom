@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b7r3snsmtqt53"
 path="res://.godot/imported/KitchenAshVeneer_1K-JPG_NormalGL.jpg-1246c49d82bec0829f04ac73fdb7977e.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

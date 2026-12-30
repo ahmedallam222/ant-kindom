@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dejq0yciugung"
 path="res://.godot/imported/pebble_normal.jpg-2c8bad61202a943bd30a4a23a45244cf.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

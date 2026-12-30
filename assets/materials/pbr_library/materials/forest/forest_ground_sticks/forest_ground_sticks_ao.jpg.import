@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cmgj7lmgnms1u"
 path="res://.godot/imported/forest_ground_sticks_ao.jpg-3591ccb23350cf999b27afd32b9913d7.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

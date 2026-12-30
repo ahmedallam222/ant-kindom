@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b1ghhayj8ll1r"
 path="res://.godot/imported/grass_bermuda_01_0.jpg-1b26d549456f7c9481698e71361acf42.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ed9458467f03c4a05a38db0eaec17a00"

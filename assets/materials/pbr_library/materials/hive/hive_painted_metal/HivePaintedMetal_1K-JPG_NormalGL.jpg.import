@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://ca7wen02vc4du"
 path="res://.godot/imported/HivePaintedMetal_1K-JPG_NormalGL.jpg-0f6048ba41ebe7fb88841a2b3e61b012.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

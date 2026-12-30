@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cplt87yc48rf"
 path="res://.godot/imported/fern_02_0.jpg-dd0566234077af3e0c7bef3a90b77df4.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3d3f4819e0edc48277f1db8017f2ffbb"

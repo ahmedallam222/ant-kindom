@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://diwqliaq1xmty"
 path="res://.godot/imported/cardboard_roughness.jpg-3137400765fe42205b4f613f1e3883ba.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

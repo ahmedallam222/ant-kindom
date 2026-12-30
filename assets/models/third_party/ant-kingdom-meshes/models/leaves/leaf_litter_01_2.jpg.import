@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cpr1pb6m8f8fr"
 path="res://.godot/imported/leaf_litter_01_2.jpg-3bafb4bb7ad10c2d5840b23bbaef41b0.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "aa1e6a5fc0c1810a4e127c4688218b61"

@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bmvkqpfewtjow"
 path="res://.godot/imported/glass_bottle_normal.jpg-0cf4d06ae4130195f322958d1b6475e8.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b1p0874dhdgmo"
 path="res://.godot/imported/mushroom_laetiporus_0.png-cf5ee947c4bc057cc5d31cae46418402.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d2079a54b51cd57c0753889213d00e7d"

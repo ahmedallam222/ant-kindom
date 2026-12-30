@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b8lfbwok8qg7y"
 path="res://.godot/imported/forest_moss_albedo.jpg-a6c782fc3acaf5ddd6a47df29cb37292.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b2xsjuua2xv4s"
 path="res://.godot/imported/forest_leaf_scatter_normal.jpg-4e104ada1e5b926dc54893129ad222dd.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

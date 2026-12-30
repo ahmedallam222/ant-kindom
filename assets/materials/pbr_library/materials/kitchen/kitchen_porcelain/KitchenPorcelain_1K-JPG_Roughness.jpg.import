@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cw1gbvxnkeces"
 path="res://.godot/imported/KitchenPorcelain_1K-JPG_Roughness.jpg-4eb6b8290b8eb0d918f32e9dcb96e1a0.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

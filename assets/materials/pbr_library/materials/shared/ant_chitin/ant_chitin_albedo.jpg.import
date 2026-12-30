@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://446vjtk2xgvd"
 path="res://.godot/imported/ant_chitin_albedo.jpg-0793f75108f00d62ee1f925111bd3a3c.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

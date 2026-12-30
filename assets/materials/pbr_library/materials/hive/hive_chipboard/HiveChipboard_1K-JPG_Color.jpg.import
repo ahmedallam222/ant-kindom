@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dkuqr6yqntcw2"
 path="res://.godot/imported/HiveChipboard_1K-JPG_Color.jpg-b7b98905da3c4255aad5f1d5b637e698.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

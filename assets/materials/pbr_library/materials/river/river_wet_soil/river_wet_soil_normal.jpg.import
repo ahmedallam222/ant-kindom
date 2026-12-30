@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bsuuc0ny7h1np"
 path="res://.godot/imported/river_wet_soil_normal.jpg-8f7cbe8ba6007a16739c52994c8daf5b.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

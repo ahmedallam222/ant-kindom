@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bbj5buj2faxk2"
 path="res://.godot/imported/cliff_rock_ao.jpg-28030c8b8165308e378b6db944e9eb2b.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

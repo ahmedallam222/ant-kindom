@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bpql6e88w35bt"
 path="res://.godot/imported/forest_leafy_grass_ao.jpg-b85ed3fa32726860da35ad5e534b5b41.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

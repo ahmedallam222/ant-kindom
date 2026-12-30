@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://gxfgt0wo7yjk"
 path="res://.godot/imported/ant_chitin_roughness.jpg-b6c224c6cfe90794bd7d5ed88b529cb9.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

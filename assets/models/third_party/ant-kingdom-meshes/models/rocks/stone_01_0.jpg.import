@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dhg5flwci6k3t"
 path="res://.godot/imported/stone_01_0.jpg-d47e6dbb9b620c23b5b067d40bed1a60.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5156d7bb0f0f2a6ffd7475be37cb3751"

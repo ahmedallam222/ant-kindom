@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cx0tfgo6hu14r"
 path="res://.godot/imported/forest_woodland_floor_ao.jpg-643829c27909fe8624484e8a9baa744f.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

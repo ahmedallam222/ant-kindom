@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cbsbyr3suiwuh"
 path="res://.godot/imported/digital_wrist_watch_1.jpg-b19d98e071e23ccd67c51102753807af.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "288ee536fe94e5b00a8e00604ea73844"

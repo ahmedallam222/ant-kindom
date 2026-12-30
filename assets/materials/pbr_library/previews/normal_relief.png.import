@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b38l0m706at1"
 path="res://.godot/imported/normal_relief.png-665dc19e619eda012c84012b80a92bab.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bh5yom3qcvcy8"
 path="res://.godot/imported/dry_leaf_01_0.jpg-345d13299dd1d579edecafd4992ba79b.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8ca0014ae252ce777d8d27b99330438f"

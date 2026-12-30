@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dnvodrhjpgltq"
 path="res://.godot/imported/metal_watch_case_normal.jpg-197b30195dacd2faf2a05c2ff7a481a9.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

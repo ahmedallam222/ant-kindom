@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://btklc434wkblh"
 path="res://.godot/imported/KitchenPlywoodEdge_1K-JPG_Color.jpg-cf29975933c7b67504c71ebe1e954f71.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

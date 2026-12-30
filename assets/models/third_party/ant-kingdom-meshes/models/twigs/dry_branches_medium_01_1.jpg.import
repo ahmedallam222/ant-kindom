@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://drb15jd877cup"
 path="res://.godot/imported/dry_branches_medium_01_1.jpg-05f7d62849a5b729866821f07836d04a.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c92803d3ef6ca13446a37fd7a1baf42e"

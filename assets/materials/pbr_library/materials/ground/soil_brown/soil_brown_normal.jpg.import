@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://6rp3gmjjikmy"
 path="res://.godot/imported/soil_brown_normal.jpg-a289635b7d7faa4c0a13ab421aebdc5b.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

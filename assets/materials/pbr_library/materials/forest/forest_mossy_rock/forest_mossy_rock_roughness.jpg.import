@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dydpdbsc6cw17"
 path="res://.godot/imported/forest_mossy_rock_roughness.jpg-d997784a6a655c0ada76ad5e9327df77.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

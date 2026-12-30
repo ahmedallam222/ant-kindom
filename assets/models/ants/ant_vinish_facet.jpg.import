@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dmhv7cvfgh1by"
 path="res://.godot/imported/ant_vinish_facet.jpg-847ad5ad489c003650630e91c9492971.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c7022ead3e6e7aaef7567bd4415985bb"

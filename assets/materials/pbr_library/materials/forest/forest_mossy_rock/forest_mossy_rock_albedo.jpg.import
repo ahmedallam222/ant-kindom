@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://ctfq37cokf32m"
 path="res://.godot/imported/forest_mossy_rock_albedo.jpg-cb06106532239b7ebc37b14f8dd17616.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

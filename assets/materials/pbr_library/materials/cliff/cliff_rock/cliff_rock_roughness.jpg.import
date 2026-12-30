@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dowy6ytvf1emf"
 path="res://.godot/imported/cliff_rock_roughness.jpg-f9ceb7a65459ff4e49cdd1b1a5c30905.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]

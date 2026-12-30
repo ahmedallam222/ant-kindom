@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://b0obu7wh5s2si"
 path="res://.godot/imported/moss_01_1.jpg-c654ced72e4319ce29cb503f382c636e.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dc7d8d74c49142cf203911fd32cb8f2b"
