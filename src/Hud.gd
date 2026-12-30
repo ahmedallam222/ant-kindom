@@ -23,6 +23,8 @@ signal command(id:String)
 signal orbit(delta:Vector2)
 static var _words:Dictionary={}
 var s:W
+# The camera, handed over by Main so the objective arrow can point at where the target is on screen.
+var cam:Camera3D
 var mode:='title'
 var bearing:=0.0
 var page:=0
@@ -240,7 +242,9 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 	# the stores - are inside the nest, and this block used to sit under `if not s.inside:`, so the one
 	# place a new player starts was the one place with no arrow at all.
 	# zone and layer come in as arguments because they are locals of _draw(), not of this file.
-	if zone==0 and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
+	# zone==0 only meant the arrow existed in the garden: the house, the yard and the street never drew
+	# one at all, so every target mapped for those rooms was invisible to the player.
+	if (zone==0 or A.ROOMS.has(zone)) and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
 		var qtarget:Vector2=objective_pos()
 		var qdist:float=qtarget.distance_to(s.p)
 		# 2.5 hid the arrow on the opening's own first step: the crumb sits 2.42 m from the spawn.
@@ -249,6 +253,13 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 			# NOTE: with +bearing the arrow pointed away from the crumb 2 m north of the spawn in a
 			# rendered frame; the world-to-screen yaw is not settled. Left as it was for now.
 			var qvec:Vector2=(qtarget-s.p).rotated(bearing).normalized()
+			# The bearing rotation is approximate: measured against the camera's own unprojection it was
+			# 21 degrees off in the yard. With the camera in hand the arrow can point at where the target
+			# actually is on screen, which is the only thing the player can see.
+			if cam!=null and is_instance_valid(cam):
+				var ps:Vector2=cam.unproject_position(Vector3(s.p.x,0.2,s.p.y))
+				var ts:Vector2=cam.unproject_position(Vector3(qtarget.x,0.2,qtarget.y))
+				if (ts-ps).length()>4.0: qvec=(ts-ps).normalized()
 			draw_circle(qorigin,28,DARK)
 			# The way down is a hole in the floor a few metres away, so a bearing arrow drawn over it
 			# reads as "climb". While the descent is the task, the arrow points into the hole instead:
