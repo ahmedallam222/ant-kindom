@@ -192,6 +192,7 @@ func show_title() -> void:
 	s.nova='caught'
 	s.scout=W.WEB
 	ui.s=s
+	ui.cam=cam
 	ui.queue_redraw()
 	save=null
 
@@ -219,6 +220,7 @@ func play(n:int) -> void:
 		if save.recovered: s.say('saved')
 	s.lang=language
 	ui.s=s
+	ui.cam=cam
 	ui.mode='book' if not W.Offline.report(s).is_empty() else 'play'
 	ui.name_edit.release_focus()
 	ui.reset()
