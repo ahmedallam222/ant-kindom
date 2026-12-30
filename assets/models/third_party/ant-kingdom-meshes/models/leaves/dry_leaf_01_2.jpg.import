@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://duxy5qj1er702"
 path="res://.godot/imported/dry_leaf_01_2.jpg-eb4beb444a74a019b2f32545e0609ebf.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "38bd9c05bf2b625b362bc40754e0825b"
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/dry_leaf_01_2.jpg-eb4beb444a74a019b2f32545e06
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +33,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=1024
+detect_3d/compress_to=0

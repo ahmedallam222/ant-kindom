@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://xcdlicu5t0as"
 path="res://.godot/imported/cardboard_box_01_1.jpg-89c78b098f08fc3873efded3021611e2.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "931717c34903de1eb1d7da2ba681b220"
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/cardboard_box_01_1.jpg-89c78b098f08fc3873efde
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +33,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=1024
+detect_3d/compress_to=0

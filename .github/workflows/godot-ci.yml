@@ -140,6 +140,25 @@ jobs:
           set -euo pipefail
           "${{ runner.temp }}/godot/godot" --headless --path . --import 2>&1 | tail -20
 
+      - name: Render the opening frame
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/look4
+          xvfb-run -a "${{ runner.temp }}/godot/godot" --path . --resolution 1280x720 \
+            --audio-driver Dummy --rendering-method gl_compatibility \
+            --script res://tests/_first10.gd || true
+          ls -l /tmp/look4/ || true
+
+      - name: Diagnose one texture import
+        run: |
+          set -uo pipefail
+          echo "--- imported files for forest_leaves_02 NormalGL"
+          ls -l .godot/imported/forest_leaves_02_2K-JPG_NormalGL* || true
+          echo "--- its .import params"
+          grep -E 'compress/mode|size_limit|vram_texture|normal_map' assets/environment/materials/forest_leaves_02/forest_leaves_02_2K-JPG_NormalGL.jpg.import || true
+          echo "--- how many textures have an etc2 variant"
+          ls .godot/imported/*.etc2.ctex 2>/dev/null | wc -l
+
       - name: Export the APK
         run: |
           set -euo pipefail
@@ -153,3 +172,10 @@ jobs:
           name: ant-kingdom-apk
           path: build/ant-kingdom.apk
           if-no-files-found: error
+
+      - name: Upload the opening frame
+        uses: actions/upload-artifact@v4
+        with:
+          name: opening-frame
+          path: /tmp/look4/*.png
+          if-no-files-found: warn

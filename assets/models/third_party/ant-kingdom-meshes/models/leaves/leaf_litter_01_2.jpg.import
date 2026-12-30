@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cpr1pb6m8f8fr"
 path="res://.godot/imported/leaf_litter_01_2.jpg-3bafb4bb7ad10c2d5840b23bbaef41b0.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "aa1e6a5fc0c1810a4e127c4688218b61"
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/leaf_litter_01_2.jpg-3bafb4bb7ad10c2d5840b23b
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +33,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=1024
+detect_3d/compress_to=0

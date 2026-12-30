@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cffa82jpke1mm"
 path="res://.godot/imported/dead_branch_02_0.jpg-b0e6326ecda1a71cb2905a6f56f04e49.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f7c858f0046269e57a218f7c6d80d2f3"
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/dead_branch_02_0.jpg-b0e6326ecda1a71cb2905a6f
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +33,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=1024
+detect_3d/compress_to=0
