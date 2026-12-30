@@ -55,6 +55,23 @@ static func set_spec(life: Dictionary, spec: String) -> bool:
 		return false
 	life['spec'] = spec
 	return true
+# Founding the daughter colony is the biggest reward in the catalogue, and it used to be one free tap
+# in the journal from the first minute. It now needs the colony to have raised two new workers from the
+# queen (the brood it is made of) and the nest to have been below once, and it costs stocks.
+const DAUGHTER_STOCKS:=6
+const DAUGHTER_BROOD:=2
+static func can_found_daughter(s: Variant) -> bool:
+	if s == null: return false
+	if bool(s.life.get('daughter_colony', false)): return false
+	if not s.known.has('d_shaft'): return false
+	if int(s.atlas.nursery.get('born', 0)) < DAUGHTER_BROOD: return false
+	return int(s.stocks) >= DAUGHTER_STOCKS
+static func found_daughter_colony(s: Variant) -> bool:
+	if not can_found_daughter(s): return false
+	s.stocks = int(s.stocks) - DAUGHTER_STOCKS
+	found_daughter(s.life)
+	s.dirty = true
+	return true
 static func found_daughter(life: Dictionary) -> bool:
 	if bool(life.get('daughter_colony', false)):
 		return false
