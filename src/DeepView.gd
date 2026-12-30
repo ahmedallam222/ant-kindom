@@ -23,6 +23,7 @@ var signal_light:MeshInstance3D
 var lamp_pos:=Vector3.ZERO
 var noise_flora:Array[MeshInstance3D]=[]
 var gate_light:=OmniLight3D.new()
+var gate_orb:MeshInstance3D
 var garden_gate:=Node3D.new()
 var mushroom:MeshInstance3D
 var west_ring:MeshInstance3D
@@ -164,6 +165,11 @@ func build(v:Variant) -> void:
 	gate_light.light_color=Color('fdb456')
 	gate_light.omni_range=5
 	gate_light.light_energy=1.35
+	# The amber gate carried a 5 m light, so from the nurse 20 m away it was a dark patch at the edge
+	# of the frame: the goal line named it and nothing in the world showed it. A glowing amber orb in
+	# the gate's own colour is the language the depths already taught with the green moss - same cue,
+	# different colour - and it keeps the gate from being confused with the green glow.
+	gate_orb=v.orb(self,pt(D.GATE,1.25),Vector3.ONE*0.85,'fdb456',1.45)
 	for i in 9:
 		var a:=i*TAU/9
 		v.orb(garden_gate,Vector3(-24+cos(a)*2.7,1.61+sin(i*2.4),-12+sin(a)*2.4),Vector3.ONE*0.27,'b5fe70',0.87)
@@ -184,6 +190,7 @@ func sync(s:Variant,t:float,cam:Camera3D) -> void:
 	lamp.position=pt(s.p,1.65)+Vector3(0,0,0.45)
 	lamp.light_energy=2.0 if s.sense else 1.5
 	gate_light.visible=not s.low_fx and not d.opened
+	if gate_orb!=null: gate_orb.visible=not d.opened
 	var phase:String=d.phase
 	var progress:=clampf(float(d.age)/float(D.DUR[phase]),0,1)
 	beast.position=pt(d.hunter,0)
