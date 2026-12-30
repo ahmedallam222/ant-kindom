@@ -31,15 +31,19 @@ func _cfg_value(path: String, key: String) -> String:
 
 func go() -> void:
 	check(str(ProjectSettings.get_setting('application/config/version')) == '2.1.0', 'project.godot version is 2.1.0')
-	check(_cfg_value('res://export_presets.cfg', 'version/name') == '2.1.0', 'export version/name is 2.1.0')
-	check(_cfg_value('res://export_presets.cfg', 'version/code') == '220', 'export version/code is 220')
+	check(_cfg_value('res://export_presets.cfg', 'version/name') == '2.2.0', 'export version/name is 2.2.0')
+	check(_cfg_value('res://export_presets.cfg', 'version/code') == '221', 'export version/code is 221')
 	check(_cfg_value('res://export_presets.cfg', 'package/unique_name') == 'org.antkingdom.living.previews5', 'package id stays org.antkingdom.living.previews5')
 	check(_cfg_value('res://export_presets.cfg', 'architectures/arm64-v8a') == 'true', 'ARM64 architecture enabled')
 	check(_cfg_value('res://export_presets.cfg', 'architectures/armeabi-v7a') == 'false', '32-bit ARM stays off')
 	check(_cfg_value('res://export_presets.cfg', 'screen/immersive_mode') == 'true', 'immersive landscape mode stays on')
 	check(_cfg_value('res://export_presets.cfg', 'screen/edge_to_edge') == 'true', 'edge-to-edge stays on')
-	check(_cfg_value('res://export_presets.cfg', 'gradle_build/min_sdk') == '24', 'min SDK is 24')
-	check(_cfg_value('res://export_presets.cfg', 'gradle_build/target_sdk') == '36', 'target SDK is 36')
+	# Godot only accepts the SDK overrides on a gradle build, and this project exports with the
+	# prebuilt template: with gradle on, the export needs an android/build template the repo does not
+	# carry and CI failed on it. So the export carries Godot's own defaults (minSdk 24, targetSdk 34
+	# for 4.4.1), and the overrides have to stay empty or the export refuses to run at all.
+	check(_cfg_value('res://export_presets.cfg', 'gradle_build/min_sdk') == '', 'min SDK override is off with the prebuilt template')
+	check(_cfg_value('res://export_presets.cfg', 'gradle_build/target_sdk') == '', 'target SDK override is off with the prebuilt template')
 	check(_cfg_value('res://export_presets.cfg', 'permissions/vibrate') == 'true', 'VIBRATE permission is declared for haptics')
 	check(_cfg_value('res://export_presets.cfg', 'permissions/internet') == 'false', 'INTERNET permission stays off')
 	check(int(ProjectSettings.get_setting('display/window/handheld/orientation')) == 0, 'handheld orientation is landscape')
