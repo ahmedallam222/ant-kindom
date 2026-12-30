@@ -253,7 +253,10 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 	# zone and layer come in as arguments because they are locals of _draw(), not of this file.
 	# zone==0 only meant the arrow existed in the garden: the house, the yard and the street never drew
 	# one at all, so every target mapped for those rooms was invisible to the player.
-	if (zone==0 or A.ROOMS.has(zone)) and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
+	# s.deep used to be excluded here, so the moment the player descended they lost the arrow, the
+	# distance and the ring - every marker they had learned in the nest. The depths floor measures
+	# 0.000 at both the player and the objective, so the same projection is correct down there.
+	if (zone==0 or A.ROOMS.has(zone) or s.deep) and not s.atlas.sea.active and not s.atlas.sea.swim and not A.Climb.on(s):
 		var qtarget:Vector2=objective_pos()
 		var qdist:float=qtarget.distance_to(s.p)
 		# 2.5 hid the arrow on the opening's own first step: the crumb sits 2.42 m from the spawn.
