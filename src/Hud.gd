@@ -905,7 +905,7 @@ func center_stack_top() -> float:
 		# During the opening the goal line draws on top and the notice 46 px under it, so the stack
 		# has to start below the notice, not below where the notice would be without the goal.
 		# Without this the objective pill sat on the notice: measured 204x31 px of overlap.
-		if shows_goal(): h += 70.0
+		if shows_goal(): h += 32.0+goal_height()
 		return safe.y+5.5+h+10.0
 	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
 	return safe.y+58.0
@@ -951,18 +951,32 @@ func tracked_quest() -> String:
 	if done is Dictionary and done.has(tracked): return ''
 	return tracked
 
+# How tall the goal pill is this frame. The notice sits under it by this much, so the two must agree
+# or the bars collide the moment a cost line is added.
+func goal_height() -> float:
+	var k:=guidance_key()
+	if k=='': return 0.0
+	return 54.0 if text(k+'_cost')!=k+'_cost' else 38.0
+
 func draw_goal(x:float,w:float) -> void:
 	var key:=guidance_key()
 	if key=='': return
 	var t:=text(key)
 	var wide:float=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
-	var px:=maxi(13,mini(17,floori(17.0*(w-60.0)/maxf(1.0,wide))))
+	# The queen step used to carry "(costs 2 food)" inside the line, which forced the whole sentence
+	# down to 13 px - smaller than the notice beside it. The cost is its own quiet line now, so the
+	# verb stays at full size and the goal always reads louder than a notice.
+	var px:=maxi(16,mini(17,floori(17.0*(w-60.0)/maxf(1.0,wide))))
+	var cost:=text(key+'_cost')
+	var gh:=54.0 if cost!=key+'_cost' else 38.0
 	var bw:=minf(w,F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+62.0)
 	var cy:=safe.y+27
-	rect(Vector2(x,cy),Vector2(bw,38),Color('09221eaa'),19)
-	var d:=Vector2(x-bw*0.5+19,cy)
+	rect(Vector2(x,cy),Vector2(bw,gh),Color('09221eaa'),19)
+	var d:=Vector2(x-bw*0.5+19,cy+(-8.0 if cost!=key+'_cost' else 0.0))
 	draw_colored_polygon(PackedVector2Array([d+Vector2(0,-6),d+Vector2(5,0),d+Vector2(0,6),d+Vector2(-5,0)]),GOLD)
-	label('goal',t,Vector2(x+10,cy),bw-44,px,Color('9cf5cae6'))
+	label('goal',t,Vector2(x+10,cy+(-8.0 if cost!=key+'_cost' else 0.0)),bw-44,px,Color('9cf5cae6'))
+	if cost!=key+'_cost':
+		label('goal_cost',cost,Vector2(x+10,cy+16),bw-44,13,Color('9cf5ca88'))
 
 func _draw() -> void:
 	if not s: return
@@ -1334,7 +1348,7 @@ func _draw() -> void:
 			draw_goal(nx,nw)
 			# 60, not 46: the goal line ends at y 65 and the notice used to start at 73. Measured on a
 			# rendered garden frame, that 8 px gap read as one broken bar, not two.
-			draw_notice(nx,nw,70.0)
+			draw_notice(nx,nw,32.0+goal_height())
 		else: draw_notice(nx,nw)
 	elif with_goal: draw_goal(nx,nw)
 	# The pantry number never leaves the screen. It is the number the player is managing, and it used
