@@ -142,9 +142,9 @@ jobs:
           # Template" copies out of the export templates. The repo does not carry it.
           TPL="$HOME/.local/share/godot/export_templates/4.4.1.stable/android"
           rm -rf android
-          mkdir -p android
-          cp -r "$TPL/build" android/build
-          cp "$TPL/build/.build_version" android/build/.build_version
+          mkdir -p android/build
+          # android_source.zip is the build template itself: its root is the content of android/build.
+          unzip -q "$TPL/android_source.zip" -d android/build
           ls android/build | head
 
       - name: Import
