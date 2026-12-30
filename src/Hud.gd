@@ -147,16 +147,25 @@ func pill(id:String,t:String,pt:Vector2,w:float,active:bool=false) -> void:
 	rect(pt,wh,GOLD if active else Color('26483f'),30)
 	label(id,t,pt,w-14,23,INK if active else CREAM)
 
-func round_key(id:String,t:String,pt:Vector2,rad:float,active:bool=false,tint:Color=GOLD) -> void:
+func round_key(id:String,t:String,pt:Vector2,rad:float,active:bool=false,tint:Color=GOLD,hold:bool=false) -> void:
 	hit(id,pt,Vector2.ONE*(rad*2+4))
 	var on:=active or fingers.values().has(id)
 	draw_circle(pt,rad,tint if on else Color('092522c9'),true,-1,true)
-	draw_arc(pt,rad-2,0,TAU,56,CREAM if on else Color('ffefbc99'),2,true)
+	# A tap key and a key you keep your finger on looked identical, so "Dash" read as a dead
+	# button: one quick tap and nothing happened. The held key now has a broken edge and three
+	# dots under the word - the shape of a press that stays down - with no extra caption.
+	if hold:
+		for k in 9:
+			var a0:=TAU*float(k)/9.0+0.12
+			draw_arc(pt,rad-2,a0,a0+TAU/9.0-0.24,6,CREAM if on else Color('ffefbc99'),2,true)
+		for k in 3: draw_circle(pt+Vector2((float(k)-1.0)*11.0,rad*0.5),2.6,INK if on else CREAM)
+	else:
+		draw_arc(pt,rad-2,0,TAU,56,CREAM if on else Color('ffefbc99'),2,true)
 	var base_px:=22 if rad>52 else 19
 	var max_w:=2*rad-10
 	var tw:float=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,base_px).x
 	var px:=base_px if tw<=max_w else maxi(12,floori(base_px*max_w/maxf(1.0,tw)))
-	label(id,t,pt,2*rad-6,px,INK if on else CREAM)
+	label(id,t,pt+Vector2(0,-4.0 if hold else 0.0),2*rad-6,px,INK if on else CREAM)
 
 func reset() -> void:
 	stick=Vector2.ZERO
@@ -896,7 +905,7 @@ func center_stack_top() -> float:
 		# During the opening the goal line draws on top and the notice 46 px under it, so the stack
 		# has to start below the notice, not below where the notice would be without the goal.
 		# Without this the objective pill sat on the notice: measured 204x31 px of overlap.
-		if shows_goal(): h += 46.0
+		if shows_goal(): h += 70.0
 		return safe.y+5.5+h+10.0
 	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
 	return safe.y+58.0
@@ -1211,7 +1220,10 @@ func _draw() -> void:
 		# the player into the rooms as well, because the journal can be opened anywhere.
 		var tracked:String=tracked_quest()
 		if (zone==0 and not s.inside and not s.deep) or tracked!='':
-			var obj:String=tracked if tracked!='' else W.CampMod.objective_line(s)
+			# While the opening's own line is on screen it IS the objective. The campaign chapter sat
+			# under it as a second goal line saying something else, and a new player could not tell
+			# which one they were being asked to do. The campaign line returns once that step is done.
+			var obj:String=tracked if tracked!='' else ('' if shows_goal() else W.CampMod.objective_line(s))
 			if obj!='':
 				# The goal line above ends 10 px inside this pill. Measured from the label boxes: the two
 				# touched, so the objective starts with a gap rather than against the goal.
@@ -1249,7 +1261,7 @@ func _draw() -> void:
 	if s.zone==2 and String(s.house.get('a7',''))=='' and float(s.house.get('watch',0.0))>0.0:
 		pill('watch_now',text('watch_now')+' '+str(mini(9,int(float(s.house.watch))))+'/9',Vector2(mid.x,safe.y+120),240)
 	if not s.inside:
-		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)
+		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),47,zoom!=1)
 		if s.deep:
 			round_key('sneak',text('silent'),Vector2(safe.x+315 if s.lefty else right-315,bottom-125),45,s.den.sneak)
 			var reason:=''
@@ -1320,7 +1332,9 @@ func _draw() -> void:
 	if s.ttl>0:
 		if with_goal:
 			draw_goal(nx,nw)
-			draw_notice(nx,nw,46.0)
+			# 60, not 46: the goal line ends at y 65 and the notice used to start at 73. Measured on a
+			# rendered garden frame, that 8 px gap read as one broken bar, not two.
+			draw_notice(nx,nw,70.0)
 		else: draw_notice(nx,nw)
 	elif with_goal: draw_goal(nx,nw)
 	# The pantry number never leaves the screen. It is the number the player is managing, and it used
@@ -1398,9 +1412,13 @@ func _draw() -> void:
 		round_key('sink',text('sea_down'),Vector2(col,bottom-65),47, false,JADE)
 		round_key('rise',text('sea_up'),Vector2(col,bottom-297),47, false,JADE)
 	elif A.Sea.can_swim(s): round_key('swim',text('sea_swim'),Vector2(col,bottom-65),47,true,JADE)
-	elif not s.atlas.sea.swim: round_key('bite',text('bite'),Vector2(col,bottom-65),47)
-	round_key('run',text('run'),Vector2(safe.x+217 if s.lefty else right-217,bottom-183),49)
-	if act not in ['look','sea_sonar','sea_dive']: round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-244),49,s.sense)
+	elif not s.atlas.sea.swim and not s.inside: round_key('bite',text('bite'),Vector2(col,bottom-65),47)
+	# Bite does nothing in the nest: World.chomp() sets the bite and returns at
+	# `if inside or zone!=0: return`, so the key sat there with no result. It comes back on the
+	# surface; indoors the two keys above it drop into the freed slot so no hole is left.
+	var run_y:=bottom-65 if s.inside else bottom-183
+	round_key('run',text('run'),Vector2(safe.x+217 if s.lefty else right-217,run_y),49,false,GOLD,true)
+	if act not in ['look','sea_sonar','sea_dive']: round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-183 if s.inside else bottom-244),49,s.sense)
 	if pending_ending():
 		var n:=ends_n()
 		if ending_seen!=n:

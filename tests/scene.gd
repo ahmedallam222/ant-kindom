@@ -37,14 +37,19 @@ func test() -> void:
 	drag.index=0
 	drag.position=pos-Vector2(0,87)
 	game.ui._input(drag)
-	touch(2,game.ui.centers.bite.get_center(),true)
+	# Bite is not on the bar inside the nest any more: World.chomp() returns there with no result,
+	# so the key was dead. Walk and the sense key still have to work together.
+	check(not game.ui.centers.has('bite'),'T02 no dead bite key in the nest')
 	touch(1,game.ui.centers.use.get_center(),true)
-	check(game.ui.stick.y< -0.95 and game.s.bite>0 and game.s.sense,'T02 simultaneous walk, bite and sense')
+	check(game.ui.stick.y< -0.95 and game.s.sense,'T02 simultaneous walk and sense')
 	for i in 105: game._physics_process(1.0/60)
 	game.ui.reset()
 	check(game.s.action()=='exit','Reach nest exit on foot')
 	tap('use')
 	check(not game.s.inside and game.ui.stick==Vector2.ZERO,'Exit to garden and release stick')
+	await process_frame
+	await process_frame
+	check(game.ui.centers.has('bite'),'Bite key is back on the surface')
 	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	check(game.ui.mode=='book' and game.ui.fingers.is_empty(),'Pause with no held inputs')
