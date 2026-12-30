@@ -66,9 +66,18 @@ func go() -> void:
 	s.p = back
 
 	# 5. The line never falls back to the first task, and never goes blank indoors.
-	ok(not ui.guidance_key().begins_with('od_'), 'after the payoff the first task is done (%s)' % ui.guidance_key())
+	ok(not ['od_gather','od_store','od_queen'].has(ui.guidance_key()), 'after the payoff the first task is done (%s)' % ui.guidance_key())
 	ok(ui.guidance_key() != '', 'the line indoors is never empty after the opening (%s)' % ui.guidance_key())
-	ok(ui.guidance_key() == A.objective(s), 'indoors the line falls through to the main objective')
+	# The descent is the next task: the opening is 1.6 m away and the depths are the working part of the
+	# game, so the 148 m house quest waits until the player has been below once.
+	ok(ui.guidance_key() == 'od_descend', 'after the payoff the line asks for the way down (%s)' % ui.guidance_key())
+	ok(ui.objective_pos() == W.D.NEST, 'the arrow points at the way down, not the house (%s)' % str(ui.objective_pos()))
+	s.known.append('d_shaft')
+	ok(ui.guidance_key() == A.objective(s), 'below the nest once, the line falls through to the main objective (%s)' % ui.guidance_key())
+	# Back above ground, with the descent already done, nothing asks for it again: d_shaft is a fact
+	# that stays set, and the line and the arrow both read it in both directions.
+	ok(ui.guidance_key() != 'od_descend', 'coming back up does not ask for the descent again (%s)' % ui.guidance_key())
+	ok(ui.objective_pos() != W.D.NEST, 'coming back up the arrow leaves the way down (%s)' % str(ui.objective_pos()))
 
 	# 6. A second delivery pays the normal amount only.
 	s.cargo = 'crumb'
@@ -76,6 +85,29 @@ func go() -> void:
 	var before2: int = s.stocks
 	s.interact()
 	ok(s.stocks == before2 + 1, 'later deliveries pay the normal amount (%d -> %d)' % [before2, s.stocks])
+
+	# 7. The line below. Underground it used to be empty, and the arrow pointed at the tracked quest
+	# 150 m away on the surface - through rock. Both name the next depth task now.
+	s.inside = false
+	s.deep = true
+	s.cargo = ''
+	ok(ui.guidance_key().begins_with('dp_'), 'the line below names a depth task (%s)' % ui.guidance_key())
+	ok(ui.objective_pos() != W.QuestMod.target_pos(s), 'the arrow below does not point at the surface quest')
+	s.den['nurse_spoke'] = true
+	ok(ui.guidance_key() == 'dp_gate', 'after the nurse the line asks for the gate (%s)' % ui.guidance_key())
+	s.den['opened'] = true
+	ok(ui.guidance_key() == 'dp_archive', 'after the gate the line asks for the record (%s)' % ui.guidance_key())
+	s.den['nursery'] = true
+	ok(ui.guidance_key() == 'dp_mend', 'after the record the line asks for the knot (%s)' % ui.guidance_key())
+	s.den['fixed'] = true
+	ok(ui.guidance_key() == 'dp_vent', 'after the knot the line asks for the vent (%s)' % ui.guidance_key())
+	s.den['vent'] = 'open'
+	ok(ui.guidance_key() == 'dp_farm', 'with the vent open the line asks for the farm (%s)' % ui.guidance_key())
+	s.cargo = 'fungus'
+	ok(ui.guidance_key() == 'dp_out', 'carrying a load the line points at the way up (%s)' % ui.guidance_key())
+	# 8. A notice no longer takes the line's place outside the opening: notices fire constantly below.
+	s.ttl = 3.0
+	ok(ui.shows_goal(), 'a notice does not hide the goal line (%s)' % ui.guidance_key())
 
 	print('opening: %d passed, %d failed' % [passed, fails])
 	quit(1 if fails > 0 else 0)
