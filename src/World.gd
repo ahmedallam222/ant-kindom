@@ -819,11 +819,6 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	if at(RAMP_END,3.0): fact('vista')
 	if at(CAP,4.5): fact('found')
 	if at(PLUG,2.3) and not known.has('mark'): fact('seep')
-	# One instruction at a time: the way down is named when the player is standing at it and has
-	# already carried something to the stores, not on the first frame of a new game.
-	# PLUG is on the surface, not in the nest bowl: the condition has to be not-inside or it can never
-	# be true. The plug itself is the marker that makes the opening read as a way down.
-	if not inside and known.has('od_done') and at(PLUG,2.6): fact('open')
 	if at(COOKIE,5.0):
 		if taken<6: fact('biscuit')
 		elif share and atlas.pact.stage!='signed': fact('rp_empty')
