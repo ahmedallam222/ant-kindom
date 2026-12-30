@@ -292,6 +292,17 @@ func objective_pos() -> Vector2:
 	# The line names the house; the arrow pointed at the tracked quest in the river 148 m the other
 	# way. While the Atlas chain is the objective, the arrow goes to the way into the house.
 	var atlas_key:String=A.objective(s)
+	# The street posts are three link points, and the arrow pointed at the tracked quest in the river
+	# while the player stood in the street with the work under their feet.
+	if atlas_key=='obj_posts' and s.zone==6:
+		var lk:Dictionary=s.street.get('link',{})
+		if not bool(lk.get('w',false)): return A.ROOMS[6].ST_W
+		if not bool(lk.get('e',false)): return A.ROOMS[6].ST_E
+		if not bool(lk.get('r',false)): return A.ROOMS[6].REF
+	# The crossing is made where the two columns meet in the middle of the street, and that is what
+	# the standoff fact watches.
+	if atlas_key=='obj_cross' and s.zone==6:
+		return Vector2((float(s.street.get('cy',{}).get('x',0.0))+float(s.street.get('cr',{}).get('x',0.0)))*0.5,-2.2)
 	if atlas_key=='obj_white' or atlas_key=='obj_pass' or atlas_key=='obj_trade':
 		if s.zone==0: return A.HOUSE
 		# Inside a room the house entrance is in another layer: point at the spot the objective names
