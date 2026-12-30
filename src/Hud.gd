@@ -1466,6 +1466,14 @@ func _draw() -> void:
 	var run_y:=bottom-65 if s.inside else bottom-183
 	round_key('run',text('run'),Vector2(safe.x+217 if s.lefty else right-217,run_y),49,false,GOLD,true)
 	if act not in ['look','sea_sonar','sea_dive']: round_key('sense',text('look'),Vector2(safe.x+85 if s.lefty else right-85,bottom-183 if s.inside else bottom-244),49,s.sense)
+	# The build's own number, in the bottom corner and dimmed. It is for the two of us, not the
+	# player: the tag on the release and the number inside the APK have to be the same one, and
+	# nothing read application/config/version at all, so the file still said 2.1.0 while the
+	# release said 2.2.2. Small and quiet, in the corner the stick is not using, so it never
+	# competes with the world and never adds a box to the top.
+	var build:=String(ProjectSettings.get_setting('application/config/version',''))
+	if build!='':
+		label('build','v'+build,Vector2((right-45.0) if s.lefty else (safe.x+45.0),bottom-2.0),90,12,Color('fffbee4d'))
 	if pending_ending():
 		var n:=ends_n()
 		if ending_seen!=n:
