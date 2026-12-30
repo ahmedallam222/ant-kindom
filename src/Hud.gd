@@ -842,8 +842,30 @@ func draw_ending(el:int) -> void:
 	label('end_desc',text('st_'+e),c+Vector2(0,24),w-64,18,fade(CREAM,a),true,58)
 	label('end_next',text('end_all' if n>=3 else 'end_more'),c+Vector2(0,72),w-64,16,fade(JADE,a))
 
-func measure_notice(w:float, dy:float=0.0) -> Dictionary:
+# A notice that repeats what the goal line already says is noise. During the descent the goal read
+# "follow the green glow and ask the nurse" and the notice said "the moss absorbs your steps. follow
+# the green glow" a line under it - the same instruction twice, and the player has to work out which
+# one is the task. Any sentence of the notice the goal line already carries is dropped; when nothing
+# is left the notice does not draw at all.
+func notice_body() -> String:
 	var t:=text(s.notice)
+	if t=='' : return ''
+	var k:=guidance_key()
+	if k=='' : return t
+	var g:=text(k)
+	var parts:=t.split('.',false)
+	var kept:Array[String]=[]
+	for part in parts:
+		var q:String=part.strip_edges()
+		if q=='' : continue
+		if g.find(q)>=0 : continue
+		kept.append(q)
+	if kept.size()==parts.size() : return t
+	if kept.size()==0 : return ''
+	return '. '.join(kept)+'.'
+
+func measure_notice(w:float, dy:float=0.0) -> Dictionary:
+	var t:=notice_body()
 	var inner:=w-44.0
 	var px:=20
 	var lines:=1
@@ -861,6 +883,7 @@ func measure_notice(w:float, dy:float=0.0) -> Dictionary:
 func draw_notice(x:float,w:float,dy:float=0.0) -> void:
 	var m:=measure_notice(w,dy)
 	var t:String=m.text
+	if t=='' : return
 	var px:int=m.px
 	var lines:int=m.lines
 	var inner:float=m.inner
