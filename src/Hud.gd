@@ -250,8 +250,16 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 			# rendered frame; the world-to-screen yaw is not settled. Left as it was for now.
 			var qvec:Vector2=(qtarget-s.p).rotated(bearing).normalized()
 			draw_circle(qorigin,28,DARK)
-			draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
-			for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
+			# The way down is a hole in the floor a few metres away, so a bearing arrow drawn over it
+			# reads as "climb". While the descent is the task, the arrow points into the hole instead:
+			# the verb is descending, not a direction along the ground.
+			if s.known.has('od_queen_done') and not s.known.has('d_shaft'):
+				var tip:=qorigin+Vector2(0,13)
+				draw_line(qorigin+Vector2(0,-11),tip,JADE,3,true)
+				for qa in [-0.72,0.72]: draw_line(tip,tip+Vector2(0,-1).rotated(qa)*14,JADE,3,true)
+			else:
+				draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
+				for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
 			label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(0,36),64,13,JADE)
 
 func objective_pos() -> Vector2:

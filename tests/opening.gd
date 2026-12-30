@@ -74,6 +74,10 @@ func go() -> void:
 	ok(ui.objective_pos() == W.D.NEST, 'the arrow points at the way down, not the house (%s)' % str(ui.objective_pos()))
 	s.known.append('d_shaft')
 	ok(ui.guidance_key() == A.objective(s), 'below the nest once, the line falls through to the main objective (%s)' % ui.guidance_key())
+	# Back above ground, with the descent already done, nothing asks for it again: d_shaft is a fact
+	# that stays set, and the line and the arrow both read it in both directions.
+	ok(ui.guidance_key() != 'od_descend', 'coming back up does not ask for the descent again (%s)' % ui.guidance_key())
+	ok(ui.objective_pos() != W.D.NEST, 'coming back up the arrow leaves the way down (%s)' % str(ui.objective_pos()))
 
 	# 6. A second delivery pays the normal amount only.
 	s.cargo = 'crumb'
