@@ -905,7 +905,7 @@ func center_stack_top() -> float:
 		# During the opening the goal line draws on top and the notice 46 px under it, so the stack
 		# has to start below the notice, not below where the notice would be without the goal.
 		# Without this the objective pill sat on the notice: measured 204x31 px of overlap.
-		if shows_goal(): h += 46.0
+		if shows_goal(): h += 70.0
 		return safe.y+5.5+h+10.0
 	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
 	return safe.y+58.0
@@ -1220,7 +1220,10 @@ func _draw() -> void:
 		# the player into the rooms as well, because the journal can be opened anywhere.
 		var tracked:String=tracked_quest()
 		if (zone==0 and not s.inside and not s.deep) or tracked!='':
-			var obj:String=tracked if tracked!='' else W.CampMod.objective_line(s)
+			# While the opening's own line is on screen it IS the objective. The campaign chapter sat
+			# under it as a second goal line saying something else, and a new player could not tell
+			# which one they were being asked to do. The campaign line returns once that step is done.
+			var obj:String=tracked if tracked!='' else ('' if shows_goal() else W.CampMod.objective_line(s))
 			if obj!='':
 				# The goal line above ends 10 px inside this pill. Measured from the label boxes: the two
 				# touched, so the objective starts with a gap rather than against the goal.
@@ -1258,7 +1261,7 @@ func _draw() -> void:
 	if s.zone==2 and String(s.house.get('a7',''))=='' and float(s.house.get('watch',0.0))>0.0:
 		pill('watch_now',text('watch_now')+' '+str(mini(9,int(float(s.house.watch))))+'/9',Vector2(mid.x,safe.y+120),240)
 	if not s.inside:
-		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),38,zoom!=1)
+		round_key('zoom','× '+str(snappedf(1.0/zoom,0.1)),Vector2(right-43,safe.y+142),47,zoom!=1)
 		if s.deep:
 			round_key('sneak',text('silent'),Vector2(safe.x+315 if s.lefty else right-315,bottom-125),45,s.den.sneak)
 			var reason:=''
@@ -1329,7 +1332,9 @@ func _draw() -> void:
 	if s.ttl>0:
 		if with_goal:
 			draw_goal(nx,nw)
-			draw_notice(nx,nw,46.0)
+			# 60, not 46: the goal line ends at y 65 and the notice used to start at 73. Measured on a
+			# rendered garden frame, that 8 px gap read as one broken bar, not two.
+			draw_notice(nx,nw,70.0)
 		else: draw_notice(nx,nw)
 	elif with_goal: draw_goal(nx,nw)
 	# The pantry number never leaves the screen. It is the number the player is managing, and it used
