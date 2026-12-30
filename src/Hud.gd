@@ -299,6 +299,10 @@ func objective_pos() -> Vector2:
 		if A.ROOMS.has(s.zone):
 			var spots:Dictionary=A.ROOMS[s.zone].SPOTS
 			var want:String='h_white' if atlas_key=='obj_white' else 'h_pass'
+			# The air path needs a crumb in hand, so the arrow goes to the crumb first, not to a wedge
+			# the player cannot use yet.
+			if atlas_key=='obj_pass' and s.cargo=='' and s.zone==2:
+				return A.ROOMS[2].crumb_at(s.house)
 			if spots.has(want): return spots[want]
 	# Past the opening the arrow goes back to the tracked quest.
 	return W.QuestMod.target_pos(s)
@@ -380,6 +384,9 @@ func guidance_key() -> String:
 		# walk from the nest to the house had no instruction at all - only an arrow, and that arrow
 		# pointed at the tracked quest in the river. It falls through to the objective now.
 	if s.zone==2 and s.atlas.pact.truce and s.house.a7=='secret': return 'rp_repair'
+	# The air path the fan asks for is made by wedging a crumb under it, and standing at the wedge with
+	# empty hands showed the same line and no verb at all: a dead end with nothing to read.
+	if s.zone==2 and s.cargo=='' and A.objective(s)=='obj_pass': return 'obj_pass_crumb'
 	var k:=A.objective(s)
 	return '' if k=='obj_full' else k
 

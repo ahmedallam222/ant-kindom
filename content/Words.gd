@@ -570,6 +570,7 @@ const TXT={
 "od_reward":["المخزن كبر. المستعمرة بقت أقوى.","The pantry grew. The colony is stronger."],
 "obj_white":["ابحث في البيت عن الأرض البيضاء خلف الثلاجة.","Look for the White Lands behind the fridge, inside the house."],
 "obj_pass":["أمّن ممرًّا للهواء حول مروحة المبرّد.","Secure a safe air path around the cooling fan."],
+"obj_pass_crumb":["هات فتاتة من الأرض واحشرها تحت المروحة.","Pick up a crumb and wedge it under the fan."],
 "obj_full":["وجدتَ الطرق الثلاثة. أعد الأهداف من الدفتر لتجرّب طريقًا آخر.","All three roads found. Replay the goals from the journal to try another."],
 "obj_trade":["راقب التبادل السري بين المملكتين داخل الحائط.","Watch the secret trade between two kingdoms inside the wall."],
 "obj_posts":["اربط محطتي الشارع، الشرقية والغربية، بأثرك.","Link the street's east and west stations to your trail."],
