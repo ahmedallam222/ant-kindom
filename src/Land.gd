@@ -386,7 +386,9 @@ func web_pt(a:float, r:float) -> Vector3:
 	# A small sheet hung between two points, square to the camera the player actually gets: the view
 	# crosses the nest from the right, so the web lies in the YZ plane.
 	var c:=Vector3(1.0,1.0,-0.7)
-	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.3)+Vector3(-0.14*r,0.0,0.0)
+	# The sheet leans as it rises instead of standing flat to the view: a web that is exactly square
+	# to the camera reads as a drawn figure, and the lean is what says something pulled it tight.
+	return c+Vector3(0.0,sin(a)*r,cos(a)*r*1.3)+Vector3(0.30*sin(a)*r-0.03*r,0.0,0.0)
 
 func web_line(a0:float,r0:float,a1:float,r1:float,sag:Vector3,color:String,w:float,glow:float,steps:int) -> void:
 	# Silk sags. A straight rod between two points reads as scaffold; the curve is what makes it a web.
@@ -398,42 +400,59 @@ func web_line(a0:float,r0:float,a1:float,r1:float,sag:Vector3,color:String,w:flo
 		prev=p
 
 func make_web() -> void:
+	# Silk reads as silk because it is thin and lets the room through, not because it is bright. The
+	# threads were 0.016 wide, opaque and lit, so a 7-spoke disc in the middle of the nest floor read
+	# as a white wireframe dome standing on its own. Alpha is in the hex (mat() switches to
+	# TRANSPARENCY_ALPHA for an 8-digit colour) and glow is 0: a web is not a light source.
+	# A whole disc in the middle of an empty floor is a figure, not a web: an orb web that a spider
+	# actually builds hangs in a gap between two or three things, so this one is a sector with a
+	# straight frame line down its open edge, pulled out to the stone and the grass below.
 	var spokes:=7
-	var rad:=0.86
+	var rad:=0.56
+	var a_start:=PI*0.16
+	var span:=PI*1.32
 	for i in spokes:
-		var a:=TAU*i/spokes+0.2
-		web_line(a,0.03,a,rad,Vector3(0,-0.05,0),'ece2cc',0.016,0.1,4)
-	var rings:=[0.26,0.5,0.7,0.84]
+		var a:=a_start+span*float(i)/float(spokes-1)
+		web_line(a,0.03,a,rad,Vector3(0,-0.05,0),'bdb2988a',0.008,0.0,4)
+	var rings:=[0.16,0.32,0.45,0.55]
 	for rv in rings:
 		var r:float=rv
-		for i in spokes:
-			var a0:=TAU*i/spokes+0.2
-			var a1:=TAU*(i+1)/spokes+0.2
+		for i in spokes-1:
+			var a0:=a_start+span*float(i)/float(spokes-1)
+			var a1:=a_start+span*float(i+1)/float(spokes-1)
 			var mid:=web_pt((a0+a1)*0.5,r)
 			var sag:Vector3=(web_pt((a0+a1)*0.5,0.0)-mid)*0.06
-			web_line(a0,r,a1,r,sag,'dcd3bd',0.011,0.12,3)
-	# Dew hangs on the crossings, where a real web collects it.
+			web_line(a0,r,a1,r,sag,'b3aa9270',0.006,0.0,3)
+	# The frame line down the open side: straight, and heavier than the sheet, because on a real web
+	# the frame is the part under tension.
+	rod(web,web_pt(a_start,rad),web_pt(a_start+span,rad),0.010,'d8cfb8c2',0.0)
+	# Dew hangs on the crossings, where a real web collects it. Small and few: at 0.075 these read as
+	# beads of plastic on the wire.
 	for i in spokes:
-		var a:=TAU*i/spokes+0.2
+		var a:=a_start+span*float(i)/float(spokes-1)
 		for j in [1,3]:
-			var r:float=[0.26,0.5,0.7,0.84][j]
+			var r:float=[0.16,0.32,0.45,0.55][j]
 			if (i+j)%3==1: continue
-			orb(web,web_pt(a,r),Vector3.ONE*0.075,'cfe4e2',0.15)
+			orb(web,web_pt(a,r),Vector3.ONE*0.042,'cfe4e2b0',0.0)
 	# A web is stretched between things, never standing in the air: one thread runs to the nearest
 	# lamp post of the descent and one to the rim of the way down, both short enough to end on the
 	# object instead of trailing off across the floor.
 	# Nothing tall stands within two units of World.WEB - the nearest grass is 5.5 away - so the silk
 	# would have hung on air. Rather than move the web or the catch point, put what a web ties to on the
 	# ground it already spans: a stone and a tuft of grass, both the sizes the meadow already grows.
-	orb(field,Vector3(1.72,0.15,0.26),Vector3(0.64,0.40,0.56),'6b5140')
+	# The stone and the grass are what the web is tied to, so they live with the web: in the field they
+	# were hidden indoors and the silk hung on air, which is why the whole thing read as a placed prop.
+	orb(self,Vector3(1.72,0.15,0.26),Vector3(0.64,0.40,0.56),'6b5140')
 	for i in 3:
 		var gx:float=0.35+0.10*(i-1)
 		var gz:float=-1.55+0.07*i
-		rod(field,Vector3(gx,0,gz),Vector3(gx+0.09*(i-1),1.16+0.11*i,gz-0.09),0.024,'4a6f34')
+		rod(self,Vector3(gx,0,gz),Vector3(gx+0.09*(i-1),1.16+0.11*i,gz-0.09),0.024,'4a6f34')
 	# Two threads to the grass, one to the stone: each ends on the body, none crosses open air.
-	rod(web,web_pt(0.85*PI,rad),Vector3(0.45,1.22,-1.60),0.014,'e6dcc4',0.08)
-	rod(web,web_pt(1.15*PI,rad),Vector3(0.38,0.72,-1.58),0.014,'e6dcc4',0.08)
-	rod(web,web_pt(0.10*PI,rad),Vector3(1.62,0.34,0.24),0.012,'e6dcc4',0.08)
+	# The frame lines are the thickest threads on a real web, so these stay a little heavier than the
+	# sheet and keep a touch more alpha: they are what says the web is tied to something.
+	rod(web,web_pt(0.85*PI,rad),Vector3(0.45,1.22,-1.60),0.011,'d8cfb8c2',0.0)
+	rod(web,web_pt(1.15*PI,rad),Vector3(0.38,0.72,-1.58),0.011,'d8cfb8c2',0.0)
+	rod(web,web_pt(0.10*PI,rad),Vector3(1.62,0.34,0.24),0.010,'d8cfb8c2',0.0)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
