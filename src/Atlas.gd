@@ -73,7 +73,14 @@ static func act(s:Variant,k:String)->void:
 		s.atlas.log.append([area(s),dest,s.seconds])
 		if s.atlas.log.size()>36: s.atlas.log.pop_front()
 		s.deep=dest==4
-		s.zone=dest if dest in ROOMS else 0
+		# Zone 1 is the garden under another name, and 3/4 are the lake shore and the cave mouth: they
+		# sit in the garden's expanded world, not in a room. Any other zone has nowhere to land, so the
+		# fallback is declared here instead of happening quietly.
+		if dest in ROOMS or dest==1 or dest==3 or dest==4:
+			s.zone=0 if dest==1 or dest==3 or dest==4 else dest
+		else:
+			push_warning('gate %s leads to zone %d, which has no room; landing in the garden' % [k,dest])
+			s.zone=0
 		s.inside=false
 		s.p=g[3]
 		s.face=g[4]
