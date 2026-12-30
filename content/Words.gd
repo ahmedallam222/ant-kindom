@@ -177,6 +177,34 @@ const TXT={
   "مفترس أعمى يسمعك. استخدم التسلّل أو دحرج بذرة.",
   "Blind hunter. Creep quietly or roll a seed."
  ],
+ "dp_nurse": [
+  "اتبع الوهج الأخضر واسأل الممرضة عن الطريق.",
+  "Follow the green glow and ask the nurse for the route."
+ ],
+ "dp_gate": [
+  "البوابة الكهرمانية مسدودة. احفرها.",
+  "The amber gate is sealed. Dig through it."
+ ],
+ "dp_archive": [
+  "افحص سجل الحضنة خلف البوابة.",
+  "Inspect the brood record past the gate."
+ ],
+ "dp_mend": [
+  "الجذر مكسور عند العقدة. أصلحه.",
+  "The root is broken at the knot. Mend it."
+ ],
+ "dp_vent": [
+  "افتح فتحة التهوية عند المزرعة.",
+  "Open the vent by the farm."
+ ],
+ "dp_farm": [
+  "اقطف الفطر من المزرعة.",
+  "Gather mushrooms at the farm."
+ ],
+ "dp_out": [
+  "خذ الحمولة إلى بئر الفطر واصعد.",
+  "Carry the load to the mushroom well and climb."
+ ],
  "d_shaft": [
   "بئر الفطر يعيدك إلى الجحر.",
   "The mushroom well leads home."

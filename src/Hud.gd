@@ -274,8 +274,32 @@ func objective_pos() -> Vector2:
 	# first pointed at, is the nurse at (-15, 5) and the inside clamp stops the player at -6.2.
 	if not s.known.has('od_queen_done'):
 		return W.A.Nursery.QUEEN
+	# Underground the tracked quest is a surface point 150 m away through rock: the arrow pointed at a
+	# place the player cannot walk to from here, and the goal line was empty. Both name the next depth
+	# task instead, in the order the tunnels allow it.
+	if s.deep: return depth_pos()
 	# Past the opening the arrow goes back to the tracked quest.
 	return W.QuestMod.target_pos(s)
+
+func depth_pos() -> Vector2:
+	var d:Dictionary=s.den
+	if not bool(d.nurse_spoke): return d.nurse
+	if not bool(d.opened): return W.D.GATE
+	if not bool(d.nursery): return W.D.ARCHIVE
+	if not bool(d.fixed): return W.D.KNOT
+	if String(d.vent)!='open': return W.D.VENT
+	if s.cargo=='': return W.D.FARM
+	return W.D.SHAFT
+
+func depth_key() -> String:
+	var d:Dictionary=s.den
+	if not bool(d.nurse_spoke): return 'dp_nurse'
+	if not bool(d.opened): return 'dp_gate'
+	if not bool(d.nursery): return 'dp_archive'
+	if not bool(d.fixed): return 'dp_mend'
+	if String(d.vent)!='open': return 'dp_vent'
+	if s.cargo=='': return 'dp_farm'
+	return 'dp_out'
 
 func guidance_key() -> String:
 	# The first minute: one sentence that says what to do, from the first frame, before anything
@@ -290,7 +314,8 @@ func guidance_key() -> String:
 	# Indoors used to return nothing at all, so the line vanished the moment the player stepped
 	# back into the nest. The main objective holds the line instead.
 	if s.inside and not s.deep and not pending_ending(): return A.objective(s)
-	if s.inside or s.deep or pending_ending(): return ''
+	if s.deep: return '' if pending_ending() else depth_key()
+	if s.inside or pending_ending(): return ''
 	if s.zone==0:
 		if s.atlas.sea.active and s.atlas.sea.aim>=0 and not s.atlas.sea.alarm: return A.Sea.KEYS[s.atlas.sea.aim]
 		if s.atlas.sea.active: return 'sea_low' if s.atlas.sea.alarm else 'sea_guide'
@@ -744,13 +769,16 @@ func notice_width() -> float:
 	return minf(645,size.x-2*safe.x-590)
 
 # First free y below the top banner; objective, warnings and compasses stack from here.
+func shows_goal() -> bool:
+	return guidance_key()!=''
+
 func center_stack_top() -> float:
 	if s.ttl>0:
 		var h:=float(measure_notice(notice_width()).h)
 		# During the opening the goal line draws on top and the notice 46 px under it, so the stack
 		# has to start below the notice, not below where the notice would be without the goal.
 		# Without this the objective pill sat on the notice: measured 204x31 px of overlap.
-		if not s.known.has('od_queen_done'): h += 46.0
+		if shows_goal(): h += 46.0
 		return safe.y+5.5+h+10.0
 	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
 	return safe.y+58.0
@@ -1051,11 +1079,16 @@ func _draw() -> void:
 	# A notice used to replace the goal line outright, so the one sentence that tells a new player
 	# what to do vanished the moment anything happened. During the opening both are drawn: the goal
 	# on top, the notice under it.
-	if s.ttl>0 and not s.known.has('od_queen_done'):
-		draw_goal(nx,nw)
-		draw_notice(nx,nw,46.0)
-	elif s.ttl>0: draw_notice(nx,nw)
-	else: draw_goal(nx,nw)
+	# The notice used to replace the goal line once the opening was over, and notices fire constantly
+	# underground, so the one line that says what to do was hidden exactly when the player was doing
+	# it. The two share the top of the screen in every state now: goal on top, notice 46 px under it.
+	var with_goal:=shows_goal()
+	if s.ttl>0:
+		if with_goal:
+			draw_goal(nx,nw)
+			draw_notice(nx,nw,46.0)
+		else: draw_notice(nx,nw)
+	elif with_goal: draw_goal(nx,nw)
 	# The pantry number never leaves the screen. It is the number the player is managing, and it used
 	# to be replaced by the name of whatever they were carrying, so it vanished exactly when they were
 	# thinking about it. The cargo now gets its own line under it instead.
