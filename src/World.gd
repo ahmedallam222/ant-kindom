@@ -816,6 +816,9 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	if at(WEB,8) and nova=='caught' and not known.has('threads'): fact('threads')
 	if at(STEM,2.8): fact('stem')
 	A.Climb.step(self)
+	# One instruction at a time: the way down is named when the player is standing at it and has
+	# already carried something to the stores, not on the first frame of a new game.
+	if inside and known.has('od_done') and at(PLUG,2.6): fact('open')
 	if at(RAMP_END,3.0): fact('vista')
 	if at(CAP,4.5): fact('found')
 	if at(PLUG,2.3) and not known.has('mark'): fact('seep')
