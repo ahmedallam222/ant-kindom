@@ -50,6 +50,6 @@ func _initialize() -> void:
 	s.street.ends=['shared','refuge']
 	ok(ui.objective_pos()==A.SCRAP,'obj_resin points at the yard entrance from the garden (%s)' % str(ui.objective_pos()))
 	s.zone=5
-	ok(ui.objective_pos()==A.ROOMS[5].SPOTS['y_market'],'and at the yard market once inside (%s)' % str(ui.objective_pos()))
+	ok(ui.objective_pos()==A.ROOMS[5].mouth(s.yard),'in the yard the arrow points at the way out, the can (%s)' % str(ui.objective_pos()))
 	print('atlas_arrow: %d failed' % bad)
 	quit(1 if bad>0 else 0)

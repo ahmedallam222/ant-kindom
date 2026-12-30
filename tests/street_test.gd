@@ -88,7 +88,9 @@ func _initialize() -> void:
 	expect(stuck and s.p.x>5,'walking across wide pavement never gets stuck')
 	# A21
 	s=mk(Vector2(-14,3))
-	run(s,100)
+	# The unaided scout used to take 150 s, which was dead time; it comes at 28 s now, so a check that
+	# the caravan still waits has to run well inside that.
+	run(s,20)
 	expect(s.street.car.st=='wait' and s.street.chamber=='' and s.known.has('st_caravan'),'A21 caravan waits for shade and is noticed')
 	do(s,St.LEAF,'st_leaf','A21')
 	expect(s.cargo=='leaf','A21 take leaf')
@@ -103,7 +105,7 @@ func _initialize() -> void:
 	run(s,45,false)
 	expect(s.street.chamber=='line' and s.street.line and s.known.size()==1 and not s.known.has('st_arrived'),'A21 curb line route founds chamber under the curb, no away facts')
 	s=mk(Vector2.ZERO)
-	run(s,155,false)
+	run(s,40,false)
 	expect(s.street.shade=='scout' and s.street.call,'A21 scout decides unaided and asks for support')
 	run(s,200,false)
 	expect(s.street.chamber=='line' and s.known.is_empty() and s.hp==100.0,'A21 unaided colony still founded while away')
