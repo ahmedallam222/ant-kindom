@@ -703,7 +703,13 @@ func notice_width() -> float:
 
 # First free y below the top banner; objective, warnings and compasses stack from here.
 func center_stack_top() -> float:
-	if s.ttl>0: return safe.y+5.5+float(measure_notice(notice_width()).h)+10.0
+	if s.ttl>0:
+		var h:=float(measure_notice(notice_width()).h)
+		# During the opening the goal line draws on top and the notice 46 px under it, so the stack
+		# has to start below the notice, not below where the notice would be without the goal.
+		# Without this the objective pill sat on the notice: measured 204x31 px of overlap.
+		if not s.known.has('od_queen_done'): h += 46.0
+		return safe.y+5.5+h+10.0
 	# 58, not 50: the goal line above ends at y 76.5 and the stack used to start inside it.
 	return safe.y+58.0
 
