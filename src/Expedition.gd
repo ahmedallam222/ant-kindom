@@ -253,6 +253,16 @@ static func bank(s: Variant) -> int:
 		s.say('ex_banked', 'pop')
 	return moved
 
+# Whether the bank holds everything in cost, without spending it. spend_banked checks the same thing
+# before it moves anything; this is the read-only form the colony screen needs.
+static func has_banked(s: Variant, cost: Dictionary) -> bool:
+	var d := blob(s)
+	for k: String in LOOT:
+		var need := int(cost.get(k, 0))
+		if need < 0 or int(d.banked.get(k, 0)) < need:
+			return false
+	return true
+
 static func spend_banked(s: Variant, cost: Dictionary) -> bool:
 	var d := blob(s)
 	for k: String in LOOT:

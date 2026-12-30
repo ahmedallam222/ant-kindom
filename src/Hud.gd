@@ -958,10 +958,32 @@ func _draw() -> void:
 			pill('mu_guard',text('mu_guard')+' '+str(int(s.mutations.get('caste_guard',0))),mid+Vector2(-230,56),280,int(s.mutations.get('caste_guard',0))>0)
 			pill('mu_scout',text('mu_scout')+' '+str(int(s.mutations.get('caste_scout',0))),mid+Vector2(-230,124),280,int(s.mutations.get('caste_scout',0))>0)
 			pill('mu_medic',text('mu_medic')+' '+str(int(s.mutations.get('caste_medic',0))),mid+Vector2(-230,192),280,int(s.mutations.get('caste_medic',0))>0)
-			pill('ru_fungus',text('cr_fungus')+' '+str(int(s.colony_rooms.get('fungus',0))),mid+Vector2(230,-148),280,int(s.colony_rooms.get('fungus',0))>0)
-			pill('ru_aphid',text('cr_aphid')+' '+str(int(s.colony_rooms.get('aphid',0))),mid+Vector2(230,-80),280,int(s.colony_rooms.get('aphid',0))>0)
-			pill('ru_brood',text('cr_brood')+' '+str(int(s.colony_rooms.get('brood',0))),mid+Vector2(230,-12),280,int(s.colony_rooms.get('brood',0))>0)
-			pill('ru_barracks',text('cr_barracks')+' '+str(int(s.colony_rooms.get('barracks',0))),mid+Vector2(230,56),280,int(s.colony_rooms.get('barracks',0))>0)
+			# The rows said a name and a level, so the price and the missing part only appeared as a
+			# failed tap. Each row now carries what the next rank costs, from the same function that
+			# charges for it, on its own line under the name: the first attempt put it inside the pill
+			# and the longer rows were clipped at both ends.
+			var room_y:=-148.0
+			for rm:String in W.RoomMod.ROOMS:
+				var lvl:int=int(s.colony_rooms.get(rm,0))
+				pill('ru_'+rm,text('cr_'+rm)+'  '+str(lvl),mid+Vector2(230,room_y),280,lvl>0)
+				var cost_txt:String=''
+				var cost_col:Color=CREAM
+				if lvl>=W.RoomMod.MAX_LEVEL:
+					cost_txt=text('cr_max')
+				else:
+					var cost:Dictionary=W.RoomMod.effective_cost(s,rm)
+					var parts:Array=[]
+					if int(cost.stocks)>0: parts.append(text('stock')+' '+str(int(cost.stocks)))
+					for lk:String in ['golden_nectar','rare_chitin','spider_silk','royal_jelly']:
+						if int(cost[lk])>0: parts.append(text(lk)+' '+str(int(cost[lk])))
+					if not W.RoomMod.can_afford(s,rm):
+						cost_col=Color('ffb347')
+						cost_txt=text('cr_need')+'  '+' · '.join(parts)
+					else:
+						cost_txt=' · '.join(parts)
+				if cost_txt!='':
+					label('rc_'+rm,cost_txt,mid+Vector2(230,room_y+44),380,13,cost_col)
+				room_y+=68.0
 			pill('ru_collect',text('cr_collect'),mid+Vector2(230,124),280)
 			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
