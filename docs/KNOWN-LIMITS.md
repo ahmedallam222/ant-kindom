@@ -42,3 +42,13 @@ text was invented by the eye, not drawn by the game.
 
 The same rule as the flag: a human review of a small image can read a string that is not there.
 When the exact text matters, dump the nodes; when the layout matters, render at play size.
+
+## The garden bounds are not the world bounds
+
+`World` clamps inside the garden to ±35.5 x ±29.5, and it is easy to read that as "the world", so a
+target at x = 148 looks unreachable. It is not: `BiomeRegistry.RIVER_RECT` is
+`Rect2(77.0, -55.0, 78.0, 110.0)`, so the walkable world runs to x = 155 through the five expanded
+biomes. Placing the player at (148, 0) and ticking leaves them standing there.
+
+A coordinate outside the garden rectangle is not a broken coordinate. Check `in_expanded()` and the
+`*_RECT` constants before calling a position impossible.
