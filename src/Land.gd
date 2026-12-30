@@ -302,7 +302,7 @@ func make_store_pile() -> void:
 	ring.mesh=tm
 	ring.material_override=mat('5f3325')
 	nest.add_child(ring)
-	ring.position=Vector3(-3.32,0.02,0.97)
+	ring.position=Vector3(-4.17,0.02,0.97)
 	var y:=0.14
 	for tn in [5,4,3]:
 		var t:int=tn
@@ -310,7 +310,7 @@ func make_store_pile() -> void:
 			var a:=TAU*i/float(t)+t*0.7
 			var rad:=0.34*(1.0-0.24*(y-0.14)/0.24)
 			var sz:=local.randf_range(0.26,0.38)
-			var p:=Vector3(-3.32+cos(a)*rad,y+local.randf_range(-0.02,0.02),0.97+sin(a)*rad*0.92)
+			var p:=Vector3(-4.17+cos(a)*rad,y+local.randf_range(-0.02,0.02),0.97+sin(a)*rad*0.92)
 			var b:=piece(nest,BoxMesh.new(),p,Vector3(sz*local.randf_range(0.86,1.14),sz*local.randf_range(0.72,1.0),sz*local.randf_range(0.86,1.14)),tones[local.randi()%4])
 			b.rotation=Vector3(local.randf_range(-0.08,0.08),local.randf_range(0,TAU),local.randf_range(-0.08,0.08))
 			store_blocks.append(b)
