@@ -962,11 +962,14 @@ func draw_goal(x:float,w:float) -> void:
 	var key:=guidance_key()
 	if key=='': return
 	var t:=text(key)
-	var wide:float=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
+	var wide:float=F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x
 	# The queen step used to carry "(costs 2 food)" inside the line, which forced the whole sentence
 	# down to 13 px - smaller than the notice beside it. The cost is its own quiet line now, so the
 	# verb stays at full size and the goal always reads louder than a notice.
-	var px:=maxi(16,mini(17,floori(17.0*(w-60.0)/maxf(1.0,wide))))
+	# 20 to match the notice's own size: a notice used to be set larger than the line telling the
+	# player what to do, so the message outranked the instruction. The goal never drops below the
+	# notice's floor of 16 either.
+	var px:=maxi(16,mini(20,floori(20.0*(w-60.0)/maxf(1.0,wide))))
 	var cost:=text(key+'_cost')
 	var gh:=54.0 if cost!=key+'_cost' else 38.0
 	var bw:=minf(w,F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+62.0)
