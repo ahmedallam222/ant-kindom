@@ -391,8 +391,9 @@ func command(k:String) -> void:
 		if k.begins_with('ru_'):
 			if k=='ru_collect':
 				W.RoomMod.collect_food(s)
-			else:
-				W.RoomMod.upgrade(s,k.substr(3))
+			elif not W.RoomMod.upgrade(s,k.substr(3)):
+				# A tap that cannot pay used to do nothing at all, so it read as a dead button.
+				s.say('cr_locked','pop')
 			s.dirty=true
 		if k=='spec_next':
 			var specs:=W.LifeMod.SPECS

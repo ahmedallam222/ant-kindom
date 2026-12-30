@@ -83,6 +83,38 @@ static func cost_for(room: String, level: int) -> Dictionary:
 			return {'stocks': 3 + n, 'golden_nectar': 0, 'rare_chitin': n + 1, 'spider_silk': 0, 'royal_jelly': 0}
 	return {'stocks': 99, 'golden_nectar': 99, 'rare_chitin': 99, 'spider_silk': 99, 'royal_jelly': 99}
 
+# What the next rank actually costs, which is not always cost_for: the first fungus and aphid rank
+# are built from nest stocks alone so a new colony is not soft-locked. The screen and the charge read
+# this same function, so the row cannot promise one price and take another.
+static func effective_cost(s: Variant, room: String) -> Dictionary:
+	var level := int(blob(s).get(room, 0))
+	if level >= MAX_LEVEL:
+		return {'stocks': 0, 'golden_nectar': 0, 'rare_chitin': 0, 'spider_silk': 0, 'royal_jelly': 0}
+	var cost := cost_for(room, level)
+	if level == 0 and room in ['fungus', 'aphid']:
+		cost['golden_nectar'] = 0
+		cost['rare_chitin'] = 0
+		cost['spider_silk'] = 0
+		cost['royal_jelly'] = 0
+	return cost
+
+# Whether the next rank can be paid for right now, by the same two rules upgrade() charges with.
+static func can_afford(s: Variant, room: String) -> bool:
+	if room not in ROOMS:
+		return false
+	if int(blob(s).get(room, 0)) >= MAX_LEVEL:
+		return false
+	var cost := effective_cost(s, room)
+	if int(_get_val(s, 'stocks', 0)) < int(cost.stocks):
+		return false
+	var loot := {
+		'golden_nectar': int(cost.golden_nectar),
+		'rare_chitin': int(cost.rare_chitin),
+		'spider_silk': int(cost.spider_silk),
+		'royal_jelly': int(cost.royal_jelly),
+	}
+	return Expedition.has_banked(s, loot)
+
 static func upgrade(s: Variant, room: String) -> bool:
 	if room not in ROOMS:
 		return false
@@ -90,7 +122,7 @@ static func upgrade(s: Variant, room: String) -> bool:
 	var level := int(d.get(room, 0))
 	if level >= MAX_LEVEL:
 		return false
-	var cost := cost_for(room, level)
+	var cost := effective_cost(s, room)
 	var stocks := int(_get_val(s, 'stocks', 0))
 	if stocks < int(cost.stocks):
 		return false
@@ -100,11 +132,7 @@ static func upgrade(s: Variant, room: String) -> bool:
 		'spider_silk': int(cost.spider_silk),
 		'royal_jelly': int(cost.royal_jelly),
 	}
-	# First fungus/aphid rank can be built from nest stocks alone so a new colony is not soft-locked.
 	var loot_needed := int(loot_cost.golden_nectar) + int(loot_cost.rare_chitin) + int(loot_cost.spider_silk) + int(loot_cost.royal_jelly)
-	if level == 0 and room in ['fungus', 'aphid']:
-		loot_needed = 0
-		loot_cost = {'golden_nectar': 0, 'rare_chitin': 0, 'spider_silk': 0, 'royal_jelly': 0}
 	if loot_needed > 0 and not Expedition.spend_banked(s, loot_cost):
 		return false
 	_set_val(s, 'stocks', stocks - int(cost.stocks))
