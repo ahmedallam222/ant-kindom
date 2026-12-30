@@ -22,11 +22,12 @@ func test() -> void:
 	await process_frame
 	await process_frame
 	check(game.ui.mode=='title','Actual title loaded')
-	if game.ui.slot_names[1]!='':
+	# World 2 is closed until World 1 has a save, so a new game starts on the first slot.
+	if game.ui.slot_names[0]!='':
 		print('Run this test with fresh user data to protect your second slot.')
 		quit(2)
 		return
-	tap('slot1')
+	tap('slot0')
 	game.set_physics_process(false)
 	await process_frame
 	check(game.s.inside and game.ui.mode=='play','Select empty slot via touch')
@@ -59,7 +60,7 @@ func test() -> void:
 	game.command('back')
 	game.command('book')
 	game.command('menu')
-	game.play(2)
+	game.play(1)
 	check(not game.s.inside,'Restore same garden after returning to title')
 	game.command('use')
 	game.s.p=game.s.D.NEST
@@ -86,7 +87,7 @@ func test() -> void:
 	game.ui.reset()
 	game.command('book')
 	game.command('menu')
-	game.play(2)
+	game.play(1)
 	check(game.s.deep and game.s.lefty and game.s.pin.has('cave') and game.s.den.sneak,'Reopen cave with hand, marker and stealth intact')
 	for k in ['0','1']:
 		var path:String=game.save.base+k
