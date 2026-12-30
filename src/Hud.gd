@@ -959,15 +959,18 @@ func _draw() -> void:
 			pill('mu_scout',text('mu_scout')+' '+str(int(s.mutations.get('caste_scout',0))),mid+Vector2(-230,124),280,int(s.mutations.get('caste_scout',0))>0)
 			pill('mu_medic',text('mu_medic')+' '+str(int(s.mutations.get('caste_medic',0))),mid+Vector2(-230,192),280,int(s.mutations.get('caste_medic',0))>0)
 			# The rows said a name and a level, so the price and the missing part only appeared as a
-			# failed tap. Each row now carries what the next rank costs, from the same function that
-			# charges for it, on its own line under the name: the first attempt put it inside the pill
-			# and the longer rows were clipped at both ends.
-			var room_y:=-148.0
+			# failed tap. Each row is a fixed 42 px box with its price on a line under it, drawn here
+			# rather than with pill(): the selected pill is taller than the others, which pushed its
+			# price line into the pill and the row above it.
+			var room_y:=-160.0
 			for rm:String in W.RoomMod.ROOMS:
 				var lvl:int=int(s.colony_rooms.get(rm,0))
-				pill('ru_'+rm,text('cr_'+rm)+'  '+str(lvl),mid+Vector2(230,room_y),280,lvl>0)
+				var on:bool=lvl>0
+				rect(mid+Vector2(230,room_y),Vector2(280,42),GOLD if on else Color('26483f'),13)
+				hit('ru_'+rm,mid+Vector2(230,room_y),Vector2(280,42))
+				label('ru_'+rm,text('cr_'+rm)+'  '+str(lvl),mid+Vector2(230,room_y),264,17,INK if on else CREAM,false,40.0)
 				var cost_txt:String=''
-				var cost_col:Color=CREAM
+				var cost_col:Color=Color('d8f2e4')
 				if lvl>=W.RoomMod.MAX_LEVEL:
 					cost_txt=text('cr_max')
 				else:
@@ -977,14 +980,14 @@ func _draw() -> void:
 					for lk:String in ['golden_nectar','rare_chitin','spider_silk','royal_jelly']:
 						if int(cost[lk])>0: parts.append(text(lk)+' '+str(int(cost[lk])))
 					if not W.RoomMod.can_afford(s,rm):
-						cost_col=Color('ffb347')
+						cost_col=Color('ffd27a')
 						cost_txt=text('cr_need')+'  '+' · '.join(parts)
 					else:
 						cost_txt=' · '.join(parts)
 				if cost_txt!='':
-					label('rc_'+rm,cost_txt,mid+Vector2(230,room_y+44),380,13,cost_col)
-				room_y+=68.0
-			pill('ru_collect',text('cr_collect'),mid+Vector2(230,124),280)
+					label('rc_'+rm,cost_txt,mid+Vector2(230,room_y+34),380,14,cost_col)
+				room_y+=78.0
+			pill('ru_collect',text('cr_collect'),mid+Vector2(230,170),280)
 			pill('back',text('wait'),mid+Vector2(325,278),280,true)
 			return
 		if book_tab=='p4':
