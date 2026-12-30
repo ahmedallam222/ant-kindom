@@ -196,6 +196,13 @@ func show_title() -> void:
 	ui.queue_redraw()
 	save=null
 
+# The second world is closed until the first one has a save. It used to be a second button with the
+# same words and nothing to tell a new player what it was for.
+func slot_open(n:int) -> bool:
+	if n<=1: return true
+	var first:=Save.new(1)
+	return not first.load_best().is_empty()
+
 func play(n:int) -> void:
 	var f:=Save.new(n)
 	var obj:=f.load_best()
@@ -327,7 +334,9 @@ func command(k:String) -> void:
 	if ui.mode=='title':
 		if k in ['ar','en']: s.lang=k
 		if k=='credits': ui.mode='credits'
-		if k in ['slot0','slot1']: play(1 if k=='slot0' else 2)
+		if k in ['slot0','slot1']:
+			if k=='slot1' and not slot_open(2): return
+			play(1 if k=='slot0' else 2)
 		if k in ['reset_slot0','reset_slot1']:
 			var now_ms:=Time.get_ticks_msec()
 			if reset_arm_key!=k or now_ms-reset_arm_ms>4000:

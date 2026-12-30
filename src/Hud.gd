@@ -259,7 +259,9 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 			if cam!=null and is_instance_valid(cam):
 				var ps:Vector2=cam.unproject_position(Vector3(s.p.x,0.2,s.p.y))
 				var ts:Vector2=cam.unproject_position(Vector3(qtarget.x,0.2,qtarget.y))
-				if (ts-ps).length()>4.0: qvec=(ts-ps).normalized()
+				# A target straight ahead projects onto the player, so the delta collapses and the old
+				# fallback drew a bearing that read as "go down". Straight ahead is up the screen.
+				qvec=(ts-ps).normalized() if (ts-ps).length()>10.0 else Vector2.UP
 			draw_circle(qorigin,28,DARK)
 			# The way down is a hole in the floor a few metres away, so a bearing arrow drawn over it
 			# reads as "climb". While the descent is the task, the arrow points into the hole instead:
@@ -271,7 +273,26 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 			else:
 				draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
 				for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
-			label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(0,36),64,13,JADE)
+			# Beside the arrow, not under it: under the circle it read as a caption for the floor.
+			label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(44,0),64,14,JADE)
+			# The target itself had nothing on screen: the line said to fetch a crumb and there was no
+			# crumb to see. A ring on the spot, breathing, is the smallest thing that makes it visible.
+			if cam!=null and is_instance_valid(cam):
+				var mark:Vector2=cam.unproject_position(Vector3(qtarget.x,0.25,qtarget.y))
+				var pulse:float=0.5+0.5*sin(float(Time.get_ticks_msec())/240.0)
+				var frame:=Rect2(Vector2(24,120),size-Vector2(48,260))
+				if not frame.has_point(mark):
+					# The crumb sits behind the spawn, so on the first frame it is off screen and there
+					# is nothing to walk towards. Keep the mark on the edge in its direction.
+					var dir:Vector2=(mark-Vector2(size.x*0.5,size.y*0.5))
+					if dir.length()<1.0: dir=Vector2.DOWN
+					dir=dir.normalized()
+					var c:=frame.get_center()
+					var half:=frame.size*0.5
+					var t:=minf(half.x/absf(dir.x) if absf(dir.x)>0.001 else 1e6, half.y/absf(dir.y) if absf(dir.y)>0.001 else 1e6)
+					mark=c+dir*t
+				draw_arc(mark,13.0+4.0*pulse,0.0,TAU,30,Color(0.78,1.0,0.88,0.85),2.5,true)
+				draw_circle(mark,3.0,Color('eaffe6'))
 
 func objective_pos() -> Vector2:
 	# The arrow follows the objective the goal line is naming, whatever kind of thing that is. It used
@@ -574,8 +595,14 @@ func draw_title() -> void:
 	name_edit.position=center+Vector2(-155,42)
 	for i in slot_names.size():
 		var slot:String=slot_names[i]
-		var t:String=text('slot')+' '+str(i+1)+'   ·   '+(text('broken') if slot=='!' else (text('new') if slot=='' else text('resume')+'  '+slot))
-		pill('slot'+str(i),t,center+Vector2(0,150+78*i),392,i==0)
+		# The second world used to sit there with the same button and no explanation of what makes it
+		# different. It opens once the first world has a save, and until then the row says why.
+		var locked:bool=i==1 and String(slot_names[0])==''
+		var t:String=text('slot')+' '+str(i+1)+'   ·   '+(text('locked_w1') if locked else (text('broken') if slot=='!' else (text('new') if slot=='' else text('resume')+'  '+slot)))
+		if locked:
+			label('slot'+str(i),t,center+Vector2(0,150+78*i),392,17,Color('9cf5ca88'),false,40.0)
+		else:
+			pill('slot'+str(i),t,center+Vector2(0,150+78*i),392,i==0)
 	label('foot',text('foot'),center+Vector2(0,272),400,15,Color('9cf5ca99'))
 	var vp_title:Vector2=get_viewport_rect().size
 	pill('credits',text('cred_btn'),vp_title-Vector2(96.0,safe.y+34.0),150)
@@ -1306,7 +1333,7 @@ func _draw() -> void:
 	# the seconds to the next ration beside it so the player never has to go looking for why it fell.
 	if int(s.stocks) <= Hunger.WARN_AT:
 		stock_col = Color('ffb347') if int(s.stocks) > 0 else Color('ff6b5e')
-	stock_txt += '   ·   '+text('hunger_short')+' %d' % int(ceil(Hunger.seconds_left(s)))
+	stock_txt += '   ·   '+text('hunger_short')+' %d%s' % [int(ceil(Hunger.seconds_left(s))), (' ث' if s.lang=='ar' else 's')]
 	label('cargo',stock_txt,status+Vector2(-42,69),183,17,stock_col)
 	if s.cargo!='':
 		var cy: float = 121.0
