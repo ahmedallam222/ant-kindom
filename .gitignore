@@ -14,5 +14,10 @@ docs/ORIGINAL.md
 *.uid
 *.import
 !assets/models/**/*.import
+# Import settings decide the shipped texture format, so they have to be in the repo: with these
+# ignored, every CI build imported every texture with the defaults and shipped them lossless.
+!assets/environment/**/*.import
+!assets/materials/**/*.import
+!assets/textures/**/*.import
 **/__pycache__/
 *.pyc
