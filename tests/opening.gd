@@ -66,9 +66,14 @@ func go() -> void:
 	s.p = back
 
 	# 5. The line never falls back to the first task, and never goes blank indoors.
-	ok(not ui.guidance_key().begins_with('od_'), 'after the payoff the first task is done (%s)' % ui.guidance_key())
+	ok(not ['od_gather','od_store','od_queen'].has(ui.guidance_key()), 'after the payoff the first task is done (%s)' % ui.guidance_key())
 	ok(ui.guidance_key() != '', 'the line indoors is never empty after the opening (%s)' % ui.guidance_key())
-	ok(ui.guidance_key() == A.objective(s), 'indoors the line falls through to the main objective')
+	# The descent is the next task: the opening is 1.6 m away and the depths are the working part of the
+	# game, so the 148 m house quest waits until the player has been below once.
+	ok(ui.guidance_key() == 'od_descend', 'after the payoff the line asks for the way down (%s)' % ui.guidance_key())
+	ok(ui.objective_pos() == W.D.NEST, 'the arrow points at the way down, not the house (%s)' % str(ui.objective_pos()))
+	s.known.append('d_shaft')
+	ok(ui.guidance_key() == A.objective(s), 'below the nest once, the line falls through to the main objective (%s)' % ui.guidance_key())
 
 	# 6. A second delivery pays the normal amount only.
 	s.cargo = 'crumb'

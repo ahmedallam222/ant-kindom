@@ -177,6 +177,10 @@ const TXT={
   "مفترس أعمى يسمعك. استخدم التسلّل أو دحرج بذرة.",
   "Blind hunter. Creep quietly or roll a seed."
  ],
+ "od_descend": [
+  "انزل من الفتحة في أرضية العش.",
+  "Descend through the opening in the nest floor."
+ ],
  "dp_nurse": [
   "اتبع الوهج الأخضر واسأل الممرضة عن الطريق.",
   "Follow the green glow and ask the nurse for the route."
