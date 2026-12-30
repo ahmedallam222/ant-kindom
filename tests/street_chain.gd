@@ -65,5 +65,12 @@ func _initialize() -> void:
 	ok(bool(s.street.link.r),'the refuge is linked')
 	for i in 120: s.tick(1.0/60.0,Vector2.ZERO)
 	ok((s.street.ends as Array).has('refuge'),'feeding and linking make the refuge ending (%s)' % str(s.street.ends))
+	# The shared ending comes from the net alone, once the two columns have crossed: the player does not
+	# press anything for it, so the test waits it out and checks it arrives.
+	var t2:=0
+	while not (s.street.ends as Array).has('shared') and t2<180*60:
+		s.tick(1.0/60.0,Vector2.ZERO)
+		t2+=1
+	ok((s.street.ends as Array).has('shared'),'the shared ending arrives on its own (%.0fs, pass %d/%d)' % [t2/60.0,int(s.street.pass_y),int(s.street.pass_r)])
 	print('street_chain: %d failed' % bad)
 	quit(1 if bad>0 else 0)
