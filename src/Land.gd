@@ -143,10 +143,7 @@ func build(seed_number:int) -> void:
 	locations.append_array([W.A.Council.POST,Vector2(6,10),Vector2(6,5),Vector2(7,-1),Vector2(9,-8),Vector2(9,-13),Vector2(19,-11),Vector2(16,-13)])
 	meadow.build(seed_number,locations)
 	print('Garden triangles (foliage): ',meadow.triangle_count)
-	# The plug is the way down out of the nest, so it belongs with the nest: in the field it was
-	# hidden indoors and the opening the descent notice points at had nothing to mark it.
-	for part in [paths,traces,rune,crumbs,channel,crystals,droplets,dew,water_line]: field.add_child(part)
-	add_child(plug)
+	for part in [paths,traces,rune,crumbs,channel,crystals,droplets,dew,plug,water_line]: field.add_child(part)
 	# The web hangs over World.WEB (1,0), which is inside the nest bowl. It was parented to the field,
 	# and the field is hidden while the player is inside, so the web the spider beat stands on was
 	# never drawn where the player meets it: nova crossed to it and was caught in an empty nest.
