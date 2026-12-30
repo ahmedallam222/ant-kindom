@@ -16,7 +16,7 @@ func _initialize() -> void:
 	call_deferred('go')
 
 func go() -> void:
-	check(str(ProjectSettings.get_setting('application/config/version')) == '2.1.0', 'project version is 2.1.0')
+	check(str(ProjectSettings.get_setting('application/config/version')) == Build.VERSION, 'project version matches Build.VERSION')
 	var s := W.new()
 	s.inside = false
 	s.deep = false

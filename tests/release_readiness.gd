@@ -30,9 +30,9 @@ func _cfg_value(path: String, key: String) -> String:
 	return ''
 
 func go() -> void:
-	check(str(ProjectSettings.get_setting('application/config/version')) == '2.1.0', 'project.godot version is 2.1.0')
-	check(_cfg_value('res://export_presets.cfg', 'version/name') == '2.2.0', 'export version/name is 2.2.0')
-	check(_cfg_value('res://export_presets.cfg', 'version/code') == '221', 'export version/code is 221')
+	check(str(ProjectSettings.get_setting('application/config/version')) == Build.VERSION, 'project.godot version matches Build.VERSION')
+	check(_cfg_value('res://export_presets.cfg', 'version/name') == Build.VERSION, 'export version/name matches Build.VERSION')
+	check(_cfg_value('res://export_presets.cfg', 'version/code') == str(Build.CODE), 'export version/code matches Build.CODE')
 	check(_cfg_value('res://export_presets.cfg', 'package/unique_name') == 'org.antkingdom.living.previews5', 'package id stays org.antkingdom.living.previews5')
 	check(_cfg_value('res://export_presets.cfg', 'architectures/arm64-v8a') == 'true', 'ARM64 architecture enabled')
 	check(_cfg_value('res://export_presets.cfg', 'architectures/armeabi-v7a') == 'false', '32-bit ARM stays off')
