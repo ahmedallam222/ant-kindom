@@ -209,8 +209,8 @@ func play(n:int) -> void:
 		s.game_seed=randi_range(1,2147483646)
 		s.ant_name=ui.name_edit.text.strip_edges().left(14)
 		if s.ant_name=='': s.ant_name='ندى' if language=='ar' else 'Dew'
-		s.say('open')
-		s.ttl=6.0
+		# The opening is one instruction: the goal line. The descend notice used to fire here, before
+		# the player had carried anything, and it sent them away from the crumb 2.4 m from the spawn.
 		# Start near the door so leaving the nest takes under 1.5 s.
 		s.p=W.NEST_SPAWN
 	else:
