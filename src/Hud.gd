@@ -299,6 +299,9 @@ func objective_pos() -> Vector2:
 		if not bool(lk.get('w',false)): return A.ROOMS[6].ST_W
 		if not bool(lk.get('e',false)): return A.ROOMS[6].ST_E
 		if not bool(lk.get('r',false)): return A.ROOMS[6].REF
+	# In the yard the objective is almost always somewhere else, and the arrow pointed at the tracked
+	# quest in the river. The yard's way out is the can, so that is what it points at there.
+	if s.zone==5: return A.ROOMS[5].mouth(s.yard)
 	# Feeding the refuge and linking the damp root are the last two street steps, and the resin the
 	# secret line needs comes from the yard market.
 	if atlas_key=='obj_feed' and s.zone==6: return A.ROOMS[6].post(s.street)
@@ -403,6 +406,12 @@ func guidance_key() -> String:
 	# The air path the fan asks for is made by wedging a crumb under it, and standing at the wedge with
 	# empty hands showed the same line and no verb at all: a dead end with nothing to read.
 	if s.zone==2 and s.cargo=='' and A.objective(s)=='obj_pass': return 'obj_pass_crumb'
+	# Walking the caravan is the slowest gate in the game, and the line said obj_posts the whole way,
+	# so the player had no sign that the caravan was the thing that opens the street. Near the marching
+	# caravan the line says what they are doing.
+	if s.zone==6 and String(s.street.get('chamber',''))=='' and String(s.street.get('car',{}).get('st',''))!='arrived':
+		var cp:Vector2=s.street.get('car',{}).get('p',Vector2.INF)
+		if cp!=Vector2.INF and s.p.distance_to(cp)<=16.0: return "st_escort"
 	var k:=A.objective(s)
 	return '' if k=='obj_full' else k
 

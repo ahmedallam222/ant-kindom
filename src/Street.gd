@@ -251,7 +251,9 @@ static func caravan(s:Variant,st:Dictionary,h:float,live:bool) -> void:
 	if car.st=='arrived': return
 	if car.st=='wait':
 		car.age+=h
-		if st.shade=='' and car.age>=150.0:
+		# 150 s of nothing before a scout showed up was dead time, not a challenge: the player had
+		# already pressed lead and had nothing to read. 28 s keeps the beat and keeps the reason.
+		if st.shade=='' and car.age>=28.0:
 			st.shade='scout'
 			st.call=true
 		if st.shade!='':
