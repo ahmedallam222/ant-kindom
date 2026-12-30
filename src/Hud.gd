@@ -286,7 +286,11 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 				draw_line(qorigin-qvec*11,qorigin+qvec*13,JADE,3,true)
 				for qa in [-0.6,0.6]: draw_line(qorigin+qvec*13,qorigin+qvec*13-qvec.rotated(qa)*10,JADE,3,true)
 			# Beside the arrow, not under it: under the circle it read as a caption for the floor.
-			label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(44,0),64,14,JADE)
+			# 58, not 44: the arrow circle is 28 across, so at 44 the distance began about 12 px from
+			# its centre and read as touching it. Measured on a rendered depths frame.
+			# Under the arrow, not beside it: at +44 the distance began about 12 px from a 28 px
+			# circle and read as touching it, and at +58 it ran into the target ring instead.
+			label('qdist',str(roundi(qdist))+'m',qorigin+Vector2(0,34),64,14,JADE)
 			# The target itself had nothing on screen: the line said to fetch a crumb and there was no
 			# crumb to see. A ring on the spot, breathing, is the smallest thing that makes it visible.
 			if cam!=null and is_instance_valid(cam):
