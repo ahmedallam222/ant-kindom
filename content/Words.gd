@@ -177,6 +177,14 @@ const TXT={
   "مفترس أعمى يسمعك. استخدم التسلّل أو دحرج بذرة.",
   "Blind hunter. Creep quietly or roll a seed."
  ],
+ "rv_go_raft": [
+  "الطوافة على الضفة. اركبها والتيار يوصلك للشلال.",
+  "The raft waits on the bank. Board it and the current carries you to the falls."
+ ],
+ "rv_go_ride": [
+  "سيب التيار ياخدك. الشلال في آخر النهر.",
+  "Let the current take you. The falls are at the end of the river."
+ ],
  "od_descend": [
   "انزل من الفتحة في أرضية العش.",
   "Descend through the opening in the nest floor."
