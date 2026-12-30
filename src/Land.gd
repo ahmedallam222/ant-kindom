@@ -413,7 +413,7 @@ func make_web() -> void:
 	var span:=PI*1.32
 	for i in spokes:
 		var a:=a_start+span*float(i)/float(spokes-1)
-		web_line(a,0.03,a,rad,Vector3(0,-0.05,0),'d9d0b88a',0.008,0.0,4)
+		web_line(a,0.03,a,rad,Vector3(0,-0.05,0),'bdb2988a',0.008,0.0,4)
 	var rings:=[0.16,0.32,0.45,0.55]
 	for rv in rings:
 		var r:float=rv
@@ -422,10 +422,10 @@ func make_web() -> void:
 			var a1:=a_start+span*float(i+1)/float(spokes-1)
 			var mid:=web_pt((a0+a1)*0.5,r)
 			var sag:Vector3=(web_pt((a0+a1)*0.5,0.0)-mid)*0.06
-			web_line(a0,r,a1,r,sag,'cfc6ae74',0.006,0.0,3)
+			web_line(a0,r,a1,r,sag,'b3aa9270',0.006,0.0,3)
 	# The frame line down the open side: straight, and heavier than the sheet, because on a real web
 	# the frame is the part under tension.
-	rod(web,web_pt(a_start,rad),web_pt(a_start+span,rad),0.010,'efe6d2c2',0.0)
+	rod(web,web_pt(a_start,rad),web_pt(a_start+span,rad),0.010,'d8cfb8c2',0.0)
 	# Dew hangs on the crossings, where a real web collects it. Small and few: at 0.075 these read as
 	# beads of plastic on the wire.
 	for i in spokes:
@@ -450,9 +450,9 @@ func make_web() -> void:
 	# Two threads to the grass, one to the stone: each ends on the body, none crosses open air.
 	# The frame lines are the thickest threads on a real web, so these stay a little heavier than the
 	# sheet and keep a touch more alpha: they are what says the web is tied to something.
-	rod(web,web_pt(0.85*PI,rad),Vector3(0.45,1.22,-1.60),0.011,'efe6d2c2',0.0)
-	rod(web,web_pt(1.15*PI,rad),Vector3(0.38,0.72,-1.58),0.011,'efe6d2c2',0.0)
-	rod(web,web_pt(0.10*PI,rad),Vector3(1.62,0.34,0.24),0.010,'efe6d2c2',0.0)
+	rod(web,web_pt(0.85*PI,rad),Vector3(0.45,1.22,-1.60),0.011,'d8cfb8c2',0.0)
+	rod(web,web_pt(1.15*PI,rad),Vector3(0.38,0.72,-1.58),0.011,'d8cfb8c2',0.0)
+	rod(web,web_pt(0.10*PI,rad),Vector3(1.62,0.34,0.24),0.010,'d8cfb8c2',0.0)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
 func make_cap() -> void:
