@@ -720,6 +720,11 @@ func update_scene(dt:float) -> void:
 		var w:Dictionary=s.workers[i]
 		actor('w'+str(i),'worker',w.at,false,Vector2.ZERO,0 if w.delay>0 else 1.9,w.load)
 	while loose.size()<s.items.size(): loose.append(land.orb(self,Vector3.ZERO,Vector3.ONE,'ffedb0'))
+	# The crumb was a small dim orb on an orange floor: the player was told to fetch something they
+	# could not see. The item the goal line is pointing at now breathes and glows, brighter than the
+	# rest, so the thing to walk to is the thing that catches the eye.
+	var goal_at:Vector2=ui.objective_pos()
+	var breath:float=0.5+0.5*sin(float(Time.get_ticks_msec())/300.0)
 	for i in loose.size():
 		var mesh:=loose[i]
 		mesh.visible=i<s.items.size() and s.items[i].get('zone',0)==s.zone and s.items[i].inside==s.inside and s.items[i].get('deep',false)==s.deep
@@ -727,8 +732,11 @@ func update_scene(dt:float) -> void:
 			var q:Vector2=s.items[i].at
 			var is_seed:bool=s.items[i].kind=='seed'
 			mesh.position=Vector3(q.x,.21,q.y) if s.deep or s.inside or s.zone!=0 else land.xyz(q,0.21)
-			mesh.scale=Vector3(0.43,0.44,0.8) if is_seed else Vector3.ONE*0.45
-			mesh.material_override=land.mat('60ffe0' if s.items[i].kind=='fungus' else 'ffd277' if s.items[i].kind=='pearl' else ('ffb737' if is_seed else 'fff8db'),0.28)
+			var is_goal:bool=q.distance_to(goal_at)<0.05
+			var base:Vector3=Vector3(0.43,0.44,0.8) if is_seed else Vector3.ONE*0.45
+			mesh.scale=base*2.1*(1.0+0.18*breath) if is_goal else base
+			var glow:float=1.4+0.6*breath if is_goal else 0.34
+			mesh.material_override=land.mat('60ffe0' if s.items[i].kind=='fungus' else 'ffd277' if s.items[i].kind=='pearl' else ('ffb737' if is_seed else ('fff2c2' if is_goal else 'fff8db')),glow)
 	var center:=hero.position+Vector3.UP*0.26
 	if center.distance_to(last_focus)>3: last_focus=center
 	last_focus=last_focus.lerp(center,1.0-exp(-20.0*dt))

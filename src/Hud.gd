@@ -291,7 +291,7 @@ func draw_objective_arrow(mid:Vector2, stack_y:float, bearing:float, zone:int, l
 					var half:=frame.size*0.5
 					var t:=minf(half.x/absf(dir.x) if absf(dir.x)>0.001 else 1e6, half.y/absf(dir.y) if absf(dir.y)>0.001 else 1e6)
 					mark=c+dir*t
-				draw_arc(mark,13.0+4.0*pulse,0.0,TAU,30,Color(0.78,1.0,0.88,0.85),2.5,true)
+				draw_arc(mark,13.0+7.0*pulse,0.0,TAU,30,Color(0.86,1.0,0.92,0.95),3.5,true)
 				draw_circle(mark,3.0,Color('eaffe6'))
 
 func objective_pos() -> Vector2:
@@ -1333,8 +1333,8 @@ func _draw() -> void:
 	# the seconds to the next ration beside it so the player never has to go looking for why it fell.
 	if int(s.stocks) <= Hunger.WARN_AT:
 		stock_col = Color('ffb347') if int(s.stocks) > 0 else Color('ff6b5e')
-	stock_txt += '   ·   '+text('hunger_short')+' %d%s' % [int(ceil(Hunger.seconds_left(s))), (' ث' if s.lang=='ar' else 's')]
-	label('cargo',stock_txt,status+Vector2(-42,69),183,17,stock_col)
+	stock_txt += '   ·   '+text('hunger_short')+' %d%s' % [int(ceil(Hunger.seconds_left(s))), ('ث' if s.lang=='ar' else 's')]
+	label('cargo',stock_txt,status+Vector2(-42,69),183,15,stock_col)
 	if s.cargo!='':
 		var cy: float = 121.0
 		rect(status+Vector2(-42,cy),Vector2(188,34),Color('09221eca'))
