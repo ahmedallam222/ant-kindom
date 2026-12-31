@@ -221,6 +221,94 @@ func arch(parent:Node,pos:Vector3,stone:String) -> void:
 	for i in [-1,1]:
 		for k in 3: orb(parent,pos+Vector3(i*(1.75+0.24*k),0.55+0.23*k,0.66),Vector3(0.26,0.46,0.24),'c8e07a',0.35)
 
+# The nest floor is a perfectly flat plane with one texture on it, and from the play distance the
+# middle of the nest reads as an empty orange field between the player and the walls. Tone alone did
+# not fix it, and neither did smooth spheres: a dome of one colour and one clean outline is a
+# primitive with a material, not soil. What reads as dry earth is a shape that is wider than it is
+# tall, with a rim that is not a circle, a surface that is not smooth, and colour that moves across
+# it. So the mesh is built here: a dome whose radius and height are both pushed around by noise, its
+# rim left ragged and sunk into the floor, and a vertex colour that runs from damp dark at the base
+# to dry pale on top, with patches of both.
+func _mound_mesh(local:RandomNumberGenerator, w:float, h:float) -> ArrayMesh:
+	var seg:=20
+	var rings:=5
+	var n:=FastNoiseLite.new()
+	n.seed=local.randi()
+	n.frequency=0.9
+	var lo:=Color('5e3a26')
+	var hi:=Color('8f6242')
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts:=[]
+	var cols:=[]
+	for i in range(rings+1):
+		var t:=float(i)/float(rings)
+		var rr:=w*sin(t*PI*0.5)
+		var yy:=h*cos(t*PI*0.5)
+		for j in range(seg):
+			var a:=TAU*float(j)/float(seg)
+			var k:=1.0+n.get_noise_2d(cos(a)*4.0,sin(a)*4.0+t*6.0)*0.26
+			var r2:=rr*k
+			var y2:=yy*(1.0+n.get_noise_2d(cos(a)*6.0+11.0,sin(a)*6.0+t*3.0)*0.30)
+			if i==rings:
+				# The rim is not a circle and does not stop at the floor: a clean arc where the
+				# mound meets the ground is the thing that reads as a placed object.
+				r2=rr*(0.86+0.28*absf(n.get_noise_2d(cos(a)*3.0+31.0,sin(a)*3.0)))
+				y2=-h*0.18
+			var c:=lo.lerp(hi,clampf(y2/maxf(h,0.001),0.0,1.0))
+			c=c.lerp(hi,n.get_noise_2d(cos(a)*9.0+57.0,sin(a)*9.0+t*8.0)*0.45+0.45)
+			pts.append(Vector3(cos(a)*r2,y2,sin(a)*r2))
+			cols.append(c)
+	for i in range(rings):
+		for j in range(seg):
+			var j2:=(j+1)%seg
+			var a0:=i*seg+j
+			var a1:=i*seg+j2
+			var b0:=(i+1)*seg+j
+			var b1:=(i+1)*seg+j2
+			for v in [a0,b1,a1,a0,b0,b1]:
+				st.set_color(cols[v])
+				st.add_vertex(pts[v])
+	st.generate_normals()
+	return st.commit()
+
+func make_soil_mounds() -> void:
+	var local:=RandomNumberGenerator.new()
+	local.seed=5150
+	# Four sizes rather than one: a field of identical domes is a pattern, and a pattern reads as
+	# something placed by the game rather than as ground.
+	var sizes:=[0.26,0.36,0.48,0.66]
+	var straw:=['c9a45c','b08f4e','d8bb7d']
+	for i in 18:
+		var w:float=sizes[i%4]*local.randf_range(0.88,1.12)
+		var h:=w*local.randf_range(0.34,0.48)
+		# Kept inside the shot: the camera looks down -Z from around the middle of the nest, so the
+		# ground it can actually see is a band ahead of the player, not a ring around the middle.
+		var p:=Vector3(local.randf_range(-6.2,6.2),0.0,local.randf_range(-5.6,1.6))
+		if p.length()<1.7: p*=1.9
+		var m:=StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo=true
+		m.vertex_color_is_srgb=true
+		m.roughness=0.97
+		var mound:=MeshInstance3D.new()
+		mound.mesh=_mound_mesh(local,w,h)
+		mound.material_override=m
+		nest.add_child(mound)
+		mound.position=p
+		mound.rotation.y=local.randf_range(0,TAU)
+		# Small things around the base: gravel and a few dry stalks. This is what says "soil" more
+		# than the mound itself does.
+		for j in local.randi_range(3,5):
+			var sa:=local.randf_range(0,TAU)
+			var sr:=w*local.randf_range(0.95,1.35)
+			var sz:=local.randf_range(0.06,0.15)
+			orb(nest,p+Vector3(cos(sa)*sr,sz*0.35,sin(sa)*sr),Vector3(sz,sz*0.65,sz*local.randf_range(0.8,1.4)),['8a6a4e','9b7a58','75543c'][j%3])
+		for j in local.randi_range(1,3):
+			var sa:=local.randf_range(0,TAU)
+			var sr:=w*local.randf_range(0.8,1.2)
+			var base:=p+Vector3(cos(sa)*sr,0.02,sin(sa)*sr)
+			rod(nest,base,base+Vector3(local.randf_range(-0.25,0.25),local.randf_range(0.12,0.26),local.randf_range(-0.25,0.25)),0.012,straw[j%3])
+
 func make_nest() -> void:
 	var floor_mi := cyl(nest,Vector3(0,-0.2,0),12,0.4,'7d4735')
 	# The nest floor is most of what the player sees in the first frame, and it used to be one flat
@@ -243,6 +331,7 @@ func make_nest() -> void:
 	fm.uv1_scale = Vector3(11.0, 11.0, 11.0)
 	fm.uv1_triplanar_sharpness = 5.0
 	floor_mi.material_override = fm
+	make_soil_mounds()
 	for i in 52:
 		var a:=TAU*i/52.0
 		var pos:=Vector3(8.5*cos(a),0,8.2*sin(a))
