@@ -47,6 +47,16 @@ static func _add_stocks(s: Variant, amount: int) -> void:
 		st['crumb'] = int(st.get('crumb', 0)) + amount
 	elif st is int:
 		_set_val(s, 'stocks', st + amount)
+## Whether the near food node has regrown. The screen reads this too, so the patch of crumbs on the
+## ground can be gone while it is eaten and back when it is not: a hidden cooldown reads as a broken
+## button, and the player standing on an empty patch learns the rule without being told.
+static func near_food_ready(s: Variant) -> bool:
+	var g = _get_val(s, 'garden', null)
+	if not (g is Dictionary):
+		return true
+	var secs := float(_get_val(s, 'seconds', 0.0))
+	return secs >= float(g.get('crumb_at', -100.0)) + NEAR_COOLDOWN
+
 static func action(s: Variant) -> String:
 	if not _outdoors_expanded(s):
 		return ''
@@ -93,7 +103,7 @@ static func action(s: Variant) -> String:
 					return 'cl_amber'
 	else:
 		var g = _get_val(s, 'garden', {})
-		if p.distance_to(NEAR_FOOD) <= NEAR_RADIUS and (not (g is Dictionary) or secs >= float(g.get('crumb_at', -100.0)) + NEAR_COOLDOWN):
+		if p.distance_to(NEAR_FOOD) <= NEAR_RADIUS and near_food_ready(s):
 			return 'md_crumb'
 	return ''
 static func act(s: Variant, key: String) -> bool:

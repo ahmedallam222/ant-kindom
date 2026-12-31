@@ -733,15 +733,28 @@ func make_cap() -> void:
 # The near food node: a scatter of crumbs a short run from the nest, so the first foraging trips are
 # short. BiomeInteract reads the same position for the harvest, so what the player sees and what the
 # game lets them pick up are the same place.
+var near_food_node:Node3D=null
+
 func make_near_food() -> void:
 	var near:=Vector2(22.0,4.0)
+	near_food_node=Node3D.new()
+	field.add_child(near_food_node)
 	for i in 7:
 		var a:=TAU*float(i)/7.0
 		var p:=near+Vector2(cos(a),sin(a))*rng.randf_range(0.35,1.15)
 		var sz:=rng.randf_range(0.10,0.19)
-		orb(field,xyz(p,sz*0.5),Vector3(sz,sz*0.62,sz*1.25),['e8d2a6','d9bd8a','f0e0bd'][i%3])
+		orb(near_food_node,xyz(p,sz*0.5),Vector3(sz,sz*0.62,sz*1.25),['e8d2a6','d9bd8a','f0e0bd'][i%3])
 	# A darker ring of soil under them, so the patch reads as a place rather than as three pebbles.
-	orb(field,xyz(near,0.02),Vector3(1.9,0.06,1.9),'6b4630')
+	orb(near_food_node,xyz(near,0.02),Vector3(1.9,0.06,1.9),'6b4630')
+
+# The crumbs go when they are eaten and come back when the patch regrows; the soil ring stays, so an
+# empty patch reads as somewhere to come back to rather than as nothing being there.
+func set_near_food(ready:bool) -> void:
+	if near_food_node==null: return
+	for i in near_food_node.get_child_count():
+		var c:=near_food_node.get_child(i)
+		if c is MeshInstance3D:
+			c.visible=ready or i==near_food_node.get_child_count()-1
 
 func make_sites() -> void:
 	var pond:=CylinderMesh.new()

@@ -77,6 +77,7 @@ func _ready() -> void:
 	add_child(land)
 	land.build(s.game_seed)
 	land.set_store(s.stocks)
+	land.set_near_food(W.BioAct.near_food_ready(s))
 	land.field.add_child(wild_view)
 	wild_view.build(s.game_seed)
 	land.field.add_child(wild_life)
@@ -594,6 +595,7 @@ func hero_hitstop(dt: float, bite: float) -> float:
 
 func update_scene(dt:float) -> void:
 	land.set_store(s.stocks)
+	land.set_near_food(W.BioAct.near_food_ready(s))
 	var diving:bool=s.atlas.sea.active
 	ocean.visible=diving
 	ocean.budget(s,dt)
