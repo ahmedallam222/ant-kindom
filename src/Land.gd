@@ -359,6 +359,31 @@ func make_wall_talus() -> void:
 			rock.rotation.y=local.randf_range(0,TAU)
 			rock.rotation.z=local.randf_range(-0.25,0.25)
 
+# The roof of a burrow is not a smooth lid: roots come down through it and hang, and they are the
+# only thing that reads as a ceiling from a camera that looks down. They hang from the upper wall
+# just inside its face, at different lengths and slightly off vertical, with a few short fibres off
+# each one, so the top of the frame stops being flat brown.
+func make_ceiling_roots() -> void:
+	var local:=RandomNumberGenerator.new()
+	local.seed=1974
+	var tones:=['6f5233','5c4429','7d6039']
+	for i in 16:
+		var a:=TAU*(float(i)+local.randf_range(-0.30,0.30))/16.0
+		var d:=local.randf_range(5.4,7.0)
+		var base:=Vector3(cos(a)*d,0.0,sin(a)*d*0.92)
+		for j in local.randi_range(1,3):
+			var top:=base+Vector3(local.randf_range(-0.5,0.5),local.randf_range(5.2,7.4),local.randf_range(-0.5,0.5))
+			var ln:=local.randf_range(1.6,3.6)
+			var tip:=top+Vector3(local.randf_range(-0.35,0.35),-ln,local.randf_range(-0.35,0.35))
+			var mid:=top.lerp(tip,0.5)+Vector3(local.randf_range(-0.18,0.18),0,local.randf_range(-0.18,0.18))
+			var col:String=tones[(i+j)%3]
+			rod(nest,top,mid,0.030,col)
+			rod(nest,mid,tip,0.016,tones[(i+j+1)%3])
+			for k in local.randi_range(1,2):
+				var off:=mid.lerp(tip,local.randf_range(0.15,0.6))
+				var tw:=off+Vector3(local.randf_range(-0.3,0.3),-local.randf_range(0.15,0.5),local.randf_range(-0.3,0.3))
+				rod(nest,off,tw,0.009,col)
+
 func make_soil_mounds() -> void:
 	var local:=RandomNumberGenerator.new()
 	local.seed=5150
@@ -435,6 +460,7 @@ func make_nest() -> void:
 		for j in 4:
 			orb(nest,pos*0.8+Vector3(0,rng.randf_range(0,2.2),0),Vector3(0.35,0.78,0.34)*rng.randf_range(0.32,1.16),'ffa950' if j==1 else '9b6144',0.73 if j==1 else 0.0)
 	make_wall_talus()
+	make_ceiling_roots()
 	nest.add_child(clutch)
 	clutch.position=Vector3(3.35,.28,.57)
 	egg=orb(clutch,Vector3.ZERO,Vector3(.43,.57,.42),'e8d9b4',.18)
