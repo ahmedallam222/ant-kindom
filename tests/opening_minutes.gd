@@ -130,4 +130,4 @@ func _initialize() -> void:
 	for i in 6: await process_frame
 	_probe(main, "after the first store")
 	print("distance spawn->exit: ", "%.1f m" % Vector2(0.0, -2.2).distance_to(main.W.EXIT) if main.get('W') != null else "")
-	quit(0)
+	quit(1 if fails > 0 else 0)
