@@ -38,9 +38,13 @@ static func depth_of(s: Variant) -> int:
 	var atlas: Variant = s.get('atlas')
 	if atlas is Dictionary and bool(atlas.get('sea', {}).get('active', false)):
 		return 3
-	if bool(s.get('deep')):
+	var is_deep: Variant = s.get('deep')
+	if is_deep != null and bool(is_deep):
 		return 3
-	var zone: int = int(s.get('zone', 0))
+	# One argument only: on a World this is Object.get(property), which takes exactly one, and
+	# passing a default here is a runtime error rather than a fallback.
+	var z: Variant = s.get('zone')
+	var zone: int = int(z) if z != null else 0
 	if zone == 4: return 3
 	if zone == 5 or zone == 6: return 2
 	if zone == 1 or zone == 2 or zone == 3: return 1
