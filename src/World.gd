@@ -161,6 +161,9 @@ var notice := ''
 var ttl := 0.0
 var audio_event := ''
 var dirty := false
+## When the last crumb went into the store, in ms. The pile is the store, so it swells for half a
+## second at the moment food lands - the player is looking at it, not at the corner of the screen.
+var store_pulse_at := -100000
 var velocity := Vector2.ZERO
 var roll := 0.0
 var held := false
@@ -456,6 +459,7 @@ func interact() -> void:
 			ExpMod.bank(self)
 		'deliver':
 			stocks+=1
+			store_pulse_at=Time.get_ticks_msec()
 			# First delivery of a new colony: the pantry number jumps and the line changes, so the
 			# player sees something happen instead of reading that something happened.
 			var first_delivery: bool = not known.has('od_done')

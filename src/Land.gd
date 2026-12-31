@@ -757,6 +757,12 @@ func reflect(s:W,dt:float) -> void:
 		larva.visible=n.stage=='larva'
 		cocoon.visible=n.stage=='cocoon'
 		if larva.visible: larva.rotation.y=.18*sin(tick*4.0)
+		# The pile is the store: when a crumb lands it swells and settles, in the middle of the screen
+		# where the player is looking, instead of a digit changing in the corner.
+		var age: float = (Time.get_ticks_msec() - int(s.store_pulse_at)) / 450.0
+		var swell: float = 1.0 + 0.24 * maxf(0.0, 1.0 - age)
+		for b: Node3D in store_blocks:
+			b.scale = Vector3(swell, swell, swell)
 		return
 	seedling.visible=s.lure_time>0
 	paths.visible=s.sense and not s.block_scent

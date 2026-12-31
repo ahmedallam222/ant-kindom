@@ -26,10 +26,6 @@ var s:W
 # The camera, handed over by Main so the objective arrow can point at where the target is on screen.
 var cam:Camera3D
 var mode:='title'
-## Last pantry count the HUD drew, and when it changed. Delivering a crumb moves this number by one
-## and nothing else on screen reacts, so the change is made visible for two thirds of a second.
-var _stock_seen:= -1
-var _stock_pulse_ms:= 0
 var bearing:=0.0
 var page:=0
 var book_tab:='journal'
@@ -1443,29 +1439,12 @@ func _draw() -> void:
 	var stock_px:=15
 	if F.get_string_size(stock_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+22.0>366.0: stock_px=14
 	if F.get_string_size(stock_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,stock_px).x+22.0>366.0: stock_px=13
-	# The pantry number is the only thing that changes when the player delivers, and one digit moving
-	# in a corner line is not a result you can feel. For two thirds of a second the number goes white
-	# and grows, and a +1 rises out of the line and fades: same information, made visible at the
-	# moment it happens, with no new step in the first minute.
-	if s.stocks != _stock_seen:
-		if _stock_seen >= 0: _stock_pulse_ms = Time.get_ticks_msec()
-		_stock_seen = s.stocks
-	var pulse: float = 0.0
-	if _stock_pulse_ms > 0:
-		pulse = 1.0 - float(Time.get_ticks_msec() - _stock_pulse_ms) / 700.0
-		if pulse < 0.0: pulse = 0.0
-	if pulse > 0.0:
-		stock_col = stock_col.lerp(Color('ffffff'), pulse)
-		stock_px += int(round(3.0 * pulse))
 	var stock_w:=clampf(F.get_string_size(stock_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,stock_px).x+22.0,188.0,366.0)
 	# The column's left edge stays where it was and the box grows to the right, not around its old
 	# centre: growing symmetrically pushed the first word off the left of the screen.
 	var stock_pos:=Vector2(status.x-136.0+stock_w*0.5,status.y+69.0)
 	rect(stock_pos,Vector2(stock_w,42),Color('09221eca'))
 	label('cargo',stock_txt,stock_pos,stock_w-8.0,stock_px,stock_col)
-	if pulse > 0.0:
-		var gain: String = '+%d' % maxi(1, s.stocks - _stock_seen + 1)
-		label('stock_gain',gain,stock_pos+Vector2(stock_w*0.5-6.0,-26.0*(1.0-pulse)-8.0),60,17,Color(1,1,1,pulse))
 	if s.cargo!='':
 		var cy: float = 121.0
 		rect(status+Vector2(-42,cy),Vector2(188,34),Color('09221eca'))
