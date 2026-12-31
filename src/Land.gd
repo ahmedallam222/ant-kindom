@@ -311,6 +311,13 @@ func strata_texture() -> ImageTexture:
 			# The seam between two beds wanders: a perfectly level line is a drawn line.
 			var wob:=n.get_noise_2d(xx*2.0,yy*0.30)*0.07
 			var c:=clampf(v+wob,0.0,1.0)
+			# The block is a sphere lying on its side of the floor: the floor cuts it at the
+			# equator, so the rows just above the middle of this map are the foot of the wall. That
+			# foot is where the corner of a burrow holds its shadow, and darkening it is what stops
+			# the wall and the floor meeting on a clean line.
+			var t:=float(yy)/float(H)
+			if t>0.36 and t<0.52:
+				c*=lerpf(1.0,0.34,(t-0.36)/0.16)
 			img.set_pixel(xx,yy,Color(c,c,c))
 	return ImageTexture.create_from_image(img)
 
@@ -328,6 +335,54 @@ func wall_materials(tones:Array) -> Array:
 		m.uv1_scale=Vector3(1.0,1.0,1.0)
 		out.append(m)
 	return out
+
+# The wall meets the floor on a clean line all the way round, and that line is what gives the room
+# away as geometry: earth does not stop at an edge, it spills. This lays a talus of broken rock and
+# soil at the foot of the wall, biggest pieces nearest the wall, so the base is buried in debris
+# instead of cut off by the floor. Its own stream, so the rest of the nest keeps its layout.
+func make_wall_talus() -> void:
+	var local:=RandomNumberGenerator.new()
+	local.seed=8842
+	var tones:=['6b4232','7d4c37','5a3527','8a6a4e','4a2b20']
+	for i in 52:
+		var a:=TAU*i/52.0
+		var dir:=Vector3(cos(a),0,sin(a)*0.965).normalized()
+		for j in local.randi_range(4,6):
+			var off:=local.randf_range(-0.17,0.17)
+			var d:=local.randf_range(6.0,7.3)
+			var p:=dir.rotated(Vector3.UP,off)*d
+			var sz:=local.randf_range(0.13,0.34)
+			# One bigger piece per stretch of wall, so the debris has weight instead of reading as
+			# gravel scattered by the same hand.
+			if j==0: sz*=local.randf_range(1.6,2.3)
+			var rock:=orb(nest,Vector3(p.x,sz*0.26,p.z),Vector3(sz,sz*local.randf_range(0.55,0.85),sz*local.randf_range(0.8,1.35)),tones[(i+j)%5])
+			rock.rotation.y=local.randf_range(0,TAU)
+			rock.rotation.z=local.randf_range(-0.25,0.25)
+
+# The roof of a burrow is not a smooth lid: roots come down through it and hang, and they are the
+# only thing that reads as a ceiling from a camera that looks down. They hang from the upper wall
+# just inside its face, at different lengths and slightly off vertical, with a few short fibres off
+# each one, so the top of the frame stops being flat brown.
+func make_ceiling_roots() -> void:
+	var local:=RandomNumberGenerator.new()
+	local.seed=1974
+	var tones:=['6f5233','5c4429','7d6039']
+	for i in 16:
+		var a:=TAU*(float(i)+local.randf_range(-0.30,0.30))/16.0
+		var d:=local.randf_range(5.4,7.0)
+		var base:=Vector3(cos(a)*d,0.0,sin(a)*d*0.92)
+		for j in local.randi_range(1,3):
+			var top:=base+Vector3(local.randf_range(-0.5,0.5),local.randf_range(5.2,7.4),local.randf_range(-0.5,0.5))
+			var ln:=local.randf_range(1.6,3.6)
+			var tip:=top+Vector3(local.randf_range(-0.35,0.35),-ln,local.randf_range(-0.35,0.35))
+			var mid:=top.lerp(tip,0.5)+Vector3(local.randf_range(-0.18,0.18),0,local.randf_range(-0.18,0.18))
+			var col:String=tones[(i+j)%3]
+			rod(nest,top,mid,0.030,col)
+			rod(nest,mid,tip,0.016,tones[(i+j+1)%3])
+			for k in local.randi_range(1,2):
+				var off:=mid.lerp(tip,local.randf_range(0.15,0.6))
+				var tw:=off+Vector3(local.randf_range(-0.3,0.3),-local.randf_range(0.15,0.5),local.randf_range(-0.3,0.3))
+				rod(nest,off,tw,0.009,col)
 
 func make_soil_mounds() -> void:
 	var local:=RandomNumberGenerator.new()
@@ -355,7 +410,7 @@ func make_soil_mounds() -> void:
 		mound.rotation.y=local.randf_range(0,TAU)
 		# Small things around the base: gravel and a few dry stalks. This is what says "soil" more
 		# than the mound itself does.
-		for j in local.randi_range(3,5):
+		for j in local.randi_range(4,6):
 			var sa:=local.randf_range(0,TAU)
 			var sr:=w*local.randf_range(0.95,1.35)
 			var sz:=local.randf_range(0.06,0.15)
@@ -404,6 +459,8 @@ func make_nest() -> void:
 		block.material_override=wall_mats[i%4]
 		for j in 4:
 			orb(nest,pos*0.8+Vector3(0,rng.randf_range(0,2.2),0),Vector3(0.35,0.78,0.34)*rng.randf_range(0.32,1.16),'ffa950' if j==1 else '9b6144',0.73 if j==1 else 0.0)
+	make_wall_talus()
+	make_ceiling_roots()
 	nest.add_child(clutch)
 	clutch.position=Vector3(3.35,.28,.57)
 	egg=orb(clutch,Vector3.ZERO,Vector3(.43,.57,.42),'e8d9b4',.18)
