@@ -7,6 +7,13 @@ extends SceneTree
 ## notice text and its lifetime from the first frame, because the opening notice is gone by t=8.
 const B = preload("res://src/BiomeInteract.gd")
 
+var fails := 0
+func ok(cond: bool, msg: String) -> void:
+	if cond: print("PASS: ", msg)
+	else:
+		fails += 1
+		print("FAIL: ", msg)
+
 func _probe(main, label: String) -> void:
 	var s = main.s
 	var k: String = String(main.ui.guidance_key()) if main.ui != null else ''
@@ -68,9 +75,46 @@ func _initialize() -> void:
 	print("arrow points at ", str(op), " dist from spawn %.1f m" % op.distance_to(s.p))
 	print("nearest item ", str(near_item), " at %.1f m, inside=%s" % [nd, str(near_item.get('inside', false))])
 	print("crumb pile distance %.1f m" % B.NEAR_FOOD.distance_to(s.p))
+	# Does the waypoint point at the thing the line names? A line and an arrow that disagree send the
+	# player somewhere the words never mentioned.
+	var EDIBLE := ['crumb','seed','fungus','honeydew','nectar','sugar']
+	s.p = Vector2(0.0, -2.2)
+	s.inside = true
+	s.cargo = ''
+	for i in 6: await process_frame
+	var food_at := Vector2.INF
+	var fd := 1e12
+	for it in s.items:
+		if String(it.get('kind','')) in EDIBLE and bool(it.get('inside',false)) == s.inside:
+			var d2: float = Vector2(it.get('at', Vector2.ZERO)).distance_to(s.p)
+			if d2 < fd: fd = d2; food_at = Vector2(it.get('at', Vector2.ZERO))
+	var arrow: Vector2 = main.ui.objective_pos()
+	print("CHECK od_gather: line names the nearest food, arrow at %s, food at %s, gap %.2f m" % [str(arrow), str(food_at), arrow.distance_to(food_at)])
+	ok(arrow.distance_to(food_at) <= 1.0, "od_gather's arrow points at the food the line names (gap %.2f m)" % arrow.distance_to(food_at))
+	s.cargo = 'crumb'
+	for i in 6: await process_frame
+	arrow = main.ui.objective_pos()
+	print("CHECK od_store: line names the pantry %s, arrow at %s, gap %.2f m" % [str(main.W.STORE), str(arrow), arrow.distance_to(main.W.STORE)])
+	ok(arrow.distance_to(main.W.STORE) <= 1.0, "od_store's arrow points at the pantry (gap %.2f m)" % arrow.distance_to(main.W.STORE))
+	s.cargo = ''
+	s.known.append('od_done')
+	for i in 6: await process_frame
+	arrow = main.ui.objective_pos()
+	var queen: Vector2 = main.W.A.Nursery.QUEEN
+	print("CHECK od_queen: line names the queen %s, arrow at %s, gap %.2f m" % [str(queen), str(arrow), arrow.distance_to(queen)])
+	ok(arrow.distance_to(queen) <= 1.0, "od_queen's arrow points at the queen (gap %.2f m)" % arrow.distance_to(queen))
+	# The fourth od_ key: the way down.
+	s.known.append('od_queen_done')
+	s.p = Vector2(0.0, -2.2)
+	s.inside = true
+	for i in 6: await process_frame
+	arrow = main.ui.objective_pos()
+	print("CHECK od_descend: text=[%s] arrow at %s (nest hole %s), gap %.2f m" % [main.ui.text('od_descend'), str(arrow), str(main.W.D.NEST), arrow.distance_to(main.W.D.NEST)])
+	ok(arrow.distance_to(main.W.D.NEST) <= 1.0, "od_descend's arrow points at the hole in the nest floor (gap %.2f m)" % arrow.distance_to(main.W.D.NEST))
 	s.p = Vector2(1.8, -3.0)
 	for i in 6: await process_frame
 	_probe(main, "on the crumb 2m away")
+	print("opening: %d passed, %d failed" % [4 - fails, fails])
 	s.p = Vector2(0.0, -2.2)
 	for i in 6: await process_frame
 	print("text od_gather: ", main.ui.text('od_gather'))
