@@ -988,7 +988,7 @@ func goal_height() -> float:
 	if k=='': return 0.0
 	return 54.0 if text(k+'_cost')!=k+'_cost' else 38.0
 
-func draw_goal(x:float,w:float) -> void:
+func draw_goal(x:float,w:float,with_notice:bool=false) -> void:
 	var key:=guidance_key()
 	if key=='': return
 	var t:=text(key)
@@ -1003,13 +1003,30 @@ func draw_goal(x:float,w:float) -> void:
 	var cost:=text(key+'_cost')
 	var gh:=54.0 if cost!=key+'_cost' else 38.0
 	var bw:=minf(w,F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+62.0)
+	# A notice used to be its own box under the goal pill, so a new player read three stacked boxes at
+	# the top of the screen: goal, cost, notice. It is a line inside the goal pill now - one box that
+	# says what to do and what just happened, in that order. The pill grows by the notice's own
+	# measured height, and the arrow and the goal text keep their place at the top of it.
+	var nm:Dictionary={}
+	if with_notice:
+		nm=measure_notice(maxf(w,bw+40.0))
+	var extra:float=0.0
+	if not nm.is_empty() and String(nm.text)!='':
+		extra=float(nm.h)-2.0
 	var cy:=safe.y+27
-	rect(Vector2(x,cy),Vector2(bw,gh),Color('09221eaa'),19)
-	var d:=Vector2(x-bw*0.5+19,cy+(-8.0 if cost!=key+'_cost' else 0.0))
+	var bw2:=bw
+	if extra>0.0: bw2=maxf(bw,minf(w,float(nm.inner)+44.0))
+	rect(Vector2(x,cy),Vector2(bw2,gh+extra),Color('09221eaa'),19)
+	var d:=Vector2(x-bw2*0.5+19,cy+(-8.0 if cost!=key+'_cost' else 0.0))
 	draw_colored_polygon(PackedVector2Array([d+Vector2(0,-6),d+Vector2(5,0),d+Vector2(0,6),d+Vector2(-5,0)]),GOLD)
-	label('goal',t,Vector2(x+10,cy+(-8.0 if cost!=key+'_cost' else 0.0)),bw-44,px,Color('9cf5cae6'))
+	label('goal',t,Vector2(x+10,cy+(-8.0 if cost!=key+'_cost' else 0.0)),bw2-44,px,Color('9cf5cae6'))
 	if cost!=key+'_cost':
-		label('goal_cost',cost,Vector2(x+10,cy+16),bw-44,13,Color('9cf5ca88'))
+		label('goal_cost',cost,Vector2(x+10,cy+16),bw2-44,13,Color('9cf5ca88'))
+	if extra>0.0:
+		var npx:int=int(nm.px)
+		var nlines:int=int(nm.lines)
+		var ny:float=cy+gh*0.5+extra*0.5+1.0
+		label('notice',String(nm.text),Vector2(x,ny),bw2-40.0,npx,CREAM,nlines>1,extra-14.0 if nlines>1 else 0.0)
 
 func _draw() -> void:
 	if not s: return
@@ -1377,11 +1394,7 @@ func _draw() -> void:
 	# it. The two share the top of the screen in every state now: goal on top, notice 46 px under it.
 	var with_goal:=shows_goal()
 	if s.ttl>0:
-		if with_goal:
-			draw_goal(nx,nw)
-			# 60, not 46: the goal line ends at y 65 and the notice used to start at 73. Measured on a
-			# rendered garden frame, that 8 px gap read as one broken bar, not two.
-			draw_notice(nx,nw,32.0+goal_height())
+		if with_goal: draw_goal(nx,nw,true)
 		else: draw_notice(nx,nw)
 	elif with_goal: draw_goal(nx,nw)
 	# The pantry number never leaves the screen. It is the number the player is managing, and it used
