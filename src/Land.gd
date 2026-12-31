@@ -739,13 +739,15 @@ func make_near_food() -> void:
 	var near:=Vector2(22.0,4.0)
 	near_food_node=Node3D.new()
 	field.add_child(near_food_node)
-	for i in 7:
-		var a:=TAU*float(i)/7.0
-		var p:=near+Vector2(cos(a),sin(a))*rng.randf_range(0.35,1.15)
-		var sz:=rng.randf_range(0.10,0.19)
-		orb(near_food_node,xyz(p,sz*0.5),Vector3(sz,sz*0.62,sz*1.25),['e8d2a6','d9bd8a','f0e0bd'][i%3])
+	# Big enough to be seen from the path and warm enough not to read as the grey pebbles the garden
+	# already scatters: the first version was a hand of pale specks and looked like more gravel.
+	for i in 11:
+		var a:=TAU*float(i)/11.0
+		var p:=near+Vector2(cos(a),sin(a))*rng.randf_range(0.30,1.05)
+		var sz:=rng.randf_range(0.22,0.36)
+		orb(near_food_node,xyz(p,sz*0.55),Vector3(sz,sz*0.72,sz*1.18),['f2d79b','e8c47a','fae7bd'][i%3])
 	# A darker ring of soil under them, so the patch reads as a place rather than as three pebbles.
-	orb(near_food_node,xyz(near,0.02),Vector3(1.9,0.06,1.9),'6b4630')
+	orb(near_food_node,xyz(near,0.02),Vector3(2.6,0.07,2.6),'5c3a26')
 
 # The crumbs go when they are eaten and come back when the patch regrows; the soil ring stays, so an
 # empty patch reads as somewhere to come back to rather than as nothing being there.
