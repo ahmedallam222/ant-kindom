@@ -18,13 +18,17 @@ func _absent(seconds: float, stocks0: int, learned: bool, step: float = 10.0) ->
 	var s = W.new()
 	if learned: s.known.append('od_queen_done')
 	s.stocks = stocks0
-	s.away = {}
+	s.seconds = 0.0
+	s.away = {'sec0': 0.0}
 	var before := int(s.stocks)
 	# In tens of seconds, the way the real away loop steps it: one call with the whole absence would
 	# collapse the thief's state machine into a single transition.
 	var left := seconds
+	var t := 0.0
 	while left > 0.0:
 		var d := minf(step, left)
+		t += d
+		s.seconds = t
 		s.advance_absent(d)
 		left -= d
 	return {
