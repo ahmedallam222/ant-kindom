@@ -50,14 +50,18 @@ func build(seed_value: int, density_scale: float = 1.0, height_fn: Callable = Ca
 	# count before it goes in here.
 	_add_spec('Rocks', 'mossy_rock', 3.6 * fill, 0.35, 0.95, 0.0)
 	_add_spec('Pebbles', 'mossy_rock', 4.7 * fill, 0.12, 0.32, 0.0)
-	_add_spec('Leaves', 'fallen_leaf', 3.6 * fill, 0.20, 0.45, 0.0)
+	# The leaf model is 0.72 x 0.15 x 1.26 m, so a 0.45-1.00 scale laid a leaf over a metre long on the
+	# soil: tinted the soil's own brown it read as a wooden plank lying on the ground, and it was the
+	# first thing the eye found in the garden. Capped so a leaf is a leaf, and the far ones only
+	# enough larger to survive the distance.
+	_add_spec('Leaves', 'fallen_leaf', 3.6 * fill, 0.10, 0.22, 0.0)
 	_add_spec('Tufts', 'clover_quaternius', 3.2 * fill, 0.80, 1.70, 0.0)
 	_add_spec('Pinecones', 'pinecone', 0.9 * fill, 0.35, 0.60, 0.0)
 	_add_spec('Acorns', 'acorn', 2.2 * fill, 0.25, 0.45, 0.0)
 	# The far half of the ring carries bigger, sparser pieces: at 25 m a 20 cm stone is a couple of
 	# pixels, so distance needs larger shapes rather than more of them.
 	_add_spec('FarRocks', 'mossy_rock', 1.6 * fill, 0.70, 1.60, 20.0)
-	_add_spec('FarLeaves', 'fallen_leaf', 1.1 * fill, 0.50, 1.00, 20.0)
+	_add_spec('FarLeaves', 'fallen_leaf', 1.1 * fill, 0.35, 0.55, 20.0)
 	set_process(true)
 	_rebuild(Vector3(0.0, 0.0, 12.0))
 
