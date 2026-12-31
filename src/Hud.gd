@@ -1234,7 +1234,7 @@ func _draw() -> void:
 			var visits:=int(s.recap.get('thief_visits',0))
 			var ate:=int(s.recap.get('eaten',0))
 			var empty_min:=snappedf(float(s.recap.get('empty',0.0))/60.0,0.1)
-			if stolen>0: info+='    ·    '+text('recap_thief')+' '+str(visits)+' × '+str(stolen//maxi(1,visits))
+			if stolen>0: info+='    ·    '+text('recap_thief')+' '+str(visits)+' × '+str(int(stolen / maxi(1, visits)))
 			if ate>0: info+='    ·    '+text('recap_ate')+' '+str(ate)
 			if empty_min>0.0: info+='    ·    '+text('recap_empty')+' '+str(empty_min)+' '+text('minutes_short')
 		label('summary',info,mid+Vector2(230,-214),250,18,JADE)

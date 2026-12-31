@@ -920,20 +920,23 @@ func advance_absent(dt:float, grow_reef:bool=true) -> void:
 	if AwayRates.charged(self):
 		Hunger.step(self, dt * AwayRates.HUNGER_OFFLINE)
 		var away_state = away
-		if away_state is Dictionary:
-			var spent := float(away_state.get('thief_clock', 0.0))
-			var window := AwayRates.thief_window()
-			if spent < window:
-				var slice := minf(dt, window - spent)
-				var before_stocks := int(stocks)
-				Thief.step(self, slice)
-				var taken_now := before_stocks - int(stocks)
-				if taken_now > 0:
-					away_state['thief_visits'] = int(away_state.get('thief_visits', 0)) + 1
-					away_state['thief_taken'] = int(away_state.get('thief_taken', 0)) + taken_now
-				away_state['thief_clock'] = spent + slice
-			if int(stocks) <= 0:
-				away_state['empty'] = float(away_state.get('empty', 0.0)) + dt
+		if away_state is Dictionary and int(away_state.get('thief_visits', 0)) < AwayRates.THIEF_VISITS_MAX:
+			# Counted, not timed: a window of three periods cut the third visit off, because one visit
+			# costs PERIOD + WARN + LEAVE and three of those do not fit in three periods.
+			var saved_p := p
+			# The player cannot defend while they are away, so the thief's "someone is standing here"
+			# rule has no meaning during an absence: leaving it in made the cost depend on where the
+			# player happened to log off, which nothing on screen can explain.
+			p = Vector2(1.0e6, 1.0e6)
+			var before_stocks := int(stocks)
+			Thief.step(self, dt)
+			var taken_now := before_stocks - int(stocks)
+			p = saved_p
+			if taken_now > 0:
+				away_state['thief_visits'] = int(away_state.get('thief_visits', 0)) + 1
+				away_state['thief_taken'] = int(away_state.get('thief_taken', 0)) + taken_now
+		if away is Dictionary and int(stocks) <= 0:
+			away['empty'] = float(away.get('empty', 0.0)) + dt
 	if grow_reef: A.Sea.step(self,dt,false)
 	var prev:=inside
 	inside=true
