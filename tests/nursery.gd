@@ -9,6 +9,9 @@ func check(ok:bool,label:String)->void:
 
 func _initialize()->void:
 	var s:=W.new()
+	# The colony's starting crew, read from the world rather than re-typed: the guards below are
+	# about a birth adding exactly one worker, not about the nest starting with ten.
+	var crew:=s.workers.size()
 	s.p=N.QUEEN
 	s.stocks=1
 	s.interact()
@@ -18,7 +21,7 @@ func _initialize()->void:
 	s.interact()
 	check(s.stocks==10 and s.atlas.nursery.stage=='egg','lay once, reserve exactly two food')
 	for i in 1801: s.tick(1.0/60)
-	check(s.atlas.nursery.stage=='larva' and s.workers.size()==10,'egg hatches before recruitment')
+	check(s.atlas.nursery.stage=='larva' and s.workers.size()==crew,'egg hatches before recruitment')
 	s.cargo='fungus'
 	s.interact()
 	check(s.cargo=='' and s.atlas.nursery.fed,'fungus consumed once')
@@ -29,12 +32,12 @@ func _initialize()->void:
 	back.restore(store.load_best())
 	check(back.snapshot()==s.snapshot(),'exact larva disk restore')
 	for i in 1800: back.tick(1.0/60)
-	check(back.atlas.nursery.stage=='cocoon' and back.workers.size()==10,'accelerated larva becomes a cocoon')
+	check(back.atlas.nursery.stage=='cocoon' and back.workers.size()==crew,'accelerated larva becomes a cocoon')
 	for i in 1800: back.tick(1.0/60)
-	check(back.workers.size()==11 and back.workers[10].mem.is_empty() and back.known.has('n_joined'),'new worker has her own memory')
+	check(back.workers.size()==crew+1 and back.workers[crew].mem.is_empty() and back.known.has('n_joined'),'new worker has her own memory')
 	for i in 180: back.tick(1.0/60)
 	check(back.workers[10].at!=W.HOME and back.workers[10].mission=='scout','new worker leaves on a real scouting trip')
-	check(store.commit(back) and store.load_best().workers.size()==11,'growing workforce survives disk save')
+	check(store.commit(back) and store.load_best().workers.size()==crew+1,'growing workforce survives disk save')
 	var old:=back.snapshot()
 	back.workers.pop_back()
 	check(not store.commit(back) and store.load_best()==old,'reject missing recruit without harming previous save')
@@ -53,11 +56,11 @@ func _initialize()->void:
 	away.resume_at(1800)
 	other.resume_at(1331)
 	other.resume_at(1800)
-	check(away.snapshot()==other.snapshot() and away.workers.size()==11 and not away.known.has('n_joined'),'one offline birth across resume partitions, no remote fact')
+	check(away.snapshot()==other.snapshot() and away.workers.size()==crew+1 and not away.known.has('n_joined'),'one offline birth across resume partitions, no remote fact')
 	away.resume_at(1800)
 	away.begin_play(1800)
 	away.tick(.016)
-	check(away.workers.size()==11 and away.known.has('n_joined'),'returning to the nest reports once')
+	check(away.workers.size()==crew+1 and away.known.has('n_joined'),'returning to the nest reports once')
 	var legacy:=W.new().snapshot()
 	legacy.atlas.erase('nursery')
 	other.restore(legacy)

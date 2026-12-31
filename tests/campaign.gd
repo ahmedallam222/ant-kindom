@@ -314,7 +314,7 @@ func portal_tests() -> void:
 	check(s.zone==6 and s.p.y>5.0,'walking into a gate area never travels by itself; only interact does')
 	for i in 40:
 		go(s,5 if i%2==1 else 6)
-	check(s.atlas.log.size()==36,'travel log is capped at 36 entries')
+	check(s.atlas.log.size()==A.LOG_CAP,'travel log is capped at LOG_CAP entries')
 	s=boot()
 	go(s,5)
 	s.p=Y.mouth(s.yard)
