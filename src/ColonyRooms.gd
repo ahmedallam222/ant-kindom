@@ -74,7 +74,10 @@ static func cost_for(room: String, level: int) -> Dictionary:
 	var n := level + 1
 	match room:
 		'fungus':
-			return {'stocks': 2 + n, 'golden_nectar': n, 'rare_chitin': 0, 'spider_silk': 0, 'royal_jelly': 0}
+			# The first rank is the one that has to arrive early: before a farm exists the colony is fed
+			# by hand, and the nearest two-ration site is 24 s of running away. Ranks two and three are
+			# not discounted, so the curve still has somewhere to go.
+			return {'stocks': 2 if level == 0 else 2 + n, 'golden_nectar': n, 'rare_chitin': 0, 'spider_silk': 0, 'royal_jelly': 0}
 		'aphid':
 			return {'stocks': 2 + n, 'golden_nectar': n, 'rare_chitin': 0, 'spider_silk': n, 'royal_jelly': 0}
 		'brood':

@@ -7,6 +7,18 @@ const ForestMod = preload('res://src/Forest.gd')
 const MarshMod = preload('res://src/Marsh.gd')
 const CliffMod = preload('res://src/Cliff.gd')
 const LifeMod = preload('res://src/ColonyLife.gd')
+
+# The first food a new colony can reach. Every other harvest site is 68 m or more from HOME, which
+# is a 24 s round trip running for two rations: before the player has a farm, feeding ten workers
+# that way takes about three quarters of their time. This one is 32 m out, worth a single ration and
+# on a 30 s cooldown, so it covers a small colony and stops being enough as the colony grows - short
+# trips first, the far sites once the nest has outgrown them.
+const NEAR_FOOD := Vector2(22.0, 4.0)
+## Arm's length, not a field. At 4.5 m the node's prompt reached the outpost test spot at (20,0) and
+## replaced the banking prompt the expedition test expects there; it is also just wrong for a pile
+## half a metre wide. This matches the other garden interact radii (cookie 2.4, cap 3.5).
+const NEAR_RADIUS := 2.4
+const NEAR_COOLDOWN := 30.0
 static func _get_val(s: Variant, key: String, fallback: Variant) -> Variant:
 	if s is Dictionary:
 		return s[key] if s.has(key) else fallback
@@ -27,6 +39,10 @@ static func _outdoors_expanded(s: Variant) -> bool:
 	var p = _get_val(s, 'p', null)
 	if not (p is Vector2):
 		return false
+	# The garden counts now: the near food node sits there, a short run from the nest. Every other
+	# action in this file keys off its own biome, so opening the gate costs nothing elsewhere.
+	if Biomes.biome_at(p) == 'garden':
+		return true
 	return Biomes.in_expanded(p)
 static func _add_stocks(s: Variant, amount: int) -> void:
 	var st = _get_val(s, 'stocks', null)
@@ -34,6 +50,16 @@ static func _add_stocks(s: Variant, amount: int) -> void:
 		st['crumb'] = int(st.get('crumb', 0)) + amount
 	elif st is int:
 		_set_val(s, 'stocks', st + amount)
+## Whether the near food node has regrown. The screen reads this too, so the patch of crumbs on the
+## ground can be gone while it is eaten and back when it is not: a hidden cooldown reads as a broken
+## button, and the player standing on an empty patch learns the rule without being told.
+static func near_food_ready(s: Variant) -> bool:
+	var g = _get_val(s, 'garden', null)
+	if not (g is Dictionary):
+		return true
+	var secs := float(_get_val(s, 'seconds', 0.0))
+	return secs >= float(g.get('crumb_at', -100.0)) + NEAR_COOLDOWN
+
 static func action(s: Variant) -> String:
 	if not _outdoors_expanded(s):
 		return ''
@@ -78,6 +104,10 @@ static func action(s: Variant) -> String:
 			for asite: Vector2 in CliffMod.AMBER_SITES:
 				if p.distance_to(asite) <= 4.5:
 					return 'cl_amber'
+	else:
+		var g = _get_val(s, 'garden', {})
+		if p.distance_to(NEAR_FOOD) <= NEAR_RADIUS and near_food_ready(s):
+			return 'md_crumb'
 	return ''
 static func act(s: Variant, key: String) -> bool:
 	if key == '' or action(s) != key:
@@ -143,6 +173,14 @@ static func act(s: Variant, key: String) -> bool:
 				m['herb_at'] = secs
 			var hp := float(_get_val(s, 'hp', 100.0))
 			_set_val(s, 'hp', minf(100.0, hp + 20.0))
+			_add_stocks(s, 1)
+			return true
+		'md_crumb':
+			var g = _get_val(s, 'garden', null)
+			if not (g is Dictionary):
+				g = {}
+				_set_val(s, 'garden', g)
+			g['crumb_at'] = secs
 			_add_stocks(s, 1)
 			return true
 		'cl_vista':

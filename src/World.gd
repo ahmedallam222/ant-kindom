@@ -82,6 +82,8 @@ var atlas:Dictionary=A.make()
 var house:Dictionary=A.House.make()
 var yard:Dictionary=A.Yard.make()
 var street:Dictionary=A.Street.make()
+# The garden's own state: only the near food node's cooldown lives here for now.
+var garden:Dictionary={}
 # Logical space is the XZ plane. Surface height is shared by movement and the renderer.
 const HOME := Vector2(0,18)
 const EXIT := Vector2(0,-5)
@@ -104,7 +106,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','volume','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','ecosystem','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','hunger','thief','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','volume','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','ecosystem','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','hunger','thief','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street','garden']
 var p := Vector2(0,-2.2)
 var face := Vector2.UP
 var inside := true

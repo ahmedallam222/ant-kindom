@@ -212,6 +212,7 @@ func build(seed_number:int) -> void:
 	make_cap()
 	make_trails()
 	make_sites()
+	make_near_food()
 
 func arch(parent:Node,pos:Vector3,stone:String) -> void:
 	# The doorway is the biggest thing the camera sees in the nest and it was thirteen copies of one
@@ -728,6 +729,41 @@ func make_cap() -> void:
 		rod(rune,root+Vector3(0,0,-0.63),root+Vector3(0.46,0,-1.12),0.05,'ffe08a',0.30)
 	for i in 12:
 		piece(crystals,BoxMesh.new(),xyz(W.CAP,0.18)+Vector3(1.45+0.3*(i%3),0,-0.55+floorf(i/3.0)*0.39),Vector3.ONE*0.32,'ede4d3',0.09).rotation.y=0.54*i
+
+# The near food node: a scatter of crumbs a short run from the nest, so the first foraging trips are
+# short. BiomeInteract reads the same position for the harvest, so what the player sees and what the
+# game lets them pick up are the same place.
+var near_food_node:Node3D=null
+
+func make_near_food() -> void:
+	var near:=Vector2(22.0,4.0)
+	near_food_node=Node3D.new()
+	field.add_child(near_food_node)
+	# Food in the wild is not evenly spaced dots on a patch: it is a pile. The first version spread
+	# seven pale specks over two metres and the CI render read as more gravel; the second ringed
+	# eleven bigger ones and still read as gravel, because gravel is scattered and a pile has a
+	# centre. So: a tight heap of crumbs touching each other, two of them sitting on top of it, and
+	# a colour saturated enough to hold against brown soil instead of matching the grey pebbles.
+	var spots:=[Vector2(-0.17,0.06),Vector2(0.01,-0.13),Vector2(0.19,-0.03),Vector2(-0.05,0.17),
+		Vector2(0.13,0.19),Vector2(-0.21,-0.15),Vector2(0.25,-0.19),Vector2(-0.11,0.27)]
+	for i in spots.size():
+		var sz:=rng.randf_range(0.25,0.33)
+		orb(near_food_node,xyz(near+spots[i],sz*0.55),Vector3(sz,sz*0.78,sz*1.06),['f0c14a','e8b53a','f7d878'][i%3])
+	# Two crumbs on top: the pile needs a height, not just an outline on the ground.
+	orb(near_food_node,xyz(near+Vector2(-0.04,0.04),0.33),Vector3(0.27,0.23,0.27),'f7d878')
+	orb(near_food_node,xyz(near+Vector2(0.10,-0.07),0.34),Vector3(0.23,0.20,0.23),'e8b53a')
+	# A darker ring of soil under the heap, so the pile reads as a place the colony knows rather than
+	# as crumbs dropped at random.
+	orb(near_food_node,xyz(near,0.02),Vector3(2.6,0.07,2.6),'5c3a26')
+
+# The crumbs go when they are eaten and come back when the patch regrows; the soil ring stays, so an
+# empty patch reads as somewhere to come back to rather than as nothing being there.
+func set_near_food(ready:bool) -> void:
+	if near_food_node==null: return
+	for i in near_food_node.get_child_count():
+		var c:=near_food_node.get_child(i)
+		if c is MeshInstance3D:
+			c.visible=ready or i==near_food_node.get_child_count()-1
 
 func make_sites() -> void:
 	var pond:=CylinderMesh.new()
