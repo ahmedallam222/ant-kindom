@@ -755,22 +755,14 @@ func make_near_food() -> void:
 	# Two crumbs on top: the pile needs a height, not just an outline on the ground.
 	orb(near_food_crumbs,xyz(near+Vector2(-0.04,0.04),0.33),Vector3(0.27,0.23,0.27),'f7d878')
 	orb(near_food_crumbs,xyz(near+Vector2(0.10,-0.07),0.34),Vector3(0.23,0.20,0.23),'e8b53a')
-	# A darker patch of soil under the heap, so the pile reads as a place the colony knows rather than
-	# as crumbs dropped at random. Not a ring: a perfect circle of soil reads as a plate set on the
-	# ground, and the difference between "a place in the ground" and "something standing on it" is the
-	# regularity of the edge. These are overlapping blobs with different radii, so the edge wanders.
-	# Same colour as the soil, only darker: a patch with a colour of its own reads as paint dropped on
-	# the ground, however ragged its edge is. GROUND_TINT is the soil's own mean sampled from a rendered
-	# frame, and darkened() scales the value without touching hue or saturation, so what the player sees
-	# is the ground, in its own colour, a little less lit.
-	var soil:=Color(0.484,0.284,0.096).darkened(0.30).to_html(false)
-	var blobs:=[Vector2(0.0,0.0),Vector2(0.80,0.36),Vector2(-0.66,0.52),Vector2(0.28,-0.82),Vector2(-0.50,-0.60)]
-	for i in blobs.size():
-		var rr:=rng.randf_range(1.05,1.65)
-		orb(near_food_node,xyz(near+blobs[i],0.02),Vector3(rr,0.06,rr*0.9),soil)
+	# No patch under the crumbs, and none needed: the pile is the sign. Full pile means food, empty
+	# ground means come back later, and the player learns the spot from the crumbs themselves. Two
+	# attempts at a patch both failed for the same reason - a flat shape laid on textured soil reads as
+	# something dropped there, whatever its colour or its edge - and an empty patch was never carrying
+	# information the missing pile does not already carry.
 
-# The crumbs go when they are eaten and come back when the patch regrows; the soil patch stays, so an
-# empty patch reads as somewhere to come back to rather than as nothing being there.
+# The crumbs go when they are eaten and come back when the patch regrows. Empty ground is the whole
+# message: it says come back later without needing anything drawn on it.
 func set_near_food(ready:bool) -> void:
 	if near_food_crumbs==null: return
 	near_food_crumbs.visible=ready
