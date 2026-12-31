@@ -564,6 +564,7 @@ const TXT={
 "lasts":["يكفي","Lasts"],
 "hg_empty":["المستعمرة جائعة. المخزن فارغ. اجمع الطعام.","The colony is hungry. The pantry is empty - gather food."],
 "hg_low":["المخزن على وشك النفاد. المستعمرة تحتاج إلى طعام.","The pantry is nearly empty. The colony needs food."],
+"od_nurse":["لو المخزن فضل فاضي، اليرقات مش هتكمل.","If the pantry stays empty, the larvae will not make it."],
 "od_gather":["المستعمرة جائعة. الحبة قدامك","The colony is hungry. The crumb is in front of you"],
 "od_store":["ودّعها في المخزن جوه العش","Store it in the pantry inside the nest"],
 "od_queen":["روح للملكة واضغط وضع البيضة","Go to the queen and lay an egg"],
