@@ -9,5 +9,5 @@ class_name Build
 ##
 ## Bump this, project.godot's application/config/version and export_presets.cfg's version/name and
 ## version/code together, in the same PR that the release tag is cut from.
-const VERSION := "2.2.6"
-const CODE := 226
+const VERSION := "2.2.7"
+const CODE := 227
