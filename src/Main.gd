@@ -37,6 +37,7 @@ var root_view:=preload('res://src/RootView.gd').new()
 var reeds:=Reeds.new()
 var depth_view:=preload('res://src/DeepView.gd').new()
 var ambience:=preload('res://src/Ambient.gd').new()
+var music:=preload('res://src/Music.gd').new()
 var s:=W.new()
 var save:Save
 var land:=Land.new()
@@ -164,6 +165,7 @@ func _ready() -> void:
 	audio.setup()
 	player = audio.voices[0]
 	add_child(ambience)
+	add_child(music)
 	show_title()
 	quality()
 	valid=true
@@ -298,6 +300,7 @@ func _notification(what:int) -> void:
 		if s.atlas is Dictionary and s.atlas.get('sea') is Dictionary and not bool(s.atlas.sea.get('active',false)): ocean.discard_hidden()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		ambience.halt()
+		music.halt()
 		if not suspended: persist()
 		get_tree().quit()
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -310,6 +313,7 @@ func _notification(what:int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
 		if not suspended:
 			ambience.halt()
+			music.halt()
 			cancel_pending()
 			ui.reset()
 			persist()
@@ -983,6 +987,7 @@ func hero_rig_hide() -> void:
 func _process(dt:float) -> void:
 	if s==null: return
 	ambience.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)
+	music.mix_scene(s,dt,suspended or ui.mode!='play' or s.muted)
 	if suspended or ui.mode=='book': return
 	_govern_quality(dt)
 	preview+=dt

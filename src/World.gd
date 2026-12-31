@@ -816,7 +816,7 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	if inside and atlas.nursery.born>atlas.nursery.reported:
 		atlas.nursery.reported=atlas.nursery.born
 		fact('n_joined')
-		say('n_joined')
+		say('n_joined','cue_born')
 		dirty=true
 	if inside and den.loads>0: fact('runner_home')
 	if inside or deep or zone!=0: return

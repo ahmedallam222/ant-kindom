@@ -95,7 +95,7 @@ static func step(s: Variant, dt: float) -> int:
 	var hungry: bool = int(s.stocks) <= 0
 	if hungry and not bool(s.hunger.get('hungry', false)):
 		s.hunger['hungry'] = true
-		s.say('hg_empty', 'bell')
+		s.say('hg_empty', 'cue_hungry')
 	elif not hungry and bool(s.hunger.get('hungry', false)):
 		s.hunger['hungry'] = false
 	return eaten

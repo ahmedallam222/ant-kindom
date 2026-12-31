@@ -20,7 +20,7 @@ var _step_keys: Array[String] = ['step']
 func setup() -> void:
 	if not voices.is_empty():
 		return
-	var keys: Array[String] = ["pop", "web", "bell", "chime", "water", "croak", "echo_sfx", "step", "step2", "step3", "step4", "step5"]
+	var keys: Array[String] = ["pop", "web", "bell", "chime", "water", "croak", "echo_sfx", "step", "step2", "step3", "step4", "step5", "cue_hungry", "cue_born", "cue_thief"]
 	for key in keys:
 		sounds[key] = _make(key)
 	for n in range(2, STEP_VARIANTS + 1):
@@ -126,7 +126,7 @@ func _make(key: String) -> AudioStreamWAV:
 	wav.mix_rate=22050
 	wav.format=AudioStreamWAV.FORMAT_16_BITS
 	var b:=PackedByteArray()
-	var samples:=1400 if key.begins_with('step') else (33075 if key in ['chime','bell'] else 10000)
+	var samples:=1400 if key.begins_with('step') else (33075 if key in ['chime','bell'] else (26460 if key.begins_with('cue_') else 10000))
 	b.resize(samples*2)
 	var previous_noise:=0.0
 	for i in samples:
@@ -144,6 +144,19 @@ func _make(key: String) -> AudioStreamWAV:
 			for delay in [0.11,0.23,0.34]:
 				if t>delay: v+=0.49*sin(557*TAU*(t-delay))*exp(-26*(t-delay))
 		if key=='pop': v=sin(TAU*(365*t-270*t*t))*exp(-31*t)
+		# The three cues are the ones that tell the player something happened before they see it, so
+		# they are longer than an effect and shaped to be recognised on a phone speaker: the hunger
+		# cue falls, the birth cue rises, the thief cue is a low pulse that does not resolve.
+		# The trailing gain on each one is set so the cue peaks about 8 dB above the music bed, which
+		# sits at -18: a cue that lands under the bed is a cue the player never hears.
+		if key=='cue_hungry':
+			var f:float=232.0-58.0*minf(t,1.2)
+			v=(0.55*sin(TAU*f*t)+0.22*sin(TAU*f*0.5*t))*minf(t*12.0,1.0)*exp(-1.7*t)*2.33
+		if key=='cue_born':
+			var g:float=523.0 if t<0.16 else 784.0
+			v=(0.5*sin(TAU*g*t)+0.18*sin(TAU*g*2.0*t))*minf(t*40.0,1.0)*exp(-4.2*t)*2.70
+		if key=='cue_thief':
+			v=(0.62*sin(TAU*104.0*t)+0.2*sin(TAU*155.0*t))*absf(sin(TAU*3.1*t))*minf(t*18.0,1.0)*exp(-1.9*t)*2.04
 		if key.begins_with('step'):
 			var variant: int = int(key.substr(4)) if key.length() > 4 else 1
 			var freq: float = [85.0, 96.0, 74.0, 90.0, 79.0][variant - 1]
