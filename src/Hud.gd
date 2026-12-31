@@ -1387,7 +1387,11 @@ func _draw() -> void:
 	# The pantry number never leaves the screen. It is the number the player is managing, and it used
 	# to be replaced by the name of whatever they were carrying, so it vanished exactly when they were
 	# thinking about it. The cargo now gets its own line under it instead.
-	rect(status+Vector2(-42,69),Vector2(188,42),Color('09221eca'))
+	# The pantry, the hunger clock and the colony's head count were two boxes stacked on top of each
+	# other. On a 1280x720 frame the left column took 28% of the screen's height, and a new player is
+	# looking past it at the world. They are one line now, measured from the words: the box is as
+	# wide as what it says, so outdoors - where there is no colony line - it stays the narrow box it
+	# always was.
 	var stock_txt: String = text('stock')+'   '+str(s.stocks)
 	var stock_col: Color = GOLD
 	# The colony eats, so this number is also the hunger meter: amber at WARN_AT, red at zero, with
@@ -1395,7 +1399,30 @@ func _draw() -> void:
 	if int(s.stocks) <= Hunger.WARN_AT:
 		stock_col = Color('ffb347') if int(s.stocks) > 0 else Color('ff6b5e')
 	stock_txt += '   ·   '+text('hunger_short')+' %d%s' % [int(ceil(Hunger.seconds_left(s))), ('ث' if s.lang=='ar' else 's')]
-	label('cargo',stock_txt,status+Vector2(-42,69),183,15,stock_col)
+	if s.inside:
+		var n:Dictionary=s.atlas.nursery
+		# Every item on this line is a name and a value. The queen's caption used to end the old
+		# two-box layout as "Queen . 2 food", which read as two stray fragments once it shared a row
+		# with real numbers: a name with no value and a value with no name. Whether the queen is
+		# there is a state, and the goal line already says what to do about it; the stage is a real
+		# countdown, so it stays and carries its own name.
+		var caption:=text('n_workers')+' '+str(s.workers.size())
+		if n.stage!='idle':
+			caption+='  ·  '+text('n_'+str(n.stage))+' '+str(ceili(n.left/(2.0 if n.fed else 1.0)))+text('n_seconds')
+		stock_txt+='   ·   '+caption
+	# The line has to stop before the centre stack: the notice starts at mid.x-260 and the goal pill
+	# above it, so the column's own ceiling is 366 px from its left edge. The size drops a step at a
+	# time rather than the box growing into the notice, and it never drops below 13 - under that the
+	# Arabic stops being readable at arm's length.
+	var stock_px:=15
+	if F.get_string_size(stock_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+22.0>366.0: stock_px=14
+	if F.get_string_size(stock_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,stock_px).x+22.0>366.0: stock_px=13
+	var stock_w:=clampf(F.get_string_size(stock_txt,HORIZONTAL_ALIGNMENT_LEFT,-1,stock_px).x+22.0,188.0,366.0)
+	# The column's left edge stays where it was and the box grows to the right, not around its old
+	# centre: growing symmetrically pushed the first word off the left of the screen.
+	var stock_pos:=Vector2(status.x-136.0+stock_w*0.5,status.y+69.0)
+	rect(stock_pos,Vector2(stock_w,42),Color('09221eca'))
+	label('cargo',stock_txt,stock_pos,stock_w-8.0,stock_px,stock_col)
 	if s.cargo!='':
 		var cy: float = 121.0
 		rect(status+Vector2(-42,cy),Vector2(188,34),Color('09221eca'))
@@ -1415,17 +1442,6 @@ func _draw() -> void:
 		rect(Vector2(nx,tcy),Vector2(tw,38),Color('3a1410ee'),19)
 		label('thief',thief_txt,Vector2(nx,tcy),tw-30.0,17,Color('ffb347'))
 		stack_y+=56.0
-	if s.inside:
-		var n:Dictionary=s.atlas.nursery
-		var caption:=text('n_workers')+' '+str(s.workers.size())
-		if n.stage!='idle':
-			caption+='  ·  '+text('n_'+str(n.stage))+' '+str(ceili(n.left/(2.0 if n.fed else 1.0)))+text('n_seconds')
-		elif n.born<W.A.Nursery.CAPACITY: caption+='  ·  '+text('n_queen')
-		# The colony line drops under the cargo line while carrying, so the pantry and its cargo stay
-		# together instead of a worker count sitting between them.
-		var ny: float = 172.0 if s.cargo!='' else 119.0
-		rect(status+Vector2(19,ny),Vector2(316,40),Color('09221eca'))
-		label('clutch',caption,status+Vector2(19,ny),310,17,JADE)
 	var base:=origin if fingers.values().has('stick') else Vector2(right-129 if s.lefty else safe.x+129,bottom-119)
 	draw_circle(base,85,Color('0a231e66'),true,-1,true)
 	draw_arc(base,84,0,TAU,64,Color('fffbee77'),2,true)
