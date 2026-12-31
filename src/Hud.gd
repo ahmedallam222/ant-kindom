@@ -1424,7 +1424,7 @@ func _draw() -> void:
 	# stocks times the ration interval - so every crumb delivered adds twenty seconds in front of
 	# them, and the number answers "what did that do?" instead of "when does it happen again?".
 	var lasts:=int(s.stocks)*int(Hunger.SECONDS_PER_RATION)
-	stock_txt += '   ·   '+text('lasts')+' %d:%02d' % [int(lasts/60), int(lasts%60)]
+	stock_txt += '   ·   '+text('lasts')+' %d:%02d%s' % [int(lasts/60), int(lasts%60), ('د' if s.lang=='ar' else 'm')]
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		# Every item on this line is a name and a value. The queen's caption used to end the old
