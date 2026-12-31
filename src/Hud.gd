@@ -1420,7 +1420,13 @@ func _draw() -> void:
 	# the seconds to the next ration beside it so the player never has to go looking for why it fell.
 	if int(s.stocks) <= Hunger.WARN_AT:
 		stock_col = Color('ffb347') if int(s.stocks) > 0 else Color('ff6b5e')
-	stock_txt += '   ·   '+text('hunger_short')+' %d%s' % [int(ceil(Hunger.seconds_left(s))), ('ث' if s.lang=='ar' else 's')]
+	# This used to be the seconds until the next ration, which never moved when the player delivered:
+	# the colony eats on its own clock whether or not food arrived, so the one number beside the
+	# pantry was deaf to the thing the player does most. It is how long the pantry lasts now -
+	# stocks times the ration interval - so every crumb delivered adds twenty seconds in front of
+	# them, and the number answers "what did that do?" instead of "when does it happen again?".
+	var lasts:=int(s.stocks)*int(Hunger.SECONDS_PER_RATION)
+	stock_txt += '   ·   '+text('lasts')+' %d:%02d%s' % [int(lasts/60), int(lasts%60), ('د' if s.lang=='ar' else 'm')]
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
 		# Every item on this line is a name and a value. The queen's caption used to end the old

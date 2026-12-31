@@ -281,6 +281,9 @@ func make_nest() -> void:
 
 var store_blocks: Array = []
 var _store_shown := -1
+var _drop_block: Node3D = null
+var _drop_from := 0.0
+var _drop_at := -100000
 
 # The pale blocks in the nest were fourteen identical cubes on a rigid 4x4 grid, each turned by the
 # same step, which read as game blocks rather than as part of the nest. They also sat exactly where
@@ -304,7 +307,7 @@ func make_store_pile() -> void:
 	nest.add_child(ring)
 	ring.position=Vector3(-4.17,0.02,0.97)
 	var y:=0.14
-	for tn in [5,4,3]:
+	for tn in [6,5,4,3]:
 		var t:int=tn
 		for i in t:
 			var a:=TAU*i/float(t)+t*0.7
@@ -317,13 +320,25 @@ func make_store_pile() -> void:
 		y+=0.24
 
 func set_store(count:int) -> void:
-	# store_blocks holds 12 slots because the economy's store cap is 12 (Council.STORE_MAX). If that
-	# cap is ever raised, add slots here too or a fuller nest will keep showing a full-looking pile.
+	# The pile used to hold twelve slots because the opening starts with twelve in the pantry - so the
+	# very first delivery in the game added a block nobody could see, and the store looked full
+	# before the player had done anything. Eighteen slots now, four layers, so a delivery adds a
+	# block the player watches land.
 	var want:=clampi(count,0,store_blocks.size())
 	if want==_store_shown: return
+	var grew: bool = _store_shown >= 0 and want > _store_shown
 	_store_shown=want
 	for i in store_blocks.size():
 		(store_blocks[i] as Node3D).visible=i<want
+	# The newest block drops in from just above its place and settles. Swelling the whole pile read
+	# as broken geometry - the neighbours clipped into each other - while one block arriving is the
+	# thing the player is actually being told: the store grew by one.
+	if grew:
+		var b:Node3D=store_blocks[want-1]
+		_drop_block=b
+		_drop_from=b.position.y+0.85
+		_drop_at=Time.get_ticks_msec()
+		b.position.y=_drop_from
 
 var ramp_mat:=ShaderMaterial.new()
 var night_fill:OmniLight3D
@@ -757,6 +772,14 @@ func reflect(s:W,dt:float) -> void:
 		larva.visible=n.stage=='larva'
 		cocoon.visible=n.stage=='cocoon'
 		if larva.visible: larva.rotation.y=.18*sin(tick*4.0)
+		if _drop_block != null:
+			var t: float = (Time.get_ticks_msec() - int(_drop_at)) / 260.0
+			if t >= 1.0:
+				_drop_block.position.y = _drop_from - 0.85
+				_drop_block = null
+			else:
+				var e: float = 1.0 - pow(1.0 - t, 3.0)
+				_drop_block.position.y = _drop_from - 0.85 * e
 		return
 	seedling.visible=s.lure_time>0
 	paths.visible=s.sense and not s.block_scent

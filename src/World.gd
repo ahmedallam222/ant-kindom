@@ -161,6 +161,9 @@ var notice := ''
 var ttl := 0.0
 var audio_event := ''
 var dirty := false
+## The opening line is spoken once and is not a fact: it teaches nothing and must not appear in
+## known, where the tests read it as progress the player has made.
+var nurse_spoke := false
 var velocity := Vector2.ZERO
 var roll := 0.0
 var held := false
@@ -793,6 +796,12 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	WxMod.step(self,dt,live)
 	EcoSys.step(self,dt,live)
 	CampMod.step(self,dt,live)
+	# The nurse speaks once, at the very start, and about the stake rather than the step: the goal
+	# line already says what to do, and two lines saying the same thing in one frame is the
+	# duplication the notice rule exists to stop. She says what happens if the pantry stays empty.
+	if not nurse_spoke and not known.has('od_done'):
+		nurse_spoke=true
+		say('od_nurse')
 	if live: Hunger.step(self,dt)
 	if live: Thief.step(self,dt)
 	if live and hp<=0.0 and faint_left<=0.0:
