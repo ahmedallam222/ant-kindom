@@ -22,6 +22,16 @@ func _initialize() -> void:
 	main.s.zone = 0
 	main.s.face = Vector2(0.0, -1.0)
 	for i in 40: await process_frame
+	# The gameplay camera on the surface keeps its own yaw and does not follow the player's facing, so
+	# standing "in front" of the patch is not enough: the first attempt with the new proof failed with
+	# the node at x=-304, off the left edge. Take the camera off the game loop and put it on the patch
+	# instead, so the frame is composed around the thing being judged.
+	main.set_process(false)
+	var np: Vector3 = main.land.near_food_node.global_position
+	main.cam.global_position = np + Vector3(0.0, 2.1, 3.6)
+	main.cam.look_at(np + Vector3(0.0, 0.1, 0.0), Vector3.UP)
+	main.cam.current = true
+	for i in 6: await process_frame
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_viewport().get_texture().get_image()
