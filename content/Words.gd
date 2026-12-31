@@ -10,7 +10,7 @@ const TXT={
  'runner_seen':['عاملة بشارة خضراء تنقل الفطر عبر الجذر.','A green-marked worker supplies the nest via the root.'],
  'runner_home':['وصل أول فطر حملته العاملة إلى الجحر.','The first mushroom shipment reached home.'],
  'supply_open':['عرف العش طريق الفطر. راقب العاملة عند البئر.','The nest learned the route. Watch the mushroom well.'],
- 'ai_supplier':['تتفقّد المزرعة','Checking the farm'],'ai_return':['تحمل فطرًا إلى البئر','Taking fungus home'],'ai_empty':['نفد المحصول. تعود بلا حمولة.','Empty crop. Returning without a load.'],
+ 'ai_supplier':['تتفقّد المزرعة','Checking the farm'],'ai_return':['تحمل الفطر إلى البئر','Taking fungus home'],'ai_empty':['نفد المحصول. تعود بلا حمولة.','Empty crop. Returning without a load.'],
  'ai_hold':['تنتظر مساحة في المخزن','Waiting for storage space'],
 
  "down_nest": [
@@ -102,7 +102,7 @@ const TXT={
   "The wall fell. What did they leave behind?"
  ],
  "hollow": [
-  "صدى مزدوج. استشعر الشق ثم احفر من جديد.",
+  "الصدى مزدوج. استشعر الشق ثم احفر من جديد.",
   "Double echo. Sense the seam and dig again."
  ],
  "brood_secret": [
@@ -122,7 +122,7 @@ const TXT={
   "The crack is sealed. Rain now boosts the crop."
  ],
  "feed_home": [
-  "سلّم الفطر في مخزن الجحر ليستعيد جسمك قوته.",
+  "سلّم الفطر في مخزن الجحر لتستعيد صحتك.",
   "Store the fungus at home to recover health."
  ],
  "dry_farm": [
@@ -138,7 +138,7 @@ const TXT={
   "Shells lead from the root to the amber wall."
  ],
  "noise_seed": [
-  "تتدحرج البذرة. راقب الهوائيات الحمراء.",
+  "تتدحرج البذرة. راقب قرون الاستشعار الحمراء.",
   "The seed rolls. Watch the red feelers."
  ],
  "under_sense": [
@@ -150,7 +150,7 @@ const TXT={
   "Jaws raised! Get out of the red ring."
  ],
  "bitten": [
-  "سمع خطواتك. خفّف سرعتك أو ارجع للطحلب.",
+  "سمع خطواتك. تحرّك بهدوء أو ارجع إلى الطحلب.",
   "It heard you. Creep or get back to moss."
  ],
  "sheltered": [
@@ -170,7 +170,7 @@ const TXT={
   "The nurse brought the shell back to the nursery."
  ],
  "linked": [
-  "نقش الغطاء مسار إجلاء. تركوا السكر طلبًا للماء.",
+  "نقش الغطاء مسار إجلاء. تركوا السكر بحثًا عن الماء.",
   "The lid marks an escape route from sugar to water."
  ],
  "blind": [
@@ -182,7 +182,7 @@ const TXT={
   "The raft waits on the bank. Board it and the current carries you to the falls."
  ],
  "rv_go_ride": [
-  "سيب التيار ياخدك. الشلال في آخر النهر.",
+  "دع التيار يحملك. الشلال عند نهاية النهر.",
   "Let the current take you. The falls are at the end of the river."
  ],
  "od_descend": [
@@ -534,7 +534,7 @@ const TXT={
  'new':['ابدأ الرحلة','Start exploring'],'resume':['متابعة','Continue'],'slot':['العالم','World'],'broken':['تعذّر فتح الحفظ','Save damaged'],'saved':['استعدنا نسخة حفظ سابقة','Recovered an earlier save'],'failed':['تعذّر الحفظ','Could not save'],
  'exit':['اخرج','Exit'],'enter':['ادخل','Enter'],'deliver':['سلّم','Store'],'lure':['شتّت','Distract'],'cut':['اقرض','Cut silk'],'drain':['احفر','Dig'],'split':['اقسم','Share'],'take_cookie':['احمل','Carry'],'align':['حاذِ الضوء','Align'],'take':['خذ سكّرًا','Sugar'],'listen':['أنصت','Listen'],'drop':['ضَع','Drop'],'pick_seed':['بذرة','Seed'],'pick_crumb':['احمل','Carry'],'pick_sugar':['سكّر','Sugar'],'look':['استشعر','Sense'],
  'run':['اندفع','Dash'],'bite':['عضّ','Bite'],'book':['دفتر','Journal'],'quiet':['مرّ الوقت بهدوء.','A quiet spell.'],'gained':['وصلت حمولة إلى المخزن أثناء غيابك.','A worker delivered sugar while you were away.'],'clock':['تغيّرت الساعة. حُفظ تقدّمك.','Clock changed. Progress kept.'],
- 'outside':['المخزن جوّه الجحر. ارجع له بالفتاتة.','The store is inside the nest. Bring the crumb back.'],'nest':['اتبع الضوء للخروج. المخزن على اليسار.','Head towards the light. Stores are on the left.'],'stored':['وصلت الفتاتة إلى المخزن.','Crumb delivered.'],'loaded':['الفك مشغول. ضَع الحمولة قبل العضّ.','Jaws full. Drop your load before biting.'],'distracted':['البذرة تهزّ الطرف البعيد من الشبكة.','The seed shakes the far edge of the web.'],'prevented':['قطعت الخيط قبل أن تعلق نوفا.','You broke the silk before Nova arrived.'],'freed':['تحرّرت نوفا. اتبع الكشّافة الفيروزية.','Nova is free. Follow the turquoise scout.'],'channel':['فتحت مجرى يخفّف الفيضان.','Your channel drains the footprint.'],'peace':['اقتسمت الفتات مع النمل الأحمر.','You shared the biscuit with the red ants.'],'mark':['انعكاس القطرة كشف نقش الطريق المزدوج.','The drop reveals a double trail in the lid.'],'return':['أعِد السكّر إلى المخزن داخل الجحر.','Bring sugar to the store inside the nest.'],'cave':['صدى خلف الفطر. اضغط «انزل» عند القوس.','Echo behind the arch. Press Descend.'],'smell':['فيروزي للبحيرة. اقترب من عاملة لتفهمها.','Teal for water. Stand by a worker to read its intent.'],'normal':['خفتت الروائح.','Scent view off.'],'full':['ضَع حمولتك أولًا.','Drop your load first.'],'danger':['اهتزّ الخيط! ابتعد عن الشبكة.','The silk moved! Dodge away.'],'hurt':['عدت إلى المأوى. بقيت الحمولة عند الشبكة.','Back in shelter. Any cargo fell by the web.'],'threads':['أين العائدات؟ أنقذ نوفا بالبذرة أو اقرض الخيط.','No return tracks. Distract with a seed or cut the silk.'],'stem':['اصعد على طول الجذر نحو الضوء.','Climb along the root towards the light.'],'vista':['من هنا يلمع الغطاء الأزرق.','The blue cap glitters below.'],'found':['غطاء أزرق. تفحّص الضوء في وسطه.','Blue cap. Check the light at its centre.'],'biscuit':['قافلة حمراء تقترب من البسكويتة.','A red caravan approaches the biscuit.'],'pond':['مهد الصغار في أثر قدم. احفر عند الحافة الذهبية.','Brood in a footprint. Dig by the gold rim.'],'echo':['اهتزاز تحت الفطر. اقترب من القوس.','A pulse beneath the mushrooms. Approach the arch.'],'rivals':['وصلت إلى بيت النمل الأحمر.','You found the red colony.'],'alone':['نجت نوفا وحدها وتركت أثرًا في الطين.','Nova freed herself. Tracks mark her escape.'],'route':['اتبعت العاملات طريقك إلى الغطاء.','Workers can now follow your route to the cap.'],
+ 'outside':['المخزن داخل الجحر. ارجع إليه بالفتاتة.','The store is inside the nest. Bring the crumb back.'],'nest':['اتبع الضوء للخروج. المخزن على اليسار.','Head towards the light. Stores are on the left.'],'stored':['وصلت الفتاتة إلى المخزن.','Crumb delivered.'],'loaded':['الفك مشغول. ضَع الحمولة قبل العضّ.','Jaws full. Drop your load before biting.'],'distracted':['البذرة تهزّ الطرف البعيد من الشبكة.','The seed shakes the far edge of the web.'],'prevented':['قطعت الخيط قبل أن تعلق نوفا.','You broke the silk before Nova arrived.'],'freed':['تحرّرت نوفا. اتبع الكشّافة الفيروزية.','Nova is free. Follow the turquoise scout.'],'channel':['فتحت مجرى يخفّف الفيضان.','Your channel drains the footprint.'],'peace':['اقتسمت الفتات مع النمل الأحمر.','You shared the biscuit with the red ants.'],'mark':['انعكاس القطرة كشف نقش الطريق المزدوج.','The drop reveals a double trail in the lid.'],'return':['أعِد السكّر إلى المخزن داخل الجحر.','Bring sugar to the store inside the nest.'],'cave':['صدى خلف الفطر. اضغط «انزل» عند القوس.','Echo behind the arch. Press Descend.'],'smell':['فيروزي للبحيرة. اقترب من عاملة لتفهمها.','Teal for water. Stand by a worker to read its intent.'],'normal':['خفتت الروائح.','Scent view off.'],'full':['ضَع حمولتك أولًا.','Drop your load first.'],'danger':['اهتزّ الخيط! ابتعد عن الشبكة.','The silk moved! Dodge away.'],'hurt':['عدت إلى المأوى. بقيت الحمولة عند الشبكة.','Back in shelter. Any cargo fell by the web.'],'threads':['أين العائدات؟ أنقذ نوفا بالبذرة أو اقرض الخيط.','No return tracks. Distract with a seed or cut the silk.'],'stem':['اصعد على طول الجذر نحو الضوء.','Climb along the root towards the light.'],'vista':['من هنا يلمع الغطاء الأزرق.','The blue cap glitters below.'],'found':['غطاء أزرق. تفحّص الضوء في وسطه.','Blue cap. Check the light at its centre.'],'biscuit':['قافلة حمراء تقترب من البسكويتة.','A red caravan approaches the biscuit.'],'pond':['مهد الصغار في أثر قدم. احفر عند الحافة الذهبية.','Brood in a footprint. Dig by the gold rim.'],'echo':['اهتزاز تحت الفطر. اقترب من القوس.','A pulse beneath the mushrooms. Approach the arch.'],'rivals':['وصلت إلى بيت النمل الأحمر.','You found the red colony.'],'alone':['نجت نوفا وحدها وتركت أثرًا في الطين.','Nova freed herself. Tracks mark her escape.'],'route':['اتبعت العاملات طريقك إلى الغطاء.','Workers can now follow your route to the cap.'],
  'open':['امشِ نحو الفطر الفيروزي يسار الضوء وانزل.','Walk to the teal mushrooms left of the light. Descend.'],'garden':['الحديقة','Garden'],'burrow':['الجحر','Nest'],'rain':['مطر','Rain'],'stock':['المخزن','Stores'],'journal':['دفتر الرحلة','Field journal'],'back':['عودة','Back'],'empty':['ابدأ باستكشاف العالم خارج الجحر.','Start by exploring outside your nest.'],'home':['الجحر','Home'],'seed':['بذرة','Seed'],'sugar':['سكّر','Sugar'],'crumb':['فتات','Crumb'],'menu':['الرئيسية','Title'],'locked_w1':['يتفتح بعد العالم ١','Opens after World 1'],'wait':['حفظ ومتابعة','Save & resume'],'reclaim':['ابحث عن الأثر الذهبي للعودة إلى الجحر.','Use scent to find the gold trail back home.'],
 
 # ---- White Lands: regions, gates, atlas, guidance, milestones (added) ----
@@ -561,8 +561,8 @@ const TXT={
 "th_steal":["سارق أخد ٣ حبات من المخزن.","A thief took 3 rations from the pantry."],
 "th_blocked":["السارق هرب. المخزن سليم.","The thief ran off. The pantry is safe."],
 "hunger_short":["الجوع","hunger"],
-"hg_empty":["المستعمرة جعانة. المخزن فضي. اجمع أكل.","The colony is hungry. The pantry is empty - gather food."],
-"hg_low":["المخزن هيفضي. المستعمرة محتاجة أكل.","The pantry is nearly empty. The colony needs food."],
+"hg_empty":["المستعمرة جائعة. المخزن فارغ. اجمع الطعام.","The colony is hungry. The pantry is empty - gather food."],
+"hg_low":["المخزن على وشك النفاد. المستعمرة تحتاج إلى طعام.","The pantry is nearly empty. The colony needs food."],
 "od_gather":["روح للحبة واحملها","Go to the crumb and carry it"],
 "od_store":["ودّعها في المخزن جوه العش","Store it in the pantry inside the nest"],
 "od_queen":["روح للملكة واضغط وضع البيضة","Go to the queen and lay an egg"],
@@ -578,7 +578,7 @@ const TXT={
 "st_escort":["رافق القافلة.","Escort the caravan."],
 "obj_posts":["اربط محطتي الشارع، الشرقية والغربية، بأثرك.","Link the street's east and west stations to your trail."],
 "obj_cross":["انتظر حتى تعبر قافلتا الجماعتين عند المحطة.","Wait for both groups' columns to cross at the station."],
-"obj_feed":["احمل فطرًا من الأعماق إلى حضنة المستعمرة الابنة.","Carry fungus from the depths to the daughter colony's brood."],
+"obj_feed":["احمل الفطر من الأعماق إلى حضنة المستعمرة الابنة.","Carry fungus from the depths to the daughter colony's brood."],
 "obj_root":["اربط الجذر الرطب بالأثر ليصير ملجأً.","Link the damp root to the trail to make a refuge."],
 "obj_resin":["اكسب إذن الراتنج من سوق ساحة المخلفات.","Earn a resin permit at the junkyard market."],
 "obj_secret":["احفر خطًّا تحت الحافة، واختمه بالراتنج، وانقل الحضنة.","Dig a line under the curb, seal it with resin and move the brood."],
