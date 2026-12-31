@@ -18,7 +18,7 @@ static func next_edge(u:int) -> int:
 
 static func fresh(s:Variant) -> Dictionary:
 	var t:float=float(s.seconds)
-	return {'sec0':t,'units':0,'sim':0,'stock0':int(s.stocks),'end':t,'report':{'seconds':0.0,'sugar':0,'start':t,'end':t}}
+	return {'sec0':t,'units':0,'sim':0,'stock0':int(s.stocks),'workers0':s.workers.size(),'end':t,'report':{'seconds':0.0,'sugar':0,'start':t,'end':t}}
 
 static func step(s:Variant, dt:float, native:bool) -> void:
 	if native:
@@ -96,10 +96,34 @@ static func resume(s:Variant, now:int) -> void:
 		s.rescuer=rescuer0
 		s.nova='injured'
 		s.bond.memory=s.bond.memory.filter(func(row:Array)->bool:return row[0]!='saved')
+	var units_prev := int(a.units)
 	a.units=tot
 	a.sim=sim
 	a.end=s.seconds
-	a.report={'seconds':float(tot)/360.0,'sugar':int(s.stocks)-int(a.stock0),'start':sec0,'end':s.seconds}
+	# The recap names the causes, not just the net: "the pantry fell by 63" tells the player nothing
+	# about what to do next, while "the thief came twice and took 6, the colony ate 54, and it stood
+	# empty for 6 minutes" tells them to fill the pantry before leaving.
+	# The price of the absence, computed once from how long it was. Pure in (seconds, workers, stocks),
+	# so a single resume and a hundred slices of the same absence land on the same pantry.
+	var rates = preload('res://src/AwayRates.gd')
+	var bill := {'visits': 0, 'stolen': 0, 'eaten': 0, 'empty': 0.0}
+	if rates.charged(s):
+		# Charge the difference between the bill for the whole absence and the bill for the part that
+		# was already charged on an earlier resume. Charging the whole bill each time doubled it when
+		# an absence was resumed twice; both bills are computed from the same starting pantry and crew
+		# so the difference is exact however the absence was sliced.
+		var workers0 := int(a.get('workers0', s.workers.size()))
+		var stock0 := int(a.stock0)
+		bill = rates.absence(float(tot) / 360.0, workers0, stock0)
+		var before := rates.absence(float(units_prev) / 360.0, workers0, stock0)
+		var charged_now := int(bill.stolen) + int(bill.eaten)
+		var charged_before := int(before.stolen) + int(before.eaten)
+		s.stocks = maxi(0, int(s.stocks) - (charged_now - charged_before))
+	var thief_taken := int(bill.stolen)
+	var eaten := int(bill.eaten)
+	a.report={'seconds':float(tot)/360.0,'sugar':int(s.stocks)-int(a.stock0),'start':sec0,'end':s.seconds,
+		'thief_taken':thief_taken,'thief_visits':int(bill.visits),
+		'eaten':eaten,'empty':float(bill.empty)}
 	s.away=a
 	if tot>=T_FINE:
 		shelter(s)
