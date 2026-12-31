@@ -159,6 +159,11 @@ jobs:
           echo "--- how many textures have an etc2 variant"
           ls .godot/imported/*.etc2.ctex 2>/dev/null | wc -l
 
+      - name: Version agrees everywhere
+        run: |
+          set -euo pipefail
+          bash scripts/sync_version.sh --check
+
       - name: Export the APK
         run: |
           set -euo pipefail

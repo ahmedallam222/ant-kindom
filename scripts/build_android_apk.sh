@@ -29,6 +29,11 @@ if [[ "${ALLOW_PREVIEW_4K:-}" == "1" && "${CONFIRM_PREVIEW_4K:-}" != "1" ]]; the
 	exit 1
 fi
 
+# The version is derived, not typed: src/Build.gd is the source and this rewrites the export preset
+# and project.godot from it. Anything that started Godot may have rewritten them from what it loaded,
+# so this runs immediately before the version is read.
+bash "$ROOT/scripts/sync_version.sh"
+
 # Expected version comes from the export preset so it can never drift.
 VERSION_CODE="$(sed -n 's/^version\/code=\([0-9]*\).*/\1/p' "$ROOT/export_presets.cfg" | head -n1)"
 VERSION_NAME="$(sed -n 's/^version\/name="\([^"]*\)".*/\1/p' "$ROOT/export_presets.cfg" | head -n1)"
