@@ -6,6 +6,7 @@ const TXT := {
 	'rv_leave': ['انزل من الطوف', 'Leave raft'],
 	'rv_scoop': ['اغرف ماء الشلال', 'Scoop falls'],
 	'ds_oasis': ['اشرب من الواحة', 'Drink oasis'],
+	'md_crumb': ['التقط الفتات', 'Pick up the crumbs'],
 	'fr_glow': ['اقطف فطرًا مضيئًا', 'Pick glow fungi'],
 	'fr_resin': ['اجمع راتنجًا', 'Gather resin'],
 	'ms_firefly': ['تأمل اليراعة', 'Catch firefly'],

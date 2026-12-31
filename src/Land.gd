@@ -212,6 +212,7 @@ func build(seed_number:int) -> void:
 	make_cap()
 	make_trails()
 	make_sites()
+	make_near_food()
 
 func arch(parent:Node,pos:Vector3,stone:String) -> void:
 	# The doorway is the biggest thing the camera sees in the nest and it was thirteen copies of one
@@ -728,6 +729,19 @@ func make_cap() -> void:
 		rod(rune,root+Vector3(0,0,-0.63),root+Vector3(0.46,0,-1.12),0.05,'ffe08a',0.30)
 	for i in 12:
 		piece(crystals,BoxMesh.new(),xyz(W.CAP,0.18)+Vector3(1.45+0.3*(i%3),0,-0.55+floorf(i/3.0)*0.39),Vector3.ONE*0.32,'ede4d3',0.09).rotation.y=0.54*i
+
+# The near food node: a scatter of crumbs a short run from the nest, so the first foraging trips are
+# short. BiomeInteract reads the same position for the harvest, so what the player sees and what the
+# game lets them pick up are the same place.
+func make_near_food() -> void:
+	var near:=Vector2(22.0,4.0)
+	for i in 7:
+		var a:=TAU*float(i)/7.0
+		var p:=near+Vector2(cos(a),sin(a))*rng.randf_range(0.35,1.15)
+		var sz:=rng.randf_range(0.10,0.19)
+		orb(field,xyz(p,sz*0.5),Vector3(sz,sz*0.62,sz*1.25),['e8d2a6','d9bd8a','f0e0bd'][i%3])
+	# A darker ring of soil under them, so the patch reads as a place rather than as three pebbles.
+	orb(field,xyz(near,0.02),Vector3(1.9,0.06,1.9),'6b4630')
 
 func make_sites() -> void:
 	var pond:=CylinderMesh.new()
