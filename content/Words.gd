@@ -10,7 +10,7 @@ const TXT={
  'runner_seen':['عاملة بشارة خضراء تنقل الفطر عبر الجذر.','A green-marked worker supplies the nest via the root.'],
  'runner_home':['وصل أول فطر حملته العاملة إلى الجحر.','The first mushroom shipment reached home.'],
  'supply_open':['عرف العش طريق الفطر. راقب العاملة عند البئر.','The nest learned the route. Watch the mushroom well.'],
- 'ai_supplier':['تتفقّد المزرعة','Checking the farm'],'ai_return':['تحمل فطرًا إلى البئر','Taking fungus home'],'ai_empty':['نفد المحصول. تعود بلا حمولة.','Empty crop. Returning without a load.'],
+ 'ai_supplier':['تتفقّد المزرعة','Checking the farm'],'ai_return':['تحمل الفطر إلى البئر','Taking fungus home'],'ai_empty':['نفد المحصول. تعود بلا حمولة.','Empty crop. Returning without a load.'],
  'ai_hold':['تنتظر مساحة في المخزن','Waiting for storage space'],
 
  "down_nest": [
@@ -344,7 +344,7 @@ const TXT={
 ,
 
  'muted':['الصوت مغلق','Sound off'],'sound':['الصوت يعمل','Sound on'],
-"call_nova": ["نوفا، اتبعيني", "Nova · Follow"], "stop_nova": ["نوفا، انتظري", "Nova · Wait"], "talk_nova": ["اسأل نوفا", "Check on Nova"], "nurse_nova": ["أطعم نوفا", "Feed Nova"], "healed": ["تعافت نوفا. تتذكّر أنك أطعمتها.", "Nova recovered. She remembers your help."], "refuses": ["نوفا مصابة. أحضر لها فتاتة أو سكّرًا.", "Nova needs food before she can follow."], "following": ["نوفا تتبع خطواتك ما دمت قريبًا.", "Nova follows your tracks while you stay close."], "waiting": ["ستنتظرك نوفا هنا.", "Nova will wait here."], "nova_shelter": ["توقفت نوفا عند الخطر. ارجع إليها.", "Nova sensed danger and stopped. Return to her."], "nova_warning": ["نوفا تحذّرك: ضفدع بين القصب!", "Nova warns of a frog in the reeds."], "detail": ["جودة متوازنة", "Balanced"], "cinema": ["جودة سينمائية", "Cinematic"], "light": ["وضع خفيف", "Light mode"],
+"call_nova": ["نوفا، اتبعيني", "Nova · Follow"], "stop_nova": ["نوفا، انتظري", "Nova · Wait"], "talk_nova": ["اسأل نوفا", "Check on Nova"], "nurse_nova": ["أطعم نوفا", "Feed Nova"], "healed": ["تعافت نوفا. تتذكّر أنك أطعمتها.", "Nova recovered. She remembers your help."], "refuses": ["نوفا مصابة. أحضر لها فتاتة أو سكرًا.", "Nova needs food before she can follow."], "following": ["نوفا تتبع خطواتك ما دمت قريبًا.", "Nova follows your tracks while you stay close."], "waiting": ["ستنتظرك نوفا هنا.", "Nova will wait here."], "nova_shelter": ["توقفت نوفا عند الخطر. ارجع إليها.", "Nova sensed danger and stopped. Return to her."], "nova_warning": ["نوفا تحذّرك: ضفدع بين القصب!", "Nova warns of a frog in the reeds."], "detail": ["جودة متوازنة", "Balanced"], "cinema": ["جودة سينمائية", "Cinematic"], "light": ["وضع خفيف", "Light mode"],
 
 
  "lake": [
@@ -561,8 +561,8 @@ const TXT={
 "th_steal":["سارق أخد ٣ حبات من المخزن.","A thief took 3 rations from the pantry."],
 "th_blocked":["السارق هرب. المخزن سليم.","The thief ran off. The pantry is safe."],
 "hunger_short":["الجوع","hunger"],
-"hg_empty":["المستعمرة جائعة. المخزن فارغ. اجمع طعامًا.","The colony is hungry. The pantry is empty - gather food."],
-"hg_low":["المخزن على وشك النفاد. المستعمرة تحتاج طعامًا.","The pantry is nearly empty. The colony needs food."],
+"hg_empty":["المستعمرة جائعة. المخزن فارغ. اجمع الطعام.","The colony is hungry. The pantry is empty - gather food."],
+"hg_low":["المخزن على وشك النفاد. المستعمرة تحتاج إلى طعام.","The pantry is nearly empty. The colony needs food."],
 "od_gather":["روح للحبة واحملها","Go to the crumb and carry it"],
 "od_store":["ودّعها في المخزن جوه العش","Store it in the pantry inside the nest"],
 "od_queen":["روح للملكة واضغط وضع البيضة","Go to the queen and lay an egg"],
@@ -578,7 +578,7 @@ const TXT={
 "st_escort":["رافق القافلة.","Escort the caravan."],
 "obj_posts":["اربط محطتي الشارع، الشرقية والغربية، بأثرك.","Link the street's east and west stations to your trail."],
 "obj_cross":["انتظر حتى تعبر قافلتا الجماعتين عند المحطة.","Wait for both groups' columns to cross at the station."],
-"obj_feed":["احمل فطرًا من الأعماق إلى حضنة المستعمرة الابنة.","Carry fungus from the depths to the daughter colony's brood."],
+"obj_feed":["احمل الفطر من الأعماق إلى حضنة المستعمرة الابنة.","Carry fungus from the depths to the daughter colony's brood."],
 "obj_root":["اربط الجذر الرطب بالأثر ليصير ملجأً.","Link the damp root to the trail to make a refuge."],
 "obj_resin":["اكسب إذن الراتنج من سوق ساحة المخلفات.","Earn a resin permit at the junkyard market."],
 "obj_secret":["احفر خطًّا تحت الحافة، واختمه بالراتنج، وانقل الحضنة.","Dig a line under the curb, seal it with resin and move the brood."],
