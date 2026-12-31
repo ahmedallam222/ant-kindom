@@ -14,7 +14,10 @@ const LifeMod = preload('res://src/ColonyLife.gd')
 # on a 30 s cooldown, so it covers a small colony and stops being enough as the colony grows - short
 # trips first, the far sites once the nest has outgrown them.
 const NEAR_FOOD := Vector2(22.0, 4.0)
-const NEAR_RADIUS := 4.5
+## Arm's length, not a field. At 4.5 m the node's prompt reached the outpost test spot at (20,0) and
+## replaced the banking prompt the expedition test expects there; it is also just wrong for a pile
+## half a metre wide. This matches the other garden interact radii (cookie 2.4, cap 3.5).
+const NEAR_RADIUS := 2.4
 const NEAR_COOLDOWN := 30.0
 static func _get_val(s: Variant, key: String, fallback: Variant) -> Variant:
 	if s is Dictionary:
