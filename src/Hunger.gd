@@ -18,6 +18,43 @@ const SECONDS_PER_RATION := 20.0
 const WARN_AT := 3
 const HUNGRY_AT := 1
 
+# The curve, in one place.
+#
+# The pantry used to empty at the same rate whether the colony had three workers or thirty, while
+# every worker added hands. That made success remove the pressure: the more the colony grew, the
+# less the game asked of it. The appetite now grows with the colony instead.
+#
+# The first three workers cost nothing extra, so the opening plays exactly as it did before; nobody
+# pays for the first two minutes. Past that each worker adds a small share, and each layer below the
+# surface adds another, so going deeper is a decision about cost and not only about reward.
+const POP_FREE := 3
+const POP_SHARE := 0.030
+const DEPTH_SHARE := 0.080
+
+# How many layers down the colony is eating: the surface is 0, the house and garden 1, the yard and
+# street 2, the deep and the sea 3. Kept here rather than at the call site so the curve and the
+# thing it reads stay in one file.
+static func depth_of(s: Variant) -> int:
+	var atlas: Variant = s.get('atlas')
+	if atlas is Dictionary and bool(atlas.get('sea', {}).get('active', false)):
+		return 3
+	if bool(s.get('deep')):
+		return 3
+	var zone: int = int(s.get('zone', 0))
+	if zone == 4: return 3
+	if zone == 5 or zone == 6: return 2
+	if zone == 1 or zone == 2 or zone == 3: return 1
+	return 0
+
+## Seconds between rations for this colony, right now.
+static func seconds_per_ration(s: Variant) -> float:
+	var workers: Variant = s.get('workers')
+	var n: int = 1
+	if workers is Array: n = maxi(1, workers.size())
+	var pop: float = 1.0 + maxf(0.0, float(n - POP_FREE)) * POP_SHARE
+	var depth: float = 1.0 + float(depth_of(s)) * DEPTH_SHARE
+	return SECONDS_PER_RATION / (pop * depth)
+
 static func make() -> Dictionary:
 	return {'left': SECONDS_PER_RATION, 'hungry': false}
 
@@ -49,7 +86,7 @@ static func step(s: Variant, dt: float) -> int:
 			# the first ration delivered after a famine is eaten normally.
 			left = 0.0
 			break
-		left += SECONDS_PER_RATION
+		left += seconds_per_ration(s)
 	s.hunger['left'] = left
 	var hungry: bool = int(s.stocks) <= 0
 	if hungry and not bool(s.hunger.get('hungry', false)):
