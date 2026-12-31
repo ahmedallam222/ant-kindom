@@ -612,15 +612,37 @@ func make_web() -> void:
 	# The stone and the grass are what the web is tied to, so they live with the web: in the field they
 	# were hidden indoors and the silk hung on air, which is why the whole thing read as a placed prop.
 	orb(self,Vector3(1.72,0.15,0.26),Vector3(0.64,0.40,0.56),'6b5140')
+	# Three flat green blades used to stand here and they were wrong twice over: a saturated green
+	# that belongs to no colour in the room, and a plant growing inside a nest that is underground.
+	# Nothing green grows in here. What the web actually hangs on is a dry root that broke out of the
+	# soil and arched over, pale and woody, with smaller roots running out flat from the same spot.
+	# It still reaches both thread ends, so the silk still ends on something.
+	var root:=RandomNumberGenerator.new()
+	root.seed=6612
+	var root_col:='6f5233'
+	var stem:=[Vector3(0.32,0.0,-1.46),Vector3(0.16,0.34,-1.52),Vector3(0.10,0.70,-1.58),Vector3(0.18,1.04,-1.62)]
 	for i in 3:
-		var gx:float=0.35+0.10*(i-1)
-		var gz:float=-1.55+0.07*i
-		rod(self,Vector3(gx,0,gz),Vector3(gx+0.09*(i-1),1.16+0.11*i,gz-0.09),0.024,'4a6f34')
-	# Two threads to the grass, one to the stone: each ends on the body, none crosses open air.
+		rod(self,stem[i],stem[i+1],0.052-0.013*i,root_col)
+	# The bark of a dry root splits along its length, and the splits are what say wood rather than
+	# paint at this size.
+	for i in 3:
+		var a0:Vector3=stem[i]
+		var a1:Vector3=stem[i+1]
+		var side:=Vector3(root.randf_range(-1,1),0,root.randf_range(-1,1)).normalized()*0.03
+		rod(self,a0+side,a1+side,0.012,'6f5233')
+	for i in 5:
+		var a:=root.randf_range(0,TAU)
+		var l:=root.randf_range(0.26,0.62)
+		var b:=Vector3(0.32,0.005,-1.46)
+		var mid:=b+Vector3(cos(a)*l*0.5,0.035,sin(a)*l*0.5)
+		var e:=b+Vector3(cos(a)*l,0.0,sin(a)*l)
+		rod(self,b,mid,0.022,root_col)
+		rod(self,mid,e,0.013,'6f5233')
+	# Two threads to the root, one to the stone: each ends on the body, none crosses open air.
 	# The frame lines are the thickest threads on a real web, so these stay a little heavier than the
 	# sheet and keep a touch more alpha: they are what says the web is tied to something.
-	rod(web,web_pt(0.85*PI,rad),Vector3(0.45,1.22,-1.60),0.011,'d8cfb8c2',0.0)
-	rod(web,web_pt(1.15*PI,rad),Vector3(0.38,0.72,-1.58),0.011,'d8cfb8c2',0.0)
+	rod(web,web_pt(0.85*PI,rad),Vector3(0.18,1.04,-1.62),0.011,'d8cfb8c2',0.0)
+	rod(web,web_pt(1.15*PI,rad),Vector3(0.11,0.70,-1.58),0.011,'d8cfb8c2',0.0)
 	rod(web,web_pt(0.10*PI,rad),Vector3(1.62,0.34,0.24),0.010,'d8cfb8c2',0.0)
 	seedling=orb(field,xyz(W.LURE,0.17),Vector3(0.33,0.42,0.55),'d0a03c')
 
