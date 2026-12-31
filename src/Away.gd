@@ -99,7 +99,14 @@ static func resume(s:Variant, now:int) -> void:
 	a.units=tot
 	a.sim=sim
 	a.end=s.seconds
-	a.report={'seconds':float(tot)/360.0,'sugar':int(s.stocks)-int(a.stock0),'start':sec0,'end':s.seconds}
+	# The recap names the causes, not just the net: "the pantry fell by 63" tells the player nothing
+	# about what to do next, while "the thief came twice and took 6, the colony ate 54, and it stood
+	# empty for 6 minutes" tells them to fill the pantry before leaving.
+	var thief_taken := int(a.get('thief_taken', 0))
+	var eaten := maxi(0, int(a.stock0) - int(s.stocks) - thief_taken)
+	a.report={'seconds':float(tot)/360.0,'sugar':int(s.stocks)-int(a.stock0),'start':sec0,'end':s.seconds,
+		'thief_taken':thief_taken,'thief_visits':int(a.get('thief_visits', 0)),
+		'eaten':eaten,'empty':float(a.get('empty', 0.0))}
 	s.away=a
 	if tot>=T_FINE:
 		shelter(s)

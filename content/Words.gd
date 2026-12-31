@@ -560,6 +560,11 @@ const TXT={
 "th_soon":["سارق","thief"],
 "th_steal":["سارق أخد ٣ حبات من المخزن.","A thief took 3 rations from the pantry."],
 "th_steal_last":["سارق أخد آخر اللي في المخزن.","A thief took the last of the pantry."],
+
+"recap_thief":["السارق جه","the thief came"],
+"recap_ate":["المستعمرة أكلت","the colony ate"],
+"recap_empty":["بلا أكل","with no food for"],
+"minutes_short":["دقيقة","min"],
 "th_blocked":["السارق هرب. المخزن سليم.","The thief ran off. The pantry is safe."],
 "hunger_short":["الجوع","hunger"],
 "lasts":["يكفي","Lasts"],

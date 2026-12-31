@@ -13,6 +13,7 @@ const Hunger=preload('res://src/Hunger.gd')
 const Thief=preload('res://src/Thief.gd')
 const Buddy=preload('res://src/Companion.gd')
 const A=preload('res://src/Atlas.gd')
+const AwayRates=preload('res://src/AwayRates.gd')
 const Night=preload('res://src/NightCycle.gd')
 const Fight=preload('res://src/Combat.gd')
 const Director=preload('res://src/WorldDirector.gd')
@@ -912,6 +913,27 @@ static func away_units(t:int) -> int:
 	return mini(t,28800)*72+clampi(t-28800,0,230400)*12+maxi(0,t-259200)
 
 func advance_absent(dt:float, grow_reef:bool=true) -> void:
+	# What an absence costs. Before this, ten minutes away moved the pantry by exactly zero: hunger was
+	# stepped only in the live loop and the thief only while the player could stop it, so leaving the
+	# game was free. Both run here now, under the prices in AwayRates, and only after the colony has
+	# made a worker of its own - a player still learning the loop is not charged for being away.
+	if AwayRates.charged(self):
+		Hunger.step(self, dt * AwayRates.HUNGER_OFFLINE)
+		var away_state = away
+		if away_state is Dictionary:
+			var spent := float(away_state.get('thief_clock', 0.0))
+			var window := AwayRates.thief_window()
+			if spent < window:
+				var slice := minf(dt, window - spent)
+				var before_stocks := int(stocks)
+				Thief.step(self, slice)
+				var taken_now := before_stocks - int(stocks)
+				if taken_now > 0:
+					away_state['thief_visits'] = int(away_state.get('thief_visits', 0)) + 1
+					away_state['thief_taken'] = int(away_state.get('thief_taken', 0)) + taken_now
+				away_state['thief_clock'] = spent + slice
+			if int(stocks) <= 0:
+				away_state['empty'] = float(away_state.get('empty', 0.0)) + dt
 	if grow_reef: A.Sea.step(self,dt,false)
 	var prev:=inside
 	inside=true
