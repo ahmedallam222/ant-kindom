@@ -561,6 +561,7 @@ const TXT={
 "th_steal":["سارق أخد ٣ حبات من المخزن.","A thief took 3 rations from the pantry."],
 "th_blocked":["السارق هرب. المخزن سليم.","The thief ran off. The pantry is safe."],
 "hunger_short":["الجوع","hunger"],
+"lasts":["يكفي","Lasts"],
 "hg_empty":["المستعمرة جائعة. المخزن فارغ. اجمع الطعام.","The colony is hungry. The pantry is empty - gather food."],
 "hg_low":["المخزن على وشك النفاد. المستعمرة تحتاج إلى طعام.","The pantry is nearly empty. The colony needs food."],
 "od_gather":["روح للحبة واحملها","Go to the crumb and carry it"],
