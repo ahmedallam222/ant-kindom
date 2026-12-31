@@ -913,48 +913,6 @@ static func away_units(t:int) -> int:
 	return mini(t,28800)*72+clampi(t-28800,0,230400)*12+maxi(0,t-259200)
 
 func advance_absent(dt:float, grow_reef:bool=true) -> void:
-	# What an absence costs. Before this, ten minutes away moved the pantry by exactly zero: hunger was
-	# stepped only in the live loop and the thief only while the player could stop it, so leaving the
-	# game was free. Both run here now, under the prices in AwayRates, and only after the colony has
-	# made a worker of its own - a player still learning the loop is not charged for being away.
-	if AwayRates.charged(self):
-		Hunger.step(self, dt * AwayRates.HUNGER_OFFLINE)
-		var away_state = away
-		if away_state is Dictionary:
-			# The thief is stepped on a one-second grid anchored to the start of the absence, not on
-			# whatever chunk the away loop hands over. Away deliberately partitions an absence into
-			# 0.25 s, 2 s or 8 s slices, and a thief stepped by the caller's dt lands on slightly
-			# different phase boundaries per partition: same absence, different pantry, which the
-			# nursery test catches as two resumes disagreeing. A fixed grid makes the thief a function
-			# of how long the player was gone, which is the only thing it should depend on.
-			# Whole seconds since the absence began, read from the clock rather than accumulated here:
-			# adding up 0.25 s slices and 8 s slices gives the same total only up to float drift, and
-			# the nursery test compares two resumes exactly.
-			var sec0 := float(away_state.get('sec0', float(seconds)))
-			var spent := float(int(away_state.get('thief_clock', 0.0)))
-			var target := float(seconds) - sec0
-			var edge := floorf(spent) + 1.0
-			while edge <= target + 0.000001 and int(away_state.get('thief_visits', 0)) < AwayRates.THIEF_VISITS_MAX:
-				var saved_p := p
-				# The player cannot defend while away, so the thief's "someone is standing here" rule
-				# has no meaning: leaving it in made the cost depend on where the player logged off.
-				p = Vector2(1.0e6, 1.0e6)
-				var before_stocks := int(stocks)
-				Thief.step(self, edge - spent)
-				var taken_now := before_stocks - int(stocks)
-				p = saved_p
-				spent = edge
-				edge += 1.0
-				if taken_now > 0:
-					away_state['thief_visits'] = int(away_state.get('thief_visits', 0)) + 1
-					away_state['thief_taken'] = int(away_state.get('thief_taken', 0)) + taken_now
-			# Always present, even when nothing was processed: a key that exists in one resume and not
-			# the other makes two identical absences compare unequal.
-			away_state['thief_clock'] = int(minf(spent, target))
-			if not away_state.has('thief_visits'): away_state['thief_visits'] = 0
-			if not away_state.has('thief_taken'): away_state['thief_taken'] = 0
-		if away is Dictionary and int(stocks) <= 0:
-			away['empty'] = float(away.get('empty', 0.0)) + dt
 	if grow_reef: A.Sea.step(self,dt,false)
 	var prev:=inside
 	inside=true

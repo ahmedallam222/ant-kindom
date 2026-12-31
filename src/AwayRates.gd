@@ -37,3 +37,32 @@ static func eaten(seconds: float, workers: int) -> float:
 		s['workers'].append({})
 	var per_ration := Hunger.seconds_per_ration(s)
 	return (seconds / per_ration) * HUNGER_OFFLINE
+
+## How long one thief visit takes end to end: countdown, walk in, walk out.
+static func cycle() -> float:
+	return Thief.PERIOD + Thief.WARN + Thief.LEAVE
+
+## Rations the colony eats per second while the player is away.
+static func eat_rate(workers: int) -> float:
+	var s := {'workers': [], 'zone': 0, 'deep': false}
+	for i in workers:
+		s['workers'].append({})
+	return HUNGER_OFFLINE / Hunger.seconds_per_ration(s)
+
+## What an absence of this length costs, as a pure function of how long it was.
+##
+## The first version stepped hunger and the thief slice by slice inside the simulation, and that made
+## the bill depend on how the absence was partitioned: one resume and two resumes of the same 160 s
+## left different pantries, which is what tests/nursery.gd caught. A bill computed once from the
+## elapsed time cannot depend on the slicing, because there is no slicing in it.
+static func absence(seconds: float, workers: int, stocks: int) -> Dictionary:
+	var rate := eat_rate(workers)
+	var visits := mini(THIEF_VISITS_MAX, int(seconds / cycle()))
+	var stolen := mini(visits * Thief.STEAL, stocks)
+	var after_thief := stocks - stolen
+	var want := rate * seconds
+	var eaten := mini(int(round(want)), after_thief)
+	var empty := 0.0
+	if want > float(after_thief):
+		empty = seconds - (float(after_thief) / rate if rate > 0.0 else 0.0)
+	return {'visits': visits, 'stolen': stolen, 'eaten': eaten, 'empty': maxf(0.0, empty), 'seconds': seconds}
