@@ -40,7 +40,12 @@ func go() -> void:
 	while int(s.stocks) > 0 and t < 600.0:
 		Hunger.step(s, 1.0 / 60.0)
 		t += 1.0 / 60.0
-	ok(t >= 230.0 and t <= 250.0, 'a full pantry of 12 empties in about four minutes (%.0f s)' % t)
+	# The rate is a function of the colony now, so the check is a relation and not a fixed number:
+	# twelve rations at whatever this colony's rate is. Hardcoding four minutes would lock the test
+	# to a curve it is not testing.
+	var per: float = Hunger.seconds_per_ration(s)
+	var want: float = per * 12.0
+	ok(t >= want * 0.94 and t <= want * 1.06, 'a full pantry of 12 empties in twelve rations at this colony size (%.0f s, %.1f s/ration)' % [t, per])
 
 	# 3. No dead state: the pantry floors at zero, the queen stops, nothing is lost.
 	var workers_before: int = s.workers.size() if s.workers is Array else 0
