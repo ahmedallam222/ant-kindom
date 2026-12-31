@@ -27,22 +27,24 @@ func _initialize() -> void:
 	# the node at x=-304, off the left edge. Take the camera off the game loop and put it on the patch
 	# instead, so the frame is composed around the thing being judged.
 	main.set_process(false)
-	var np: Vector3 = main.land.near_food_node.global_position
+	# near_food_node is a plain Node3D at the origin whose children carry the world positions, so its
+	# own global_position is (0,0,0): aiming at it framed the nest, not the patch. Aim at where the
+	# crumbs actually are.
+	var np := Vector3(NODE.x, main.ground_y(NODE) + 0.15, NODE.y)
 	main.cam.global_position = np + Vector3(0.0, 2.1, 3.6)
-	main.cam.look_at(np + Vector3(0.0, 0.1, 0.0), Vector3.UP)
+	main.cam.look_at(np, Vector3.UP)
 	main.cam.current = true
 	for i in 6: await process_frame
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_viewport().get_texture().get_image()
 	var cam: Camera3D = main.cam
-	var node: Node3D = main.land.near_food_node
-	if cam == null or node == null:
+	if cam == null or main.land.near_food_node == null:
 		push_error('NEARSHOT: no camera or no near food node')
 		quit(1)
 		return
 	# The pile, not the node's origin: the crumbs sit a few centimetres above the ground point.
-	var at: Vector2 = cam.unproject_position(node.global_position + Vector3(0.0, 0.18, 0.0))
+	var at: Vector2 = cam.unproject_position(np)
 	var frame := Vector2i(img.get_width(), img.get_height())
 	print('NEARSHOT node=%s screen=%s frame=%s' % [str(NODE), str(at.round()), str(frame)])
 	if at.x < 0.0 or at.y < 0.0 or at.x >= float(frame.x) or at.y >= float(frame.y):
