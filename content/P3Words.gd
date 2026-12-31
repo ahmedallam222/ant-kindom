@@ -30,7 +30,7 @@ const TXT := {
 	'cr_collect': ['اجمع إنتاج الغرف', 'Collect room yield'],
 	'cr_need': ['محتاج', 'needs'],
 	'cr_max': ['أعلى مستوى', 'top rank'],
-	'cr_locked': ['المطلوب مش موجود · شوف المطلوب جنب الغرفة', 'Not enough yet · the room row says what is missing'],
+	'cr_locked': ['المطلوب غير متوفر · انظر إلى المطلوب بجانب الغرفة', 'Not enough yet · the room row says what is missing'],
 	'cr_upgrade_fungus': ['طوّر مزرعة الفطر', 'Upgrade fungus farm'],
 	'cr_upgrade_aphid': ['طوّر حظيرة المن', 'Upgrade aphid ranch'],
 	'cr_upgrade_brood': ['طوّر الحضانة', 'Upgrade nursery'],

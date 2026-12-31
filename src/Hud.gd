@@ -102,7 +102,13 @@ static func words() -> Dictionary:
 		_words.merge(preload('res://src/Tunnel.gd').TXT)
 	return _words
 
+## Every key the HUD actually asks for this session. A word nobody ever asks for is either a dead
+## string or a path that stopped working, and only the list can tell you which. Read by the text
+## harness; costs one dictionary insert per drawn line and nothing else.
+static var seen_keys:= {}
+
 func text(k:String) -> String:
+	seen_keys[k]=true
 	var pair:Array=words().get(k,[k,k])
 	return pair[0 if s.lang=='ar' else 1]
 
