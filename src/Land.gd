@@ -214,10 +214,19 @@ func build(seed_number:int) -> void:
 	make_sites()
 
 func arch(parent:Node,pos:Vector3,stone:String) -> void:
+	# The doorway is the biggest thing the camera sees in the nest and it was thirteen copies of one
+	# sphere in one colour, which is what made it read as two smooth columns rather than as stacked
+	# stone. The stones now differ in tone, in size and in how far forward they sit, so the joints
+	# between them are visible from the play distance.
+	var tones:=[stone,'7d4a2d','a4693f','6b3f28']
+	# Its own stream: drawing from the world's rng here would shift every draw after it and move the
+	# whole nest, which is not a change this is allowed to make.
+	var local:=RandomNumberGenerator.new()
+	local.seed=3389
 	for i in 13:
 		var a:=PI*i/12.0
-		var rock:=orb(parent,pos+Vector3(1.9*cos(a),2.4*sin(a),0),Vector3(1.5,1.3,1.5)*rng.randf_range(0.86,1.23),stone)
-		rock.rotation.z=a
+		var rock:=orb(parent,pos+Vector3(1.9*cos(a),2.4*sin(a),local.randf_range(-0.16,0.16)),Vector3(1.5,1.3,1.5)*rng.randf_range(0.80,1.26),tones[i%4])
+		rock.rotation.z=a+local.randf_range(-0.12,0.12)
 	for i in [-1,1]:
 		for k in 3: orb(parent,pos+Vector3(i*(1.75+0.24*k),0.55+0.23*k,0.66),Vector3(0.26,0.46,0.24),'c8e07a',0.35)
 
@@ -271,6 +280,54 @@ func _mound_mesh(local:RandomNumberGenerator, w:float, h:float) -> ArrayMesh:
 				st.add_vertex(pts[v])
 	st.generate_normals()
 	return st.commit()
+
+# A block of the wall is a sphere, so its own UVs run top to bottom: a striped texture on it comes
+# out as level beds wrapping the block, which is how excavated earth actually breaks. This replaces
+# trying to model the beds as rings of geometry: rings have to stand proud to be seen at all, and
+# anything standing proud that far out reads as a shelf hung on the wall, not as a layer in it.
+func strata_texture() -> ImageTexture:
+	const W:=48
+	const H:=256
+	var img:=Image.create(W,H,false,Image.FORMAT_RGBA8)
+	var r:=RandomNumberGenerator.new()
+	r.seed=5521
+	var starts:=[]
+	var values:=[]
+	var y:=0
+	while y<H:
+		var th:=r.randi_range(22,58)
+		starts.append(y)
+		values.append(r.randf_range(0.34,1.0))
+		y+=th
+	var n:=FastNoiseLite.new()
+	n.seed=9137
+	n.frequency=0.05
+	for yy in H:
+		var band:=0
+		for k in starts.size():
+			if yy>=int(starts[k]): band=k
+		var v:float=values[band]
+		for xx in W:
+			# The seam between two beds wanders: a perfectly level line is a drawn line.
+			var wob:=n.get_noise_2d(xx*2.0,yy*0.30)*0.07
+			var c:=clampf(v+wob,0.0,1.0)
+			img.set_pixel(xx,yy,Color(c,c,c))
+	return ImageTexture.create_from_image(img)
+
+# One material per wall tone, sharing the one strata texture. The colour is pushed above the plain
+# tone because the texture only ever multiplies downward: the bed that shows at full brightness has
+# to land on the colour the wall used to be.
+func wall_materials(tones:Array) -> Array:
+	var tex:=strata_texture()
+	var out:=[]
+	for hex in tones:
+		var m:=StandardMaterial3D.new()
+		m.albedo_color=Color(hex)*1.5
+		m.albedo_texture=tex
+		m.roughness=0.9
+		m.uv1_scale=Vector3(1.0,1.0,1.0)
+		out.append(m)
+	return out
 
 func make_soil_mounds() -> void:
 	var local:=RandomNumberGenerator.new()
@@ -332,11 +389,19 @@ func make_nest() -> void:
 	fm.uv1_triplanar_sharpness = 5.0
 	floor_mi.material_override = fm
 	make_soil_mounds()
+	# The walls are the largest surface in the frame and they were single smooth blobs of one tone,
+	# which is most of why the shot read as unfinished. Real excavated earth is bedded: it goes down
+	# in layers, and each layer catches the light differently from the one above it. Every block gets
+	# four beds, sitting a little proud of its own surface and following its curve, so the layers run
+	# level around the room instead of banding each blob separately.
+	var wall_tones:=['60362b','744735','4f2d26','86553a']
+	var wall_mats:=wall_materials(wall_tones)
 	for i in 52:
 		var a:=TAU*i/52.0
 		var pos:=Vector3(8.5*cos(a),0,8.2*sin(a))
-		var block:=orb(nest,pos,Vector3(3.4,rng.randf_range(6,10),3.5),['60362b','744735','4f2d26','86553a'][i%4])
+		var block:=orb(nest,pos,Vector3(3.4,rng.randf_range(6,10),3.5),wall_tones[i%4])
 		block.rotation.y=-a
+		block.material_override=wall_mats[i%4]
 		for j in 4:
 			orb(nest,pos*0.8+Vector3(0,rng.randf_range(0,2.2),0),Vector3(0.35,0.78,0.34)*rng.randf_range(0.32,1.16),'ffa950' if j==1 else '9b6144',0.73 if j==1 else 0.0)
 	nest.add_child(clutch)
