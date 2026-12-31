@@ -89,7 +89,12 @@ func go() -> void:
 			print('TGTMARK obj=',str(t2),' screen=',str(sp2),' p=',str(game.s.p))
 		RenderingServer.force_draw()
 		var img:Image = root.get_texture().get_image()
-		img.save_png('/tmp/look4/f10_%04.1f%s.png' % [game.s.seconds, '_d' if drive else ''])
+		# A frame is only an opening frame if the player is where a new game puts them. The name says
+		# so, because a picture of the garden was once read as the opening and cost two rounds.
+		var opening:bool = game.s.inside and game.s.p.distance_to(W.NEST_SPAWN) < 0.01
+		var tag:String = 'OPEN' if opening else 'NOTOPEN'
+		img.save_png('/tmp/look4/f10_%s_%04.1f%s.png' % [tag, game.s.seconds, '_d' if drive else ''])
+		print('FRAME %s p=%s inside=%s (opening spawn is %s)' % [tag, str(game.s.p), str(game.s.inside), str(W.NEST_SPAWN)])
 		var _f:=FileAccess.open('/tmp/look4/f10.prog', FileAccess.READ_WRITE if FileAccess.file_exists('/tmp/look4/f10.prog') else FileAccess.WRITE)
 		if _f: _f.seek_end(); _f.store_line('shot %.2f' % game.s.seconds); _f.flush(); _f.close()
 		var wv:Node3D=game.land.web

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Renders the near food patch so it can be looked at instead of assumed.
-## Writes /tmp/look4/near_food.png, which the CI uploads with the opening frame.
+## Writes /tmp/look4/NOTOPEN_near_food.png. The player is teleported to the patch, so this is not an
+## opening frame and the name says so: a frame from here was once read as the opening.
 ##
 ## A frame saved under this name is not evidence by itself: the first two versions of this shot did
 ## not contain the node at all, and two people read pale pebbles in it as the crumbs. So the shot now
@@ -49,7 +50,7 @@ func _initialize() -> void:
 	print('NEARSHOT node=%s screen=%s frame=%s' % [str(NODE), str(at.round()), str(frame)])
 	if at.x < 0.0 or at.y < 0.0 or at.x >= float(frame.x) or at.y >= float(frame.y):
 		push_error('NEARSHOT: the node is off screen at %s, this frame proves nothing' % str(at.round()))
-		img.save_png('/tmp/look4/near_food.png')
+		img.save_png('/tmp/look4/NOTOPEN_near_food.png')
 		quit(1)
 		return
 	var r := Rect2i(int(at.x) - BOX.x / 2, int(at.y) - BOX.y / 2, BOX.x, BOX.y)
@@ -58,6 +59,6 @@ func _initialize() -> void:
 	img.fill_rect(Rect2i(r.position.x, r.end.y - 2, r.size.x, 2), red)
 	img.fill_rect(Rect2i(r.position.x, r.position.y, 2, r.size.y), red)
 	img.fill_rect(Rect2i(r.end.x - 2, r.position.y, 2, r.size.y), red)
-	img.save_png('/tmp/look4/near_food.png')
-	print('NEARSHOT saved, box=%s' % str(r))
+	img.save_png('/tmp/look4/NOTOPEN_near_food.png')
+	print('NEARSHOT saved, box=%s (NOTOPEN: the player is teleported to the patch, this is not an opening frame)' % str(r))
 	quit(0)
