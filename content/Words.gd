@@ -564,7 +564,7 @@ const TXT={
 "hg_empty":["المستعمرة جائعة. المخزن فارغ. اجمع الطعام.","The colony is hungry. The pantry is empty - gather food."],
 "hg_low":["المخزن على وشك النفاد. المستعمرة تحتاج إلى طعام.","The pantry is nearly empty. The colony needs food."],
 "od_gather":["روح للحبة واحملها","Go to the crumb and carry it"],
-"od_store":["ودّعها في المخزن جوه العش","Store it in the pantry inside the nest"],
+"od_store":["ضعها في المخزن داخل العش","Store it in the pantry inside the nest"],
 "od_queen":["روح للملكة واضغط وضع البيضة","Go to the queen and lay an egg"],
 "od_queen_cost":["تكلفة: حصتين","Cost: 2 food"],
 "od_queen_done":["الملكة وضعت بيضة. أول عاملة جديدة في الطريق.","The queen laid an egg. Your first new worker is on the way."],
