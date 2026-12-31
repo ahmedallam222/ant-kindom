@@ -78,7 +78,7 @@ static func step(s: Variant, dt: float) -> int:
 				s.thief['phase'] = 'leaving'
 				s.thief['t'] = 0.0
 				taken = give
-				s.say('th_steal')
+				s.say('th_steal','cue_thief')
 		'leaving', 'fleeing':
 			var t2 := float(s.thief.get('t', 0.0)) + dt
 			s.thief['t'] = t2
