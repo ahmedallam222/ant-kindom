@@ -51,44 +51,68 @@ static func step(s: Variant, dt: float) -> int:
 		return 0
 	if not (s.thief is Dictionary) or not valid(s.thief):
 		s.thief = make()
-	var ph := String(s.thief.get('phase', 'away'))
 	var taken := 0
-	match ph:
-		'away':
-			s.thief['timer'] = float(s.thief.get('timer', PERIOD)) - dt
-			if float(s.thief['timer']) <= 0.0:
-				s.thief['phase'] = 'incoming'
-				s.thief['t'] = 0.0
-				_lerp_along(s, 0.0)
-		'incoming':
-			if _blocked(s):
-				s.thief['phase'] = 'fleeing'
-				s.thief['t'] = 0.0
-				s.say('th_blocked')
-				return 0
-			var t := float(s.thief.get('t', 0.0)) + dt
-			s.thief['t'] = t
-			_lerp_along(s, t / WARN)
-			if t >= WARN:
-				var have: int = maxi(0, int(s.stocks))
-				var give: int = mini(STEAL, have)
-				s.stocks = have - give
-				if 'stolen' in s: s.stolen += give
-				s.thief['taken'] = give
-				s.thief['phase'] = 'leaving'
-				s.thief['t'] = 0.0
-				taken = give
-				# The notice said three whatever it took: with one stock left the thief takes one and
-				# the line still claims three. Say the number that actually left the pantry.
-				s.say('th_steal' if give >= STEAL else 'th_steal_last','cue_thief')
-		'leaving', 'fleeing':
-			var t2 := float(s.thief.get('t', 0.0)) + dt
-			s.thief['t'] = t2
-			_lerp_along(s, 1.0 - t2 / LEAVE)
-			if t2 >= LEAVE:
-				s.thief['phase'] = 'away'
-				s.thief['timer'] = PERIOD
-				s.thief['t'] = 0.0
+	# Carry the time across phases instead of spending the whole dt on one transition. With a 60 s
+	# step the old single match swallowed the walk and the next countdown together, so the same
+	# absence cost less the coarser the step: ten minutes away was -26 at 1 s and -23 at 60 s. A live
+	# session never steps more than 8 s, but a number that depends on the step size is a number nobody
+	# can reason about, so the loop closes it here rather than in the caller.
+	var remaining := dt
+	var guard := 0
+	while remaining > 0.000001 and guard < 64:
+		guard += 1
+		var ph := String(s.thief.get('phase', 'away'))
+		match ph:
+			'away':
+				var left := float(s.thief.get('timer', PERIOD))
+				if remaining < left:
+					s.thief['timer'] = left - remaining
+					remaining = 0.0
+				else:
+					remaining -= left
+					s.thief['timer'] = 0.0
+					s.thief['phase'] = 'incoming'
+					s.thief['t'] = 0.0
+					_lerp_along(s, 0.0)
+			'incoming':
+				if _blocked(s):
+					s.thief['phase'] = 'fleeing'
+					s.thief['t'] = 0.0
+					s.say('th_blocked')
+					return taken
+				var t := float(s.thief.get('t', 0.0))
+				var need := WARN - t
+				if remaining < need:
+					s.thief['t'] = t + remaining
+					_lerp_along(s, minf(1.0, float(s.thief['t']) / WARN))
+					remaining = 0.0
+				else:
+					remaining -= need
+					var have: int = maxi(0, int(s.stocks))
+					var give: int = mini(STEAL, have)
+					s.stocks = have - give
+					if 'stolen' in s: s.stolen += give
+					s.thief['taken'] = give
+					s.thief['phase'] = 'leaving'
+					s.thief['t'] = 0.0
+					_lerp_along(s, 1.0)
+					taken += give
+					# The notice said three whatever it took: with one stock left the thief takes one
+					# and the line still claims three. Say what actually left the pantry.
+					s.say('th_steal' if give >= STEAL else 'th_steal_last','cue_thief')
+			'leaving', 'fleeing':
+				var t2 := float(s.thief.get('t', 0.0))
+				var need2 := LEAVE - t2
+				if remaining < need2:
+					s.thief['t'] = t2 + remaining
+					_lerp_along(s, 1.0 - minf(1.0, float(s.thief['t']) / LEAVE))
+					remaining = 0.0
+				else:
+					remaining -= need2
+					s.thief['phase'] = 'away'
+					s.thief['timer'] = PERIOD
+					s.thief['t'] = 0.0
+					_lerp_along(s, 0.0)
 	return taken
 
 ## The bite that already exists is enough to stop it.

@@ -14,7 +14,7 @@ func ok(cond: bool, msg: String) -> void:
 		fails += 1
 		print("FAIL: ", msg)
 
-func _absent(seconds: float, stocks0: int, learned: bool) -> Dictionary:
+func _absent(seconds: float, stocks0: int, learned: bool, step: float = 10.0) -> Dictionary:
 	var s = W.new()
 	if learned: s.known.append('od_queen_done')
 	s.stocks = stocks0
@@ -24,7 +24,7 @@ func _absent(seconds: float, stocks0: int, learned: bool) -> Dictionary:
 	# collapse the thief's state machine into a single transition.
 	var left := seconds
 	while left > 0.0:
-		var d := minf(10.0, left)
+		var d := minf(step, left)
 		s.advance_absent(d)
 		left -= d
 	return {
@@ -55,5 +55,15 @@ func _initialize() -> void:
 	for pair in [[600.0, "10 min"], [1800.0, "30 min"], [3600.0, "1 h"], [28800.0, "8 h"]]:
 		var r := _absent(pair[0], 4000, true)
 		print("  %-7s delta %+5d  thief %d visits / %d rations  empty %.1f min" % [pair[1], r.delta, r.thief_visits, r.thief_taken, r.empty / 60.0])
+	# The same absence must cost the same whatever the step size: a bill that changes with the
+	# simulation step is a bill nobody can reason about, and it would differ between devices.
+	for mins in [10.0, 30.0, 60.0]:
+		var a := _absent(mins * 60.0, 400, true, 1.0)
+		var b := _absent(mins * 60.0, 400, true, 8.0)
+		var c := _absent(mins * 60.0, 400, true, 60.0)
+		ok(a.delta == b.delta and b.delta == c.delta,
+			"%.0f min costs the same at 1 s, 8 s and 60 s steps (%+d / %+d / %+d)" % [mins, a.delta, b.delta, c.delta])
+		ok(a.thief_taken == c.thief_taken,
+			"%.0f min: the thief takes the same at 1 s and 60 s (%d / %d)" % [mins, a.thief_taken, c.thief_taken])
 	print("away_cost: %d failed" % fails)
 	quit(1 if fails > 0 else 0)
