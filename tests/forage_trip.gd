@@ -10,7 +10,6 @@ extends SceneTree
 const Forest = preload("res://src/Forest.gd")
 const Cliff = preload("res://src/Cliff.gd")
 const W = preload("res://src/World.gd")
-const BiomeInteract = preload("res://src/BiomeInteract.gd")
 
 func _initialize() -> void:
 	var home: Vector2 = W.HOME
@@ -18,7 +17,6 @@ func _initialize() -> void:
 	var sites := []
 	for s: Vector2 in Forest.FUNGI_SITES: sites.append(['fungi', s, 2])
 	for s: Vector2 in Cliff.AMBER_SITES: sites.append(['amber', s, 2])
-	sites.append(['near', BiomeInteract.NEAR_FOOD, 1])
 	sites.sort_custom(func(a, b): return home.distance_to(a[1]) < home.distance_to(b[1]))
 	print("HOME %s   WALK %.1f  RUN %.1f m/s" % [str(home), W.WALK, W.RUN])
 	for i in mini(4, sites.size()):
