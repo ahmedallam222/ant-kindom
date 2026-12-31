@@ -1401,10 +1401,14 @@ func _draw() -> void:
 	stock_txt += '   ·   '+text('hunger_short')+' %d%s' % [int(ceil(Hunger.seconds_left(s))), ('ث' if s.lang=='ar' else 's')]
 	if s.inside:
 		var n:Dictionary=s.atlas.nursery
+		# Every item on this line is a name and a value. The queen's caption used to end the old
+		# two-box layout as "Queen . 2 food", which read as two stray fragments once it shared a row
+		# with real numbers: a name with no value and a value with no name. Whether the queen is
+		# there is a state, and the goal line already says what to do about it; the stage is a real
+		# countdown, so it stays and carries its own name.
 		var caption:=text('n_workers')+' '+str(s.workers.size())
 		if n.stage!='idle':
 			caption+='  ·  '+text('n_'+str(n.stage))+' '+str(ceili(n.left/(2.0 if n.fed else 1.0)))+text('n_seconds')
-		elif n.born<W.A.Nursery.CAPACITY: caption+='  ·  '+text('n_queen')
 		stock_txt+='   ·   '+caption
 	# The line has to stop before the centre stack: the notice starts at mid.x-260 and the goal pill
 	# above it, so the column's own ceiling is 366 px from its left edge. The size drops a step at a
