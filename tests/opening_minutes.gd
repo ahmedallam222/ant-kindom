@@ -54,6 +54,25 @@ func _initialize() -> void:
 	for i in 12: await process_frame
 	_probe(main, "outside at the nest")
 	# What the line says at each stage, and whether it moves on when the player does the thing.
+	# The arrow: what it points at, and how far that is from the spawn.
+	s.p = Vector2(0.0, -2.2)
+	s.inside = true
+	s.cargo = ''
+	for i in 6: await process_frame
+	var op: Vector2 = main.ui.objective_pos()
+	var near_item := {}
+	var nd := 1e12
+	for it in s.items:
+		var d: float = Vector2(it.get('at', Vector2.ZERO)).distance_to(s.p)
+		if d < nd: nd = d; near_item = it
+	print("arrow points at ", str(op), " dist from spawn %.1f m" % op.distance_to(s.p))
+	print("nearest item ", str(near_item), " at %.1f m, inside=%s" % [nd, str(near_item.get('inside', false))])
+	print("crumb pile distance %.1f m" % B.NEAR_FOOD.distance_to(s.p))
+	s.p = Vector2(1.8, -3.0)
+	for i in 6: await process_frame
+	_probe(main, "on the crumb 2m away")
+	s.p = Vector2(0.0, -2.2)
+	for i in 6: await process_frame
 	print("text od_gather: ", main.ui.text('od_gather'))
 	print("text od_store:  ", main.ui.text('od_store'))
 	print("text od_queen:  ", main.ui.text('od_queen'))

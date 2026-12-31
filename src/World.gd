@@ -800,7 +800,9 @@ func tick(dt:float, input:Vector2=Vector2.ZERO, sprint:bool=false, dive_axis:flo
 	CampMod.step(self,dt,live)
 	# The nurse speaks once, at the very start, and about the stake rather than the step: the goal
 	# line already says what to do, and two lines saying the same thing in one frame is the
-	# duplication the notice rule exists to stop. She says what happens if the pantry stays empty.
+	# duplication the notice rule exists to stop. She says what food actually does - a fed larva grows
+	# at twice the rate (Nursery.gd: rate 2.0 fed, 1.0 unfed). She used to say the brood would not
+	# survive an empty pantry, which the game has no way to make true: nothing can die.
 	if not nurse_spoke and not known.has('od_done'):
 		nurse_spoke=true
 		say('od_nurse')

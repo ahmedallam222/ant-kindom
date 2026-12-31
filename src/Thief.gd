@@ -78,7 +78,9 @@ static func step(s: Variant, dt: float) -> int:
 				s.thief['phase'] = 'leaving'
 				s.thief['t'] = 0.0
 				taken = give
-				s.say('th_steal','cue_thief')
+				# The notice said three whatever it took: with one stock left the thief takes one and
+				# the line still claims three. Say the number that actually left the pantry.
+				s.say('th_steal' if give >= STEAL else 'th_steal_last','cue_thief')
 		'leaving', 'fleeing':
 			var t2 := float(s.thief.get('t', 0.0)) + dt
 			s.thief['t'] = t2
