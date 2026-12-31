@@ -739,14 +739,21 @@ func make_near_food() -> void:
 	var near:=Vector2(22.0,4.0)
 	near_food_node=Node3D.new()
 	field.add_child(near_food_node)
-	# Big enough to be seen from the path and warm enough not to read as the grey pebbles the garden
-	# already scatters: the first version was a hand of pale specks and looked like more gravel.
-	for i in 11:
-		var a:=TAU*float(i)/11.0
-		var p:=near+Vector2(cos(a),sin(a))*rng.randf_range(0.30,1.05)
-		var sz:=rng.randf_range(0.22,0.36)
-		orb(near_food_node,xyz(p,sz*0.55),Vector3(sz,sz*0.72,sz*1.18),['f2d79b','e8c47a','fae7bd'][i%3])
-	# A darker ring of soil under them, so the patch reads as a place rather than as three pebbles.
+	# Food in the wild is not evenly spaced dots on a patch: it is a pile. The first version spread
+	# seven pale specks over two metres and the CI render read as more gravel; the second ringed
+	# eleven bigger ones and still read as gravel, because gravel is scattered and a pile has a
+	# centre. So: a tight heap of crumbs touching each other, two of them sitting on top of it, and
+	# a colour saturated enough to hold against brown soil instead of matching the grey pebbles.
+	var spots:=[Vector2(-0.17,0.06),Vector2(0.01,-0.13),Vector2(0.19,-0.03),Vector2(-0.05,0.17),
+		Vector2(0.13,0.19),Vector2(-0.21,-0.15),Vector2(0.25,-0.19),Vector2(-0.11,0.27)]
+	for i in spots.size():
+		var sz:=rng.randf_range(0.25,0.33)
+		orb(near_food_node,xyz(near+spots[i],sz*0.55),Vector3(sz,sz*0.78,sz*1.06),['f0c14a','e8b53a','f7d878'][i%3])
+	# Two crumbs on top: the pile needs a height, not just an outline on the ground.
+	orb(near_food_node,xyz(near+Vector2(-0.04,0.04),0.33),Vector3(0.27,0.23,0.27),'f7d878')
+	orb(near_food_node,xyz(near+Vector2(0.10,-0.07),0.34),Vector3(0.23,0.20,0.23),'e8b53a')
+	# A darker ring of soil under the heap, so the pile reads as a place the colony knows rather than
+	# as crumbs dropped at random.
 	orb(near_food_node,xyz(near,0.02),Vector3(2.6,0.07,2.6),'5c3a26')
 
 # The crumbs go when they are eaten and come back when the patch regrows; the soil ring stays, so an
