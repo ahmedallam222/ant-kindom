@@ -759,15 +759,18 @@ func make_near_food() -> void:
 	# as crumbs dropped at random. Not a ring: a perfect circle of soil reads as a plate set on the
 	# ground, and the difference between "a place in the ground" and "something standing on it" is the
 	# regularity of the edge. These are overlapping blobs with different radii, so the edge wanders.
-	# Same colour as the soil, only darker: a patch with a colour of its own reads as paint dropped on
-	# the ground, however ragged its edge is. GROUND_TINT is the soil's own mean sampled from a rendered
-	# frame, and darkened() scales the value without touching hue or saturation, so what the player sees
-	# is the ground, in its own colour, a little less lit.
-	var soil:=Color(0.484,0.284,0.096).darkened(0.30).to_html(false)
+	# A patch of its own colour reads as paint however ragged its edge is, and darkening the albedo did
+	# not fix it: the old colour was already the soil's own value, so the flat surface stayed flat while
+	# the ground around it stayed textured, and the eye read the difference as a stain. What is left is
+	# the honest version of "less lit": a translucent shadow, so the soil's own texture shows through and
+	# only the light changes.
+	var shade:=Color(0.484,0.284,0.096).darkened(0.55)
+	shade.a=0.40
+	var shade_hex:=shade.to_html(true)
 	var blobs:=[Vector2(0.0,0.0),Vector2(0.80,0.36),Vector2(-0.66,0.52),Vector2(0.28,-0.82),Vector2(-0.50,-0.60)]
 	for i in blobs.size():
 		var rr:=rng.randf_range(1.05,1.65)
-		orb(near_food_node,xyz(near+blobs[i],0.02),Vector3(rr,0.06,rr*0.9),soil)
+		orb(near_food_node,xyz(near+blobs[i],0.02),Vector3(rr,0.06,rr*0.9),shade_hex)
 
 # The crumbs go when they are eaten and come back when the patch regrows; the soil patch stays, so an
 # empty patch reads as somewhere to come back to rather than as nothing being there.
