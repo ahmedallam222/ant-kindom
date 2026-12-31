@@ -562,6 +562,7 @@ const TXT={
 "th_steal_last":["سارق أخد آخر اللي في المخزن.","A thief took the last of the pantry."],
 
 "recap_thief":["السارق جه","the thief came"],
+"recap_took":["السارق أخد","the thief took"],
 "recap_ate":["المستعمرة أكلت","the colony ate"],
 "recap_empty":["بلا أكل","with no food for"],
 "minutes_short":["دقيقة","min"],

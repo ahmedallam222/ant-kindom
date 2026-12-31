@@ -1228,14 +1228,17 @@ func _draw() -> void:
 			label('pages',str(page+1)+' / '+str(ceili(n/5.0)),mid+Vector2(148,118),90,17,JADE)
 		var info:=text('records')+'  ·  '+str(n)
 		if not s.recap.is_empty():
-			# Name the causes: a net number does not tell the player what to do differently next time.
-			info=str(snappedf(s.recap.seconds/60.0,.1))+' '+text('recap')+'    /    '+text('stock')+'  '+('%+d' % int(s.recap.get('sugar',0)))
+			# The net first, then its breakdown, so the player can add it up in one glance: "the pantry
+			# fell 58 - the colony ate 49 - the thief took 9". A line that says "the colony ate 49"
+			# while the pantry fell 58 only tells half the reason.
+			var sugar:=int(s.recap.get('sugar',0))
 			var stolen:=int(s.recap.get('thief_taken',0))
 			var visits:=int(s.recap.get('thief_visits',0))
 			var ate:=int(s.recap.get('eaten',0))
 			var empty_min:=snappedf(float(s.recap.get('empty',0.0))/60.0,0.1)
-			if stolen>0: info+='    ·    '+text('recap_thief')+' '+str(visits)+' × '+str(int(stolen / maxi(1, visits)))
+			info=str(snappedf(s.recap.seconds/60.0,.1))+' '+text('recap')+'    /    '+text('stock')+'  '+('%+d' % sugar)
 			if ate>0: info+='    ·    '+text('recap_ate')+' '+str(ate)
+			if stolen>0: info+='    ·    '+text('recap_took')+' '+str(stolen)+(' ('+str(visits)+')' if visits>0 else '')
 			if empty_min>0.0: info+='    ·    '+text('recap_empty')+' '+str(empty_min)+' '+text('minutes_short')
 		label('summary',info,mid+Vector2(230,-214),250,18,JADE)
 		draw_progress(mid)
