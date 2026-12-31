@@ -231,7 +231,12 @@ static func step(s: Variant, dt: float, rain: bool) -> void:
 	var fungus_lv := int(d.fungus)
 	if fungus_lv > 0:
 		var rate := 0.55 if rain else 1.0
-		d['fungus_timer'] = float(d.fungus_timer) + dt * rate * labor
+		# The farm's output is a function of the farm, not of how many ants the colony has. It used to
+		# grow with the crew, which meant the same thing that created the colony's appetite also
+		# answered it: success cancelled the pressure out, and "another worker or a farm upgrade" was
+		# not a real choice because a worker did both. A worker adds appetite now; a farm adds food.
+		# Only investing in the farm keeps the two level.
+		d['fungus_timer'] = float(d.fungus_timer) + dt * rate
 		var need := FUNGUS_INTERVAL / float(fungus_lv)
 		while float(d.fungus_timer) >= need:
 			d['fungus_timer'] = float(d.fungus_timer) - need
@@ -239,7 +244,7 @@ static func step(s: Variant, dt: float, rain: bool) -> void:
 	var aphid_lv := int(d.aphid)
 	if aphid_lv > 0:
 		var rate2 := 0.5 if rain else 1.0
-		d['aphid_timer'] = float(d.aphid_timer) + dt * rate2 * labor
+		d['aphid_timer'] = float(d.aphid_timer) + dt * rate2
 		var need2 := APHID_INTERVAL / float(aphid_lv)
 		while float(d.aphid_timer) >= need2:
 			d['aphid_timer'] = float(d.aphid_timer) - need2
