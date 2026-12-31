@@ -1012,11 +1012,14 @@ func draw_goal(x:float,w:float,with_notice:bool=false) -> void:
 		nm=measure_notice(maxf(w,bw+40.0))
 	var extra:float=0.0
 	if not nm.is_empty() and String(nm.text)!='':
-		extra=float(nm.h)-2.0
+		extra=float(nm.h)
 	var cy:=safe.y+27
 	var bw2:=bw
 	if extra>0.0: bw2=maxf(bw,minf(w,float(nm.inner)+44.0))
-	rect(Vector2(x,cy),Vector2(bw2,gh+extra),Color('09221eaa'),19)
+	# The pill grows downward from where the goal line already sat, so nothing above it moves when a
+	# notice arrives. Centring the taller box on the old centre pushed the notice text half outside
+	# the bottom edge - measured on the rendered frame, the second line straddled the border.
+	rect(Vector2(x,cy+extra*0.5),Vector2(bw2,gh+extra),Color('09221eaa'),19)
 	var d:=Vector2(x-bw2*0.5+19,cy+(-8.0 if cost!=key+'_cost' else 0.0))
 	draw_colored_polygon(PackedVector2Array([d+Vector2(0,-6),d+Vector2(5,0),d+Vector2(0,6),d+Vector2(-5,0)]),GOLD)
 	label('goal',t,Vector2(x+10,cy+(-8.0 if cost!=key+'_cost' else 0.0)),bw2-44,px,Color('9cf5cae6'))
@@ -1025,7 +1028,7 @@ func draw_goal(x:float,w:float,with_notice:bool=false) -> void:
 	if extra>0.0:
 		var npx:int=int(nm.px)
 		var nlines:int=int(nm.lines)
-		var ny:float=cy+gh*0.5+extra*0.5+1.0
+		var ny:float=cy+gh*0.5+extra*0.5-4.0
 		label('notice',String(nm.text),Vector2(x,ny),bw2-40.0,npx,CREAM,nlines>1,extra-14.0 if nlines>1 else 0.0)
 
 func _draw() -> void:
