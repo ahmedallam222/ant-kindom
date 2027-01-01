@@ -393,6 +393,13 @@ func interact() -> void:
 	if a.begins_with('rv_') or a.begins_with('ds_') or a.begins_with('fr_') or a.begins_with('ms_') or a.begins_with('cl_'):
 		BioAct.act(self,a)
 		return
+	# The nursery's own verbs are routed the same way the biome's are: whatever the module offers at
+	# this spot belongs to it, so a verb cannot be offered and then do nothing because a prefix list
+	# somewhere else did not name it. The queen's 'n_lay' was reachable only through the inside-and-n_
+	# branch; a verb offered outdoors or from a room would have been dead.
+	if A.Nursery.action(self) == a:
+		A.Nursery.act(self,a)
+		return
 	if inside and a.begins_with('n_'):
 		A.Nursery.act(self,a)
 		return

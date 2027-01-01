@@ -54,5 +54,16 @@ func _initialize() -> void:
 	for i in 2: await process_frame
 	_ok(pile_verb == 'md_crumb', "the pile offers its own verb (got [%s])" % pile_verb)
 	_ok(int(s.get('stocks')) > stocks_before, "pressing the pile's verb adds to the pantry")
+	# 6. The queen's verb is offered and does something when pressed: a verb the game shows and then
+	#    ignores is the same defect as the pile's dead 'md_crumb'.
+	s.known.append('od_done'); s.set('trips', 3); s.cargo = ''
+	s.inside = true; s.deep = false; s.zone = 0
+	s.p = main.W.A.Nursery.QUEEN
+	for i in 3: await process_frame
+	var q_verb: String = String(s.action())
+	s.interact()
+	for i in 3: await process_frame
+	_ok(q_verb == 'n_lay', "the queen offers her verb (got [%s])" % q_verb)
+	_ok(s.known.has('od_queen_done'), "pressing the queen's verb lays the first egg")
 	print("gather_arrow: %d failed" % fails)
 	quit(0 if fails == 0 else 1)
