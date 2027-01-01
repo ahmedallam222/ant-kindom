@@ -72,6 +72,10 @@ func _initialize() -> void:
 		# The bot never did, so it stood at the nest door for nine minutes of the ten it measured.
 		if s.inside and not s.deep and target.distance_to(s.p) > 20.0:
 			target = main.W.EXIT
+		# Same for the house: an objective out in the world needs the player to walk to the way out
+		# first, and the way out is a place, not a direction.
+		if int(s.zone) == 2 and target.distance_to(s.p) > 30.0:
+			target = main.W.A.SOUTH
 		var d: float = s.p.distance_to(target)
 		# Walls: the game clamps the position, so walking straight at a target behind a wall stops dead.
 		# When a frame's step moves nothing, slide along the wall instead of pushing into it.
