@@ -572,6 +572,8 @@ const TXT={
 "recap_born":["عاملة جديدة اتولدت","a new worker hatched"],
 "recap_born_n":["عاملات جداد اتولدو","new workers hatched"],
 "recap_min":["دقيقة من زمن العالم","min of world time"],
+"st_yard":["الشارع ورا الساحة. البوابة الشرقية بعد النفق.","The street is past the yard: its east gate."],
+"st_street":["البوابة الشرقية للشارع قدامك.","The street's east gate is ahead."],
 "th_blocked":["السارق هرب. المخزن سليم.","The thief ran off. The pantry is safe."],
 "hunger_short":["الجوع","hunger"],
 "lasts":["يكفي","Lasts"],
