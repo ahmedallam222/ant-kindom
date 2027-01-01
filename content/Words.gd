@@ -571,7 +571,7 @@ const TXT={
 "recap_visits":["زيارات","visits"],
 "recap_born":["عاملة جديدة اتولدت","a new worker hatched"],
 "recap_born_n":["عاملات جداد اتولدو","new workers hatched"],
-"recap_min":["دقيقة عالم مضت","min in the world"],
+"recap_min":["دقيقة من زمن العالم","min of world time"],
 "th_blocked":["السارق هرب. المخزن سليم.","The thief ran off. The pantry is safe."],
 "hunger_short":["الجوع","hunger"],
 "lasts":["يكفي","Lasts"],
