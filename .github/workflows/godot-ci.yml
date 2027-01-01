@@ -151,6 +151,10 @@ jobs:
           xvfb-run -a "${{ runner.temp }}/godot/godot" --path . --resolution 1280x720 \
             --audio-driver Dummy --rendering-method gl_compatibility \
             --script res://tests/_nearshot.gd || true
+          # The absence recap line, at phone width and wide, in both languages.
+          xvfb-run -a "${{ runner.temp }}/godot/godot" --path . --resolution 1280x720 \
+            --audio-driver Dummy --rendering-method gl_compatibility \
+            --script res://tests/_recap_shot.gd || true
           ls -l /tmp/look4/ || true
 
       - name: Diagnose one texture import

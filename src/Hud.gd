@@ -825,7 +825,9 @@ func draw_progress(mid:Vector2) -> void:
 		rect(pt,Vector2(280,36),GOLD if armed else Color('26483f'),18)
 		label('replay',text('replay_sure' if armed else 'replay'),pt,268,16 if armed else 19,INK if armed else GOLD)
 	else:
-		label('prog',text('p_regions')+'  '+str(regions_seen())+'/6     '+text('p_roads')+'  '+str(n)+'/3',Vector2(mid.x+230,mid.y-168),250,16,JADE)
+		# Below the recap, which now owns the top of this column: the recap is the news and the progress
+		# row is a standing figure, so the standing figure gives way.
+		label('prog',text('p_regions')+'  '+str(regions_seen())+'/6     '+text('p_roads')+'  '+str(n)+'/3',Vector2(mid.x+230,mid.y-120),250,16,JADE)
 
 func draw_ending(el:int) -> void:
 	var a:=minf(1.0,el/400.0)*clampf((ENDING_MS-el)/900.0,0.0,1.0)
@@ -1227,20 +1229,43 @@ func _draw() -> void:
 			if n>5*(page+1): pill('older',text('prev'),mid+Vector2(48,118),120)
 			label('pages',str(page+1)+' / '+str(ceili(n/5.0)),mid+Vector2(148,118),90,17,JADE)
 		var info:=text('records')+'  ·  '+str(n)
+		var sub:=''
 		if not s.recap.is_empty():
-			# The net first, then its breakdown, so the player can add it up in one glance: "the pantry
-			# fell 58 - the colony ate 49 - the thief took 9". A line that says "the colony ate 49"
-			# while the pantry fell 58 only tells half the reason.
+			# Two lines, and the gain leads. An absence is a trade, not a punishment: the player comes
+			# back to a new worker and a pantry that fell. A line that shows only the loss reads as a
+			# fine and hides the reason they came back at all.
 			var sugar:=int(s.recap.get('sugar',0))
+			var born:=int(s.recap.get('born',0))
 			var stolen:=int(s.recap.get('thief_taken',0))
 			var visits:=int(s.recap.get('thief_visits',0))
 			var ate:=int(s.recap.get('eaten',0))
 			var empty_min:=snappedf(float(s.recap.get('empty',0.0))/60.0,0.1)
-			info=str(snappedf(s.recap.seconds/60.0,.1))+' '+text('recap')+'    /    '+text('stock')+'  '+('%+d' % sugar)
-			if ate>0: info+='    ·    '+text('recap_ate')+' '+str(ate)
-			if stolen>0: info+='    ·    '+text('recap_took')+' '+str(stolen)+(' ('+str(visits)+')' if visits>0 else '')
-			if empty_min>0.0: info+='    ·    '+text('recap_empty')+' '+str(empty_min)+' '+text('minutes_short')
-		label('summary',info,mid+Vector2(230,-214),250,18,JADE)
+			# 69 minutes, not 69.0: the tenth is only worth a character when it is not zero.
+			var empty_txt:=str(int(round(empty_min))) if is_equal_approx(empty_min, roundf(empty_min)) else str(empty_min)
+			var mins:=int(round(float(s.recap.get('seconds',0.0))/60.0))
+			var news:Array=[]
+			if born==1: news.append(text('recap_born'))
+			elif born>1: news.append(text('recap_born_n')+' '+str(born))
+			if sugar!=0: news.append(text('stock')+' '+text('recap_fell' if sugar<0 else 'recap_rose')+' '+str(absi(sugar)))
+			if not news.is_empty(): info=' · '.join(news)
+			if ate>0: sub=text('recap_ate')+' '+str(ate)
+			if stolen>0:
+				if sub!='': sub+=' · '
+				sub+=text('recap_took')+' '+str(stolen)
+				if visits>0: sub+=' ('+str(visits)+' '+text('recap_visits')+')'
+			if empty_min>0.0:
+				if sub!='': sub+=' · '
+				sub+=text('recap_empty')+' '+empty_txt+' '+text('minutes_short')
+			if mins>0:
+				if sub!='': sub+=' · '
+				sub+=str(mins)+' '+text('recap_min')
+		# Width from the worst case, not from today's text: the longest line this can ever be - the
+		# largest pantry, the most workers, the longest absence - measures 298 px at 15 px (English,
+		# plural gain), so the box is 330 px and keeps an 11% margin. It takes the top of the right
+		# column and reaches left past it into the empty space beside the map, because the 250 px the
+		# log rows use fits today's sentence and nothing bigger: one more digit and it clips again.
+		label('summary',info,mid+Vector2(190,-222),330,15,JADE)
+		if sub!='': label('summary2',sub,mid+Vector2(190,-176),330,15,JADE,true,58)
 		draw_progress(mid)
 		var ch_idx:=clampi(int(s.get('challenge')) if s.get('challenge')!=null else 1,0,2)
 		var ch_key:String=['calm','balanced','harsh'][ch_idx]
