@@ -58,7 +58,12 @@ static func near_food_ready(s: Variant) -> bool:
 	if not (g is Dictionary):
 		return true
 	var secs := float(_get_val(s, 'seconds', 0.0))
-	return secs >= float(g.get('crumb_at', -100.0)) + NEAR_COOLDOWN
+	# The opening pile does not rest. A rest of 30 s between the first three helpings left the new
+	# player standing beside it for 30.3 s of a 33 s loop - the longest dead time in the game, in the
+	# first minute, before they had any other reason to be there. The rest is a pacing tool for later,
+	# when the player has something else to do while the pile recovers.
+	var rest := 0.0 if int(_get_val(s, 'trips', 0)) < 3 else NEAR_COOLDOWN
+	return secs >= float(g.get('crumb_at', -100.0)) + rest
 
 static func action(s: Variant) -> String:
 	if not _outdoors_expanded(s):
@@ -182,6 +187,10 @@ static func act(s: Variant, key: String) -> bool:
 				_set_val(s, 'garden', g)
 			g['crumb_at'] = secs
 			_add_stocks(s, 1)
+			# A helping from the pile counts as a trip. The pile feeds the pantry directly instead of
+			# filling the player's jaws, so without this the opening's third gather had nowhere to go:
+			# only one carryable crumb exists beside the nest and the line kept asking for a fourth.
+			if int(_get_val(s, 'trips', 0)) < 3: _set_val(s, 'trips', int(_get_val(s, 'trips', 0)) + 1)
 			return true
 		'cl_vista':
 			var c = _get_val(s, 'cliff', null)
