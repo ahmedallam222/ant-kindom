@@ -8,9 +8,9 @@ func _initialize() -> void:
 	for i in 8: await process_frame
 	main.command('slot0')
 	for i in 20: await process_frame
-	var rings := main.reeds.rings.size()
-	var workers := main.s.workers.size()
+	var rings: int = main.reeds.rings.size()
+	var workers: int = main.s.workers.size()
 	print("RINGS %d workers %d" % [rings, workers])
-	var ok := rings >= 14 and rings >= workers
+	var ok: bool = rings >= 14 and rings >= workers
 	print("reeds_rings %s" % ("PASS" if ok else "FAIL"))
 	quit(0 if ok else 1)
