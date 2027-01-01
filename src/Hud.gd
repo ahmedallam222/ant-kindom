@@ -1229,16 +1229,23 @@ func _draw() -> void:
 		var info:=text('records')+'  ·  '+str(n)
 		var sub:=''
 		if not s.recap.is_empty():
-			# Two lines, because one line did not fit: the whole sentence in a 250 px box clipped at
-			# both ends on every screen size, and a wider box does not exist in this column. The first
-			# line is the news - the net - and the second is the arithmetic behind it, so a player who
-			# reads only the first still knows what happened.
+			# Two lines, and the gain leads. An absence is a trade, not a punishment: the player comes
+			# back to a new worker and a pantry that fell. A line that shows only the loss reads as a
+			# fine and hides the reason they came back at all. Widths are measured against the 250 px
+			# column: at 15 px the news line is 217 px in Arabic and 248 px in English, and the
+			# breakdown wraps to two lines instead of being clipped.
 			var sugar:=int(s.recap.get('sugar',0))
+			var born:=int(s.recap.get('born',0))
 			var stolen:=int(s.recap.get('thief_taken',0))
 			var visits:=int(s.recap.get('thief_visits',0))
 			var ate:=int(s.recap.get('eaten',0))
 			var empty_min:=snappedf(float(s.recap.get('empty',0.0))/60.0,0.1)
-			info=text('stock')+' '+text('recap_fell' if sugar<0 else 'recap_rose')+' '+str(absi(sugar))
+			var mins:=int(round(float(s.recap.get('seconds',0.0))/60.0))
+			var news:Array=[]
+			if born==1: news.append(text('recap_born'))
+			elif born>1: news.append(text('recap_born_n')+' '+str(born))
+			if sugar!=0: news.append(text('stock')+' '+text('recap_fell' if sugar<0 else 'recap_rose')+' '+str(absi(sugar)))
+			if not news.is_empty(): info=' · '.join(news)
 			if ate>0: sub=text('recap_ate')+' '+str(ate)
 			if stolen>0:
 				if sub!='': sub+=' · '
@@ -1247,8 +1254,11 @@ func _draw() -> void:
 			if empty_min>0.0:
 				if sub!='': sub+=' · '
 				sub+=text('recap_empty')+' '+str(empty_min)+' '+text('minutes_short')
-		label('summary',info,mid+Vector2(230,-214),250,18,JADE)
-		if sub!='': label('summary2',sub,mid+Vector2(230,-178),250,15,JADE,true,58)
+			if mins>0:
+				if sub!='': sub+=' · '
+				sub+=str(mins)+' '+text('recap_min')
+		label('summary',info,mid+Vector2(230,-214),250,15,JADE)
+		if sub!='': label('summary2',sub,mid+Vector2(230,-178),250,15,JADE,true,42)
 		draw_progress(mid)
 		var ch_idx:=clampi(int(s.get('challenge')) if s.get('challenge')!=null else 1,0,2)
 		var ch_key:String=['calm','balanced','harsh'][ch_idx]

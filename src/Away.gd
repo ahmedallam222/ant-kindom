@@ -121,9 +121,13 @@ static func resume(s:Variant, now:int) -> void:
 		s.stocks = maxi(0, int(s.stocks) - (charged_now - charged_before))
 	var thief_taken := int(bill.stolen)
 	var eaten := int(bill.eaten)
+	# The gain belongs in the recap next to the loss: an absence is a trade - the colony eats and the
+	# thief takes, and the queen lays. A report that names only what went down reads as a fine and hides
+	# the reason the player comes back. The count is what the crew gained while they were away.
+	var born:=maxi(0, s.workers.size()-int(a.get('workers0', s.workers.size())))
 	a.report={'seconds':float(tot)/360.0,'sugar':int(s.stocks)-int(a.stock0),'start':sec0,'end':s.seconds,
 		'thief_taken':thief_taken,'thief_visits':int(bill.visits),
-		'eaten':eaten,'empty':float(bill.empty)}
+		'eaten':eaten,'empty':float(bill.empty),'born':born}
 	s.away=a
 	if tot>=T_FINE:
 		shelter(s)

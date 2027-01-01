@@ -4,7 +4,7 @@ extends SceneTree
 ## The line is built from words and numbers and can run long: on a 360 px screen it may wrap, clip or
 ## push the row apart, and none of that is visible from the source. Each shot prints the label's rect
 ## and draws a box around it, so a frame proves it contains the line being judged.
-const RECAP := {'seconds': 2400.0, 'sugar': -58, 'thief_taken': 9, 'thief_visits': 3, 'eaten': 49, 'empty': 4140.0}
+const RECAP := {'seconds': 2400.0, 'sugar': -58, 'born': 1, 'thief_taken': 9, 'thief_visits': 3, 'eaten': 49, 'empty': 4140.0}
 
 ## Sizes this harness is allowed to photograph. The game is landscape - neither project.godot nor the
 ## Android preset sets a handheld orientation, so it is Godot's default - and it lays the HUD out in a
