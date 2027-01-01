@@ -111,6 +111,7 @@ func _initialize() -> void:
 	await _tick(main, 6)
 	arrow = main.ui.objective_pos()
 	var queen: Vector2 = main.W.A.Nursery.QUEEN
+	print("CHECK od_queen state: known=%s trips=%s inside=%s stage=%s" % [str(s.known), str(s.get('trips')), str(s.inside), str(s.atlas.nursery.stage)])
 	print("CHECK od_queen: line names the queen %s, arrow at %s, gap %.2f m" % [str(queen), str(arrow), arrow.distance_to(queen)])
 	ok(arrow.distance_to(queen) <= 1.0, "od_queen's arrow points at the queen (gap %.2f m)" % arrow.distance_to(queen))
 	# The fourth od_ key: the way down.

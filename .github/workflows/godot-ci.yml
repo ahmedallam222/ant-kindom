@@ -61,7 +61,6 @@ jobs:
       - name: Run headless tests
         run: |
           set -euo pipefail
-          export XDG_DATA_HOME="$(mktemp -d)"
           GODOT="${{ runner.temp }}/godot/godot"
           # Every test file runs. A hand-written list let tests/changed_line.gd sit in the repo and
           # never run, so a release shipped claiming a feature whose test had never executed. A test
@@ -88,7 +87,12 @@ jobs:
             echo "== [$count] $t"
             log="/tmp/test_${t}.log"
             rc=0
+            # A fresh data dir per test. One shared XDG_DATA_HOME let a test load the save an earlier
+            # test wrote, so opening_minutes passed here and failed in CI depending on what ran before
+            # it in the same job. Tests are independent or they are not deterministic.
+            export XDG_DATA_HOME="$(mktemp -d)"
             timeout 120 "$GODOT" --headless --path . --script "res://tests/$t.gd" 2>&1 | tee "$log" || rc=$?
+            rm -rf "$XDG_DATA_HOME"
             if [ "$rc" -eq 124 ]; then
               echo "FAILED_TIMEOUT: $t (killed after 120s)"
               failed=$((failed + 1))
