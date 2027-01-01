@@ -408,7 +408,11 @@ func depth_key() -> String:
 func guidance_key() -> String:
 	# The first minute: one sentence that says what to do, from the first frame, before anything
 	# else can claim the line. A new player starts inside the nest with no idea what they are.
-	if not s.known.has('od_done'):
+	# Three trips, not one. The opening used to move on the first delivery, so the player met a new
+	# verb every 4.6 seconds and repeated none of them: 13 verbs in 61 s, each pressed once. A verb
+	# that is pressed once is watched, not learned, so gather and store repeat until the third
+	# delivery and the queen waits for them.
+	if not s.known.has('od_done') or int(s.get('trips')) < 3:
 		return 'od_store' if s.cargo != '' else 'od_gather'
 	# The step after the pantry: the stores the player just filled buy a new worker, which is the
 	# first thing in the game that grows the colony. The story quest can wait for this.
