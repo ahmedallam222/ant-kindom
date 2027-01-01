@@ -40,6 +40,10 @@ func _shot(game, lang: String, w: int, h: int, name: String) -> void:
 	# shot closed the book again and half the frames photographed the game world instead of the line.
 	if game.ui.mode != 'book': game.command('book')
 	root.size = Vector2i(w, h)
+	# Ask for a redraw after changing the language and the size. Nothing marks the HUD dirty on its own,
+	# so every "English" shot came out in Arabic: the label kept the text it was drawn with, and the pair
+	# of frames was the same picture twice.
+	game.ui.queue_redraw()
 	await process_frame
 	await process_frame
 	await process_frame
