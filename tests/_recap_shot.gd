@@ -51,12 +51,15 @@ func _initialize() -> void:
 	for i in 20: await process_frame
 	await _shot(main, 'ar', 1280, 720, 'ar_wide')
 	await _shot(main, 'en', 1280, 720, 'en_wide')
-	# Phone sizes that exist: the project lays the HUD out in a 1280x720 design space and scales it
-	# (stretch canvas_items), so a 360 px window shrinks the whole journal to 28% and nothing on it is
-	# readable. A real handset is 720-1080 px wide, which scales to 0.56-0.84.
-	await _shot(main, 'ar', 720, 1280, 'ar_phone')
-	await _shot(main, 'en', 720, 1280, 'en_phone')
-	await _shot(main, 'ar', 1080, 2400, 'ar_phone_hd')
-	await _shot(main, 'en', 1080, 2400, 'en_phone_hd')
+	# The game is landscape: project.godot has no display/window/handheld/orientation entry and the
+	# Android preset sets no screen/orientation, so both are Godot's default - landscape - and the
+	# design space is 1280x720. A portrait window therefore is not a device this game runs on, and the
+	# earlier portrait shots were measuring a shape the game never draws. These are the real ones:
+	# Honor 200 in landscape (2700x1224), the same panel in portrait to show what that would look like,
+	# and the 720p baseline the HUD is designed against.
+	await _shot(main, 'ar', 2700, 1224, 'ar_honor200')
+	await _shot(main, 'en', 2700, 1224, 'en_honor200')
+	await _shot(main, 'ar', 1224, 2700, 'ar_honor200_portrait')
+	await _shot(main, 'en', 1224, 2700, 'en_honor200_portrait')
 	print('RECAP done')
 	quit(0)
