@@ -321,7 +321,10 @@ func objective_pos() -> Vector2:
 	# to read the tracked quest, and a new game tracks q_river_falls by default, whose target is 148 m
 	# away in the river: the only directional guidance a new player had pointed at a quest they had
 	# not reached, not at the crumb 2.4 m from the spawn.
-	if not s.known.has('od_done'):
+	# The arrow follows the same rule as the line: while the opening is still asking for gather and
+	# store, it points at the pantry or the food, not at the tracked quest. It used to stop at the
+	# first delivery, so with the line still saying "gather" the arrow pointed 148 m at the river.
+	if not s.known.has('od_done') or (int(s.get('trips')) < 3 and not s.known.has('od_queen_done')):
 		if s.cargo != '': return W.STORE
 		var best:=Vector2.INF
 		var bd:=1e12
@@ -329,8 +332,13 @@ func objective_pos() -> Vector2:
 			if bool(it.get('inside',false)) != s.inside: continue
 			var at:Vector2=it.get('at',Vector2.ZERO)
 			var d:=at.distance_squared_to(s.p)
+			# Only food near the opening counts: the crumb pile rests for 30 s between helpings, and
+			# the nearest item in the world then was a seed in the depths - so the second trip sent a
+			# new player twenty metres underground for a seed.
+			if d > 225.0: continue
 			if d<bd: bd=d; best=at
 		if best!=Vector2.INF: return best
+		return preload('res://src/BiomeInteract.gd').NEAR_FOOD
 	# The queen step is not a quest either. W.A.Nursery.QUEEN is (4, 1.65), inside the bowl: walking
 	# to it lands the player at (3.97, 1.62) and the button reads "brood (2)". s.den.nurse, which this
 	# first pointed at, is the nurse at (-15, 5) and the inside clamp stops the player at -6.2.
@@ -408,7 +416,11 @@ func depth_key() -> String:
 func guidance_key() -> String:
 	# The first minute: one sentence that says what to do, from the first frame, before anything
 	# else can claim the line. A new player starts inside the nest with no idea what they are.
-	if not s.known.has('od_done'):
+	# Three trips, not one. The opening used to move on the first delivery, so the player met a new
+	# verb every 4.6 seconds and repeated none of them: 13 verbs in 61 s, each pressed once. A verb
+	# that is pressed once is watched, not learned, so gather and store repeat until the third
+	# delivery and the queen waits for them.
+	if not s.known.has('od_done') or (int(s.get('trips')) < 3 and not s.known.has('od_queen_done')):
 		return 'od_store' if s.cargo != '' else 'od_gather'
 	# The step after the pantry: the stores the player just filled buy a new worker, which is the
 	# first thing in the game that grows the colony. The story quest can wait for this.

@@ -127,6 +127,9 @@ var hunt := 0.0
 var stun := 0.0
 var escaped_at := 0.0
 var stocks := 12
+## Deliveries made since the colony started. The opening repeats the gather-and-store loop until
+## this is 3, because a verb pressed once is not a verb learned.
+var trips := 0
 var hunger:Dictionary=Hunger.make()
 var rations_eaten:int=0
 var stolen:int=0
@@ -462,6 +465,7 @@ func interact() -> void:
 			ExpMod.bank(self)
 		'deliver':
 			stocks+=1
+			trips+=1
 			# First delivery of a new colony: the pantry number jumps and the line changes, so the
 			# player sees something happen instead of reading that something happened.
 			var first_delivery: bool = not known.has('od_done')

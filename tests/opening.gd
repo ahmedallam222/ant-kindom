@@ -51,8 +51,11 @@ func go() -> void:
 	ok(s.notice == 'od_reward', 'the first delivery says something (%s)' % s.notice)
 	s.p = at_store
 
-	# 4. The next step is the queen, not a story quest: the stores just filled buy a worker.
-	ok(ui.guidance_key() == 'od_queen', 'after the pantry the line asks for the queen (%s)' % ui.guidance_key())
+	# 4. The opening is a loop, not a tour: gather and store repeat three times, and only then does the
+	# line hand the player to the queen. One delivery is not a habit.
+	ok(ui.guidance_key() == 'od_gather', 'after one delivery the line asks for another trip (%s)' % ui.guidance_key())
+	s.set('trips', 3)
+	ok(ui.guidance_key() == 'od_queen', 'after the third trip the line asks for the queen (%s)' % ui.guidance_key())
 	var queen: Vector2 = Nursery.QUEEN
 	var back: Vector2 = s.p
 	s.p = queen
