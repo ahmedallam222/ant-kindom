@@ -9,7 +9,10 @@ const RECAP := {'seconds': 2400.0, 'sugar': -58, 'thief_taken': 9, 'thief_visits
 func _shot(game, lang: String, w: int, h: int, name: String) -> void:
 	game.s.lang = lang
 	game.s.recap = RECAP.duplicate()
-	game.ui.mode = 'book'
+	# The game opens the journal by itself when there is an away report (Main.gd:234), and it resets
+	# the mode every frame, so setting ui.mode by hand is overwritten before anything is drawn. Give it
+	# the report instead and let it open the page the way a returning player sees it.
+	game.s.away = {'report': RECAP.duplicate()}
 	root.size = Vector2i(w, h)
 	await process_frame
 	await process_frame
