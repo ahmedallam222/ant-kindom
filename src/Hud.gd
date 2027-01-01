@@ -1227,20 +1227,28 @@ func _draw() -> void:
 			if n>5*(page+1): pill('older',text('prev'),mid+Vector2(48,118),120)
 			label('pages',str(page+1)+' / '+str(ceili(n/5.0)),mid+Vector2(148,118),90,17,JADE)
 		var info:=text('records')+'  ·  '+str(n)
+		var sub:=''
 		if not s.recap.is_empty():
-			# The net first, then its breakdown, so the player can add it up in one glance: "the pantry
-			# fell 58 - the colony ate 49 - the thief took 9". A line that says "the colony ate 49"
-			# while the pantry fell 58 only tells half the reason.
+			# Two lines, because one line did not fit: the whole sentence in a 250 px box clipped at
+			# both ends on every screen size, and a wider box does not exist in this column. The first
+			# line is the news - the net - and the second is the arithmetic behind it, so a player who
+			# reads only the first still knows what happened.
 			var sugar:=int(s.recap.get('sugar',0))
 			var stolen:=int(s.recap.get('thief_taken',0))
 			var visits:=int(s.recap.get('thief_visits',0))
 			var ate:=int(s.recap.get('eaten',0))
 			var empty_min:=snappedf(float(s.recap.get('empty',0.0))/60.0,0.1)
-			info=str(snappedf(s.recap.seconds/60.0,.1))+' '+text('recap')+'    /    '+text('stock')+'  '+('%+d' % sugar)
-			if ate>0: info+='    ·    '+text('recap_ate')+' '+str(ate)
-			if stolen>0: info+='    ·    '+text('recap_took')+' '+str(stolen)+(' ('+str(visits)+')' if visits>0 else '')
-			if empty_min>0.0: info+='    ·    '+text('recap_empty')+' '+str(empty_min)+' '+text('minutes_short')
+			info=text('stock')+' '+text('recap_fell' if sugar<0 else 'recap_rose')+' '+str(absi(sugar))
+			if ate>0: sub=text('recap_ate')+' '+str(ate)
+			if stolen>0:
+				if sub!='': sub+=' · '
+				sub+=text('recap_took')+' '+str(stolen)
+				if visits>0: sub+=' ('+str(visits)+' '+text('recap_visits')+')'
+			if empty_min>0.0:
+				if sub!='': sub+=' · '
+				sub+=text('recap_empty')+' '+str(empty_min)+' '+text('minutes_short')
 		label('summary',info,mid+Vector2(230,-214),250,18,JADE)
+		if sub!='': label('summary2',sub,mid+Vector2(230,-178),250,15,JADE,true,58)
 		draw_progress(mid)
 		var ch_idx:=clampi(int(s.get('challenge')) if s.get('challenge')!=null else 1,0,2)
 		var ch_key:String=['calm','balanced','harsh'][ch_idx]

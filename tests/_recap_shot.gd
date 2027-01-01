@@ -36,7 +36,9 @@ func _shot(game, lang: String, w: int, h: int, name: String) -> void:
 	# Open the journal the way a player opens it: the book button emits command('book'), which toggles
 	# the mode (Main.gd:364). Setting ui.mode by hand tested a state the game never reaches - the first
 	# version of this harness did that and photographed the nest instead of the page.
-	game.command('book')
+	# Open only when the book is closed. command('book') toggles (Main.gd:364), so calling it on every
+	# shot closed the book again and half the frames photographed the game world instead of the line.
+	if game.ui.mode != 'book': game.command('book')
 	root.size = Vector2i(w, h)
 	await process_frame
 	await process_frame
@@ -45,12 +47,19 @@ func _shot(game, lang: String, w: int, h: int, name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_viewport().get_texture().get_image()
 	var lb: Label = game.ui.labels.get('summary')
-	if lb == null:
-		print('RECAP %s: no summary label' % name)
+	var lb2: Label = game.ui.labels.get('summary2')
+	if lb == null or not lb.is_visible_in_tree() or lb.text.strip_edges() == '':
+		push_error('RECAP %s: the summary label is not on screen - the frame would not show the line it claims to judge' % name)
 		img.save_png('/tmp/look4/NOTOPEN_recap_%s.png' % name)
 		return
-	var r: Rect2 = Rect2(lb.global_position, lb.size)
-	print('RECAP %s frame=%dx%d label_rect=%s text=[%s]' % [name, img.get_width(), img.get_height(), str(r), lb.text])
+	var r: Rect2 = lb.get_global_rect()
+	if lb2 != null and lb2.is_visible_in_tree() and lb2.text.strip_edges() != '':
+		r = r.merge(lb2.get_global_rect())
+	# The label rect is in design space; the image is in device pixels. Both are the same only when the
+	# viewport is at its design size, so map the rect through the viewport's final transform first - the
+	# first version drew the box in design space and it landed on the page-turn pill instead of the line.
+	r = root.get_final_transform() * r
+	print('RECAP %s frame=%dx%d viewport=%s label_rect=%s text=[%s] sub=[%s]' % [name, img.get_width(), img.get_height(), str(root.size), str(r), lb.text, lb2.text if lb2 != null else ''])
 	var red := Color(1.0, 0.1, 0.1)
 	var x := int(maxf(0.0, r.position.x))
 	var y := int(maxf(0.0, r.position.y))
