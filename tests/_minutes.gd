@@ -9,6 +9,14 @@ const SPEED := 3.0
 const H = preload("res://src/House.gd")
 
 var seen := {}
+var trace_step := 'A'
+func _mark(tag: String, extra: String = '') -> void:
+	trace_step = tag
+	var f := FileAccess.open('/tmp/min_trace.txt', FileAccess.READ_WRITE)
+	if f == null: f = FileAccess.open('/tmp/min_trace.txt', FileAccess.WRITE)
+	f.seek_end()
+	f.store_line(tag + ' ' + extra)
+	f.close()
 var acts := 0
 var act_on := not OS.get_cmdline_user_args().has('walk')
 var rows := []
@@ -58,7 +66,14 @@ func _initialize() -> void:
 	while float(s.seconds) - t0 < 600.0 and frames < 20000:
 		frames += 1
 		await process_frame
+		# An ending card is a message, and while one is waiting the line is empty on purpose. The bot
+		# never dismissed them, so every run that filled a street end sat in silence for minutes and
+		# the gaps it reported were the bot's, not the game's.
+		if main.ui != null and main.ui.pending_ending():
+			main.ui.dismiss_ending()
+			print("DISMISSED ending card at t=%.1f" % [float(s.seconds) - t0])
 		var k: String = String(main.ui.guidance_key()) if main.ui != null else ''
+
 		if k != last_key:
 			if last_key != '': rows.append([last_key, acts, float(s.seconds) - t0, last_verb])
 			acts = 0
@@ -117,6 +132,7 @@ func _initialize() -> void:
 			s.p += dirv * minf(d, SPEED * 0.333)
 		else:
 			_act(main)
+
 			if s.inside and not s.deep and d < 0.9 and s.p.distance_to(main.W.EXIT) < 2.5: s.interact()
 		if float(s.seconds) - t0 >= next_report:
 			print("T=%5.0f key=%-16s act=[%s] cargo=%s p=(%.1f,%.1f) inside=%s deep=%s zone=%s arrow=(%.1f,%.1f) d=%.1f" % [next_report, k, String(s.action()), String(s.cargo), s.p.x, s.p.y, str(s.inside), str(s.deep), str(s.zone), main.ui.objective_pos().x, main.ui.objective_pos().y, s.p.distance_to(main.ui.objective_pos())])
