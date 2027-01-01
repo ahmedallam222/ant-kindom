@@ -825,7 +825,9 @@ func draw_progress(mid:Vector2) -> void:
 		rect(pt,Vector2(280,36),GOLD if armed else Color('26483f'),18)
 		label('replay',text('replay_sure' if armed else 'replay'),pt,268,16 if armed else 19,INK if armed else GOLD)
 	else:
-		label('prog',text('p_regions')+'  '+str(regions_seen())+'/6     '+text('p_roads')+'  '+str(n)+'/3',Vector2(mid.x+230,mid.y-168),250,16,JADE)
+		# Below the recap, which now owns the top of this column: the recap is the news and the progress
+		# row is a standing figure, so the standing figure gives way.
+		label('prog',text('p_regions')+'  '+str(regions_seen())+'/6     '+text('p_roads')+'  '+str(n)+'/3',Vector2(mid.x+230,mid.y-120),250,16,JADE)
 
 func draw_ending(el:int) -> void:
 	var a:=minf(1.0,el/400.0)*clampf((ENDING_MS-el)/900.0,0.0,1.0)
@@ -1257,11 +1259,11 @@ func _draw() -> void:
 				sub+=str(mins)+' '+text('recap_min')
 		# Width from the worst case, not from today's text: the longest line this can ever be - the
 		# largest pantry, the most workers, the longest absence - measures 298 px at 15 px (English,
-		# plural gain), so the box is 330 px and keeps an 11% margin. It sits in the empty band above
-		# the map, to the left of the column the log rows use, because a 250 px column fits the current
-		# sentence and nothing bigger - and a number one digit longer would clip it again.
-		label('summary',info,mid+Vector2(135,-222),330,15,JADE)
-		if sub!='': label('summary2',sub,mid+Vector2(135,-178),330,15,JADE,true,62)
+		# plural gain), so the box is 330 px and keeps an 11% margin. It takes the top of the right
+		# column and reaches left past it into the empty space beside the map, because the 250 px the
+		# log rows use fits today's sentence and nothing bigger: one more digit and it clips again.
+		label('summary',info,mid+Vector2(190,-222),330,15,JADE)
+		if sub!='': label('summary2',sub,mid+Vector2(190,-176),330,15,JADE,true,58)
 		draw_progress(mid)
 		var ch_idx:=clampi(int(s.get('challenge')) if s.get('challenge')!=null else 1,0,2)
 		var ch_key:String=['calm','balanced','harsh'][ch_idx]
