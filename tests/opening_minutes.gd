@@ -14,6 +14,14 @@ func ok(cond: bool, msg: String) -> void:
 		fails += 1
 		print("FAIL: ", msg)
 
+## Fixed steps, not wall-clock frames. The engine's delta is whatever the machine gives it, so a test
+## that waited on frames measured a distance in real time and passed on a fast machine while failing
+## on a slow one (CI saw a 9.57 m gap where this machine saw 0.00). One tick is 1/60 s everywhere.
+func _tick(main, n: int) -> void:
+	for i in n:
+		main.s.tick(1.0 / 60.0)
+	await process_frame
+
 func _probe(main, label: String) -> void:
 	var s = main.s
 	var k: String = String(main.ui.guidance_key()) if main.ui != null else ''
@@ -32,7 +40,7 @@ func _initialize() -> void:
 	var notice_last := ''
 	var t := 0.0
 	for i in 240:
-		await process_frame
+		main.s.tick(1.0 / 60.0)
 		t += 1.0 / 60.0
 		var txt: String = String(main.ui.text(String(main.s.notice))) if main.ui != null else ''
 		if txt != '':
@@ -65,7 +73,7 @@ func _initialize() -> void:
 	s.p = Vector2(0.0, -2.2)
 	s.inside = true
 	s.cargo = ''
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	var op: Vector2 = main.ui.objective_pos()
 	var near_item := {}
 	var nd := 1e12
@@ -81,7 +89,7 @@ func _initialize() -> void:
 	s.p = Vector2(0.0, -2.2)
 	s.inside = true
 	s.cargo = ''
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	var food_at := Vector2.INF
 	var fd := 1e12
 	for it in s.items:
@@ -92,7 +100,7 @@ func _initialize() -> void:
 	print("CHECK od_gather: line names the nearest food, arrow at %s, food at %s, gap %.2f m" % [str(arrow), str(food_at), arrow.distance_to(food_at)])
 	ok(arrow.distance_to(food_at) <= 1.0, "od_gather's arrow points at the food the line names (gap %.2f m)" % arrow.distance_to(food_at))
 	s.cargo = 'crumb'
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	arrow = main.ui.objective_pos()
 	print("CHECK od_store: line names the pantry %s, arrow at %s, gap %.2f m" % [str(main.W.STORE), str(arrow), arrow.distance_to(main.W.STORE)])
 	ok(arrow.distance_to(main.W.STORE) <= 1.0, "od_store's arrow points at the pantry (gap %.2f m)" % arrow.distance_to(main.W.STORE))
@@ -100,7 +108,7 @@ func _initialize() -> void:
 	s.known.append('od_done')
 	# The opening now repeats gather and store three times; a fixture that jumps past it has to say so.
 	s.set('trips', 3)
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	arrow = main.ui.objective_pos()
 	var queen: Vector2 = main.W.A.Nursery.QUEEN
 	print("CHECK od_queen: line names the queen %s, arrow at %s, gap %.2f m" % [str(queen), str(arrow), arrow.distance_to(queen)])
@@ -109,29 +117,29 @@ func _initialize() -> void:
 	s.known.append('od_queen_done')
 	s.p = Vector2(0.0, -2.2)
 	s.inside = true
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	arrow = main.ui.objective_pos()
 	print("CHECK od_descend: text=[%s] arrow at %s (nest hole %s), gap %.2f m" % [main.ui.text('od_descend'), str(arrow), str(main.W.D.NEST), arrow.distance_to(main.W.D.NEST)])
 	ok(arrow.distance_to(main.W.D.NEST) <= 1.0, "od_descend's arrow points at the hole in the nest floor (gap %.2f m)" % arrow.distance_to(main.W.D.NEST))
 	s.p = Vector2(1.8, -3.0)
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	_probe(main, "on the crumb 2m away")
 	print("opening: %d passed, %d failed" % [4 - fails, fails])
 	s.p = Vector2(0.0, -2.2)
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	print("text od_gather: ", main.ui.text('od_gather'))
 	print("text od_store:  ", main.ui.text('od_store'))
 	print("text od_queen:  ", main.ui.text('od_queen'))
 	s.p = Vector2(0.0, -2.2)
 	s.inside = true
 	s.cargo = 'crumb'
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	_probe(main, "carrying a crumb")
 	s.cargo = ''
 	s.known.append('od_done')
 	# The opening now repeats gather and store three times; a fixture that jumps past it has to say so.
 	s.set('trips', 3)
-	for i in 6: await process_frame
+	await _tick(main, 6)
 	_probe(main, "after the first store")
 	print("distance spawn->exit: ", "%.1f m" % Vector2(0.0, -2.2).distance_to(main.W.EXIT) if main.get('W') != null else "")
 	quit(1 if fails > 0 else 0)
