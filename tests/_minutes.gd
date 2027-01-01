@@ -73,8 +73,10 @@ func _initialize() -> void:
 		if s.inside and not s.deep and target.distance_to(s.p) > 20.0:
 			target = main.W.EXIT
 		# Coming back with a crumb, the pantry is inside: walk to the door and go in, then deliver.
-		if not s.inside and not s.deep and k == 'od_store' and s.p.distance_to(main.W.EXIT) < 14.0:
-			target = main.W.EXIT
+		# The way back in is the nest mouth the player came out of (World.action offers 'enter' at HOME
+		# with no condition on cargo), not the point inside it.
+		if not s.inside and not s.deep and k == 'od_store':
+			target = main.W.HOME
 		# Same for the house: an objective out in the world needs the player to walk to the way out
 		# first, and the way out is a place, not a direction.
 		# The river's current pushes harder than the bot walks, so it can never reach the raft on its
@@ -83,6 +85,11 @@ func _initialize() -> void:
 			target = preload("res://src/River.gd").RAFT_START
 		if int(s.zone) == 2 and target.distance_to(s.p) > 30.0:
 			target = main.W.A.SOUTH
+		# Press the door when standing at it. The general arrival rule below waits until the player is
+		# on top of the target, and the nest mouth is a place you can stand at from 1.9 m out.
+		if not s.inside and not s.deep and k == 'od_store' and s.at(main.W.HOME, 1.9):
+			if String(s.action()) != '':
+				last_verb = String(s.action()); acts += 1; s.interact()
 		var d: float = s.p.distance_to(target)
 		# Walls: the game clamps the position, so walking straight at a target behind a wall stops dead.
 		# When a frame's step moves nothing, slide along the wall instead of pushing into it.
