@@ -98,6 +98,8 @@ func _initialize() -> void:
 	ok(arrow.distance_to(main.W.STORE) <= 1.0, "od_store's arrow points at the pantry (gap %.2f m)" % arrow.distance_to(main.W.STORE))
 	s.cargo = ''
 	s.known.append('od_done')
+	# The opening now repeats gather and store three times; a fixture that jumps past it has to say so.
+	s.set('trips', 3)
 	for i in 6: await process_frame
 	arrow = main.ui.objective_pos()
 	var queen: Vector2 = main.W.A.Nursery.QUEEN
@@ -127,6 +129,8 @@ func _initialize() -> void:
 	_probe(main, "carrying a crumb")
 	s.cargo = ''
 	s.known.append('od_done')
+	# The opening now repeats gather and store three times; a fixture that jumps past it has to say so.
+	s.set('trips', 3)
 	for i in 6: await process_frame
 	_probe(main, "after the first store")
 	print("distance spawn->exit: ", "%.1f m" % Vector2(0.0, -2.2).distance_to(main.W.EXIT) if main.get('W') != null else "")

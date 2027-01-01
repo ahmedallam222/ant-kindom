@@ -324,7 +324,7 @@ func objective_pos() -> Vector2:
 	# The arrow follows the same rule as the line: while the opening is still asking for gather and
 	# store, it points at the pantry or the food, not at the tracked quest. It used to stop at the
 	# first delivery, so with the line still saying "gather" the arrow pointed 148 m at the river.
-	if not s.known.has('od_done') or int(s.get('trips')) < 3:
+	if not s.known.has('od_done') or (int(s.get('trips')) < 3 and not s.known.has('od_queen_done')):
 		if s.cargo != '': return W.STORE
 		var best:=Vector2.INF
 		var bd:=1e12
@@ -420,7 +420,7 @@ func guidance_key() -> String:
 	# verb every 4.6 seconds and repeated none of them: 13 verbs in 61 s, each pressed once. A verb
 	# that is pressed once is watched, not learned, so gather and store repeat until the third
 	# delivery and the queen waits for them.
-	if not s.known.has('od_done') or int(s.get('trips')) < 3:
+	if not s.known.has('od_done') or (int(s.get('trips')) < 3 and not s.known.has('od_queen_done')):
 		return 'od_store' if s.cargo != '' else 'od_gather'
 	# The step after the pantry: the stores the player just filled buy a new worker, which is the
 	# first thing in the game that grows the colony. The story quest can wait for this.
