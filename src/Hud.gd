@@ -1231,9 +1231,7 @@ func _draw() -> void:
 		if not s.recap.is_empty():
 			# Two lines, and the gain leads. An absence is a trade, not a punishment: the player comes
 			# back to a new worker and a pantry that fell. A line that shows only the loss reads as a
-			# fine and hides the reason they came back at all. Widths are measured against the 250 px
-			# column: at 15 px the news line is 217 px in Arabic and 248 px in English, and the
-			# breakdown wraps to two lines instead of being clipped.
+			# fine and hides the reason they came back at all.
 			var sugar:=int(s.recap.get('sugar',0))
 			var born:=int(s.recap.get('born',0))
 			var stolen:=int(s.recap.get('thief_taken',0))
@@ -1257,8 +1255,13 @@ func _draw() -> void:
 			if mins>0:
 				if sub!='': sub+=' · '
 				sub+=str(mins)+' '+text('recap_min')
-		label('summary',info,mid+Vector2(230,-214),250,15,JADE)
-		if sub!='': label('summary2',sub,mid+Vector2(230,-178),250,15,JADE,true,42)
+		# Width from the worst case, not from today's text: the longest line this can ever be - the
+		# largest pantry, the most workers, the longest absence - measures 298 px at 15 px (English,
+		# plural gain), so the box is 330 px and keeps an 11% margin. It sits in the empty band above
+		# the map, to the left of the column the log rows use, because a 250 px column fits the current
+		# sentence and nothing bigger - and a number one digit longer would clip it again.
+		label('summary',info,mid+Vector2(135,-222),330,15,JADE)
+		if sub!='': label('summary2',sub,mid+Vector2(135,-178),330,15,JADE,true,62)
 		draw_progress(mid)
 		var ch_idx:=clampi(int(s.get('challenge')) if s.get('challenge')!=null else 1,0,2)
 		var ch_key:String=['calm','balanced','harsh'][ch_idx]
