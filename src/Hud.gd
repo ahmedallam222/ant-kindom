@@ -1260,12 +1260,14 @@ func _draw() -> void:
 				if sub!='': sub+=' · '
 				sub+=str(mins)+' '+text('recap_min')
 		# Width from the worst case, not from today's text: the longest line this can ever be - the
-		# largest pantry, the most workers, the longest absence - measures 298 px at 15 px (English,
-		# plural gain), so the box is 330 px and keeps an 11% margin. It takes the top of the right
-		# column and reaches left past it into the empty space beside the map, because the 250 px the
-		# log rows use fits today's sentence and nothing bigger: one more digit and it clips again.
-		label('summary',info,mid+Vector2(190,-222),330,15,JADE)
-		if sub!='': label('summary2',sub,mid+Vector2(190,-176),330,15,JADE,true,58)
+		# largest pantry, the most workers, the longest absence - measures 298 px for the news line and
+		# 711 px for the breakdown at 15 px. The box is 380 px, so the news keeps a 21% margin and the
+		# breakdown wraps to two lines (38 px of the 58 it is given) instead of three. It grows to the
+		# LEFT, where the space is: its right edge stops at 355, 7 px short of the tab column, and its
+		# left edge at -25 leaves 30 px to the map panel, whose right edge is -55. Below it sits the
+		# progress row at -136, and the box stops at -147.
+		label('summary',info,mid+Vector2(165,-222),380,15,JADE)
+		if sub!='': label('summary2',sub,mid+Vector2(165,-176),380,15,JADE,true,58)
 		draw_progress(mid)
 		var ch_idx:=clampi(int(s.get('challenge')) if s.get('challenge')!=null else 1,0,2)
 		var ch_key:String=['calm','balanced','harsh'][ch_idx]
