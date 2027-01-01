@@ -384,8 +384,21 @@ func interact() -> void:
 	if a.begins_with('lm_'):
 		LandmarkMod.act(self,a)
 		return
+	# Anything the biome module offers belongs to it. The crumb pile offers 'md_crumb' and World.action
+	# returned it, but act() only forwarded rv_/ds_/fr_/ms_/cl_ back, so the button at the pile did
+	# nothing when pressed: the pile's verb was dead and a player had no way to gather there.
+	if BioAct.action(self) == a:
+		BioAct.act(self, a)
+		return
 	if a.begins_with('rv_') or a.begins_with('ds_') or a.begins_with('fr_') or a.begins_with('ms_') or a.begins_with('cl_'):
 		BioAct.act(self,a)
+		return
+	# The nursery's own verbs are routed the same way the biome's are: whatever the module offers at
+	# this spot belongs to it, so a verb cannot be offered and then do nothing because a prefix list
+	# somewhere else did not name it. The queen's 'n_lay' was reachable only through the inside-and-n_
+	# branch; a verb offered outdoors or from a room would have been dead.
+	if A.Nursery.action(self) == a:
+		A.Nursery.act(self,a)
 		return
 	if inside and a.begins_with('n_'):
 		A.Nursery.act(self,a)
