@@ -10,6 +10,8 @@ var fleck:MeshInstance3D
 var nest_light:=OmniLight3D.new()
 var crown:=Node3D.new()
 var rings:Array[MeshInstance3D]=[]
+## Founders plus the nursery's capacity: every worker that can ever exist gets a ring.
+const WORKER_RINGS:=10+4
 var chips:=Node3D.new()
 var large_leaf:MeshInstance3D
 var wake:MeshInstance3D
@@ -58,7 +60,10 @@ func build(v:Variant) -> void:
 	for x in [-1,1]:
 		v.orb(wake,Vector3(0.28,x*0.03,0.35*x),Vector3.ONE*0.31,'8be7ff',0.82)
 		v.rod(wake,Vector3.ZERO,Vector3(0.5,0,1.7*x),0.09,'29504a')
-	for i in 10:
+	# One ring per worker the colony can ever hold. Ten rings covered the founders only, so the
+	# eleventh worker hatched into an out-of-bounds read every frame: no ring on screen and a script
+	# error in the log for the rest of the run.
+	for i in WORKER_RINGS:
 		var ring:=TorusMesh.new()
 		ring.inner_radius=0.58
 		ring.outer_radius=0.63

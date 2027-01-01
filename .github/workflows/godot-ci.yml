@@ -9,9 +9,14 @@ on:
 jobs:
   headless-tests:
     runs-on: ubuntu-latest
-    # Every test file runs now (218 of them, not the 130 a hand-written list named), so the job needs
-    # room for the ones that were never running before.
-    timeout-minutes: 70
+    # 127 test files, run in four shards. One sequential job could not finish: the first full run was
+    # cancelled at test 180 of 218 after 70 minutes, which is why the probes and shots now live in
+    # tests/probes/ and only tests run here.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     env:
       GODOT_VERSION: 4.4.1-stable
       GODOT_SILENCE_ROOT_WARNING: "1"
@@ -66,12 +71,14 @@ jobs:
           # measurement tools - they take arguments from the environment, drive the game for minutes,
           # and assert nothing. Everything else under tests/ is a test and runs, so a new test file
           # needs no edit here and cannot be forgotten.
-          TESTS="$(ls tests/*.gd | sed -e 's|^tests/||' -e 's|\.gd$||' | grep -v '^_' | sort | tr '\n' ' ')"
-          count_all="$(ls tests/*.gd | grep -vc '^tests/_')"
+          SHARD=${{ matrix.shard }}
+          ALL="$(ls tests/*.gd | sed -e 's|^tests/||' -e 's|\.gd$||' | grep -v '^_' | sort)"
+          count_all="$(echo "$ALL" | wc -w)"
+          TESTS="$(i=0; for t in $ALL; do [ $((i % 4)) -eq "$SHARD" ] && printf '%s ' "$t"; i=$((i + 1)); done)"
           count_list="$(echo $TESTS | wc -w)"
-          echo "DISCOVERED tests=$count_all in list=$count_list"
-          if [ "$count_all" -eq 0 ] || [ "$count_all" -ne "$count_list" ]; then
-            echo "FAILED_DISCOVERY: tests/ holds $count_all test files but $count_list would run"
+          echo "DISCOVERED tests=$count_all shard=$SHARD running=$count_list"
+          if [ "$count_all" -eq 0 ] || [ "$count_list" -eq 0 ]; then
+            echo "FAILED_DISCOVERY: tests/ holds $count_all test files, shard $SHARD would run $count_list"
             exit 1
           fi
           failed=0
