@@ -1240,6 +1240,8 @@ func _draw() -> void:
 			var visits:=int(s.recap.get('thief_visits',0))
 			var ate:=int(s.recap.get('eaten',0))
 			var empty_min:=snappedf(float(s.recap.get('empty',0.0))/60.0,0.1)
+			# 69 minutes, not 69.0: the tenth is only worth a character when it is not zero.
+			var empty_txt:=str(int(round(empty_min))) if is_equal_approx(empty_min, roundf(empty_min)) else str(empty_min)
 			var mins:=int(round(float(s.recap.get('seconds',0.0))/60.0))
 			var news:Array=[]
 			if born==1: news.append(text('recap_born'))
@@ -1253,7 +1255,7 @@ func _draw() -> void:
 				if visits>0: sub+=' ('+str(visits)+' '+text('recap_visits')+')'
 			if empty_min>0.0:
 				if sub!='': sub+=' · '
-				sub+=text('recap_empty')+' '+str(empty_min)+' '+text('minutes_short')
+				sub+=text('recap_empty')+' '+empty_txt+' '+text('minutes_short')
 			if mins>0:
 				if sub!='': sub+=' · '
 				sub+=str(mins)+' '+text('recap_min')
