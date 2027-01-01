@@ -10,7 +10,7 @@ func _shot(game, lang: String, w: int, h: int, name: String) -> void:
 	game.s.lang = lang
 	game.s.recap = RECAP.duplicate()
 	game.ui.mode = 'book'
-	get_window().size = Vector2i(w, h)
+	root.size = Vector2i(w, h)
 	await process_frame
 	await process_frame
 	await process_frame
