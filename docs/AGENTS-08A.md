@@ -150,3 +150,14 @@ godot --path . --script res://tests/hud_check.gd
 راجع أخطاء المحرك حتى لو كان رمز الخروج 0. اختبر `legacy.gd` بملفات حفظ حقيقية من النسخ السابقة، وراجع `make_legacy.gd` قبل إعدادها. اختبارات الحملة تستخدم وضعيات مضبوطة؛ أكملها برحلة فعلية من العش. اختبر اللمس المتعدد، وضع الطيران، فقد التركيز، الحرارة ووقت الإطار على هاتف فعلي. حدّث مصفوفة A01–A24 وT01–T24 بالأدلة. ما زال نمو المستعمرة والحمل الجماعي والتوليد والوراثة بحاجة لمراجعة مقابل مواصفات المالك. لا تدّعِ اكتمال اللعبة أو تكافؤ رسومات PC دون تحقق.
 
 معرّف الحزمة تجريبي ومنفصل. لا تنشر إصدار متجر ولا ترفع مفاتيح أو بيانات حفظ أو وثائق خاصة. أبلغ المالك بما اختُبر فعليًا وبالفجوات قبل أي نشر جديد.
+
+## Harnesses enter through the door the player uses
+
+A harness that sets an internal state by hand is testing a state the game never reaches. `ui.mode =
+'book'` was overwritten before anything drew, and the recap shots came back showing the nest with the
+summary label at y=905, outside the frame. Calling `command('book')` - the same call the book button
+emits - walks the real path.
+
+Rule: a harness drives the game through its own entry points (commands, inputs, resume paths), never
+by writing the end state it wants to photograph. If the state cannot be reached through an entry
+point, that is a finding about the game, not something to fake.
