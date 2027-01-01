@@ -366,6 +366,11 @@ func objective_pos() -> Vector2:
 		if not bool(lk.get('w',false)): return A.ROOMS[6].ST_W
 		if not bool(lk.get('e',false)): return A.ROOMS[6].ST_E
 		if not bool(lk.get('r',false)): return A.ROOMS[6].REF
+	# The stations on the way to the street posts: the yard's gate in the garden, the street's gate
+	# in the yard.
+	if atlas_key=='obj_posts':
+		if s.zone==0: return A.SCRAP
+		if s.zone==5: return A.RIGHT
 	# In the yard the objective is almost always somewhere else, and the arrow pointed at the tracked
 	# quest in the river. The yard's way out is the can, so that is what it points at there.
 	if s.zone==5: return A.ROOMS[5].mouth(s.yard)
@@ -438,6 +443,12 @@ func guidance_key() -> String:
 		return A.objective(s)
 	if s.deep: return '' if pending_ending() else depth_key()
 	if s.inside or pending_ending(): return ''
+	# The walk to the street posts is 125 m and the line used to change four times on the way - the
+	# pantry, the shore, the raft - just because the player passed them. A long objective needs
+	# stations, so while the posts are the objective the line names the next door and nothing else.
+	if A.objective(s)=='obj_posts' and not s.inside and not s.deep and not s.atlas.sea.active and not s.atlas.sea.swim:
+		if s.zone==0: return 'st_yard'
+		if s.zone==5: return 'st_street'
 	if s.zone==0:
 		if s.atlas.sea.active and s.atlas.sea.aim>=0 and not s.atlas.sea.alarm: return A.Sea.KEYS[s.atlas.sea.aim]
 		if s.atlas.sea.active: return 'sea_low' if s.atlas.sea.alarm else 'sea_guide'
