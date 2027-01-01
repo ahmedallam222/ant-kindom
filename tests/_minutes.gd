@@ -15,6 +15,10 @@ var rows := []
 var last_verb := ''
 var prev_p := Vector2.ZERO
 var slide := 0.0
+var stuck := 0
+var detour := Vector2.INF
+var detour_left := 0
+var detour_sign := 1.0
 var order := []
 var last_key := ''
 
@@ -73,11 +77,25 @@ func _initialize() -> void:
 		# When a frame's step moves nothing, slide along the wall instead of pushing into it.
 		var moved: float = s.p.distance_to(prev_p)
 		prev_p = s.p
-		if d > 0.7 and moved < 0.05: slide = 1.0 if slide == 0.0 else slide
-		elif moved >= 0.05: slide = 0.0
+		if d > 0.7 and moved < 0.05: stuck += 1
+		elif moved >= 0.05: stuck = 0
+		# Walls: the game clamps the position, so a straight line at a target behind one stops dead.
+		# The house is full of furniture (the fridge is a 6 x 7 block between the player and the wedge),
+		# so when the bot stops moving it walks sideways for a while, and flips the side if that fails.
+		if stuck > 8 and detour == Vector2.INF:
+			var perp: Vector2 = (target - s.p).normalized().rotated(PI * 0.5 * detour_sign)
+			detour = s.p + perp * 7.0
+			detour_left = 240
+			detour_sign = -detour_sign
+			stuck = 0
 		if d > 0.7:
 			var dirv: Vector2 = (target - s.p).normalized()
-			if slide != 0.0: dirv = dirv.rotated(PI * 0.5)
+			if detour != Vector2.INF:
+				detour_left -= 1
+				if s.p.distance_to(detour) < 0.8 or detour_left <= 0:
+					detour = Vector2.INF
+				else:
+					dirv = (detour - s.p).normalized()
 			s.p += dirv * minf(d, SPEED * 0.333)
 		else:
 			_act(main)
