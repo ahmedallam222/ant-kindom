@@ -429,6 +429,10 @@ func depth_key() -> String:
 	return 'dp_out'
 
 func guidance_key() -> String:
+	# What changed takes the line for a few seconds and hands it back: one place, one message, and the
+	# message is a result ("a new worker hatched"), never a description.
+	if String(s.changed) != '' and float(s.seconds) < float(s.changed_until):
+		return String(s.changed)
 	# The first minute: one sentence that says what to do, from the first frame, before anything
 	# else can claim the line. A new player starts inside the nest with no idea what they are.
 	# Three trips, not one. The opening used to move on the first delivery, so the player met a new

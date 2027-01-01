@@ -60,7 +60,7 @@ static func seconds_per_ration(s: Variant) -> float:
 	return SECONDS_PER_RATION / (pop * depth)
 
 static func make() -> Dictionary:
-	return {'left': SECONDS_PER_RATION, 'hungry': false}
+	return {'left': SECONDS_PER_RATION, 'hungry': false, 'famine': 0.0}
 
 static func valid(d: Variant) -> bool:
 	return d is Dictionary and d.has('left')

@@ -112,6 +112,10 @@ var p := Vector2(0,-2.2)
 var face := Vector2.UP
 var inside := true
 var seconds := 0.0
+## The last thing that changed in the colony, and until when it holds the guidance line. A result,
+## shown in the instruction's own place for a few seconds, never a second line beside it.
+var changed := ''
+var changed_until := 0.0
 var cargo := ''
 var items: Array = []
 var energy := 100.0

@@ -6,6 +6,11 @@ const FOUNDERS:=10
 const EGG_TIME:=30.0
 const GROW_TIME:=60.0
 const COCOON_TIME:=30.0
+## How long a change holds the guidance line. One place, one message.
+const CHANGED_FOR:=4.0
+## Seconds of an empty pantry before the brood loses one. Long enough to fetch a ration, short enough
+## that standing there costs something.
+const FAMINE_LOSS:=20.0
 
 static func make()->Dictionary:
 	return {'stage':'idle','left':0.0,'born':0,'fed':false,'reported':0}
@@ -49,7 +54,22 @@ static func act(s:Variant,key:String)->void:
 		'n_visit': s.say('n_full' if n.born==CAPACITY else 'n_info_'+str(n.stage))
 	s.dirty=true
 
+## An empty pantry costs the brood. The clock only runs while there is a clutch to lose, so a colony
+## that is merely hungry is not punished for a minute it spent fetching food.
+static func famine(s:Variant,dt:float)->void:
+	if not (s.hunger is Dictionary): return
+	var n:Dictionary=s.atlas.nursery
+	if int(s.stocks) > 0 or String(n.stage) == 'idle':
+		s.hunger['famine'] = 0.0
+		return
+	var t := float(s.hunger.get('famine', 0.0)) + dt
+	while t >= FAMINE_LOSS and String(n.stage) != 'idle':
+		t -= FAMINE_LOSS
+		blight(s)
+	s.hunger['famine'] = t
+
 static func step(s:Variant,dt:float)->void:
+	famine(s, dt)
 	var n:Dictionary=s.atlas.nursery
 	if n.stage=='idle': return
 	var remaining:=dt
@@ -75,4 +95,22 @@ static func step(s:Variant,dt:float)->void:
 				n.born+=1
 				n.stage='idle'
 				n.left=0.0
+				# The colony growing is the news of the minute, so it takes the line for a moment.
+				s.changed='ch_worker'
+				s.changed_until=float(s.seconds)+CHANGED_FOR
 			_: return
+
+## Famine takes the brood. The clutch dies where it is, and the line says what was lost: a loss the
+## player caused by an empty pantry and can undo by filling it, not a clock that stopped.
+static func blight(s:Variant) -> String:
+	var n:Dictionary=s.atlas.nursery
+	if n.stage=='idle': return ''
+	var lost:String=n.stage
+	n.stage='idle'
+	n.left=0.0
+	n.fed=false
+	s.dirty=true
+	s.changed='ch_lost_'+lost
+	s.changed_until=float(s.seconds)+CHANGED_FOR
+	s.say('ch_lost_'+lost,'web')
+	return lost
