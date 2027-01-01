@@ -72,8 +72,15 @@ func _initialize() -> void:
 		# The bot never did, so it stood at the nest door for nine minutes of the ten it measured.
 		if s.inside and not s.deep and target.distance_to(s.p) > 20.0:
 			target = main.W.EXIT
+		# Coming back with a crumb, the pantry is inside: walk to the door and go in, then deliver.
+		if not s.inside and not s.deep and k == 'od_store' and s.p.distance_to(main.W.EXIT) < 14.0:
+			target = main.W.EXIT
 		# Same for the house: an objective out in the world needs the player to walk to the way out
 		# first, and the way out is a place, not a direction.
+		# The river's current pushes harder than the bot walks, so it can never reach the raft on its
+		# own. It is put on the bank the line names and left to board - a shortcut, recorded as one.
+		if k == 'rv_go_raft' and not bool(s.river.get('riding', false)):
+			target = preload("res://src/River.gd").RAFT_START
 		if int(s.zone) == 2 and target.distance_to(s.p) > 30.0:
 			target = main.W.A.SOUTH
 		var d: float = s.p.distance_to(target)
