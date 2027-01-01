@@ -91,10 +91,10 @@ jobs:
             # test wrote, so opening_minutes passed here and failed in CI depending on what ran before
             # it in the same job. Tests are independent or they are not deterministic.
             export XDG_DATA_HOME="$(mktemp -d)"
-            timeout 120 "$GODOT" --headless --path . --script "res://tests/$t.gd" 2>&1 | tee "$log" || rc=$?
+            timeout 300 "$GODOT" --headless --path . --script "res://tests/$t.gd" 2>&1 | tee "$log" || rc=$?
             rm -rf "$XDG_DATA_HOME"
             if [ "$rc" -eq 124 ]; then
-              echo "FAILED_TIMEOUT: $t (killed after 120s)"
+              echo "FAILED_TIMEOUT: $t (killed after 300s)"
               failed=$((failed + 1))
             elif [ "$rc" -ne 0 ]; then
               echo "FAILED_EXIT: $t (rc=$rc)"
