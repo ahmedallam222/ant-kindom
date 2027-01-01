@@ -51,7 +51,12 @@ func _initialize() -> void:
 	for i in 20: await process_frame
 	await _shot(main, 'ar', 1280, 720, 'ar_wide')
 	await _shot(main, 'en', 1280, 720, 'en_wide')
-	await _shot(main, 'ar', 360, 640, 'ar_phone')
-	await _shot(main, 'en', 360, 640, 'en_phone')
+	# Phone sizes that exist: the project lays the HUD out in a 1280x720 design space and scales it
+	# (stretch canvas_items), so a 360 px window shrinks the whole journal to 28% and nothing on it is
+	# readable. A real handset is 720-1080 px wide, which scales to 0.56-0.84.
+	await _shot(main, 'ar', 720, 1280, 'ar_phone')
+	await _shot(main, 'en', 720, 1280, 'en_phone')
+	await _shot(main, 'ar', 1080, 2400, 'ar_phone_hd')
+	await _shot(main, 'en', 1080, 2400, 'en_phone_hd')
 	print('RECAP done')
 	quit(0)
