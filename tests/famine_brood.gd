@@ -45,6 +45,30 @@ func _initialize() -> void:
 	_ok(seen_key == 'ch_lost_egg', "the line said it when it happened (key=[%s])" % seen_key)
 	print("LINE lost: [%s]" % seen_text)
 
+	# 1b. The pantry emptying mid-cycle takes the clutch where it stands: the larva the player was
+	# growing for is lost, and the line says larva, not egg.
+	var main1b = await _fresh()
+	for i in 8: await process_frame
+	main1b.command('slot0')
+	for i in 20: await process_frame
+	var sb = main1b.s
+	sb.inside = true; sb.deep = false; sb.zone = 0
+	sb.p = main1b.W.A.Nursery.QUEEN
+	sb.stocks = 6
+	for i in 3: await process_frame
+	sb.interact()
+	sb.atlas.nursery.stage = 'larva'
+	sb.atlas.nursery.left = 40.0
+	sb.stocks = 0
+	var seen_larva := ''
+	var t1b := float(sb.seconds)
+	while float(sb.seconds) - t1b < 25.0:
+		await process_frame
+		if seen_larva == '' and String(sb.changed) != '':
+			seen_larva = String(main1b.ui.text(String(main1b.ui.guidance_key())))
+	_ok(String(sb.atlas.nursery.stage) == 'idle', "a pantry emptied mid-cycle takes the larva (stage=%s)" % String(sb.atlas.nursery.stage))
+	_ok(seen_larva != '' and seen_larva.contains("يرقة") or seen_larva.contains("larva"), "and the line names the larva ([%s])" % seen_larva)
+
 	# 2. A fed pantry keeps the same clutch: the loss is the empty pantry, not the clock.
 	var main2 = await _fresh()
 	for i in 8: await process_frame
