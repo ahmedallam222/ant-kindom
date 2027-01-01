@@ -384,6 +384,12 @@ func interact() -> void:
 	if a.begins_with('lm_'):
 		LandmarkMod.act(self,a)
 		return
+	# Anything the biome module offers belongs to it. The crumb pile offers 'md_crumb' and World.action
+	# returned it, but act() only forwarded rv_/ds_/fr_/ms_/cl_ back, so the button at the pile did
+	# nothing when pressed: the pile's verb was dead and a player had no way to gather there.
+	if BioAct.action(self) == a:
+		BioAct.act(self, a)
+		return
 	if a.begins_with('rv_') or a.begins_with('ds_') or a.begins_with('fr_') or a.begins_with('ms_') or a.begins_with('cl_'):
 		BioAct.act(self,a)
 		return

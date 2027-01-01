@@ -330,6 +330,16 @@ func objective_pos() -> Vector2:
 		var bd:=1e12
 		for it in s.items:
 			if bool(it.get('inside',false)) != s.inside: continue
+			# The depths sit under the garden on the same plane, so an item's coordinates say nothing
+			# about the layer it is on: a seed in the depths at (-5.8, 7.9) was the nearest thing to a
+			# player standing in the garden, and the only verb there was "look".
+			if bool(it.get('deep',false)) != s.deep: continue
+			if int(it.get('zone',0)) != int(s.zone): continue
+			# The pantry takes food, not seeds or pearls (World.action refuses 'deliver' for them). A
+			# seed on the ground was the nearest thing, so the line said "store it in the pantry", the
+			# pantry offered only 'drop', and the player carried the seed back and forth while the line
+			# never moved. The arrow may only name what the step it is guiding accepts.
+			if String(it.get('kind','')) in ['seed','pearl']: continue
 			var at:Vector2=it.get('at',Vector2.ZERO)
 			var d:=at.distance_squared_to(s.p)
 			# Only food near the opening counts: the crumb pile rests for 30 s between helpings, and
