@@ -1,7 +1,7 @@
 extends SceneTree
 ## One clean run, four numbers. Every walk goes through Wk.step(), so a stall is the bot's answer
 ## (false) and not a silent gap in the line.
-const Wk = preload("res://tests/_walk.gd")
+const Wk = preload("res://tests/probes/_walk.gd")
 const H = preload("res://src/House.gd")
 
 var t0 := 0.0

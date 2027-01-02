@@ -1,6 +1,6 @@
 extends SceneTree
 ## Six walks, one function. Each has to return true or the bot's numbers are not numbers.
-const Wk = preload("res://tests/_walk.gd")
+const Wk = preload("res://tests/probes/_walk.gd")
 const B = preload("res://src/BiomeInteract.gd")
 var fails := 0
 func _ok(cond: bool, msg: String) -> void:
