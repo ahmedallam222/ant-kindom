@@ -59,6 +59,12 @@ static func _workers(s: Variant) -> Array:
 		return w if w is Array else []
 	var w2 = s.get('workers')
 	return w2 if w2 is Array else []
+## A worker by its own id, for the dict-shaped and object-shaped worlds this module accepts.
+static func _by_id(s: Variant, id: int) -> Dictionary:
+	for w in _workers(s):
+		if w is Dictionary and int(w.get('id', -1)) == id:
+			return w
+	return {}
 static func _eco(s: Variant) -> Dictionary:
 	if s is Dictionary:
 		var e = s.get('ecology', {})
@@ -74,17 +80,17 @@ static func _clear_squad_flags(workers: Array) -> void:
 	for w in workers:
 		if w is Dictionary:
 			w['squad'] = false
-static func _owned_elsewhere(s: Variant, i: int) -> bool:
+static func _owned_elsewhere(s: Variant, id: int) -> bool:
 	if s is Dictionary:
 		return false
 	if s.has_method('get'):
 		var atlas = s.get('atlas')
 		if atlas is Dictionary:
 			var team = atlas.get('team', {})
-			if team is Dictionary and i in team.get('members', []):
+			if team is Dictionary and id in team.get('members', []):
 				return true
 			for c in atlas.get('eco', {}).get('crew', []):
-				if c is Dictionary and int(c.get('id', -1)) == i:
+				if c is Dictionary and int(c.get('id', -1)) == id:
 					return true
 	return false
 static func _consider_threat(best: Dictionary, p: Vector2, kind: String, x: float, z: float) -> void:
@@ -203,11 +209,14 @@ static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
 		var w = workers[i]
 		if not w is Dictionary or not w.has('at') or not (w.at is Vector2):
 			continue
+		var id := int(w.get('id', -1))
+		if id < 0:
+			continue
 		if bool(w.get('load', false)):
 			continue
 		if String(w.get('mission', '')) in ['haul', 'team', 'eco']:
 			continue
-		if _owned_elsewhere(s, i):
+		if _owned_elsewhere(s, id):
 			continue
 		var d2: float = (w.at as Vector2).distance_squared_to(dest)
 		if d2 > limit2:
@@ -220,7 +229,7 @@ static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
 				best_i[slot] = best_i[slot - 1]
 				slot -= 1
 			best_d[slot] = d2
-			best_i[slot] = i
+			best_i[slot] = id
 		elif d2 < float(best_d[cap - 1]):
 			var slot2 := cap - 1
 			while slot2 > 0 and d2 < float(best_d[slot2 - 1]):
@@ -228,7 +237,7 @@ static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
 				best_i[slot2] = best_i[slot2 - 1]
 				slot2 -= 1
 			best_d[slot2] = d2
-			best_i[slot2] = i
+			best_i[slot2] = id
 	var out: Array = []
 	for k in filled:
 		out.append(int(best_i[k]))
@@ -294,13 +303,15 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		speed = 2.2
 	var ids := _pick_assist(s, dest if order != 'follow' else p, limit)
 	d['assist'] = ids.size()
-	for i in ids:
-		var w: Dictionary = workers[i]
+	for id in ids:
+		var w: Dictionary = _by_id(s, int(id))
+		if w.is_empty():
+			continue
 		# Only committed orders take a worker off the sugar brain; follow stays advisory.
 		w['squad'] = order != 'follow'
 		var hold := dest
 		if order == 'follow':
-			var slot := float(i % 4) * 0.7
+			var slot := float(int(id) % 4) * 0.7
 			hold = p + Vector2(cos(slot), sin(slot)) * 1.35
 		_move_worker(w, hold, dt, speed)
 	if order == 'attack' and String(d.target_kind) != '':

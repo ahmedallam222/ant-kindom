@@ -60,6 +60,12 @@ func read_one(path:String) -> Dictionary:
 	if not data.data.has('territory'): data.data['territory']=Model.TerrMod.make()
 	if not data.data.has('world_events'): data.data['world_events']=Model.WxMod.make()
 	if not data.data.has('ecosystem'): data.data['ecosystem']=Model.EcoSys.make()
+	# Workers carry their own id, and the counter never goes backwards: a save written before ids existed gets
+	# each worker its position, which is what its team members and crew entries already meant, and the counter
+	# goes one past the highest id so no number is ever handed out twice.
+	var next_id:=Model.assign_missing_ids(data.data.workers)
+	if not data.data.get('wid') is int: data.data['wid']=next_id
+	data.data['wid']=maxi(int(data.data['wid']),next_id)
 	if data.data.life is Dictionary: Model.fill_missing(data.data.life,Model.LifeMod.make())
 	if data.data.get('ecology') is Dictionary: Model.EcoLifeMod.ensure(data.data.ecology)
 	if data.data.get('squad') is Dictionary: Model.fill_missing(data.data.squad,Model.SquadMod.make())
@@ -81,7 +87,7 @@ func read_one(path:String) -> Dictionary:
 	for item in data.data.items:
 		if not item is Dictionary or not item.get('at') is Vector2 or not item.at.is_finite() or not item.get('kind') is String or not item.get('inside') is bool: return {}
 	for w in data.data.workers:
-		if not w is Dictionary or not w.get('at') is Vector2 or not w.at.is_finite() or not w.has_all(['load','goal','delay','side','via']): return {}
+		if not w is Dictionary or not w.get('at') is Vector2 or not w.at.is_finite() or not w.has_all(['id','load','goal','delay','side','via']): return {}
 	if data.data.deep and (data.data.inside or data.data.lake.riding): return {}
 	var zone:Variant=data.data.zone
 	if not (zone is int) or (zone!=0 and not Model.A.ROOMS.has(zone)): return {}
