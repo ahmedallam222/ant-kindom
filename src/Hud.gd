@@ -1,5 +1,6 @@
 extends Control
 const W=preload('res://src/World.gd')
+const SquadMod=preload('res://src/Squad.gd')
 const Hunger=preload('res://src/Hunger.gd')
 const Thief=preload('res://src/Thief.gd')
 const A=preload('res://src/Atlas.gd')
@@ -1518,7 +1519,7 @@ func _draw() -> void:
 			if W.ExpMod.can_deploy(s):
 				pill('outpost',text('ex_deploy'),safe+Vector2(160,258),150)
 			if String(s.squad.get('target_kind',''))!='':
-				label('squad_tgt',text('btn_'+String(s.squad.order))+' · '+str(s.squad.target_kind),safe+Vector2(160,174),220,16,GOLD)
+				label('squad_tgt',text('btn_'+String(s.squad.order))+' · '+str(s.squad.target_kind)+' · '+SquadMod.count_text(s),safe+Vector2(160,174),220,16,GOLD)
 			if int(s.life.get('resin',0))>0 or float(s.life.get('torch',0.0))>0.0:
 				pill('torch',text('btn_torch'),safe+Vector2(68,174),104,float(s.life.get('torch',0.0))>0.0)
 			if bool(s.life.get('fly_mount',false)):

@@ -218,6 +218,15 @@ static func _upgrade_cap(s: Variant) -> int:
 static func short_of_ants(s: Variant) -> bool:
 	return _workers(s).size() / 2 < _upgrade_cap(s)
 
+## How many ants are actually answering, against what the rooms and caste have paid for. The number is the
+## whole point of the cap: four helpers deal 12.8 damage a second and two deal 6.4, so a player who cannot
+## see the count reads a slow fight as bad luck. It is also the one place the short colony shows itself
+## without being ordered: 2/4 on the button says the colony is what is missing, not the upgrade.
+static func count_text(s: Variant) -> String:
+	var allow := _upgrade_cap(s)
+	var answering := int(_state(s).get('assist', 0))
+	return '%d/%d' % [answering, allow]
+
 static func _announce(s: Variant) -> void:
 	if not (s is Object) or not s.has_method('say'):
 		return
@@ -261,7 +270,9 @@ static func _pick_assist(s: Variant, dest: Vector2, limit: float, keep: Array = 
 				slot -= 1
 			best_d[slot] = d2
 			best_i[slot] = id
-		elif d2 < float(best_d[cap - 1]):
+		# A cap of zero is a colony of one: nobody answers, and the walk below must not read best_d[-1].
+		# It did, every frame a worker stood in reach, so a single-ant colony ran on an engine error.
+		elif cap > 0 and d2 < float(best_d[cap - 1]):
 			var slot2 := cap - 1
 			while slot2 > 0 and d2 < float(best_d[slot2 - 1]):
 				best_d[slot2] = best_d[slot2 - 1]
