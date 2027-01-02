@@ -519,6 +519,11 @@ func local_key() -> String:
 	# nest: out in the garden the other systems (Nova, the climb, the quests) keep their own lines.
 	if s.inside and not s.deep and not pending_ending():
 		if not s.known.has('d_shaft'): return 'od_descend'
+		# Losing ants is the one loss the player can undo, and nothing said so: the nest went quiet once
+		# the shaft was known and the queen's prompt offered an action without a reason. Measured, three
+		# lost ants take about six minutes and six rations to raise again, so this is worth a sentence
+		# while it is true and worth silence the moment the colony is whole.
+		if s.workers.size()<W.A.Nursery.FOUNDERS: return 'od_short_ants'
 		return ''
 	if s.deep: return '' if pending_ending() else depth_key()
 	if s.inside or pending_ending(): return ''
