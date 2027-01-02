@@ -36,7 +36,6 @@ func go()->void:
 			game.ui.mode='play'
 			game.ui.queue_redraw()
 			await process_frame
-			await RenderingServer.frame_post_draw
 			var tag:='%s left=%s '%[lang,left]
 			check(game.ui.centers.has('use') and game.ui.text(s.action())!='ev_fund',tag+'funding button translated')
 			finger(1,true)
