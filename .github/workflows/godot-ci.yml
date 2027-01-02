@@ -9,7 +9,14 @@ on:
 jobs:
   headless-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 127 test files, run in four shards. One sequential job could not finish: the first full run was
+    # cancelled at test 180 of 218 after 70 minutes, which is why the probes and shots now live in
+    # tests/probes/ and only tests run here.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     env:
       GODOT_VERSION: 4.4.1-stable
       GODOT_SILENCE_ROOT_WARNING: "1"
@@ -54,9 +61,25 @@ jobs:
       - name: Run headless tests
         run: |
           set -euo pipefail
-          export XDG_DATA_HOME="$(mktemp -d)"
           GODOT="${{ runner.temp }}/godot/godot"
-          TESTS="run_all test_brains lagoon companion depths scene house_test yard_test street_test atlas_world campaign journey frontier_scene nursery team_carry wilds wild_hunter sea sea_scene red_pact nova_return nova_scene root_climb tunnel_supports tunnel_scene economy storm_fall room_lifetime view_budget footing water_response provisions truce_journey council border border_intel night_cycle combat world_director biomes river desert forest chunk_streamer director_view sea_shores marsh cliff colony_life ecology biome_interact pheromone quests ecology_view s5_integration gates terrain_seams frame_budget squad jumping_spider rhino_beetle aphid_herd food_chain night_ecology landmarks vertical macro_look expedition mutations colony_rooms bosses territory_wars world_events release_readiness camera_clear studio_v21 models_glb living_world_v23 hotfix_v201 visual_v210 motion_feel motion_dt camera_frame motion_seen nest_exit audio_mix water_alpha_depth warmup_probe_layers opening hunger thief depths_chain depth_supply river_quest house_chain atlas_arrow street_chain atlas_reach daughter_colony gate_dest quest_pill quest_claim secret_end quest_hint colony_cost opening_minutes away_cost"
+          # Every test file runs. A hand-written list let tests/changed_line.gd sit in the repo and
+          # never run, so a release shipped claiming a feature whose test had never executed. A test
+          # that does not run is worse than no test: it gives false comfort.
+          #
+          # The only exclusion is by name: files starting with _ are harnesses, probes and
+          # measurement tools - they take arguments from the environment, drive the game for minutes,
+          # and assert nothing. Everything else under tests/ is a test and runs, so a new test file
+          # needs no edit here and cannot be forgotten.
+          SHARD=${{ matrix.shard }}
+          ALL="$(ls tests/*.gd | sed -e 's|^tests/||' -e 's|\.gd$||' | grep -v '^_' | sort)"
+          count_all="$(echo "$ALL" | wc -w)"
+          TESTS="$(i=0; for t in $ALL; do [ $((i % 4)) -eq "$SHARD" ] && printf '%s ' "$t"; i=$((i + 1)); done)"
+          count_list="$(echo $TESTS | wc -w)"
+          echo "DISCOVERED tests=$count_all shard=$SHARD running=$count_list"
+          if [ "$count_all" -eq 0 ] || [ "$count_list" -eq 0 ]; then
+            echo "FAILED_DISCOVERY: tests/ holds $count_all test files, shard $SHARD would run $count_list"
+            exit 1
+          fi
           failed=0
           count=0
           for t in $TESTS; do
@@ -64,9 +87,14 @@ jobs:
             echo "== [$count] $t"
             log="/tmp/test_${t}.log"
             rc=0
-            timeout 120 "$GODOT" --headless --path . --script "res://tests/$t.gd" 2>&1 | tee "$log" || rc=$?
+            # A fresh data dir per test. One shared XDG_DATA_HOME let a test load the save an earlier
+            # test wrote, so opening_minutes passed here and failed in CI depending on what ran before
+            # it in the same job. Tests are independent or they are not deterministic.
+            export XDG_DATA_HOME="$(mktemp -d)"
+            timeout 300 "$GODOT" --headless --path . --script "res://tests/$t.gd" 2>&1 | tee "$log" || rc=$?
+            rm -rf "$XDG_DATA_HOME"
             if [ "$rc" -eq 124 ]; then
-              echo "FAILED_TIMEOUT: $t (killed after 120s)"
+              echo "FAILED_TIMEOUT: $t (killed after 300s)"
               failed=$((failed + 1))
             elif [ "$rc" -ne 0 ]; then
               echo "FAILED_EXIT: $t (rc=$rc)"

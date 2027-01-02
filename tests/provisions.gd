@@ -53,6 +53,10 @@ func _initialize()->void:
 	check(walk(s,W.A.Nursery.QUEEN) and s.action()=='n_lay','reach queen on foot')
 	s.interact()
 	check(s.atlas.nursery.stage=='egg' and s.stocks==0,'the caravan ration pays for an egg')
+	# Feeding is this test's own subject, not hunger: an empty pantry now takes the brood (see
+	# tests/famine_brood.gd), and leaving it empty here made a nursery question fail for a famine
+	# reason.
+	s.stocks = 6
 	for i in 2420: s.tick(.05)
 	check(s.workers.size()==crew+1 and s.atlas.nursery.born==1,'the new worker joins after the entire nursery cycle')
 	var a:=parked()
