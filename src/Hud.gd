@@ -1178,7 +1178,8 @@ func _draw() -> void:
 				var cid:String=String(ch.id)
 				var done_c:bool=bool(camp.done.get(cid,false))
 				var claimed_c:bool=bool(camp.claimed.get(cid,false))
-				var line:String=text(String(ch.title_key))+(' ✓' if done_c else '')
+				var pr:Array=W.CampMod.progress(s,cid)
+				var line:String=text(String(ch.title_key))+(' ✓' if done_c else '  '+str(int(pr[0]))+'/'+str(int(pr[1])))
 				label('camp_l'+str(yi),line,mid+Vector2(-80,-160+42*yi),420,16,CREAM)
 				if done_c and not claimed_c and claim_ch=='':
 					claim_ch=cid
