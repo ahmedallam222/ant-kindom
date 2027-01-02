@@ -76,7 +76,15 @@ func go() -> void:
 	ok(ui.guidance_key() == 'od_descend', 'after the payoff the line asks for the way down (%s)' % ui.guidance_key())
 	ok(ui.objective_pos() == W.D.NEST, 'the arrow points at the way down, not the house (%s)' % str(ui.objective_pos()))
 	s.known.append('d_shaft')
-	ok(ui.guidance_key() == A.objective(s), 'below the nest once, the line falls through to the main objective (%s)' % ui.guidance_key())
+	# The order of the line is now: what is local and concrete, then the colony campaign's chapter, then the
+	# story chain. Indoors with nothing local to do, the chapter is the honest answer to "what now".
+	var chapter:=String(W.CampMod.blob(s).get('chapter',''))
+	ok(ui.guidance_key() == chapter, 'below the nest once, the line names the campaign chapter (%s)' % ui.guidance_key())
+	var all_done:=W.CampMod.blob(s)
+	for ch in W.CampMod.CHAPTERS: all_done.done[String(ch.id)]=true
+	s.quests['campaign']=all_done
+	ui.line_key=''
+	ok(ui.guidance_key() == A.objective(s), 'with the campaign finished the story chain gets the line (%s)' % ui.guidance_key())
 	# Back above ground, with the descent already done, nothing asks for it again: d_shaft is a fact
 	# that stays set, and the line and the arrow both read it in both directions.
 	ok(ui.guidance_key() != 'od_descend', 'coming back up does not ask for the descent again (%s)' % ui.guidance_key())

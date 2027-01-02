@@ -25,7 +25,10 @@ func _initialize() -> void:
 	for k in ['od_done','od_queen_done','d_shaft']: s.known.append(k)
 	s.inside=false
 	s.p=Vector2(10,0)
-	ok(ui.guidance_key()=='obj_white','the garden line names the house (%s)' % ui.guidance_key())
+	# The line answers what is in front of the player. Twenty metres from the nest, that is the colony's own
+	# work (the chapter: founding and first forage), not a house 148 m away. Out in the world the story chain
+	# takes the line back, which the rest of this test walks step by step.
+	ok(ui.guidance_key()=='ch_forage','the garden line names the colony chapter (%s)' % ui.guidance_key())
 	ok(ui.objective_pos()==A.HOUSE,'the garden arrow points at the way in (%s)' % str(ui.objective_pos()))
 	s.zone=2
 	s.p=Vector2(0,11.6)
