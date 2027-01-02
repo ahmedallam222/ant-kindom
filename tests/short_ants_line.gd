@@ -45,7 +45,11 @@ func _initialize() -> void:
 	check(settle(main,s)=='od_short_ants','B1 three ants short and the nest says so')
 	check(s.workers.size()<int(W.A.Nursery.FOUNDERS),'B2 the colony is short by ants, which the queen can raise')
 	# And it stops the moment the colony is whole again.
-	while s.workers.size()<ten: s.workers.append({'id':900+s.workers.size(),'at':s.p})
+	# A worker is a full record, not just a position: the scene reads its delay and goal every frame, and a
+	# half-built one raises an engine error that the CI treats as a failed test.
+	while s.workers.size()<ten:
+		var id:int=900+s.workers.size()
+		s.workers.append({'id':id,'at':s.p,'load':false,'goal':0,'delay':0.0,'informed':false,'side':id%2,'via':false})
 	s.atlas.nursery['lost']=0
 	check(settle(main,s)!='od_short_ants','C1 a raised colony is not told it is short')
 	for k in ['od_short_ants']:
