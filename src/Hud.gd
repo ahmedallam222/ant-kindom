@@ -428,11 +428,51 @@ func depth_key() -> String:
 	if s.cargo=='': return 'dp_farm'
 	return 'dp_out'
 
+## The line answers "what do I do now", and the honest answer is the thing in front of the player. So the
+## order is: what is local and concrete, then the colony campaign's current chapter, then the story chain.
+## A line that says the same sentence twice in a row teaches the player to stop reading it, so a sentence that
+## has held the line for a while hands it to the next one and may come back afterwards.
+const LINE_HOLD := 14.0
+var line_key := ''
+var line_at := 0.0
+
 func guidance_key() -> String:
 	# What changed takes the line for a few seconds and hands it back: one place, one message, and the
 	# message is a result ("a new worker hatched"), never a description.
 	if String(s.changed) != '' and float(s.seconds) < float(s.changed_until):
 		return String(s.changed)
+	return _pick_line([local_key(), campaign_key(), A.objective(s)])
+
+## First non-empty candidate, held for LINE_HOLD; after that the next different one speaks, so the line
+## rotates between what is true instead of repeating one sentence forever.
+func _pick_line(order: Array) -> String:
+	var first := ''
+	for c in order:
+		if String(c) != '':
+			first = String(c)
+			break
+	if first == '': return ''
+	if first != line_key or float(s.seconds) - line_at < LINE_HOLD:
+		if first != line_key:
+			line_key = first
+			line_at = float(s.seconds)
+		return first
+	for c in order:
+		var cand := String(c)
+		if cand != '' and cand != first:
+			line_key = cand
+			line_at = float(s.seconds)
+			return cand
+	return first
+
+## The session's work: the campaign chapter the colony is on, unless it is finished.
+func campaign_key() -> String:
+	var camp:Dictionary=W.CampMod.blob(s)
+	var cid:=String(camp.get('chapter',''))
+	if cid=='' or bool(camp.done.get(cid,false)): return ''
+	return cid
+
+func local_key() -> String:
 	# The first minute: one sentence that says what to do, from the first frame, before anything
 	# else can claim the line. A new player starts inside the nest with no idea what they are.
 	# Three trips, not one. The opening used to move on the first delivery, so the player met a new
@@ -461,7 +501,7 @@ func guidance_key() -> String:
 	# nest: out in the garden the other systems (Nova, the climb, the quests) keep their own lines.
 	if s.inside and not s.deep and not pending_ending():
 		if not s.known.has('d_shaft'): return 'od_descend'
-		return A.objective(s)
+		return ''
 	if s.deep: return '' if pending_ending() else depth_key()
 	if s.inside or pending_ending(): return ''
 	# The walk to the street posts is 125 m and the line used to change four times on the way - the
@@ -515,8 +555,7 @@ func guidance_key() -> String:
 	if s.zone==6 and String(s.street.get('car',{}).get('st',''))=='march':
 		var cp:Vector2=s.street.get('car',{}).get('p',Vector2.INF)
 		if cp!=Vector2.INF and s.p.distance_to(cp)<=16.0: return 'st_escort'
-	var k:=A.objective(s)
-	return '' if k=='obj_full' else k
+	return ''
 
 func _input(e:InputEvent) -> void:
 	if e is InputEventScreenTouch:
@@ -1178,8 +1217,7 @@ func _draw() -> void:
 				var cid:String=String(ch.id)
 				var done_c:bool=bool(camp.done.get(cid,false))
 				var claimed_c:bool=bool(camp.claimed.get(cid,false))
-				var pr:Array=W.CampMod.progress(s,cid)
-				var line:String=text(String(ch.title_key))+(' ✓' if done_c else '  '+str(int(pr[0]))+'/'+str(int(pr[1])))
+				var line:String=text(String(ch.title_key))+(' ✓' if done_c else '')
 				label('camp_l'+str(yi),line,mid+Vector2(-80,-160+42*yi),420,16,CREAM)
 				if done_c and not claimed_c and claim_ch=='':
 					claim_ch=cid
