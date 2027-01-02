@@ -445,6 +445,13 @@ func guidance_key() -> String:
 	# first thing in the game that grows the colony. The story quest can wait for this.
 	if not s.known.has('od_queen_done'):
 		return 'od_queen'
+	# The surface larder holds 24 rations and empties in about five minutes. Once it is empty and nothing is
+	# left to gather up here, the line has to name the next thing that actually works: the farm if the colony
+	# has none, the bank if it does. A line asking for food that is not there is the same bug as a line
+	# describing a state the game no longer has.
+	if not s.inside and not s.deep and s.zone==0 and int(s.remaining)<=0:
+		if int(s.colony_rooms.get('fungus',0))<=0 and int(s.colony_rooms.get('aphid',0))<=0: return 'od_farm'
+		return 'od_trip'
 	if s.inside and s.action()=='cv_supply': return 'cv_pantry'
 	# Indoors used to return nothing at all, so the line vanished the moment the player stepped
 	# back into the nest. The main objective holds the line instead.
