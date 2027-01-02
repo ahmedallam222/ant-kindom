@@ -45,9 +45,20 @@ func _initialize() -> void:
 	s.colony_rooms['fungus']=1
 	check(main.ui.guidance_key()=='od_trip','C1 with a farm standing the empty larder names a trip')
 
+	# ---- break-even names the upgrade, surplus names the trip ---------------------------------------
+	s.colony_rooms['fungus']=1
+	s.stocks=0
+	check(main.ui.guidance_key()=='od_farm_up','C3 a level 1 farm with an empty pantry names the upgrade')
+	s.stocks=6
+	check(main.ui.guidance_key()=='od_trip','C4 a surplus names the trip')
+	s.colony_rooms['fungus']=2
+	s.stocks=0
+	check(main.ui.guidance_key()=='od_trip','C5 a level 2 farm needs no upgrade even with an empty pantry')
+
 	# ---- the aphid room counts as a farm too -------------------------------------------------------
 	s.colony_rooms['fungus']=0
 	s.colony_rooms['aphid']=1
+	s.stocks=6
 	check(main.ui.guidance_key()=='od_trip','C2 an aphid room counts as food that comes back')
 
 	# ---- indoors is not the surface ---------------------------------------------------------------
@@ -58,7 +69,7 @@ func _initialize() -> void:
 	s.inside=false
 
 	# ---- both lines exist in both languages ---------------------------------------------------------
-	for k in ['od_farm','od_trip']:
+	for k in ['od_farm','od_trip','od_farm_up']:
 		var pair:Array=Words.TXT.get(k,[])
 		check(pair.size()==2 and String(pair[0]).length()>0 and String(pair[1]).length()>0,'E1 %s is said in both languages' % k)
 
