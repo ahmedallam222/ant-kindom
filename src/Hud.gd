@@ -433,6 +433,8 @@ func depth_key() -> String:
 ## A line that says the same sentence twice in a row teaches the player to stop reading it, so a sentence that
 ## has held the line for a while hands it to the next one and may come back afterwards.
 const LINE_HOLD := 14.0
+## How close to the nest counts as working on the colony rather than out in the world.
+const COLONY_REACH := 25.0
 var line_key := ''
 var line_at := 0.0
 
@@ -441,7 +443,16 @@ func guidance_key() -> String:
 	# message is a result ("a new worker hatched"), never a description.
 	if String(s.changed) != '' and float(s.seconds) < float(s.changed_until):
 		return String(s.changed)
-	return _pick_line([local_key(), campaign_key(), A.objective(s)])
+	var story:=A.objective(s)
+	# The colony is where the campaign's work happens: the farm, the clutch, the trips that leave from here. Out
+	# in the world the player is already walking the story chain, and a chapter title there would take the line
+	# away from the step they are on.
+	var at_colony:=s.p.distance_to(W.HOME)<=COLONY_REACH
+	var order:Array=[local_key()]
+	if not at_colony: order.append(story)
+	order.append(campaign_key())
+	if at_colony: order.append(story)
+	return _pick_line(order)
 
 ## First non-empty candidate, held for LINE_HOLD; after that the next different one speaks, so the line
 ## rotates between what is true instead of repeating one sentence forever.
