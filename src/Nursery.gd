@@ -89,9 +89,10 @@ static func step(s:Variant,dt:float)->void:
 				n.fed=false
 				n.left=COCOON_TIME
 			'cocoon':
-				var id:int=s.workers.size()
-				s.workers.append({'at':s.HOME,'load':false,'goal':0,'delay':1.6,'informed':false,'side':id%2,'via':false})
-				s.Brains.ensure(s.workers[id],id)
+				var id:int=int(s.new_worker_id())
+				var born:Dictionary={'id':id,'at':s.HOME,'load':false,'goal':0,'delay':1.6,'informed':false,'side':id%2,'via':false}
+				s.workers.append(born)
+				s.Brains.ensure(born,id)
 				n.born+=1
 				n.stage='idle'
 				n.left=0.0

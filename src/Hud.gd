@@ -1462,12 +1462,12 @@ func _draw() -> void:
 				pill('fly',text('btn_fly'),safe+Vector2(182,174),104,bool(s.life.get('flying',false)))
 			var word:=W.Buddy.prompt(s)
 			if word!='': pill('buddy',text(word),Vector2(mid.x,bottom-153),262,true)
-			var wi:=s.nearest_worker()
-			if wi>=0:
-				var wkr:Dictionary=s.workers[wi]
+			var wid:=s.nearest_worker()
+			var wkr:Dictionary=s.worker(wid) if wid>=0 else {}
+			if not wkr.is_empty():
 				var pos:=Vector2(mid.x,bottom-61)
 				rect(pos,Vector2(418,79),Color('09221edb'),26)
-				label('brain',text('worker')+' '+str(wi+1)+'    ·    '+text('ai_'+W.Brains.reason(wkr)),pos-Vector2(0,15),399,21,JADE)
+				label('brain',text('worker')+' '+str(wid+1)+'    ·    '+text('ai_'+W.Brains.reason(wkr)),pos-Vector2(0,15),399,21,JADE)
 				label('nature',text('bold' if wkr.get('c',1.0)<1.0 else 'careful'),pos+Vector2(0,16),397,17,CREAM)
 	var nw:=notice_width()
 	var nx:=mid.x+48

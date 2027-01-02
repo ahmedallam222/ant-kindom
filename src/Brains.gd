@@ -12,10 +12,13 @@ const HALF:=40.0
 static func route(high:bool) -> Array:
 	return HIGH if high else LOW
 
-static func ensure(w:Dictionary, i:int) -> void:
-	if w.has('mem'): return
-	w.id=i
-	w.c=0.7+0.12*float(i%6)
+## A worker carries its own id from the moment it is born; `id` is only a fallback for a save that predates ids.
+static func ensure(w:Dictionary, id:int) -> void:
+	if w.has('mem'):
+		if not w.has('id'): w.id=id
+		return
+	w.id=id
+	w.c=0.7+0.12*float(id%6)
 	w.mem={}
 	w.mission=''
 	w.k=0
@@ -149,12 +152,12 @@ static func tick_worker(s:Variant, w:Dictionary, dt:float, now:float) -> void:
 static func chat(s:Variant) -> void:
 	var ws:Array=s.workers
 	for i in ws.size():
-		if owned(s,i): continue
 		var a:Dictionary=ws[i]
+		if owned(s,int(a.get('id',i))): continue
 		if float(a.delay)>0.0 or float(a.talk)>0.0: continue
 		for j in range(i+1,ws.size()):
-			if owned(s,j): continue
 			var b:Dictionary=ws[j]
+			if owned(s,int(b.get('id',j))): continue
 			if float(b.delay)>0.0 or float(b.talk)>0.0: continue
 			if (a.at as Vector2).distance_squared_to(b.at)>=1.44: continue
 			var ma:Dictionary=a.mem
@@ -168,10 +171,11 @@ static func chat(s:Variant) -> void:
 			break
 
 # Workers owned by another module (team carry, 07E garden crew) are never driven by the sugar brain.
-static func owned(s:Variant, i:int) -> bool:
-	if i in s.atlas.team.members: return true
+# `id` is the worker's own number, not its position: a worker that died does not hand its job to the next one.
+static func owned(s:Variant, id:int) -> bool:
+	if id in s.atlas.team.members: return true
 	for c:Dictionary in s.atlas.get('eco',{}).get('crew',[]):
-		if int(c.id)==i: return true
+		if int(c.id)==id: return true
 	return false
 
 static func step(s:Variant, dt:float) -> void:
@@ -185,8 +189,9 @@ static func step(s:Variant, dt:float) -> void:
 	var ws:Array=s.workers
 	for i in ws.size():
 		var w:Dictionary=ws[i]
-		ensure(w,i)
-		if owned(s,i): continue
+		var id:int=int(w.get('id',i))
+		ensure(w,id)
+		if owned(s,id): continue
 		if float(w.delay)>0.0:
 			w.delay-=dt
 			w.intent='wait'

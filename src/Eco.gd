@@ -34,6 +34,12 @@ static func whole(v:Variant)->bool:
 static func num(v:Variant)->bool:
 	return (v is float or v is int) and is_finite(float(v)) and float(v)>=0.0
 
+## A worker by its own id, out of a plain workers array.
+static func by_id(workers:Array,id:int)->Dictionary:
+	for w in workers:
+		if w is Dictionary and int(w.get('id',-1))==id: return w
+	return {}
+
 static func valid(e:Dictionary,workers:Array,team:Dictionary)->bool:
 	if not e.has_all(KEYS): return false
 	if not e.stage is String or e.stage not in STAGES: return false
@@ -46,8 +52,9 @@ static func valid(e:Dictionary,workers:Array,team:Dictionary)->bool:
 	var carried:=0
 	for c:Variant in e.crew:
 		if not c is Dictionary or not c.has_all(['id','role','ph','k','via','wait','got']): return false
-		if not whole(c.id) or int(c.id)<0 or int(c.id)>=workers.size() or seen.has(int(c.id)): return false
+		if not whole(c.id) or int(c.id)<0 or seen.has(int(c.id)): return false
 		seen.append(int(c.id))
+		if by_id(workers,int(c.id)).is_empty(): return false
 		if team.get('members',[]).has(int(c.id)): return false
 		if not c.role is String or c.role not in ROLES or not whole(c.ph) or int(c.ph)<0 or int(c.ph)>2: return false
 		if not whole(c.k) or int(c.k)<0 or int(c.k)>1 or not c.via is bool or not num(c.wait) or not c.got is bool: return false
@@ -123,7 +130,8 @@ static func allocate(info:Dictionary)->Dictionary:
 	return out
 
 static func avail(s:Variant,e:Dictionary,id:int)->bool:
-	var w:Dictionary=s.workers[id]
+	var w:Dictionary=s.worker(id)
+	if w.is_empty(): return false
 	if not w.has('mem') or bool(w.get('load',false)) or float(w.get('delay',0.0))>0.0: return false
 	if bool(w.get('ret',false)) or bool(w.get('det',false)): return false
 	if not str(w.get('mission','')) in ['','scout']: return false
@@ -136,9 +144,9 @@ static func rank(s:Variant,e:Dictionary,id:int)->int:
 static func pick(s:Variant,e:Dictionary,role:String)->int:
 	var best:=-1
 	var key:=1000000
-	for id in s.workers.size():
-		if not avail(s,e,id): continue
-		var w:Dictionary=s.workers[id]
+	for w:Dictionary in s.workers:
+		var id:int=int(w.get('id',-1))
+		if id<0 or not avail(s,e,id): continue
 		if role=='forage' and not knows(w): continue
 		if role!='forage' and s.Brains.sugar(w) and s.remaining>0: continue
 		var r:=rank(s,e,id)
@@ -158,7 +166,8 @@ static func targets(c:Dictionary)->Array:
 	return [SITE] if out else [HOME]
 
 static func engage(s:Variant,e:Dictionary,id:int,role:String)->void:
-	var w:Dictionary=s.workers[id]
+	var w:Dictionary=s.worker(id)
+	if w.is_empty(): return
 	var via:=route_via(s,w)
 	e.crew.append({'id':id,'role':role,'ph':0,'k':0,'via':via,'wait':0.0,'got':false})
 	w.mission='eco'
@@ -167,8 +176,8 @@ static func engage(s:Variant,e:Dictionary,id:int,role:String)->void:
 	e.trips=int(e.trips)+1
 
 static func release(s:Variant,id:int)->void:
-	if id<0 or id>=s.workers.size() or not s.workers[id] is Dictionary: return
-	var w:Dictionary=s.workers[id]
+	var w:Dictionary=s.worker(id)
+	if w.is_empty(): return
 	w.mission=''
 	w.goal=0
 	w.ret=false
@@ -181,8 +190,8 @@ static func release(s:Variant,id:int)->void:
 static func sane(s:Variant,e:Dictionary)->bool:
 	if not valid(e,s.workers,s.atlas.team): return false
 	for c:Dictionary in e.crew:
-		var w:Variant=s.workers[int(c.id)]
-		if not w is Dictionary or str(w.get('mission',''))!='eco' or bool(w.get('load',false))!=bool(c.got): return false
+		var w:Variant=s.worker(int(c.id))
+		if w.is_empty() or str(w.get('mission',''))!='eco' or bool(w.get('load',false))!=bool(c.got): return false
 	return true
 
 # ---- player contract -----------------------------------------------------------------------------------------------
@@ -250,10 +259,12 @@ static func plan(s:Variant,e:Dictionary,live:bool)->void:
 	if e.stage=='hidden' and not (live and surface(s) and (s.p as Vector2).distance_to(HOME)<=NEAR_HOME): return
 	var idle:=0
 	var knowers:=0
-	for id in s.workers.size():
+	for w:Dictionary in s.workers:
+		var id:int=int(w.get('id',-1))
+		if id<0: continue
 		if avail(s,e,id):
 			idle+=1
-			if knows(s.workers[id]): knowers+=1
+			if knows(w): knowers+=1
 	var info:={'idle':idle,'crew':e.crew.size(),'stocks':s.stocks,'free':free_stock(e),'rain':s.rain(),'stage':e.stage,'nest':belief(s),
 		'active_forage':count_role(e,'forage'),'scouts':count_role(e,'scout'),'tenders':count_role(e,'tend'),'knowers':knowers,'state':state(e),'sc':e.sc}
 	var want:=allocate(info)
@@ -271,7 +282,8 @@ static func speed(w:Dictionary,id:int)->float:
 # returns true when the worker is finished and its entry must be dropped
 static func move(s:Variant,e:Dictionary,c:Dictionary,dt:float,live:bool)->bool:
 	var id:int=int(c.id)
-	var w:Dictionary=s.workers[id]
+	var w:Dictionary=s.worker(id)
+	if w.is_empty(): return true
 	var now:float=float(s.seconds)
 	var pos:Vector2=w.at
 	if int(c.ph)==1:

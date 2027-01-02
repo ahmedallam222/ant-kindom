@@ -27,6 +27,12 @@ static func make()->Dictionary:
 static func whole(v:Variant)->bool:
 	return v is int or (v is float and is_finite(v) and v==floorf(v))
 
+## A worker by its own id, out of a plain workers array. Used where the world itself is not at hand.
+static func by_id(workers:Array,id:int)->Dictionary:
+	for w in workers:
+		if w is Dictionary and int(w.get('id',-1))==id: return w
+	return {}
+
 static func valid(d:Dictionary,workers:Array)->bool:
 	if not d.has_all(['pos','members','stage','found','paid','lag','ph','wait','cool','trip']): return false
 	if not d.pos is Vector2 or not d.pos.is_finite() or d.pos.x<LO.x or d.pos.x>HI.x or d.pos.y<LO.y or d.pos.y>HI.y: return false
@@ -46,10 +52,10 @@ static func valid(d:Dictionary,workers:Array)->bool:
 	var seen:Array=[]
 	for i in n:
 		var m:Variant=d.members[i]
-		if not whole(m) or int(m)<0 or int(m)>=workers.size() or seen.has(int(m)): return false
+		if not whole(m) or int(m)<0 or seen.has(int(m)): return false
 		seen.append(int(m))
-		var w:Variant=workers[int(m)]
-		if not w is Dictionary or bool(w.get('load',false)): return false
+		var w:Variant=by_id(workers,int(m))
+		if w.is_empty() or bool(w.get('load',false)): return false
 		if not whole(d.ph[i]) or int(d.ph[i])<0 or int(d.ph[i])>2: return false
 		if not (d.lag[i] is float or d.lag[i] is int) or not is_finite(float(d.lag[i])) or d.lag[i]<0: return false
 		if not (d.wait[i] is float or d.wait[i] is int) or not is_finite(float(d.wait[i])) or d.wait[i]<0: return false
@@ -69,7 +75,8 @@ static func surface(s:Variant)->bool:
 	return not s.inside and not s.deep and s.zone==0
 
 static func avail(s:Variant,t:Dictionary,id:int)->bool:
-	var w:Dictionary=s.workers[id]
+	var w:Dictionary=s.worker(id)
+	if w.is_empty(): return false
 	if not w.has('mem') or bool(w.get('load',false)) or float(w.get('delay',0.0))>0.0: return false
 	if bool(w.get('ret',false)) or bool(w.get('det',false)): return false
 	if not str(w.get('mission','')) in ['','scout','team']: return false
@@ -85,10 +92,11 @@ static func ring(id:int)->Vector2:
 	return Vector2(2.4+0.2*float(id%4),0.0).rotated(float(id)*1.7)
 
 static func note(s:Variant,t:Dictionary,id:int)->void:
-	s.Brains.note(s.workers[id],'berry',t.pos,1.0,float(s.seconds))
+	s.Brains.note(s.worker(id),'berry',t.pos,1.0,float(s.seconds))
 
 static func release(s:Variant,id:int,home:bool)->void:
-	var w:Dictionary=s.workers[id]
+	var w:Dictionary=s.worker(id)
+	if w.is_empty(): return
 	w.mission=''
 	w.goal=0
 	w.ret=false
@@ -107,16 +115,16 @@ static func clear(t:Dictionary)->void:
 
 static func release_all(s:Variant,t:Dictionary,home:bool)->void:
 	for m:Variant in t.members:
-		var id:int=int(m)
-		if id>=0 and id<s.workers.size(): release(s,id,home)
+		release(s,int(m),home)
 	clear(t)
 
 static func take(s:Variant,t:Dictionary,ids:Array)->void:
 	for m:Variant in t.members:
-		if not ids.has(int(m)) and int(m)<s.workers.size(): release(s,int(m),false)
+		if not ids.has(int(m)): release(s,int(m),false)
 	clear(t)
 	for id:int in ids:
-		var w:Dictionary=s.workers[id]
+		var w:Dictionary=s.worker(id)
+		if w.is_empty(): continue
 		t.members.append(id)
 		t.lag.append(lag_of(w,id))
 		t.ph.append(0)
@@ -130,8 +138,9 @@ static func take(s:Variant,t:Dictionary,ids:Array)->void:
 # the two workers physically beside the berry who answer a call (patrol scouts count: they are real workers there)
 static func answer(s:Variant,t:Dictionary)->Array:
 	var found:Array=[]
-	for id in s.workers.size():
-		var w:Dictionary=s.workers[id]
+	for w:Dictionary in s.workers:
+		var id:int=int(w.get('id',-1))
+		if id<0: continue
 		if not (t.members.has(id) or avail(s,t,id)): continue
 		if bool(w.get('load',false)) or (w.at as Vector2).distance_to(t.pos)>CALL_R: continue
 		found.append([(w.at as Vector2).distance_to(t.pos),id])
@@ -141,8 +150,9 @@ static func answer(s:Variant,t:Dictionary)->Array:
 # workers touching the player's scent at the nest door; the ones who already smelled the berry go first
 static func scent(s:Variant,t:Dictionary)->Array:
 	var found:Array=[]
-	for id in s.workers.size():
-		var w:Dictionary=s.workers[id]
+	for w:Dictionary in s.workers:
+		var id:int=int(w.get('id',-1))
+		if id<0: continue
 		if not (t.members.has(id) or avail(s,t,id)): continue
 		var d:float=(w.at as Vector2).distance_to(s.p)
 		if d>HOME_R or (w.at as Vector2).distance_to(HOME)>HOME_R+1.5: continue
@@ -199,7 +209,9 @@ static func bite(s:Variant)->bool:
 static func sane(s:Variant,t:Dictionary)->bool:
 	if not valid(t,s.workers): return false
 	for m:Variant in t.members:
-		if str(s.workers[int(m)].get('mission',''))!='team' and str(t.stage)!='idle': return false
+		var w:Dictionary=s.worker(int(m))
+		if w.is_empty(): return false
+		if str(w.get('mission',''))!='team' and str(t.stage)!='idle': return false
 	return true
 
 static func step(s:Variant,dt:float,live:bool)->void:
@@ -207,7 +219,7 @@ static func step(s:Variant,dt:float,live:bool)->void:
 	if str(t.stage) in ['done','cut']: return
 	if not sane(s,t):
 		for m:Variant in t.members:
-			if whole(m) and int(m)>=0 and int(m)<s.workers.size() and s.workers[int(m)] is Dictionary: release(s,int(m),false)
+			if whole(m): release(s,int(m),false)
 		clear(t)
 		t.stage='idle'
 		t.paid=0
@@ -225,7 +237,13 @@ static func patrol(s:Variant,t:Dictionary,dt:float)->void:
 	var i:=0
 	while i<t.members.size():
 		var id:int=int(t.members[i])
-		var w:Dictionary=s.workers[id]
+		var w:Dictionary=s.worker(id)
+		if w.is_empty():
+			t.members.remove_at(i)
+			t.lag.remove_at(i)
+			t.ph.remove_at(i)
+			t.wait.remove_at(i)
+			continue
 		var at:Vector2=w.at
 		var tgt:Vector2=t.pos+ring(id)
 		match int(t.ph[i]):
@@ -255,9 +273,9 @@ static func patrol(s:Variant,t:Dictionary,dt:float)->void:
 	if t.members.size()<2 and float(t.cool)<=0.0:
 		var best:=-1
 		var key:=1000000
-		for id in s.workers.size():
-			if t.members.has(id) or not avail(s,t,id): continue
-			var w:Dictionary=s.workers[id]
+		for w:Dictionary in s.workers:
+			var id:int=int(w.get('id',-1))
+			if id<0 or t.members.has(id) or not avail(s,t,id): continue
 			if (w.at as Vector2).distance_to(HOME)>9.0: continue
 			if s.Brains.sugar(w) and s.remaining>0: continue
 			var rank:int=(id*5+int(t.trip)*3)%maxi(1,s.workers.size())
@@ -265,7 +283,8 @@ static func patrol(s:Variant,t:Dictionary,dt:float)->void:
 				key=rank
 				best=id
 		if best>=0:
-			var w:Dictionary=s.workers[best]
+			var w:Dictionary=s.worker(best)
+			if w.is_empty(): return
 			t.members.append(best)
 			t.lag.append(0.0)
 			t.ph.append(0)
@@ -280,7 +299,8 @@ static func calling(s:Variant,t:Dictionary,dt:float,live:bool)->void:
 	var ready:=0
 	for k in 2:
 		var id:int=int(t.members[k])
-		var w:Dictionary=s.workers[id]
+		var w:Dictionary=s.worker(id)
+		if w.is_empty(): return
 		t.lag[k]=maxf(0.0,float(t.lag[k])-dt)
 		if float(t.lag[k])>0.0:
 			w.intent='wait'
@@ -293,8 +313,9 @@ static func calling(s:Variant,t:Dictionary,dt:float,live:bool)->void:
 			w.intent='wait'
 	if ready==2 and (s.p as Vector2).distance_to(t.pos)<=LEAVE:
 		t.stage='hauling'
-		var a:Dictionary=s.workers[int(t.members[0])]
-		var b:Dictionary=s.workers[int(t.members[1])]
+		var a:Dictionary=s.worker(int(t.members[0]))
+		var b:Dictionary=s.worker(int(t.members[1]))
+		if a.is_empty() or b.is_empty(): return
 		s.Brains.merge(a.mem,b.mem)
 		s.Brains.merge(b.mem,a.mem)
 		s.say('tc_lift','pop')
@@ -318,7 +339,8 @@ static func haul(s:Variant,t:Dictionary,dt:float,live:bool)->void:
 	var sp:float=100.0
 	for k in 2:
 		var id:int=int(t.members[k])
-		var w:Dictionary=s.workers[id]
+		var w:Dictionary=s.worker(id)
+		if w.is_empty(): return
 		var to:Vector2=slot(t,k,id)
 		w.at=(w.at as Vector2).move_toward(to,speed(id)*dt)
 		w.intent='haul'

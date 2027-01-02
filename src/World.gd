@@ -107,7 +107,7 @@ const WALK := 4.0
 const RUN := 7.0
 const REACH := 1.65
 const SCHEMA:=3
-const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','volume','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','ecosystem','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','hunger','thief','remaining','known','workers','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street','garden']
+const SAVE_FIELDS := ['lefty','deep','den','away','recap','surface_trail','pin','muted','volume','bond','low_fx','fx','fps_cap','dyn_quality','challenge','combat','director','river','desert','forest','marsh','cliff','life','ecology','pheromones','quests','squad','landmarks','vertical','expedition','mutations','colony_rooms','bosses','territory','world_events','ecosystem','lake','intel','p','face','inside','seconds','cargo','items','energy','hp','nova','scout','rescuer','spider','vibration','hunt','stun','escaped_at','stocks','hunger','thief','remaining','known','workers','wid','taken','share','drained','caravan','alarm','clock_base','accounted','game_seed','lang','trail','water_saved','leg','ant_name','injury','stamina_delay','bite','lure_time','overcast','zone','atlas','house','yard','street','garden']
 var p := Vector2(0,-2.2)
 var face := Vector2.UP
 var inside := true
@@ -148,6 +148,9 @@ func eaten_and_stolen() -> int:
 var remaining := 12
 var known: Array = []
 var workers: Array = []
+## The next worker id. Never reused, never rewound, saved with the world: a retired number stays retired
+## so a reference a team or a crew holds can never come to mean a different ant.
+var wid := 0
 var taken := 0
 var share := false
 var drained := false
@@ -185,7 +188,8 @@ func _init() -> void:
 	for pos in [Vector2(-5.8,7.9),Vector2(5.8,7.9),Vector2(-4,-6.1),Vector2(4,-6.1)]:
 		items.append({'kind':'seed','at':pos,'inside':false,'deep':true,'zone':0})
 	for i in 10:
-		workers.append({'at':HOME+Vector2(-1.0-i*0.65,0.2*sin(i)),'load':false,'goal':0,'delay':i*1.7,'informed':false,'side':i%2,'via':false})
+		workers.append({'id':i,'at':HOME+Vector2(-1.0-i*0.65,0.2*sin(i)),'load':false,'goal':0,'delay':i*1.7,'informed':false,'side':i%2,'via':false})
+	wid=10
 
 func say(key:String, sound:String='bell') -> void:
 	notice=key
@@ -918,6 +922,8 @@ func colony(dt:float) -> void:
 	Brains.step(self,dt)
 	A.Nursery.step(self,dt)
 
+## The nearest worker's own id, or -1. An id and not a position: the player is looking at one ant, and
+## the ants around it must not be renumbered the moment one of them is gone.
 func nearest_worker() -> int:
 	if inside or deep or zone!=0 or atlas.sea.active or A.Climb.on(self) or not sense: return -1
 	var limit:=5.75
@@ -927,8 +933,54 @@ func nearest_worker() -> int:
 		var d:=p.distance_to(worker.at)
 		if d<limit and absf(height(p)-height(worker.at))<1.1:
 			limit=d
-			best=i
+			best=int(worker.get('id',i))
 	return best
+
+## One id for a new worker, taken from the counter and never handed out twice.
+func new_worker_id() -> int:
+	wid=maxi(wid,next_worker_id())
+	var id:=wid
+	wid+=1
+	return id
+
+## One past the highest id anyone holds, so a load can never hand out a live number again.
+func next_worker_id() -> int:
+	var top:=-1
+	for w in workers:
+		if w is Dictionary: top=maxi(top,int(w.get('id',-1)))
+	return top+1
+
+## Gives every worker an id and answers one past the highest. A list with no ids at all is a save from
+## before ids existed: each worker takes its position, which is exactly what that save's team members and
+## crew entries already meant. A list that already has ids only fills the gaps, from one past the highest,
+## so a retired number is never handed to a different ant.
+static func assign_missing_ids(list:Array) -> int:
+	var any_id:=false
+	var top:=-1
+	for w in list:
+		if w is Dictionary and w.has('id'):
+			any_id=true
+			top=maxi(top,int(w['id']))
+	var next:=top+1
+	for i in list.size():
+		var w:Variant=list[i]
+		if not w is Dictionary or w.has('id'): continue
+		w['id']=i if not any_id else next
+		next+=1
+	return maxi(next,top+1)
+
+## The worker that holds this id, or {} when nobody does. Every module that holds a worker across frames
+## holds its id and asks here, so a worker that is gone reads as gone instead of as whoever moved up.
+func worker(id:int) -> Dictionary:
+	for w in workers:
+		if w is Dictionary and int(w.get('id',-1))==id: return w
+	return {}
+
+func worker_index(id:int) -> int:
+	for i in workers.size():
+		var w:Variant=workers[i]
+		if w is Dictionary and int(w.get('id',-1))==id: return i
+	return -1
 
 static func away_units(t:int) -> int:
 	return mini(t,28800)*72+clampi(t-28800,0,230400)*12+maxi(0,t-259200)
@@ -1080,6 +1132,9 @@ func repair() -> void:
 	EcoSys.ensure(ecosystem)
 	if quests is Dictionary: CampMod.ensure_quests(quests)
 	if ecology is Dictionary: EcoLifeMod.ensure(ecology)
+	# A save written before workers had ids gets them here, and the counter goes one past the highest so a
+	# load and the play that follows can never reuse a number.
+	wid=maxi(wid,assign_missing_ids(workers))
 	if fps_cap != 30 and fps_cap != 60: fps_cap = 60
 	dyn_quality = bool(dyn_quality)
 	if zone!=0:
