@@ -501,7 +501,13 @@ func local_key() -> String:
 	# has none, the bank if it does. A line asking for food that is not there is the same bug as a line
 	# describing a state the game no longer has.
 	if not s.inside and not s.deep and s.zone==0 and int(s.remaining)<=0:
-		if int(s.colony_rooms.get('fungus',0))<=0 and int(s.colony_rooms.get('aphid',0))<=0: return 'od_farm'
+		var farm:=int(s.colony_rooms.get('fungus',0))
+		var herd:=int(s.colony_rooms.get('aphid',0))
+		if farm<=0 and herd<=0: return 'od_farm'
+		# Measured over ten minutes: a level 1 farm feeds a colony of twelve and ends with an empty pantry,
+		# level 2 ends with a surplus of more than two hundred. At break-even the honest next step is the
+		# upgrade, not a trip, and the line says so.
+		if maxi(farm,herd)==1 and int(s.stocks)<=0: return 'od_farm_up'
 		return 'od_trip'
 	if s.inside and s.action()=='cv_supply': return 'cv_pantry'
 	# Indoors used to return nothing at all, so the line vanished the moment the player stepped

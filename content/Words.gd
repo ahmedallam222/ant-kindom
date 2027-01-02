@@ -619,6 +619,7 @@ const TXT={
 "sq_short_colony":["المستعمرة ناقصة عاملة، مش الترقية","The colony is short a worker, not the upgrade"],
 "od_farm":["المخزن فاضي. ابنِ مزرعة الفطر","The larder is empty. Build the fungus farm"],
 "od_trip":["المخزن فاضي. اطلع بعثة وارجع بالغنيمة","The larder is empty. Take an expedition and bring the haul home"],
+"od_farm_up":["المزرعة بتكفي بالعافية. طوّرها","The farm only breaks even. Upgrade it"],
 "n_started":["وضعت الملكة بيضة. حجزت الممرضة حصتين من المخزن.","The queen laid an egg. A nurse reserved two rations."],
 "n_short":["تحتاج الملكة حصتين. احمل الطعام إلى المخزن.","The queen needs two rations. Bring food to the stores."],
 "n_fed":["أكلت اليرقة الفطر. ستنمو الآن بضعف السرعة.","The larva ate the fungus. It now grows twice as fast."],
