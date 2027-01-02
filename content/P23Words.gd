@@ -12,6 +12,7 @@ const TXT := {
 	'ch_bosses': ['مكافآت الزعيمين', 'Boss bounties'],
 	'ch_survive': ['الناجي من الطقس والأحداث', 'Master survivor'],
 	'ch_claim': ['فُتحت مكافأة فصل من الحملة.', 'A campaign chapter reward is ready.'],
+	'camp_done': ['خلص فصل من الحملة. افتح الدفتر واستلم المكافأة', 'A campaign chapter is done. Open the journal to claim it'],
 	'b_worm': ['اجمع دودة مطر', 'Harvest a rain worm'],
 	'b_picnic': ['افز بغنيمة النزهة', 'Win a picnic drop'],
 	'b_cover': ['احتمِ من ظل الطائر', 'Take cover from the bird'],

@@ -153,13 +153,66 @@ static func note(s: Variant, key: String) -> void:
 		qd['campaign'] = c
 		_set_val(s, 'quests', qd)
 
+## How far along the current chapter is, as a pair the journal can print: what the player has, what the
+## chapter needs. A chapter that shows only its name tells the player nothing about whether they are close.
+static func progress(s: Variant, cid: String) -> Array:
+	match cid:
+		'ch_forage':
+			var st = _get_val(s, 'stocks', 0)
+			var n := 0
+			if st is Dictionary:
+				n = int(st.get('crumb', 0))
+			elif st is int or st is float:
+				n = int(st)
+			return [mini(n, 8), 8]
+		'ch_landmarks':
+			var lm = _get_val(s, 'landmarks', {})
+			var got := 0
+			if lm is Dictionary:
+				for k: String in ['honey_taken', 'watch_taken', 'cap_taken', 'toy_taken']:
+					if bool(lm.get(k, false)): got += 1
+			return [got, 4]
+		'ch_mutate':
+			var m = _get_val(s, 'mutations', {})
+			var any := 0
+			if m is Dictionary:
+				for k: String in ['mandibles', 'acid', 'claws', 'caste_guard', 'caste_scout', 'caste_medic']:
+					if int(m.get(k, 0)) > 0: any = 1
+			return [any, 1]
+		'ch_territory':
+			var t = _get_val(s, 'territory', {})
+			var own := 0
+			var all := Territory.SECTORS.size()
+			if t is Dictionary and t.get('sectors') is Dictionary:
+				for id: String in Territory.SECTORS:
+					var sec = t.sectors.get(id, {})
+					if sec is Dictionary and String(sec.get('owner', '')) == 'player': own += 1
+			return [own, all]
+		'ch_bosses':
+			var b = _get_val(s, 'bosses', {})
+			var down := 0
+			if b is Dictionary:
+				for k: String in ['mantis', 'frog']:
+					var one = b.get(k, {})
+					if one is Dictionary and bool(one.get('defeated', false)): down += 1
+			return [down, 2]
+		'ch_survive':
+			var c := blob(s)
+			var seen := int(c.events_seen)
+			var wx = _get_val(s, 'world_events', {})
+			if wx is Dictionary and int(wx.get('cycle', 0)) > 0: seen += 1
+			return [mini(seen, 2), 2]
+	return [0, 1]
+
 static func step(s: Variant, dt: float, live: bool) -> void:
 	if s == null or dt <= 0.0 or not live:
 		return
 	var c := blob(s)
+	var finished := ''
 	for ch in CHAPTERS:
 		var cid := String(ch.id)
 		if _complete(s, cid):
+			if not bool(c.done.get(cid, false)): finished = cid
 			c.done[cid] = true
 	var next := String(c.chapter)
 	for ch in CHAPTERS:
@@ -169,6 +222,12 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 			break
 		next = cid
 	c['chapter'] = next
+	# A chapter finishing is the session's news, and it used to happen in silence: the player had to open the
+	# journal to find out. It takes the line for a moment and says where the reward is.
+	if finished != '' and s is Object and s.has_method('say'):
+		_set_val(s, 'changed', 'camp_done')
+		_set_val(s, 'changed_until', float(_get_val(s, 'seconds', 0.0)) + 4.0)
+		s.say('camp_done', 'chime')
 	if bool(c.done.get('ch_forage', false)):
 		var secs := float(_get_val(s, 'seconds', 0.0))
 		var cycle := int(floor(secs / 180.0))
