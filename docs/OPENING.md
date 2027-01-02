@@ -30,3 +30,19 @@ recording look better.
 
 The visible payoff is the egg instead: the stores the player just banked buy the queen's first egg,
 which is a change the player can watch happen and which teaches what the pantry is for.
+
+## How long the surface larder lasts: about five minutes, on purpose
+
+The surface holds 24 rations of loose food and nothing ever adds to it; the thief is the only thing that takes
+away from the number besides the player. Both a ten-worker and a nine-worker colony collect all 24 in under
+five minutes, and the pantry then sits at 24 while nothing else on the surface can be gathered.
+
+That is the design, not an accident: the surface is the opening and the rooms are the game. 24 rations is 12
+eggs, and one level 1 fungus room out-produces the whole surface in five minutes (38 food collected in five
+minutes against the surface's 24), with level 3 at 426. Raising the supply, respawning the map or lowering the
+room yields would only delay the moment the player has to understand that.
+
+So the line has to carry the handover: the moment the surface is empty, `Hud.guidance_key()` names the farm if
+the colony has none and the bank if it does, instead of asking for food that is no longer there. Measured
+before the fix: with the pantry and the map both empty the line read `obj_white`, then sat on a story notice at
+minutes 6, 8 and 12 and never named the farm or a trip.
