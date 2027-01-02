@@ -69,6 +69,23 @@ func _initialize() -> void:
 	check(int(f.stocks)==11,'E2 claiming pays three rations')
 	check(not C.claim_chapter(f,'ch_forage'),'E3 it cannot be claimed twice')
 
+	# ---- the reward follows the work ---------------------------------------------------------------
+	check(C.chapter_reward('ch_forage')==3,'G1 the founding chapter still pays three rations')
+	check(C.chapter_reward('ch_bosses')==12 and C.chapter_reward('ch_territory')==10,'G2 the long chapters pay for themselves')
+	var worth:=true
+	for ch in C.CHAPTERS:
+		var r:=C.chapter_reward(String(ch.id))
+		if r<3: worth=false
+	check(worth,'G3 no chapter pays less than the founding chapter')
+	var pay:=fresh()
+	pay.stocks=0
+	pay.quests['campaign']=C.blob(pay)
+	var pc:Dictionary=C.blob(pay)
+	pc.done['ch_bosses']=true
+	pay.quests['campaign']=pc
+	C.claim_chapter(pay,'ch_bosses')
+	check(int(pay.stocks)==12,'G4 claiming the boss chapter pays twelve rations')
+
 	# ---- the line has words in both languages --------------------------------------------------------
 	var pair:Array=Words.TXT.get('camp_done',[])
 	check(pair.size()==2 and String(pair[0]).length()>0 and String(pair[1]).length()>0,'F1 the chapter line is in both languages')

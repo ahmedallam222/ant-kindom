@@ -3,13 +3,16 @@ extends RefCounted
 # Progress lives inside the schema-3 quests extra dict.
 const Landmarks = preload('res://src/Landmarks.gd')
 const Territory = preload('res://src/Territory.gd')
+## `reward` is rations, and a ration is 20 s of the colony's clock. It used to be three for every chapter,
+## which made the founding eight rations of gathering pay the same as both bosses and every sector: a chapter
+## that takes an evening paid one minute of colony life. The reward follows the work now.
 const CHAPTERS := [
-	{'id': 'ch_forage', 'title_key': 'ch_forage', 'target': Vector2(0.0, 18.0)},
-	{'id': 'ch_landmarks', 'title_key': 'ch_landmarks', 'target': Vector2(-12.0, 78.0)},
-	{'id': 'ch_mutate', 'title_key': 'ch_mutate', 'target': Vector2(0.0, 18.0)},
-	{'id': 'ch_territory', 'title_key': 'ch_territory', 'target': Vector2(22.0, -12.0)},
-	{'id': 'ch_bosses', 'title_key': 'ch_bosses', 'target': Vector2(-22.0, -62.0)},
-	{'id': 'ch_survive', 'title_key': 'ch_survive', 'target': Vector2(0.0, 0.0)},
+	{'id': 'ch_forage', 'title_key': 'ch_forage', 'target': Vector2(0.0, 18.0), 'reward': 3},
+	{'id': 'ch_landmarks', 'title_key': 'ch_landmarks', 'target': Vector2(-12.0, 78.0), 'reward': 6},
+	{'id': 'ch_mutate', 'title_key': 'ch_mutate', 'target': Vector2(0.0, 18.0), 'reward': 6},
+	{'id': 'ch_territory', 'title_key': 'ch_territory', 'target': Vector2(22.0, -12.0), 'reward': 10},
+	{'id': 'ch_bosses', 'title_key': 'ch_bosses', 'target': Vector2(-22.0, -62.0), 'reward': 12},
+	{'id': 'ch_survive', 'title_key': 'ch_survive', 'target': Vector2(0.0, 0.0), 'reward': 10},
 ]
 const BOUNTIES := [
 	{'id': 'b_worm', 'title_key': 'b_worm', 'reward': 3},
@@ -246,12 +249,19 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		qd['campaign'] = c
 		_set_val(s, 'quests', qd)
 
+## What a chapter pays, in rations. Three for everything used to be the whole table.
+static func chapter_reward(cid: String) -> int:
+	for ch in CHAPTERS:
+		if String(ch.id) == cid:
+			return int(ch.get('reward', 3))
+	return 3
+
 static func claim_chapter(s: Variant, cid: String) -> bool:
 	var c := blob(s)
 	if not bool(c.done.get(cid, false)) or bool(c.claimed.get(cid, false)):
 		return false
 	c.claimed[cid] = true
-	_set_val(s, 'stocks', int(_get_val(s, 'stocks', 0)) + 3)
+	_set_val(s, 'stocks', int(_get_val(s, 'stocks', 0)) + chapter_reward(cid))
 	var qd = _get_val(s, 'quests', {})
 	if qd is Dictionary:
 		qd['campaign'] = c
