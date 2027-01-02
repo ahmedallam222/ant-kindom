@@ -608,11 +608,20 @@ func acid_spray() -> void:
 	dirty=true
 
 func note_faint() -> void:
+	# An expedition is not free to fail. The mistake is read before the forfeit, because the forfeit can end the
+	# trip it is measured by, and the colony pays for it with a worker rather than the ant paying with its life.
+	var trip:bool = not inside and not deep and zone==0 and bool(expedition.get('active',false))
 	ExpMod.on_faint(self)
 	BossMod.on_faint(self)
+	if trip: A.Nursery.death(self)
 
+## A haul on your back was the only thing that could put you down, so an ant could never faint on a trip it
+## was not carrying for. An expedition in progress is a risk in itself now: a mistake out there costs the
+## colony a worker, and the player can only make that mistake if the ant can actually go down.
 func hp_floor() -> float:
-	return 0.0 if ExpMod.haul_total(expedition)>0 else 1.0
+	if ExpMod.haul_total(expedition)>0: return 0.0
+	if inside or deep or zone!=0: return 1.0
+	return 0.0 if bool(expedition.get('active',false)) else 1.0
 
 func chomp() -> void:
 	if atlas.sea.active or atlas.sea.swim: return

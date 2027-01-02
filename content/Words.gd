@@ -615,6 +615,7 @@ const TXT={
 "ch_lost_egg":["ضاعت بيضة من الحضنة","An egg was lost from the brood"],
 "ch_lost_larva":["ضاعت يرقة من الحضنة","A larva was lost from the brood"],
 "ch_lost_cocoon":["ضاعت عذراء من الحضنة","A cocoon was lost from the brood"],
+"ch_lost_worker":["عاملة ضاعت في الرحلة","A worker was lost on the trip"],
 "n_started":["وضعت الملكة بيضة. حجزت الممرضة حصتين من المخزن.","The queen laid an egg. A nurse reserved two rations."],
 "n_short":["تحتاج الملكة حصتين. احمل الطعام إلى المخزن.","The queen needs two rations. Bring food to the stores."],
 "n_fed":["أكلت اليرقة الفطر. ستنمو الآن بضعف السرعة.","The larva ate the fungus. It now grows twice as fast."],

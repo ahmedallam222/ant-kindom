@@ -65,6 +65,9 @@ func read_one(path:String) -> Dictionary:
 	# goes one past the highest id so no number is ever handed out twice.
 	var next_id:=Model.assign_missing_ids(data.data.workers)
 	if not data.data.get('wid') is int: data.data['wid']=next_id
+	# A save from before workers could be lost has lost nobody.
+	if data.data.get('atlas') is Dictionary and data.data.atlas.get('nursery') is Dictionary:
+		if not data.data.atlas.nursery.get('lost') is int: data.data.atlas.nursery['lost']=0
 	data.data['wid']=maxi(int(data.data['wid']),next_id)
 	if data.data.life is Dictionary: Model.fill_missing(data.data.life,Model.LifeMod.make())
 	if data.data.get('ecology') is Dictionary: Model.EcoLifeMod.ensure(data.data.ecology)
