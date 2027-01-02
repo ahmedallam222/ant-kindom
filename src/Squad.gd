@@ -16,6 +16,7 @@ static func make() -> Dictionary:
 		'target_x': 0.0,
 		'target_z': 0.0,
 		'assist': 0,
+		'helpers': [],
 		'hitstop': 0.0,
 		'haptic': 0.0,
 		'juice': '',
@@ -30,6 +31,11 @@ static func valid(d: Variant) -> bool:
 		return false
 	if not d.assist is int or d.assist < 0 or d.assist > ASSIST_MAX:
 		return false
+	if not d.helpers is Array or d.helpers.size() > ASSIST_MAX:
+		return false
+	for h in d.helpers:
+		if not (h is int):
+			return false
 	for k: String in ['target_x', 'target_z', 'hitstop', 'haptic', 'order_age']:
 		if not d[k] is float or not is_finite(d[k]) or d[k] < 0.0 and k != 'target_x' and k != 'target_z':
 			return false
@@ -162,6 +168,7 @@ static func order_attack(s: Variant) -> Dictionary:
 		var p := _player(s)
 		_set_target(d, 'front', p.x, p.y)
 	juice(s, 'order', 0.08)
+	_announce(s)
 	return d
 static func order_carry(s: Variant) -> Dictionary:
 	var d := _state(s)
@@ -174,6 +181,7 @@ static func order_carry(s: Variant) -> Dictionary:
 		var p := _player(s)
 		_set_target(d, 'carry', p.x, p.y)
 	juice(s, 'order', 0.07)
+	_announce(s)
 	return d
 static func order_rally(s: Variant) -> Dictionary:
 	var d := _state(s)
@@ -182,8 +190,17 @@ static func order_rally(s: Variant) -> Dictionary:
 	d['order_age'] = 0.0
 	_set_target(d, 'rally', p.x, p.y)
 	juice(s, 'rally', 0.14)
+	_announce(s)
 	return d
+## How many helpers the colony can put in the field: never more than its upgrades allow, and never more than
+## half the ants still standing. Ten standing keeps the four the base upgrades give; losing one costs nothing,
+## which is right, a single loss should be affordable; losing three drops the squad to three, and now the
+## thing that was lost is a helper on the trip the player was about to take.
 static func _assist_cap(s: Variant) -> int:
+	return clampi(mini(_upgrade_cap(s), _workers(s).size() / 2), 0, ASSIST_MAX)
+
+## What the colony's rooms, caste and landmarks have paid for, before the ants are counted.
+static func _upgrade_cap(s: Variant) -> int:
 	var cap := BASE_ASSIST
 	var rooms = s.get('colony_rooms') if s is Object else (s.get('colony_rooms', {}) if s is Dictionary else {})
 	if rooms is Dictionary:
@@ -196,7 +213,21 @@ static func _assist_cap(s: Variant) -> int:
 		cap += 1
 	return clampi(cap, BASE_ASSIST, ASSIST_MAX)
 
-static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
+## A squad that came back short because the colony is short says so. A player told the wrong reason goes
+## looking in the wrong place, and the upgrade is not what is missing.
+static func short_of_ants(s: Variant) -> bool:
+	return _workers(s).size() / 2 < _upgrade_cap(s)
+
+static func _announce(s: Variant) -> void:
+	if not (s is Object) or not s.has_method('say'):
+		return
+	if short_of_ants(s):
+		s.say('sq_short_colony')
+
+## The helpers for this frame, picked the nearest-first way it always was. `keep` is who was already out on a
+## committed order: if the cap fell below that number, the surplus stays out rather than being yanked home
+## mid-trip. A stable cap changes nothing, so the ambient assist keeps rotating and no ant is pinned.
+static func _pick_assist(s: Variant, dest: Vector2, limit: float, keep: Array = []) -> Array:
 	var workers := _workers(s)
 	var cap := _assist_cap(s)
 	var limit2 := limit * limit
@@ -241,6 +272,18 @@ static func _pick_assist(s: Variant, dest: Vector2, limit: float) -> Array:
 	var out: Array = []
 	for k in filled:
 		out.append(int(best_i[k]))
+	if keep.size() <= cap:
+		return out
+	# The cap fell under the squad that is already out: the surplus stays out. Only the cap shrinking can do
+	# this, never a worker walking away, so a helper is never pinned to a trip it has left.
+	for k in keep:
+		var id2 := int(k)
+		if out.has(id2):
+			continue
+		var kept := _by_id(s, id2)
+		if kept.is_empty() or bool(kept.get('load', false)):
+			continue
+		out.append(id2)
 	return out
 static func _move_worker(w: Dictionary, dest: Vector2, dt: float, speed: float) -> void:
 	var pos: Vector2 = w.at
@@ -301,7 +344,12 @@ static func step(s: Variant, dt: float, live: bool) -> void:
 		dest = p
 		limit = 4.2
 		speed = 2.2
-	var ids := _pick_assist(s, dest if order != 'follow' else p, limit)
+	# A committed order keeps the helpers it already sent out; the ambient follow assist re-picks every frame,
+	# because those helpers are only ever "nearby", and pinning them would keep four ants off the colony's
+	# own work forever.
+	var keep: Array = d.get('helpers', []) if order != 'follow' else []
+	var ids := _pick_assist(s, dest if order != 'follow' else p, limit, keep)
+	d['helpers'] = ids
 	d['assist'] = ids.size()
 	for id in ids:
 		var w: Dictionary = _by_id(s, int(id))
